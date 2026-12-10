@@ -1,0 +1,32 @@
+# Day-0 数据审计参数（exp_000_data_audit）
+# 这些阈值决定了 dsr_data_audit.json 中所有"异常/越界"判定的口径。
+# 改动任一阈值都必须重新生成审计产物，并在回执中说明。
+
+scan:
+  frame_ms: 25.0            # 帧能量分析的窗长
+  hop_ms: 10.0              # 帧移
+  clip_threshold: 0.999     # |x| >= 此值即计为削波采样（PCM16 满量程）
+  silence_drop_db: 30.0     # 低于 p90 语音电平 30 dB 的帧计为静音帧
+  min_duration_s: 0.2       # 短于此值判为 too_short
+  max_duration_s: 10.0      # 长于此值判为 too_long（孤立词不应出现）
+
+flags:
+  clip_ratio_flag: 0.001        # 削波采样占比超过此值判为"削波异常"
+  level_offset_flag_db: 6.0     # 说话人 RMS 中位数偏离全局中位数超此值判为"电平偏移"
+  channel_coverage_ok_pct: 99.9 # 覆盖率达到此值的通道才可用作评测参考麦克风
+  peak_normalised_fraction: 0.8 # 峰值达满量程的文件占比超过此值 → 判定发布版已峰值归一化
+
+# 严重程度映射：清晰度(%)→四档。
+# 切点 25/50/75 与语料自带评语（very low / low / mid / high）一一对应。
+severity_bands:
+  - {upper_pct: 25.0,  label: profound}
+  - {upper_pct: 50.0,  label: severe}
+  - {upper_pct: 75.0,  label: moderate}
+  - {upper_pct: 101.0, label: mild}
+
+# 语料结构常量
+corpus:
+  expected_tokens_per_speaker: 765   # 3 blocks × (10 digits + 26 letters + 19 commands
+                                     #              + 100 common words) + 300 uncommon words
+  expected_mics_per_utterance: 7     # M2..M8；M1 为同步音通道，未分发
+  n_prompt_codes: 455                # D1-10, LA-LZ, C1-19, CW1-100, B{1,2,3}_UW1-100

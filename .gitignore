@@ -1,0 +1,126 @@
+# ===========================================================================
+#  DSR — dysarthric speech recognition repository
+#  Git must NEVER contain: raw audio, feature caches, model weights, logs,
+#  credentials, or anything that identifies a patient speaker.
+#  A second, independent line of defence lives in scripts/guard_commit.py,
+#  which is wired to .githooks/pre-commit.
+# ===========================================================================
+
+# ---------- 1. raw audio (patient voice is sensitive medical data) ----------
+*.wav
+*.WAV
+*.flac
+*.FLAC
+*.mp3
+*.mp3
+*.ogg
+*.oga
+*.m4a
+*.aac
+*.wma
+*.opus
+*.aiff
+*.aif
+*.sph
+*.au
+*.raw
+*.pcm
+*.wv
+*.amr
+*.3gp
+
+# ---------- 2. feature caches / tensors ----------
+*.npy
+*.npz
+*.pt
+*.pth
+*.ckpt
+*.bin
+*.safetensors
+*.onnx
+*.h5
+*.hdf5
+*.pkl
+*.pickle
+*.joblib
+*.tfrecord
+*.lmdb
+*.mdb
+*.arrow
+*.parquet
+*.feather
+
+# ---------- 3. model weights / checkpoints ----------
+checkpoints/
+ckpt/
+weights/
+models/*.pt
+models/*.bin
+
+# ---------- 4. bulky or identifying data trees ----------
+data/
+datasets/
+dataset/
+corpora/
+audio/
+hf_cache/
+torch_home/
+nltk_data/
+
+# ---------- 5. secrets ----------
+.env
+.env.*
+*.env
+secrets.json
+credentials.json
+config.local.yaml
+config.local.yml
+*.pem
+*.key
+id_rsa*
+id_ed25519*
+.netrc
+.aws/
+.wandb/
+kaggle.json
+
+# ---------- 6. logs / run artefacts ----------
+*.log
+logs/
+runs/
+tb_runs/
+events.out.tfevents.*
+wandb/
+*.sqlite
+*.sqlite3
+
+# ---------- 7. local manifests that carry absolute paths / full hashes ------
+#      (regenerable on the server; see experiments/exp_000_data_audit/run_audit.sh)
+dsr_file_manifest.csv.gz
+*_file_manifest.csv.gz
+dsr_manifest_full.csv.gz
+
+# ---------- 8. OS / editor / python noise ----------
+__pycache__/
+*.py[cod]
+*.so
+*.dylib
+*.dll
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+.DS_Store
+._*
+Thumbs.db
+desktop.ini
+.idea/
+.vscode/
+*.swp
+
+# ---------- 9. build artefacts ----------
+build/
+dist/
+*.egg-info/
+.venv/
+venv/

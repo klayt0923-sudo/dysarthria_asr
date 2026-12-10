@@ -1,0 +1,46 @@
+#!/bin/sh
+# DSR repository pre-commit gate.
+# Installed by `bash scripts/install_hooks.sh` (sets core.hooksPath=.githooks).
+# Aborts the commit if scripts/guard_commit.py reports any violation.
+#
+# Interpreter discovery is deliberately defensive: on Windows `command -v python3`
+# can resolve to the Microsoft Store "App Execution Alias" stub, which exists but
+# cannot run.  Every candidate is therefore probed with a real import before use.
+
+set -e
+
+ROOT="$(git rev-parse --show-toplevel)"
+cd "$ROOT"
+
+works() {
+    # $1 = interpreter command; succeeds only if it can actually execute Python
+    [ -n "${1:-}" ] || return 1
+    command -v "$1" >/dev/null 2>&1 || return 1
+    "$1" -c "import sys" >/dev/null 2>&1 || return 1
+    return 0
+}
+
+PY=""
+# 1. explicit override  2. venv  3. python (correct on Windows)  4. python3 (POSIX)
+# 5. py launcher (Windows)
+if [ -n "${DSR_PYTHON:-}" ] && works "$DSR_PYTHON"; then
+    PY="$DSR_PYTHON"
+elif [ -x "./.venv/bin/python" ]; then
+    PY="./.venv/bin/python"
+else
+    for cand in python python3 py; do
+        if works "$cand"; then
+            PY="$cand"
+            break
+        fi
+    done
+fi
+
+if [ -z "$PY" ]; then
+    echo "[guard] no working python interpreter found — commit blocked." >&2
+    echo "[guard] install python, or set DSR_PYTHON=/path/to/python" >&2
+    echo "[guard] you can always run the gate manually: python scripts/guard_commit.py" >&2
+    exit 1
+fi
+
+exec "$PY" scripts/guard_commit.py

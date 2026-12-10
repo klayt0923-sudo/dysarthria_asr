@@ -1,0 +1,55 @@
+# LOSO 切分协议（Leave-One-Speaker-Out）—— Day-0 冻结版
+#
+# 本文件只声明**规则**，不含具体名单。具体 fold 列表由 src/data/build_splits.py
+# 依据 dsr_manifest.csv.gz 生成，写入 configs/splits/loso_28fold.csv 并冻结。
+#
+# 铁律：任何一项改动都必须新建文件 + 说明理由，禁止原地覆盖（见 RESEARCH_PROTOCOL §2.3）。
+
+protocol:
+  name: loso_28fold_v1
+  version: 1
+  frozen_at: "Day-0"          # 协议随 exp_000 一起冻结
+  unit: utterance             # 评测单元 = (speaker, block, prompt)
+  n_folds: 28                 # 每位说话人一折
+
+split_rules:
+  # --- 不可分割单元 -------------------------------------------------------
+  group_id: spk_anon          # 说话人：同说话人全部录音必须同折
+  session_id: spk_anon+block  # 录音批次：做批次对照时必须整批留出
+  forbid_group_in_multiple_folds: true
+  forbid_session_in_multiple_folds: true
+
+  # --- 通道 -----------------------------------------------------------------
+  eval_mic: 5                 # 评测只取单路参考麦克风（M5：100% 覆盖）
+  allow_mic_augmentation_train_only: true
+  forbid_mic_swap_in_test: true   # 同一话语的不同通道不可跨训练/测试
+
+  # --- 统计量与先验 ---------------------------------------------------------
+  normalisation_source: train_fold_only   # 均值/方差/响度/CMVN 只能来自当前训练折
+  language_model_prior: train_fold_only
+  forbid_global_statistics: true
+
+  # --- 评测口径 -------------------------------------------------------------
+  aggregation: macro_per_speaker   # 每折（每说话人）等权宏平均
+  seeds: [42, 43, 44]
+  bootstrap:
+    n_resamples: 1000
+    seed: 2000
+    unit: utterance             # 按 utterance 重采样（不是按说话人）
+    paired: true                # 配置间按同一 utt_id 配对
+
+evaluation_buckets:
+  - severity_band              # mild / moderate / severe / profound / control
+  - prompt_kind                # digit / letter / command_word / common_word / uncommon_word
+  - word_length                # 1-4 / 5-8 / 9+
+  - cohort                     # control / dysarthric
+
+# --- Day-0 审计得出的、对本协议的事实约束 -------------------------------------
+audit_constraints:
+  prompt_shared: true              # 跨说话人文本重叠 Jaccard 中位数 1.0
+  zero_training_words: 0           # LOSO 下不存在零训练词
+  cross_speaker_duplicate_groups: 0
+  cloned_channels: 0
+  eval_mic_coverage_pct: 100.0     # M5/M6/M7 均为 100%
+  speakers_with_incomplete_prompts: 2   # 未录满 765 个提示词，需按词表交集对齐
+  speakers_with_incomplete_channels: 5  # 平均可用通道数 < 6.5

@@ -1,0 +1,1709 @@
+{
+  "schema_version": "1.0",
+  "1_corpus": {
+    "corpus_name": "UASpeech (Universal Access Speech)",
+    "task": "isolated word recognition",
+    "language": "en-US",
+    "speaker_population": "cerebral palsy / dysarthria + matched control speakers",
+    "audio_variant": "audio/noisereduce (noisereduce-cleaned release)",
+    "n_files_scanned": 143290,
+    "n_files_ok": 143290,
+    "n_files_error": 0,
+    "n_skipped_macos_sidecar": 8,
+    "n_utterances": 21382,
+    "total_bytes": 11528083006,
+    "total_gb": 11.53,
+    "hours_unique_utterances": 15.48,
+    "hours_all_files_incl_mics": 100.015,
+    "note_hours": "hours_unique_utterances counts each utterance once (reference mic); hours_all_files_incl_mics counts all 7 microphone replicates",
+    "duration_s_per_utterance": {
+      "n": 21382,
+      "min": 1.032,
+      "median": 2.084,
+      "p90": 4.104,
+      "max": 56.929,
+      "mean": 2.606
+    },
+    "duration_s_p99": 10.128,
+    "duration_s_per_file": {
+      "n": 143290,
+      "min": 1.032,
+      "median": 2.06,
+      "p90": 3.884,
+      "max": 56.929,
+      "mean": 2.513
+    },
+    "format": {
+      "16000Hz/1ch/PCM_16": 143290
+    },
+    "sample_rates": [
+      16000
+    ],
+    "subtypes": [
+      "PCM_16"
+    ],
+    "anomalies": {
+      "n_zero_byte": 0,
+      "n_decode_error": 0,
+      "n_parse_error": 0,
+      "n_too_short_lt_0p2s": 0,
+      "n_too_long_gt_10s": 221,
+      "n_silent": 0,
+      "n_clipped_over_0p1pct": 0,
+      "n_other_error": 0
+    },
+    "by_block": {
+      "B1": 7129,
+      "B2": 7137,
+      "B3": 7116
+    },
+    "by_mic": {
+      "2": 17555,
+      "3": 21126,
+      "4": 19851,
+      "5": 21381,
+      "6": 21381,
+      "7": 21381,
+      "8": 20615
+    },
+    "by_prompt_kind": {
+      "common_word": 8395,
+      "uncommon_word": 8389,
+      "letter": 2184,
+      "command_word": 1574,
+      "digit": 840
+    },
+    "utterances_per_speaker": {
+      "n": 28,
+      "min": 741.0,
+      "median": 765.0,
+      "p90": 765.0,
+      "max": 765.0,
+      "mean": 763.643
+    },
+    "expected_tokens_per_speaker": 765
+  },
+  "2_speakers": {
+    "n_speakers_total": 28,
+    "n_control": 13,
+    "n_dysarthric": 15,
+    "n_with_intelligibility_label": 15,
+    "n_with_mlf": 25,
+    "by_cohort": {
+      "control": {
+        "n_speakers": 13,
+        "n_utterances": 9945,
+        "n_files": 69615,
+        "hours_unique": 4.859
+      },
+      "dysarthric": {
+        "n_speakers": 15,
+        "n_utterances": 11437,
+        "n_files": 73675,
+        "hours_unique": 10.62
+      }
+    },
+    "by_severity_band": {
+      "control": {
+        "n_speakers": 13,
+        "n_utterances": 9945,
+        "hours_unique": 4.859,
+        "speakers": [
+          "SPK_001",
+          "SPK_002",
+          "SPK_008",
+          "SPK_009",
+          "SPK_010",
+          "SPK_011",
+          "SPK_014",
+          "SPK_015",
+          "SPK_016",
+          "SPK_018",
+          "SPK_021",
+          "SPK_024",
+          "SPK_028"
+        ]
+      },
+      "mild": {
+        "n_speakers": 5,
+        "n_utterances": 3825,
+        "hours_unique": 2.692,
+        "speakers": [
+          "SPK_003",
+          "SPK_004",
+          "SPK_005",
+          "SPK_017",
+          "SPK_019"
+        ]
+      },
+      "moderate": {
+        "n_speakers": 3,
+        "n_utterances": 2281,
+        "hours_unique": 2.07,
+        "speakers": [
+          "SPK_006",
+          "SPK_012",
+          "SPK_023"
+        ]
+      },
+      "profound": {
+        "n_speakers": 4,
+        "n_utterances": 3036,
+        "hours_unique": 3.736,
+        "speakers": [
+          "SPK_013",
+          "SPK_020",
+          "SPK_025",
+          "SPK_027"
+        ]
+      },
+      "severe": {
+        "n_speakers": 3,
+        "n_utterances": 2295,
+        "hours_unique": 2.122,
+        "speakers": [
+          "SPK_007",
+          "SPK_022",
+          "SPK_026"
+        ]
+      }
+    },
+    "by_diagnosis": {
+      "Athetoid": {
+        "n_speakers": 1,
+        "speakers": [
+          "SPK_006"
+        ]
+      },
+      "Athetoid (or mixed)": {
+        "n_speakers": 1,
+        "speakers": [
+          "SPK_012"
+        ]
+      },
+      "Mixed": {
+        "n_speakers": 1,
+        "speakers": [
+          "SPK_020"
+        ]
+      },
+      "Not sure": {
+        "n_speakers": 1,
+        "speakers": [
+          "SPK_005"
+        ]
+      },
+      "Spastic": {
+        "n_speakers": 11,
+        "speakers": [
+          "SPK_003",
+          "SPK_004",
+          "SPK_007",
+          "SPK_013",
+          "SPK_017",
+          "SPK_019",
+          "SPK_022",
+          "SPK_023",
+          "SPK_025",
+          "SPK_026",
+          "SPK_027"
+        ]
+      },
+      "n/a": {
+        "n_speakers": 13,
+        "speakers": [
+          "SPK_001",
+          "SPK_002",
+          "SPK_008",
+          "SPK_009",
+          "SPK_010",
+          "SPK_011",
+          "SPK_014",
+          "SPK_015",
+          "SPK_016",
+          "SPK_018",
+          "SPK_021",
+          "SPK_024",
+          "SPK_028"
+        ]
+      }
+    },
+    "coverage_gaps": [
+      {
+        "spk_anon": "SPK_012",
+        "have": 751,
+        "expected": 765,
+        "missing": 14
+      },
+      {
+        "spk_anon": "SPK_027",
+        "have": 741,
+        "expected": 765,
+        "missing": 24
+      }
+    ],
+    "per_speaker": [
+      {
+        "spk_anon": "SPK_001",
+        "cohort": "control",
+        "n_utterances": 765,
+        "n_files": 5355,
+        "mean_mics": 7.0,
+        "hours_unique": 0.337,
+        "severity_band": "control",
+        "intelligibility_pct": null,
+        "diagnosis": null,
+        "has_mlf": true
+      },
+      {
+        "spk_anon": "SPK_002",
+        "cohort": "control",
+        "n_utterances": 765,
+        "n_files": 5355,
+        "mean_mics": 7.0,
+        "hours_unique": 0.372,
+        "severity_band": "control",
+        "intelligibility_pct": null,
+        "diagnosis": null,
+        "has_mlf": true
+      },
+      {
+        "spk_anon": "SPK_008",
+        "cohort": "control",
+        "n_utterances": 765,
+        "n_files": 5355,
+        "mean_mics": 7.0,
+        "hours_unique": 0.411,
+        "severity_band": "control",
+        "intelligibility_pct": null,
+        "diagnosis": null,
+        "has_mlf": false
+      },
+      {
+        "spk_anon": "SPK_009",
+        "cohort": "control",
+        "n_utterances": 765,
+        "n_files": 5355,
+        "mean_mics": 7.0,
+        "hours_unique": 0.439,
+        "severity_band": "control",
+        "intelligibility_pct": null,
+        "diagnosis": null,
+        "has_mlf": true
+      },
+      {
+        "spk_anon": "SPK_010",
+        "cohort": "control",
+        "n_utterances": 765,
+        "n_files": 5355,
+        "mean_mics": 7.0,
+        "hours_unique": 0.329,
+        "severity_band": "control",
+        "intelligibility_pct": null,
+        "diagnosis": null,
+        "has_mlf": true
+      },
+      {
+        "spk_anon": "SPK_011",
+        "cohort": "control",
+        "n_utterances": 765,
+        "n_files": 5355,
+        "mean_mics": 7.0,
+        "hours_unique": 0.366,
+        "severity_band": "control",
+        "intelligibility_pct": null,
+        "diagnosis": null,
+        "has_mlf": true
+      },
+      {
+        "spk_anon": "SPK_014",
+        "cohort": "control",
+        "n_utterances": 765,
+        "n_files": 5355,
+        "mean_mics": 7.0,
+        "hours_unique": 0.407,
+        "severity_band": "control",
+        "intelligibility_pct": null,
+        "diagnosis": null,
+        "has_mlf": true
+      },
+      {
+        "spk_anon": "SPK_015",
+        "cohort": "control",
+        "n_utterances": 765,
+        "n_files": 5355,
+        "mean_mics": 7.0,
+        "hours_unique": 0.308,
+        "severity_band": "control",
+        "intelligibility_pct": null,
+        "diagnosis": null,
+        "has_mlf": true
+      },
+      {
+        "spk_anon": "SPK_016",
+        "cohort": "control",
+        "n_utterances": 765,
+        "n_files": 5355,
+        "mean_mics": 7.0,
+        "hours_unique": 0.386,
+        "severity_band": "control",
+        "intelligibility_pct": null,
+        "diagnosis": null,
+        "has_mlf": true
+      },
+      {
+        "spk_anon": "SPK_018",
+        "cohort": "control",
+        "n_utterances": 765,
+        "n_files": 5355,
+        "mean_mics": 7.0,
+        "hours_unique": 0.385,
+        "severity_band": "control",
+        "intelligibility_pct": null,
+        "diagnosis": null,
+        "has_mlf": false
+      },
+      {
+        "spk_anon": "SPK_021",
+        "cohort": "control",
+        "n_utterances": 765,
+        "n_files": 5355,
+        "mean_mics": 7.0,
+        "hours_unique": 0.413,
+        "severity_band": "control",
+        "intelligibility_pct": null,
+        "diagnosis": null,
+        "has_mlf": true
+      },
+      {
+        "spk_anon": "SPK_024",
+        "cohort": "control",
+        "n_utterances": 765,
+        "n_files": 5355,
+        "mean_mics": 7.0,
+        "hours_unique": 0.374,
+        "severity_band": "control",
+        "intelligibility_pct": null,
+        "diagnosis": null,
+        "has_mlf": true
+      },
+      {
+        "spk_anon": "SPK_028",
+        "cohort": "control",
+        "n_utterances": 765,
+        "n_files": 5355,
+        "mean_mics": 7.0,
+        "hours_unique": 0.332,
+        "severity_band": "control",
+        "intelligibility_pct": null,
+        "diagnosis": null,
+        "has_mlf": true
+      },
+      {
+        "spk_anon": "SPK_003",
+        "cohort": "dysarthric",
+        "n_utterances": 765,
+        "n_files": 5355,
+        "mean_mics": 7.0,
+        "hours_unique": 0.564,
+        "severity_band": "mild",
+        "intelligibility_pct": 93.0,
+        "diagnosis": "Spastic",
+        "has_mlf": true
+      },
+      {
+        "spk_anon": "SPK_004",
+        "cohort": "dysarthric",
+        "n_utterances": 765,
+        "n_files": 5355,
+        "mean_mics": 7.0,
+        "hours_unique": 0.603,
+        "severity_band": "mild",
+        "intelligibility_pct": 86.0,
+        "diagnosis": "Spastic",
+        "has_mlf": true
+      },
+      {
+        "spk_anon": "SPK_005",
+        "cohort": "dysarthric",
+        "n_utterances": 765,
+        "n_files": 5355,
+        "mean_mics": 7.0,
+        "hours_unique": 0.502,
+        "severity_band": "mild",
+        "intelligibility_pct": 93.0,
+        "diagnosis": "Not sure",
+        "has_mlf": true
+      },
+      {
+        "spk_anon": "SPK_006",
+        "cohort": "dysarthric",
+        "n_utterances": 765,
+        "n_files": 4590,
+        "mean_mics": 6.0,
+        "hours_unique": 0.833,
+        "severity_band": "moderate",
+        "intelligibility_pct": 62.0,
+        "diagnosis": "Athetoid",
+        "has_mlf": true
+      },
+      {
+        "spk_anon": "SPK_007",
+        "cohort": "dysarthric",
+        "n_utterances": 765,
+        "n_files": 5355,
+        "mean_mics": 7.0,
+        "hours_unique": 1.001,
+        "severity_band": "severe",
+        "intelligibility_pct": 29.0,
+        "diagnosis": "Spastic",
+        "has_mlf": true
+      },
+      {
+        "spk_anon": "SPK_012",
+        "cohort": "dysarthric",
+        "n_utterances": 751,
+        "n_files": 5251,
+        "mean_mics": 6.99,
+        "hours_unique": 0.597,
+        "severity_band": "moderate",
+        "intelligibility_pct": 62.0,
+        "diagnosis": "Athetoid (or mixed)",
+        "has_mlf": true
+      },
+      {
+        "spk_anon": "SPK_013",
+        "cohort": "dysarthric",
+        "n_utterances": 765,
+        "n_files": 2805,
+        "mean_mics": 3.67,
+        "hours_unique": 1.503,
+        "severity_band": "profound",
+        "intelligibility_pct": 15.0,
+        "diagnosis": "Spastic",
+        "has_mlf": true
+      },
+      {
+        "spk_anon": "SPK_017",
+        "cohort": "dysarthric",
+        "n_utterances": 765,
+        "n_files": 5355,
+        "mean_mics": 7.0,
+        "hours_unique": 0.49,
+        "severity_band": "mild",
+        "intelligibility_pct": 90.4,
+        "diagnosis": "Spastic",
+        "has_mlf": true
+      },
+      {
+        "spk_anon": "SPK_019",
+        "cohort": "dysarthric",
+        "n_utterances": 765,
+        "n_files": 5355,
+        "mean_mics": 7.0,
+        "hours_unique": 0.533,
+        "severity_band": "mild",
+        "intelligibility_pct": 95.0,
+        "diagnosis": "Spastic",
+        "has_mlf": false
+      },
+      {
+        "spk_anon": "SPK_020",
+        "cohort": "dysarthric",
+        "n_utterances": 765,
+        "n_files": 4590,
+        "mean_mics": 6.0,
+        "hours_unique": 0.934,
+        "severity_band": "profound",
+        "intelligibility_pct": 7.4,
+        "diagnosis": "Mixed",
+        "has_mlf": true
+      },
+      {
+        "spk_anon": "SPK_022",
+        "cohort": "dysarthric",
+        "n_utterances": 765,
+        "n_files": 5355,
+        "mean_mics": 7.0,
+        "hours_unique": 0.635,
+        "severity_band": "severe",
+        "intelligibility_pct": 28.0,
+        "diagnosis": "Spastic",
+        "has_mlf": true
+      },
+      {
+        "spk_anon": "SPK_023",
+        "cohort": "dysarthric",
+        "n_utterances": 765,
+        "n_files": 5355,
+        "mean_mics": 7.0,
+        "hours_unique": 0.64,
+        "severity_band": "moderate",
+        "intelligibility_pct": 58.0,
+        "diagnosis": "Spastic",
+        "has_mlf": true
+      },
+      {
+        "spk_anon": "SPK_025",
+        "cohort": "dysarthric",
+        "n_utterances": 765,
+        "n_files": 3825,
+        "mean_mics": 5.0,
+        "hours_unique": 0.532,
+        "severity_band": "profound",
+        "intelligibility_pct": 2.0,
+        "diagnosis": "Spastic",
+        "has_mlf": true
+      },
+      {
+        "spk_anon": "SPK_026",
+        "cohort": "dysarthric",
+        "n_utterances": 765,
+        "n_files": 4590,
+        "mean_mics": 6.0,
+        "hours_unique": 0.486,
+        "severity_band": "severe",
+        "intelligibility_pct": 43.0,
+        "diagnosis": "Spastic",
+        "has_mlf": true
+      },
+      {
+        "spk_anon": "SPK_027",
+        "cohort": "dysarthric",
+        "n_utterances": 741,
+        "n_files": 5184,
+        "mean_mics": 7.0,
+        "hours_unique": 0.767,
+        "severity_band": "profound",
+        "intelligibility_pct": 6.0,
+        "diagnosis": "Spastic",
+        "has_mlf": true
+      }
+    ]
+  },
+  "3_text": {
+    "n_utterance_tokens": 21382,
+    "n_distinct_prompts": 455,
+    "n_distinct_words": 449,
+    "prompt_kind_tokens": {
+      "other": 21382
+    },
+    "freq_buckets_words": {
+      "freq_1": 0,
+      "freq_2": 0,
+      "freq_3_9": 0,
+      "freq_10_99": 449,
+      "freq_100_plus": 0
+    },
+    "freq_buckets_share_tokens": {
+      "freq_1": 0.0,
+      "freq_2": 0.0,
+      "freq_3_9": 0.0,
+      "freq_10_99": 1.0,
+      "freq_100_plus": 0.0
+    },
+    "head_size_for_80pct_tokens": 296,
+    "top20_words": [
+      {
+        "word": "the",
+        "count": 84
+      },
+      {
+        "word": "on",
+        "count": 84
+      },
+      {
+        "word": "are",
+        "count": 84
+      },
+      {
+        "word": "as",
+        "count": 84
+      },
+      {
+        "word": "with",
+        "count": 84
+      },
+      {
+        "word": "his",
+        "count": 84
+      },
+      {
+        "word": "they",
+        "count": 84
+      },
+      {
+        "word": "of",
+        "count": 84
+      },
+      {
+        "word": "i",
+        "count": 84
+      },
+      {
+        "word": "at",
+        "count": 84
+      },
+      {
+        "word": "be",
+        "count": 84
+      },
+      {
+        "word": "this",
+        "count": 84
+      },
+      {
+        "word": "have",
+        "count": 84
+      },
+      {
+        "word": "from",
+        "count": 84
+      },
+      {
+        "word": "or",
+        "count": 84
+      },
+      {
+        "word": "had",
+        "count": 84
+      },
+      {
+        "word": "by",
+        "count": 84
+      },
+      {
+        "word": "word",
+        "count": 84
+      },
+      {
+        "word": "and",
+        "count": 84
+      },
+      {
+        "word": "but",
+        "count": 84
+      }
+    ],
+    "top20_token_share": 0.0786,
+    "examples_freq_1": [],
+    "examples_freq_3_9": [],
+    "n_single_speaker_words": 0,
+    "single_speaker_words": [],
+    "single_speaker_words_by_speaker": {},
+    "loso_zero_training_words": {},
+    "loso_zero_training_word_counts": {
+      "SPK_001": 0,
+      "SPK_002": 0,
+      "SPK_003": 0,
+      "SPK_004": 0,
+      "SPK_005": 0,
+      "SPK_006": 0,
+      "SPK_007": 0,
+      "SPK_008": 0,
+      "SPK_009": 0,
+      "SPK_010": 0,
+      "SPK_011": 0,
+      "SPK_012": 0,
+      "SPK_013": 0,
+      "SPK_014": 0,
+      "SPK_015": 0,
+      "SPK_016": 0,
+      "SPK_017": 0,
+      "SPK_018": 0,
+      "SPK_019": 0,
+      "SPK_020": 0,
+      "SPK_021": 0,
+      "SPK_022": 0,
+      "SPK_023": 0,
+      "SPK_024": 0,
+      "SPK_025": 0,
+      "SPK_026": 0,
+      "SPK_027": 0,
+      "SPK_028": 0
+    },
+    "char_inventory": {
+      "e": 13808,
+      "o": 10039,
+      "a": 9806,
+      "t": 8275,
+      "i": 7413,
+      "r": 7212,
+      "h": 6686,
+      "s": 6342,
+      "n": 6230,
+      "l": 5673,
+      "u": 4756,
+      "d": 3634,
+      "c": 3571,
+      "w": 3213,
+      "m": 3133,
+      "b": 3131,
+      "p": 2677,
+      "g": 2656,
+      "y": 2487,
+      "f": 2153,
+      "v": 1287,
+      "k": 1004,
+      "j": 420,
+      "x": 420,
+      "z": 307,
+      "q": 307,
+      "-": 224
+    },
+    "word_length": {
+      "min": 1,
+      "max": 15,
+      "mean": 6.44
+    },
+    "tokens_per_speaker": {
+      "SPK_001": 765,
+      "SPK_002": 765,
+      "SPK_003": 765,
+      "SPK_004": 765,
+      "SPK_005": 765,
+      "SPK_006": 765,
+      "SPK_007": 765,
+      "SPK_008": 765,
+      "SPK_009": 765,
+      "SPK_010": 765,
+      "SPK_011": 765,
+      "SPK_012": 751,
+      "SPK_013": 765,
+      "SPK_014": 765,
+      "SPK_015": 765,
+      "SPK_016": 765,
+      "SPK_017": 765,
+      "SPK_018": 765,
+      "SPK_019": 765,
+      "SPK_020": 765,
+      "SPK_021": 765,
+      "SPK_022": 765,
+      "SPK_023": 765,
+      "SPK_024": 765,
+      "SPK_025": 765,
+      "SPK_026": 765,
+      "SPK_027": 741,
+      "SPK_028": 765
+    }
+  },
+  "4_leakage": {
+    "sha256": {
+      "n_files": 143290,
+      "n_unique": 143290,
+      "n_duplicate_files": 0,
+      "n_dup_groups": 0,
+      "n_cross_speaker_dup_groups": 0,
+      "n_within_speaker_dup_groups": 0,
+      "cross_speaker_examples": [],
+      "within_speaker_examples": []
+    },
+    "channels": {
+      "n_utterances": 21382,
+      "expected_mics_per_utterance": 7,
+      "mics_per_utterance_hist": {
+        "2": 1,
+        "3": 255,
+        "4": 510,
+        "5": 766,
+        "6": 2297,
+        "7": 17553
+      },
+      "mic_file_counts": {
+        "2": 17555,
+        "3": 21126,
+        "4": 19851,
+        "5": 21381,
+        "6": 21381,
+        "7": 21381,
+        "8": 20615
+      },
+      "mic_utterance_coverage": {
+        "2": {
+          "n_utterances": 17555,
+          "coverage_pct": 82.1
+        },
+        "3": {
+          "n_utterances": 21126,
+          "coverage_pct": 98.8
+        },
+        "4": {
+          "n_utterances": 19851,
+          "coverage_pct": 92.84
+        },
+        "5": {
+          "n_utterances": 21381,
+          "coverage_pct": 100.0
+        },
+        "6": {
+          "n_utterances": 21381,
+          "coverage_pct": 100.0
+        },
+        "7": {
+          "n_utterances": 21381,
+          "coverage_pct": 100.0
+        },
+        "8": {
+          "n_utterances": 20615,
+          "coverage_pct": 96.41
+        }
+      },
+      "n_utterances_missing_some_mic": 3829,
+      "missing_mic_examples": [
+        {
+          "utt": [
+            "SPK_027",
+            "B2",
+            "B2_UW9"
+          ],
+          "mics": [
+            2,
+            3,
+            4,
+            5,
+            6
+          ]
+        },
+        {
+          "utt": [
+            "SPK_027",
+            "B3",
+            "CW14"
+          ],
+          "mics": [
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ]
+        },
+        {
+          "utt": [
+            "SPK_012",
+            "B1",
+            "B1_UW8"
+          ],
+          "mics": [
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ]
+        },
+        {
+          "utt": [
+            "SPK_012",
+            "B2",
+            "C13"
+          ],
+          "mics": [
+            7,
+            8
+          ]
+        },
+        {
+          "utt": [
+            "SPK_013",
+            "B1",
+            "C10"
+          ],
+          "mics": [
+            3,
+            5,
+            6,
+            7
+          ]
+        },
+        {
+          "utt": [
+            "SPK_013",
+            "B1",
+            "C11"
+          ],
+          "mics": [
+            3,
+            5,
+            6,
+            7
+          ]
+        },
+        {
+          "utt": [
+            "SPK_013",
+            "B1",
+            "C12"
+          ],
+          "mics": [
+            3,
+            5,
+            6,
+            7
+          ]
+        },
+        {
+          "utt": [
+            "SPK_013",
+            "B1",
+            "C13"
+          ],
+          "mics": [
+            3,
+            5,
+            6,
+            7
+          ]
+        },
+        {
+          "utt": [
+            "SPK_013",
+            "B1",
+            "C14"
+          ],
+          "mics": [
+            3,
+            5,
+            6,
+            7
+          ]
+        },
+        {
+          "utt": [
+            "SPK_013",
+            "B1",
+            "C15"
+          ],
+          "mics": [
+            3,
+            5,
+            6,
+            7
+          ]
+        }
+      ],
+      "n_cloned_channels": 0,
+      "cloned_channel_examples": []
+    },
+    "prompt_overlap": {
+      "n_speakers": 28,
+      "n_pairs": 378,
+      "jaccard_min": 0.9503,
+      "jaccard_median": 1.0,
+      "jaccard_max": 1.0,
+      "n_pairs_below_0_9": 0,
+      "lowest_pairs": [
+        [
+          0.9503,
+          "SPK_012",
+          "SPK_027"
+        ],
+        [
+          0.9686,
+          "SPK_001",
+          "SPK_027"
+        ],
+        [
+          0.9686,
+          "SPK_002",
+          "SPK_027"
+        ],
+        [
+          0.9686,
+          "SPK_003",
+          "SPK_027"
+        ],
+        [
+          0.9686,
+          "SPK_004",
+          "SPK_027"
+        ],
+        [
+          0.9686,
+          "SPK_005",
+          "SPK_027"
+        ],
+        [
+          0.9686,
+          "SPK_006",
+          "SPK_027"
+        ],
+        [
+          0.9686,
+          "SPK_007",
+          "SPK_027"
+        ],
+        [
+          0.9686,
+          "SPK_008",
+          "SPK_027"
+        ],
+        [
+          0.9686,
+          "SPK_009",
+          "SPK_027"
+        ]
+      ],
+      "verdict": "prompt_shared"
+    },
+    "group_units": {
+      "n_groups_speaker": 28,
+      "n_sessions_speaker_block": 84,
+      "utterances_per_speaker": {
+        "SPK_001": 765,
+        "SPK_002": 765,
+        "SPK_003": 765,
+        "SPK_004": 765,
+        "SPK_005": 765,
+        "SPK_006": 765,
+        "SPK_007": 765,
+        "SPK_008": 765,
+        "SPK_009": 765,
+        "SPK_010": 765,
+        "SPK_011": 765,
+        "SPK_012": 751,
+        "SPK_013": 765,
+        "SPK_014": 765,
+        "SPK_015": 765,
+        "SPK_016": 765,
+        "SPK_017": 765,
+        "SPK_018": 765,
+        "SPK_019": 765,
+        "SPK_020": 765,
+        "SPK_021": 765,
+        "SPK_022": 765,
+        "SPK_023": 765,
+        "SPK_024": 765,
+        "SPK_025": 765,
+        "SPK_026": 765,
+        "SPK_027": 741,
+        "SPK_028": 765
+      },
+      "sessions_per_speaker": {
+        "SPK_001": [
+          "B1",
+          "B2",
+          "B3"
+        ],
+        "SPK_002": [
+          "B1",
+          "B2",
+          "B3"
+        ],
+        "SPK_003": [
+          "B1",
+          "B2",
+          "B3"
+        ],
+        "SPK_004": [
+          "B1",
+          "B2",
+          "B3"
+        ],
+        "SPK_005": [
+          "B1",
+          "B2",
+          "B3"
+        ],
+        "SPK_006": [
+          "B1",
+          "B2",
+          "B3"
+        ],
+        "SPK_007": [
+          "B1",
+          "B2",
+          "B3"
+        ],
+        "SPK_008": [
+          "B1",
+          "B2",
+          "B3"
+        ],
+        "SPK_009": [
+          "B1",
+          "B2",
+          "B3"
+        ],
+        "SPK_010": [
+          "B1",
+          "B2",
+          "B3"
+        ],
+        "SPK_011": [
+          "B1",
+          "B2",
+          "B3"
+        ],
+        "SPK_012": [
+          "B1",
+          "B2",
+          "B3"
+        ],
+        "SPK_013": [
+          "B1",
+          "B2",
+          "B3"
+        ],
+        "SPK_014": [
+          "B1",
+          "B2",
+          "B3"
+        ],
+        "SPK_015": [
+          "B1",
+          "B2",
+          "B3"
+        ],
+        "SPK_016": [
+          "B1",
+          "B2",
+          "B3"
+        ],
+        "SPK_017": [
+          "B1",
+          "B2",
+          "B3"
+        ],
+        "SPK_018": [
+          "B1",
+          "B2",
+          "B3"
+        ],
+        "SPK_019": [
+          "B1",
+          "B2",
+          "B3"
+        ],
+        "SPK_020": [
+          "B1",
+          "B2",
+          "B3"
+        ],
+        "SPK_021": [
+          "B1",
+          "B2",
+          "B3"
+        ],
+        "SPK_022": [
+          "B1",
+          "B2",
+          "B3"
+        ],
+        "SPK_023": [
+          "B1",
+          "B2",
+          "B3"
+        ],
+        "SPK_024": [
+          "B1",
+          "B2",
+          "B3"
+        ],
+        "SPK_025": [
+          "B1",
+          "B2",
+          "B3"
+        ],
+        "SPK_026": [
+          "B1",
+          "B2",
+          "B3"
+        ],
+        "SPK_027": [
+          "B1",
+          "B2",
+          "B3"
+        ],
+        "SPK_028": [
+          "B1",
+          "B2",
+          "B3"
+        ]
+      }
+    }
+  },
+  "5_acoustics": {
+    "level_metric_used": "rms_dbfs",
+    "peak_normalised": true,
+    "peak_full_scale_fraction": 0.8985,
+    "definition": {
+      "level_dbfs": "median RMS level in dBFS — the recording-gain proxy used for speaker-offset detection (peak level is unusable when the release is peak-normalised)",
+      "peak_dbfs": "20*log10(max|x|)",
+      "snr_db": "p90 - p10 of 25 ms frame energies (speech vs noise floor proxy)",
+      "silence_ratio": "fraction of frames > 30 dB below the p90 speech level",
+      "clip_ratio": "fraction of samples with |x| >= 0.999",
+      "caveat": "the noisereduce release gates the noise floor, so snr_db is an upper bound and silence_ratio is inflated relative to raw audio; compare speakers with each other, not in absolute terms"
+    },
+    "global_level_dbfs_median": -20.4,
+    "per_speaker": [
+      {
+        "spk_anon": "SPK_020",
+        "cohort": "dysarthric",
+        "severity_band": "profound",
+        "level_dbfs_median": -17.56,
+        "delta_vs_global_db": 2.84,
+        "snr_db_median": 44.02,
+        "silence_ratio_median": 0.5512,
+        "clip_ratio_mean": 2.8e-05,
+        "flagged_level_offset": false
+      },
+      {
+        "spk_anon": "SPK_023",
+        "cohort": "dysarthric",
+        "severity_band": "moderate",
+        "level_dbfs_median": -17.59,
+        "delta_vs_global_db": 2.81,
+        "snr_db_median": 47.53,
+        "silence_ratio_median": 0.5236,
+        "clip_ratio_mean": 4e-05,
+        "flagged_level_offset": false
+      },
+      {
+        "spk_anon": "SPK_021",
+        "cohort": "control",
+        "severity_band": "control",
+        "level_dbfs_median": -17.65,
+        "delta_vs_global_db": 2.75,
+        "snr_db_median": 42.29,
+        "silence_ratio_median": 0.4396,
+        "clip_ratio_mean": 8.7e-05,
+        "flagged_level_offset": false
+      },
+      {
+        "spk_anon": "SPK_005",
+        "cohort": "dysarthric",
+        "severity_band": "mild",
+        "level_dbfs_median": -22.62,
+        "delta_vs_global_db": -2.22,
+        "snr_db_median": 50.75,
+        "silence_ratio_median": 0.7056,
+        "clip_ratio_mean": 4.2e-05,
+        "flagged_level_offset": false
+      },
+      {
+        "spk_anon": "SPK_027",
+        "cohort": "dysarthric",
+        "severity_band": "profound",
+        "level_dbfs_median": -18.44,
+        "delta_vs_global_db": 1.96,
+        "snr_db_median": 54.47,
+        "silence_ratio_median": 0.6597,
+        "clip_ratio_mean": 3.6e-05,
+        "flagged_level_offset": false
+      },
+      {
+        "spk_anon": "SPK_025",
+        "cohort": "dysarthric",
+        "severity_band": "profound",
+        "level_dbfs_median": -18.46,
+        "delta_vs_global_db": 1.94,
+        "snr_db_median": 50.61,
+        "silence_ratio_median": 0.588,
+        "clip_ratio_mean": 4.6e-05,
+        "flagged_level_offset": false
+      },
+      {
+        "spk_anon": "SPK_019",
+        "cohort": "dysarthric",
+        "severity_band": "mild",
+        "level_dbfs_median": -22.3,
+        "delta_vs_global_db": -1.9,
+        "snr_db_median": 50.97,
+        "silence_ratio_median": 0.733,
+        "clip_ratio_mean": 4.4e-05,
+        "flagged_level_offset": false
+      },
+      {
+        "spk_anon": "SPK_017",
+        "cohort": "dysarthric",
+        "severity_band": "mild",
+        "level_dbfs_median": -22.2,
+        "delta_vs_global_db": -1.8,
+        "snr_db_median": 45.15,
+        "silence_ratio_median": 0.5894,
+        "clip_ratio_mean": 4.4e-05,
+        "flagged_level_offset": false
+      },
+      {
+        "spk_anon": "SPK_010",
+        "cohort": "control",
+        "severity_band": "control",
+        "level_dbfs_median": -22.15,
+        "delta_vs_global_db": -1.75,
+        "snr_db_median": 45.81,
+        "silence_ratio_median": 0.4651,
+        "clip_ratio_mean": 6e-05,
+        "flagged_level_offset": false
+      },
+      {
+        "spk_anon": "SPK_002",
+        "cohort": "control",
+        "severity_band": "control",
+        "level_dbfs_median": -22.14,
+        "delta_vs_global_db": -1.74,
+        "snr_db_median": 38.95,
+        "silence_ratio_median": 0.3788,
+        "clip_ratio_mean": 5.9e-05,
+        "flagged_level_offset": false
+      },
+      {
+        "spk_anon": "SPK_022",
+        "cohort": "dysarthric",
+        "severity_band": "severe",
+        "level_dbfs_median": -18.94,
+        "delta_vs_global_db": 1.46,
+        "snr_db_median": 56.44,
+        "silence_ratio_median": 0.652,
+        "clip_ratio_mean": 4.5e-05,
+        "flagged_level_offset": false
+      },
+      {
+        "spk_anon": "SPK_014",
+        "cohort": "control",
+        "severity_band": "control",
+        "level_dbfs_median": -19.16,
+        "delta_vs_global_db": 1.24,
+        "snr_db_median": 43.26,
+        "silence_ratio_median": 0.5236,
+        "clip_ratio_mean": 5.1e-05,
+        "flagged_level_offset": false
+      },
+      {
+        "spk_anon": "SPK_011",
+        "cohort": "control",
+        "severity_band": "control",
+        "level_dbfs_median": -21.62,
+        "delta_vs_global_db": -1.22,
+        "snr_db_median": 45.25,
+        "silence_ratio_median": 0.5325,
+        "clip_ratio_mean": 5.8e-05,
+        "flagged_level_offset": false
+      },
+      {
+        "spk_anon": "SPK_007",
+        "cohort": "dysarthric",
+        "severity_band": "severe",
+        "level_dbfs_median": -21.61,
+        "delta_vs_global_db": -1.21,
+        "snr_db_median": 46.45,
+        "silence_ratio_median": 0.5984,
+        "clip_ratio_mean": 2.2e-05,
+        "flagged_level_offset": false
+      },
+      {
+        "spk_anon": "SPK_004",
+        "cohort": "dysarthric",
+        "severity_band": "mild",
+        "level_dbfs_median": -19.38,
+        "delta_vs_global_db": 1.02,
+        "snr_db_median": 51.88,
+        "silence_ratio_median": 0.7273,
+        "clip_ratio_mean": 4.7e-05,
+        "flagged_level_offset": false
+      },
+      {
+        "spk_anon": "SPK_001",
+        "cohort": "control",
+        "severity_band": "control",
+        "level_dbfs_median": -21.39,
+        "delta_vs_global_db": -0.99,
+        "snr_db_median": 37.39,
+        "silence_ratio_median": 0.303,
+        "clip_ratio_mean": 6.7e-05,
+        "flagged_level_offset": false
+      },
+      {
+        "spk_anon": "SPK_026",
+        "cohort": "dysarthric",
+        "severity_band": "severe",
+        "level_dbfs_median": -19.49,
+        "delta_vs_global_db": 0.91,
+        "snr_db_median": 46.1,
+        "silence_ratio_median": 0.4808,
+        "clip_ratio_mean": 5.5e-05,
+        "flagged_level_offset": false
+      },
+      {
+        "spk_anon": "SPK_018",
+        "cohort": "control",
+        "severity_band": "control",
+        "level_dbfs_median": -21.22,
+        "delta_vs_global_db": -0.82,
+        "snr_db_median": 41.74,
+        "silence_ratio_median": 0.4703,
+        "clip_ratio_mean": 5.7e-05,
+        "flagged_level_offset": false
+      },
+      {
+        "spk_anon": "SPK_024",
+        "cohort": "control",
+        "severity_band": "control",
+        "level_dbfs_median": -19.69,
+        "delta_vs_global_db": 0.71,
+        "snr_db_median": 39.39,
+        "silence_ratio_median": 0.4545,
+        "clip_ratio_mean": 5.9e-05,
+        "flagged_level_offset": false
+      },
+      {
+        "spk_anon": "SPK_013",
+        "cohort": "dysarthric",
+        "severity_band": "profound",
+        "level_dbfs_median": -21.05,
+        "delta_vs_global_db": -0.65,
+        "snr_db_median": 47.13,
+        "silence_ratio_median": 0.5787,
+        "clip_ratio_mean": 1.9e-05,
+        "flagged_level_offset": false
+      },
+      {
+        "spk_anon": "SPK_015",
+        "cohort": "control",
+        "severity_band": "control",
+        "level_dbfs_median": -21.04,
+        "delta_vs_global_db": -0.64,
+        "snr_db_median": 45.31,
+        "silence_ratio_median": 0.4342,
+        "clip_ratio_mean": 6.8e-05,
+        "flagged_level_offset": false
+      },
+      {
+        "spk_anon": "SPK_016",
+        "cohort": "control",
+        "severity_band": "control",
+        "level_dbfs_median": -21.02,
+        "delta_vs_global_db": -0.62,
+        "snr_db_median": 49.81,
+        "silence_ratio_median": 0.6582,
+        "clip_ratio_mean": 5.5e-05,
+        "flagged_level_offset": false
+      },
+      {
+        "spk_anon": "SPK_008",
+        "cohort": "control",
+        "severity_band": "control",
+        "level_dbfs_median": -20.97,
+        "delta_vs_global_db": -0.57,
+        "snr_db_median": 42.14,
+        "silence_ratio_median": 0.4821,
+        "clip_ratio_mean": 4.9e-05,
+        "flagged_level_offset": false
+      },
+      {
+        "spk_anon": "SPK_009",
+        "cohort": "control",
+        "severity_band": "control",
+        "level_dbfs_median": -20.96,
+        "delta_vs_global_db": -0.56,
+        "snr_db_median": 44.17,
+        "silence_ratio_median": 0.55,
+        "clip_ratio_mean": 4.9e-05,
+        "flagged_level_offset": false
+      },
+      {
+        "spk_anon": "SPK_003",
+        "cohort": "dysarthric",
+        "severity_band": "mild",
+        "level_dbfs_median": -20.85,
+        "delta_vs_global_db": -0.45,
+        "snr_db_median": 47.3,
+        "silence_ratio_median": 0.6519,
+        "clip_ratio_mean": 4.2e-05,
+        "flagged_level_offset": false
+      },
+      {
+        "spk_anon": "SPK_028",
+        "cohort": "control",
+        "severity_band": "control",
+        "level_dbfs_median": -20.79,
+        "delta_vs_global_db": -0.39,
+        "snr_db_median": 46.44,
+        "silence_ratio_median": 0.5276,
+        "clip_ratio_mean": 6.7e-05,
+        "flagged_level_offset": false
+      },
+      {
+        "spk_anon": "SPK_006",
+        "cohort": "dysarthric",
+        "severity_band": "moderate",
+        "level_dbfs_median": -20.31,
+        "delta_vs_global_db": 0.09,
+        "snr_db_median": 46.23,
+        "silence_ratio_median": 0.6449,
+        "clip_ratio_mean": 3e-05,
+        "flagged_level_offset": false
+      },
+      {
+        "spk_anon": "SPK_012",
+        "cohort": "dysarthric",
+        "severity_band": "moderate",
+        "level_dbfs_median": -20.34,
+        "delta_vs_global_db": 0.06,
+        "snr_db_median": 48.24,
+        "silence_ratio_median": 0.6723,
+        "clip_ratio_mean": 4e-05,
+        "flagged_level_offset": false
+      }
+    ],
+    "flagged_speakers_level_offset": [],
+    "by_cohort": {
+      "control": {
+        "n_utterances": 9945,
+        "level_dbfs_median": -20.83,
+        "snr_db_median": 43.24,
+        "silence_ratio_median": 0.4816,
+        "clip_ratio_mean": 6e-05
+      },
+      "dysarthric": {
+        "n_utterances": 11437,
+        "level_dbfs_median": -19.97,
+        "snr_db_median": 48.63,
+        "silence_ratio_median": 0.6297,
+        "clip_ratio_mean": 3.9e-05
+      }
+    },
+    "by_severity_band": {
+      "control": {
+        "n_utterances": 9945,
+        "level_dbfs_median": -20.83,
+        "snr_db_median": 43.24,
+        "silence_ratio_median": 0.4816,
+        "clip_ratio_mean": 6e-05
+      },
+      "mild": {
+        "n_utterances": 3825,
+        "level_dbfs_median": -21.39,
+        "snr_db_median": 49.07,
+        "silence_ratio_median": 0.6897,
+        "clip_ratio_mean": 4.4e-05
+      },
+      "moderate": {
+        "n_utterances": 2281,
+        "level_dbfs_median": -19.52,
+        "snr_db_median": 47.26,
+        "silence_ratio_median": 0.6089,
+        "clip_ratio_mean": 3.7e-05
+      },
+      "profound": {
+        "n_utterances": 3036,
+        "level_dbfs_median": -18.71,
+        "snr_db_median": 49.0,
+        "silence_ratio_median": 0.6023,
+        "clip_ratio_mean": 3.2e-05
+      },
+      "severe": {
+        "n_utterances": 2295,
+        "level_dbfs_median": -19.83,
+        "snr_db_median": 48.93,
+        "silence_ratio_median": 0.5697,
+        "clip_ratio_mean": 4.1e-05
+      }
+    },
+    "by_block": {
+      "B1": {
+        "n_utterances": 7129,
+        "level_dbfs_median": -20.75,
+        "snr_db_median": 45.88,
+        "silence_ratio_median": 0.5528,
+        "clip_ratio_mean": 4.6e-05
+      },
+      "B2": {
+        "n_utterances": 7137,
+        "level_dbfs_median": -20.33,
+        "snr_db_median": 45.81,
+        "silence_ratio_median": 0.5521,
+        "clip_ratio_mean": 4.9e-05
+      },
+      "B3": {
+        "n_utterances": 7116,
+        "level_dbfs_median": -20.12,
+        "snr_db_median": 45.81,
+        "silence_ratio_median": 0.5455,
+        "clip_ratio_mean": 5.1e-05
+      }
+    },
+    "by_mic": {
+      "2": {
+        "n_files": 17555,
+        "peak_dbfs_median": 0.0,
+        "rms_dbfs_median": -20.58,
+        "snr_db_median": 45.01
+      },
+      "3": {
+        "n_files": 21126,
+        "peak_dbfs_median": 0.0,
+        "rms_dbfs_median": -20.72,
+        "snr_db_median": 45.28
+      },
+      "4": {
+        "n_files": 19851,
+        "peak_dbfs_median": 0.0,
+        "rms_dbfs_median": -20.36,
+        "snr_db_median": 44.33
+      },
+      "5": {
+        "n_files": 21381,
+        "peak_dbfs_median": 0.0,
+        "rms_dbfs_median": -20.4,
+        "snr_db_median": 45.84
+      },
+      "6": {
+        "n_files": 21381,
+        "peak_dbfs_median": 0.0,
+        "rms_dbfs_median": -20.19,
+        "snr_db_median": 47.83
+      },
+      "7": {
+        "n_files": 21381,
+        "peak_dbfs_median": 0.0,
+        "rms_dbfs_median": -20.36,
+        "snr_db_median": 45.45
+      },
+      "8": {
+        "n_files": 20615,
+        "peak_dbfs_median": 0.0,
+        "rms_dbfs_median": -19.67,
+        "snr_db_median": 44.65
+      }
+    }
+  },
+  "6_provenance": {
+    "generated_at": "2026-12-10T15:48:24+08:00",
+    "python": "3.9.25",
+    "numpy": "1.26.4",
+    "pandas": "2.3.3",
+    "soundfile": "0.13.1",
+    "platform": "Linux-6.8.0-149-generic-x86_64-with-glibc2.35",
+    "cuda_visible_devices": "",
+    "gpu_used": false,
+    "command": "python -m src.audits.run_all --data-root <root> --scan <scan.jsonl> --out-dir experiments/exp_000_data_audit",
+    "data_root": "UASpeech",
+    "extra_root": "noisereduce",
+    "scan_file": "scan_full.jsonl",
+    "git_commit_at_audit": null,
+    "elapsed_s": 14.7
+  },
+  "risks": [
+    "语料为 **UASpeech (Universal Access Speech)**，任务是 **isolated word recognition**，有效语音 15.48 h / 21,382 条话语 / 28 位说话人（control 13 + dysarthric 15）。",
+    "✅ **无跨说话人重复音频**，SHA256 层面干净，不存在「换个人就重复」的硬泄漏。",
+    "✅ **7 路麦克风互相独立**（无克隆通道）；但 mic 是重复测量通道，评测只能取一路，否则同一条话语会被重复计分。",
+    "✅ **Prompt-Shared**（pairwise Jaccard 中位数 1.0）：所有说话人读同一套固定词表 → LOSO 评测中「测试词在训练集出现过」有保障，但这也意味着**零训练词风险为 0**，模型考核的是「新说话人 × 旧词表」的泛化。",
+    "✅ 无单说话人独占词，词表在说话人间完全共享。",
+    "✅ 各说话人 RMS 电平一致（无 ±6.0 dB 以上离群），设备偏移风险低。注意：该发布版已做**峰值归一化**，因此该结论只能用 RMS 电平得出，不能看峰值。",
+    "⚠️ **通道覆盖不全**：M2, M3, M4, M8 无法覆盖全部话语（最差的 M2 仅覆盖 82.1%）。评测参考麦克风必须固定为 100% 覆盖的通道，否则评测集会因通道缺失而缩水。",
+    "⚠️ **重度层样本偏少**：severe 各仅 3 位说话人，分层 CER 的置信区间会很宽，必须用配对 Bootstrap 而不是点估计下结论。",
+    "⚠️ **提示词覆盖不全**：2 位说话人未录满 765 个提示词（SPK_012(-14), SPK_027(-24)），评测需按词表交集对齐。"
+  ],
+  "recommendations": [
+    "**LOSO 协议**：以 28 位说话人为折，`group_id=spk_anon`；每折 1 位测试说话人，其余全部训练。报告宏平均 + 每位说话人单独 CER。",
+    "**评测只用一路参考麦克风**（M5，唯一 100% 覆盖的通道；见 §4.2），M2–M4/M6–M8 仅用于训练期通道增广；若要做通道鲁棒性实验，整路留出（hold out 整个 mic 索引）。",
+    "**统一响度归一化**（RMS 归一到固定 dBFS）后再比较说话人——该发布版已峰值归一化，峰值归一化是无效操作，必须用 RMS/LUFS，并在消融中验证归一化前后 CER 差异。",
+    "**词表规模小**（449 词 / 21,382 token）：从头训练不可行，EXP001 必须以预训练语音主干（Whisper / wav2vec2 / HuBERT）为基线。",
+    "**统计口径**：所有 CER/WER 配 **paired bootstrap 95% CI**（按 utterance 重采样，1000 次以上），并报告分严重程度层的 CER。",
+    "**数据切分产物**：`configs/splits/` 下只存纯文本 fold 列表（spk_anon + utt_id），不入库任何音频/特征。",
+    "**Bad Case 分析**：按 `prompt_kind`（uncommon > common > command/letter/digit）与词长分桶，定位长尾词退化。"
+  ]
+}

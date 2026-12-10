@@ -1,0 +1,19 @@
+# Normalise all text to LF in the object store AND in the working tree.
+# The shell scripts in this repo are executed on Linux servers, so a stray CRLF
+# from a Windows checkout would break them with "$'\r': command not found".
+* text=auto eol=lf
+
+*.sh    text eol=lf
+*.py    text eol=lf
+*.md    text eol=lf
+*.yaml  text eol=lf
+*.yml   text eol=lf
+*.json  text eol=lf
+*.csv   text eol=lf
+*.txt   text eol=lf
+
+# Binary-ish artefacts that must never be line-ending converted.
+*.gz    binary
+*.png   binary
+*.jpg   binary
+*.pdf   binary
