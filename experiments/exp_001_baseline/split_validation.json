@@ -1,7 +1,7 @@
 {
-  "schema_version": "1.0",
-  "generated_at": "2026-12-10T16:41:15+08:00",
-  "protocol": "loso_15fold_v1",
+  "schema_version": "1.1",
+  "generated_at": "2026-12-10T17:18:26+08:00",
+  "protocol": "loso_15fold_v1_1",
   "split_seed": 20261210,
   "eval_mic": 5,
   "source_manifest": "dsr_manifest.csv.gz",
@@ -13,12 +13,72 @@
     "n_utterances_total": 21382,
     "n_utterances_retained_strict_m5": 21381,
     "n_utterances_excluded": 1,
+    "n_canonical_155_utterances": 12993,
+    "n_uncommon_oov_utterances": 8389,
     "train_dysarthric_per_fold": 12,
     "train_control_per_fold": 11,
     "val_dysarthric_per_fold": 2,
     "val_control_per_fold": 2,
+    "val_stratification": "1 mild/moderate + 1 severe/profound + 2 control",
     "test_speakers_per_fold": 1,
-    "outer_test_identical_for_B0_to_B3": true
+    "outer_test_identical_for_all_systems": true
+  },
+  "severity_groups": {
+    "mild_moderate": [
+      "SPK_003",
+      "SPK_004",
+      "SPK_005",
+      "SPK_006",
+      "SPK_012",
+      "SPK_017",
+      "SPK_019",
+      "SPK_023"
+    ],
+    "severe_profound": [
+      "SPK_007",
+      "SPK_013",
+      "SPK_020",
+      "SPK_022",
+      "SPK_025",
+      "SPK_026",
+      "SPK_027"
+    ]
+  },
+  "val_appearance_counts": {
+    "mild_moderate": {
+      "SPK_003": 2,
+      "SPK_004": 2,
+      "SPK_005": 2,
+      "SPK_006": 2,
+      "SPK_012": 2,
+      "SPK_017": 1,
+      "SPK_019": 2,
+      "SPK_023": 2
+    },
+    "severe_profound": {
+      "SPK_007": 2,
+      "SPK_013": 2,
+      "SPK_020": 2,
+      "SPK_022": 2,
+      "SPK_025": 3,
+      "SPK_026": 2,
+      "SPK_027": 2
+    },
+    "control": {
+      "SPK_001": 2,
+      "SPK_002": 2,
+      "SPK_008": 2,
+      "SPK_009": 2,
+      "SPK_010": 2,
+      "SPK_011": 3,
+      "SPK_014": 2,
+      "SPK_015": 2,
+      "SPK_016": 3,
+      "SPK_018": 3,
+      "SPK_021": 3,
+      "SPK_024": 2,
+      "SPK_028": 2
+    }
   },
   "excluded_utterances": [
     {
@@ -35,39 +95,47 @@
       "fold_id": "fold_00",
       "test": "SPK_012",
       "val_dysarthric": [
-        "SPK_022",
-        "SPK_006"
+        "SPK_023",
+        "SPK_025"
+      ],
+      "val_dysarthric_group": [
+        "moderate|mild_moderate",
+        "profound|severe_profound"
       ],
       "train_dysarthric": [
-        "SPK_005",
-        "SPK_007",
-        "SPK_023",
-        "SPK_026",
-        "SPK_004",
-        "SPK_020",
-        "SPK_017",
-        "SPK_027",
-        "SPK_025",
-        "SPK_013",
         "SPK_003",
-        "SPK_019"
+        "SPK_004",
+        "SPK_005",
+        "SPK_006",
+        "SPK_007",
+        "SPK_013",
+        "SPK_017",
+        "SPK_019",
+        "SPK_020",
+        "SPK_022",
+        "SPK_026",
+        "SPK_027"
       ],
       "val_control": [
-        "SPK_028",
-        "SPK_016"
+        "SPK_016",
+        "SPK_021"
       ],
       "train_control": [
-        "SPK_021",
-        "SPK_018",
-        "SPK_015",
         "SPK_001",
-        "SPK_008",
-        "SPK_014",
-        "SPK_024",
-        "SPK_010",
-        "SPK_009",
         "SPK_002",
-        "SPK_011"
+        "SPK_008",
+        "SPK_009",
+        "SPK_010",
+        "SPK_011",
+        "SPK_014",
+        "SPK_015",
+        "SPK_018",
+        "SPK_024",
+        "SPK_028"
+      ],
+      "val_severity": [
+        "moderate",
+        "profound"
       ],
       "n_train_dysarthric": 12,
       "n_train_control": 11,
@@ -86,39 +154,47 @@
       "fold_id": "fold_01",
       "test": "SPK_022",
       "val_dysarthric": [
-        "SPK_006",
-        "SPK_005"
+        "SPK_007",
+        "SPK_017"
+      ],
+      "val_dysarthric_group": [
+        "mild|mild_moderate",
+        "severe|severe_profound"
       ],
       "train_dysarthric": [
-        "SPK_012",
-        "SPK_007",
-        "SPK_023",
-        "SPK_026",
-        "SPK_004",
-        "SPK_020",
-        "SPK_017",
-        "SPK_027",
-        "SPK_025",
-        "SPK_013",
         "SPK_003",
-        "SPK_019"
+        "SPK_004",
+        "SPK_005",
+        "SPK_006",
+        "SPK_012",
+        "SPK_013",
+        "SPK_019",
+        "SPK_020",
+        "SPK_023",
+        "SPK_025",
+        "SPK_026",
+        "SPK_027"
       ],
       "val_control": [
-        "SPK_021",
+        "SPK_011",
         "SPK_018"
       ],
       "train_control": [
-        "SPK_028",
-        "SPK_016",
-        "SPK_015",
         "SPK_001",
-        "SPK_008",
-        "SPK_014",
-        "SPK_024",
-        "SPK_010",
-        "SPK_009",
         "SPK_002",
-        "SPK_011"
+        "SPK_008",
+        "SPK_009",
+        "SPK_010",
+        "SPK_014",
+        "SPK_015",
+        "SPK_016",
+        "SPK_021",
+        "SPK_024",
+        "SPK_028"
+      ],
+      "val_severity": [
+        "severe",
+        "mild"
       ],
       "n_train_dysarthric": 12,
       "n_train_control": 11,
@@ -137,39 +213,47 @@
       "fold_id": "fold_02",
       "test": "SPK_006",
       "val_dysarthric": [
-        "SPK_005",
-        "SPK_007"
+        "SPK_004",
+        "SPK_020"
+      ],
+      "val_dysarthric_group": [
+        "mild|mild_moderate",
+        "profound|severe_profound"
       ],
       "train_dysarthric": [
+        "SPK_003",
+        "SPK_005",
+        "SPK_007",
         "SPK_012",
+        "SPK_013",
+        "SPK_017",
+        "SPK_019",
         "SPK_022",
         "SPK_023",
-        "SPK_026",
-        "SPK_004",
-        "SPK_020",
-        "SPK_017",
-        "SPK_027",
         "SPK_025",
-        "SPK_013",
-        "SPK_003",
-        "SPK_019"
+        "SPK_026",
+        "SPK_027"
       ],
       "val_control": [
-        "SPK_015",
-        "SPK_001"
+        "SPK_001",
+        "SPK_014"
       ],
       "train_control": [
-        "SPK_028",
-        "SPK_016",
-        "SPK_021",
-        "SPK_018",
-        "SPK_008",
-        "SPK_014",
-        "SPK_024",
-        "SPK_010",
-        "SPK_009",
         "SPK_002",
-        "SPK_011"
+        "SPK_008",
+        "SPK_009",
+        "SPK_010",
+        "SPK_011",
+        "SPK_015",
+        "SPK_016",
+        "SPK_018",
+        "SPK_021",
+        "SPK_024",
+        "SPK_028"
+      ],
+      "val_severity": [
+        "mild",
+        "profound"
       ],
       "n_train_dysarthric": 12,
       "n_train_control": 11,
@@ -188,39 +272,47 @@
       "fold_id": "fold_03",
       "test": "SPK_005",
       "val_dysarthric": [
-        "SPK_007",
-        "SPK_023"
+        "SPK_006",
+        "SPK_022"
+      ],
+      "val_dysarthric_group": [
+        "moderate|mild_moderate",
+        "severe|severe_profound"
       ],
       "train_dysarthric": [
-        "SPK_012",
-        "SPK_022",
-        "SPK_006",
-        "SPK_026",
-        "SPK_004",
-        "SPK_020",
-        "SPK_017",
-        "SPK_027",
-        "SPK_025",
-        "SPK_013",
         "SPK_003",
-        "SPK_019"
+        "SPK_004",
+        "SPK_007",
+        "SPK_012",
+        "SPK_013",
+        "SPK_017",
+        "SPK_019",
+        "SPK_020",
+        "SPK_023",
+        "SPK_025",
+        "SPK_026",
+        "SPK_027"
       ],
       "val_control": [
-        "SPK_008",
-        "SPK_014"
+        "SPK_002",
+        "SPK_024"
       ],
       "train_control": [
-        "SPK_028",
-        "SPK_016",
-        "SPK_021",
-        "SPK_018",
-        "SPK_015",
         "SPK_001",
-        "SPK_024",
-        "SPK_010",
+        "SPK_008",
         "SPK_009",
-        "SPK_002",
-        "SPK_011"
+        "SPK_010",
+        "SPK_011",
+        "SPK_014",
+        "SPK_015",
+        "SPK_016",
+        "SPK_018",
+        "SPK_021",
+        "SPK_028"
+      ],
+      "val_severity": [
+        "moderate",
+        "severe"
       ],
       "n_train_dysarthric": 12,
       "n_train_control": 11,
@@ -239,39 +331,47 @@
       "fold_id": "fold_04",
       "test": "SPK_007",
       "val_dysarthric": [
-        "SPK_023",
-        "SPK_026"
+        "SPK_012",
+        "SPK_027"
+      ],
+      "val_dysarthric_group": [
+        "moderate|mild_moderate",
+        "profound|severe_profound"
       ],
       "train_dysarthric": [
-        "SPK_012",
-        "SPK_022",
-        "SPK_006",
-        "SPK_005",
-        "SPK_004",
-        "SPK_020",
-        "SPK_017",
-        "SPK_027",
-        "SPK_025",
-        "SPK_013",
         "SPK_003",
-        "SPK_019"
+        "SPK_004",
+        "SPK_005",
+        "SPK_006",
+        "SPK_013",
+        "SPK_017",
+        "SPK_019",
+        "SPK_020",
+        "SPK_022",
+        "SPK_023",
+        "SPK_025",
+        "SPK_026"
       ],
       "val_control": [
-        "SPK_024",
-        "SPK_010"
+        "SPK_009",
+        "SPK_015"
       ],
       "train_control": [
-        "SPK_028",
-        "SPK_016",
-        "SPK_021",
-        "SPK_018",
-        "SPK_015",
         "SPK_001",
-        "SPK_008",
-        "SPK_014",
-        "SPK_009",
         "SPK_002",
-        "SPK_011"
+        "SPK_008",
+        "SPK_010",
+        "SPK_011",
+        "SPK_014",
+        "SPK_016",
+        "SPK_018",
+        "SPK_021",
+        "SPK_024",
+        "SPK_028"
+      ],
+      "val_severity": [
+        "moderate",
+        "profound"
       ],
       "n_train_dysarthric": 12,
       "n_train_control": 11,
@@ -280,8 +380,8 @@
       "n_utterances": {
         "fold_id": "fold_04",
         "test": "SPK_007",
-        "n_train_utterances": 17556,
-        "n_val_utterances": 3060,
+        "n_train_utterances": 17595,
+        "n_val_utterances": 3021,
         "n_test_utterances": 765,
         "n_total": 21381
       }
@@ -290,39 +390,47 @@
       "fold_id": "fold_05",
       "test": "SPK_023",
       "val_dysarthric": [
-        "SPK_026",
-        "SPK_004"
-      ],
-      "train_dysarthric": [
-        "SPK_012",
-        "SPK_022",
-        "SPK_006",
-        "SPK_005",
-        "SPK_007",
-        "SPK_020",
-        "SPK_017",
-        "SPK_027",
-        "SPK_025",
         "SPK_013",
-        "SPK_003",
         "SPK_019"
       ],
+      "val_dysarthric_group": [
+        "mild|mild_moderate",
+        "profound|severe_profound"
+      ],
+      "train_dysarthric": [
+        "SPK_003",
+        "SPK_004",
+        "SPK_005",
+        "SPK_006",
+        "SPK_007",
+        "SPK_012",
+        "SPK_017",
+        "SPK_020",
+        "SPK_022",
+        "SPK_025",
+        "SPK_026",
+        "SPK_027"
+      ],
       "val_control": [
-        "SPK_009",
-        "SPK_002"
+        "SPK_008",
+        "SPK_010"
       ],
       "train_control": [
-        "SPK_028",
-        "SPK_016",
-        "SPK_021",
-        "SPK_018",
-        "SPK_015",
         "SPK_001",
-        "SPK_008",
+        "SPK_002",
+        "SPK_009",
+        "SPK_011",
         "SPK_014",
+        "SPK_015",
+        "SPK_016",
+        "SPK_018",
+        "SPK_021",
         "SPK_024",
-        "SPK_010",
-        "SPK_011"
+        "SPK_028"
+      ],
+      "val_severity": [
+        "profound",
+        "mild"
       ],
       "n_train_dysarthric": 12,
       "n_train_control": 11,
@@ -341,39 +449,47 @@
       "fold_id": "fold_06",
       "test": "SPK_026",
       "val_dysarthric": [
-        "SPK_004",
-        "SPK_020"
+        "SPK_005",
+        "SPK_013"
+      ],
+      "val_dysarthric_group": [
+        "mild|mild_moderate",
+        "profound|severe_profound"
       ],
       "train_dysarthric": [
-        "SPK_012",
-        "SPK_022",
-        "SPK_006",
-        "SPK_005",
-        "SPK_007",
-        "SPK_023",
-        "SPK_017",
-        "SPK_027",
-        "SPK_025",
-        "SPK_013",
         "SPK_003",
-        "SPK_019"
+        "SPK_004",
+        "SPK_006",
+        "SPK_007",
+        "SPK_012",
+        "SPK_017",
+        "SPK_019",
+        "SPK_020",
+        "SPK_022",
+        "SPK_023",
+        "SPK_025",
+        "SPK_027"
       ],
       "val_control": [
-        "SPK_011",
+        "SPK_021",
         "SPK_028"
       ],
       "train_control": [
-        "SPK_016",
-        "SPK_021",
-        "SPK_018",
-        "SPK_015",
         "SPK_001",
+        "SPK_002",
         "SPK_008",
-        "SPK_014",
-        "SPK_024",
-        "SPK_010",
         "SPK_009",
-        "SPK_002"
+        "SPK_010",
+        "SPK_011",
+        "SPK_014",
+        "SPK_015",
+        "SPK_016",
+        "SPK_018",
+        "SPK_024"
+      ],
+      "val_severity": [
+        "mild",
+        "profound"
       ],
       "n_train_dysarthric": 12,
       "n_train_control": 11,
@@ -392,39 +508,47 @@
       "fold_id": "fold_07",
       "test": "SPK_004",
       "val_dysarthric": [
-        "SPK_020",
-        "SPK_017"
+        "SPK_003",
+        "SPK_026"
+      ],
+      "val_dysarthric_group": [
+        "mild|mild_moderate",
+        "severe|severe_profound"
       ],
       "train_dysarthric": [
-        "SPK_012",
-        "SPK_022",
-        "SPK_006",
         "SPK_005",
+        "SPK_006",
         "SPK_007",
-        "SPK_023",
-        "SPK_026",
-        "SPK_027",
-        "SPK_025",
+        "SPK_012",
         "SPK_013",
-        "SPK_003",
-        "SPK_019"
+        "SPK_017",
+        "SPK_019",
+        "SPK_020",
+        "SPK_022",
+        "SPK_023",
+        "SPK_025",
+        "SPK_027"
       ],
       "val_control": [
         "SPK_016",
-        "SPK_021"
+        "SPK_018"
       ],
       "train_control": [
-        "SPK_028",
-        "SPK_018",
-        "SPK_015",
         "SPK_001",
-        "SPK_008",
-        "SPK_014",
-        "SPK_024",
-        "SPK_010",
-        "SPK_009",
         "SPK_002",
-        "SPK_011"
+        "SPK_008",
+        "SPK_009",
+        "SPK_010",
+        "SPK_011",
+        "SPK_014",
+        "SPK_015",
+        "SPK_021",
+        "SPK_024",
+        "SPK_028"
+      ],
+      "val_severity": [
+        "mild",
+        "severe"
       ],
       "n_train_dysarthric": 12,
       "n_train_control": 11,
@@ -443,39 +567,47 @@
       "fold_id": "fold_08",
       "test": "SPK_020",
       "val_dysarthric": [
-        "SPK_017",
-        "SPK_027"
+        "SPK_007",
+        "SPK_023"
+      ],
+      "val_dysarthric_group": [
+        "moderate|mild_moderate",
+        "severe|severe_profound"
       ],
       "train_dysarthric": [
-        "SPK_012",
-        "SPK_022",
-        "SPK_006",
-        "SPK_005",
-        "SPK_007",
-        "SPK_023",
-        "SPK_026",
-        "SPK_004",
-        "SPK_025",
-        "SPK_013",
         "SPK_003",
-        "SPK_019"
+        "SPK_004",
+        "SPK_005",
+        "SPK_006",
+        "SPK_012",
+        "SPK_013",
+        "SPK_017",
+        "SPK_019",
+        "SPK_022",
+        "SPK_025",
+        "SPK_026",
+        "SPK_027"
       ],
       "val_control": [
-        "SPK_018",
-        "SPK_015"
+        "SPK_011",
+        "SPK_014"
       ],
       "train_control": [
-        "SPK_028",
-        "SPK_016",
-        "SPK_021",
         "SPK_001",
-        "SPK_008",
-        "SPK_014",
-        "SPK_024",
-        "SPK_010",
-        "SPK_009",
         "SPK_002",
-        "SPK_011"
+        "SPK_008",
+        "SPK_009",
+        "SPK_010",
+        "SPK_015",
+        "SPK_016",
+        "SPK_018",
+        "SPK_021",
+        "SPK_024",
+        "SPK_028"
+      ],
+      "val_severity": [
+        "severe",
+        "moderate"
       ],
       "n_train_dysarthric": 12,
       "n_train_control": 11,
@@ -484,8 +616,8 @@
       "n_utterances": {
         "fold_id": "fold_08",
         "test": "SPK_020",
-        "n_train_utterances": 17580,
-        "n_val_utterances": 3036,
+        "n_train_utterances": 17556,
+        "n_val_utterances": 3060,
         "n_test_utterances": 765,
         "n_total": 21381
       }
@@ -494,39 +626,47 @@
       "fold_id": "fold_09",
       "test": "SPK_017",
       "val_dysarthric": [
-        "SPK_027",
-        "SPK_025"
+        "SPK_003",
+        "SPK_020"
+      ],
+      "val_dysarthric_group": [
+        "mild|mild_moderate",
+        "profound|severe_profound"
       ],
       "train_dysarthric": [
-        "SPK_012",
-        "SPK_022",
-        "SPK_006",
-        "SPK_005",
-        "SPK_007",
-        "SPK_023",
-        "SPK_026",
         "SPK_004",
-        "SPK_020",
+        "SPK_005",
+        "SPK_006",
+        "SPK_007",
+        "SPK_012",
         "SPK_013",
-        "SPK_003",
-        "SPK_019"
+        "SPK_019",
+        "SPK_022",
+        "SPK_023",
+        "SPK_025",
+        "SPK_026",
+        "SPK_027"
       ],
       "val_control": [
         "SPK_001",
-        "SPK_008"
+        "SPK_024"
       ],
       "train_control": [
-        "SPK_028",
-        "SPK_016",
-        "SPK_021",
-        "SPK_018",
-        "SPK_015",
-        "SPK_014",
-        "SPK_024",
-        "SPK_010",
-        "SPK_009",
         "SPK_002",
-        "SPK_011"
+        "SPK_008",
+        "SPK_009",
+        "SPK_010",
+        "SPK_011",
+        "SPK_014",
+        "SPK_015",
+        "SPK_016",
+        "SPK_018",
+        "SPK_021",
+        "SPK_028"
+      ],
+      "val_severity": [
+        "mild",
+        "profound"
       ],
       "n_train_dysarthric": 12,
       "n_train_control": 11,
@@ -535,8 +675,8 @@
       "n_utterances": {
         "fold_id": "fold_09",
         "test": "SPK_017",
-        "n_train_utterances": 17580,
-        "n_val_utterances": 3036,
+        "n_train_utterances": 17556,
+        "n_val_utterances": 3060,
         "n_test_utterances": 765,
         "n_total": 21381
       }
@@ -545,39 +685,47 @@
       "fold_id": "fold_10",
       "test": "SPK_027",
       "val_dysarthric": [
-        "SPK_025",
-        "SPK_013"
+        "SPK_004",
+        "SPK_022"
+      ],
+      "val_dysarthric_group": [
+        "mild|mild_moderate",
+        "severe|severe_profound"
       ],
       "train_dysarthric": [
-        "SPK_012",
-        "SPK_022",
-        "SPK_006",
-        "SPK_005",
-        "SPK_007",
-        "SPK_023",
-        "SPK_026",
-        "SPK_004",
-        "SPK_020",
-        "SPK_017",
         "SPK_003",
-        "SPK_019"
+        "SPK_005",
+        "SPK_006",
+        "SPK_007",
+        "SPK_012",
+        "SPK_013",
+        "SPK_017",
+        "SPK_019",
+        "SPK_020",
+        "SPK_023",
+        "SPK_025",
+        "SPK_026"
       ],
       "val_control": [
-        "SPK_014",
-        "SPK_024"
+        "SPK_002",
+        "SPK_009"
       ],
       "train_control": [
-        "SPK_028",
-        "SPK_016",
-        "SPK_021",
-        "SPK_018",
-        "SPK_015",
         "SPK_001",
         "SPK_008",
         "SPK_010",
-        "SPK_009",
-        "SPK_002",
-        "SPK_011"
+        "SPK_011",
+        "SPK_014",
+        "SPK_015",
+        "SPK_016",
+        "SPK_018",
+        "SPK_021",
+        "SPK_024",
+        "SPK_028"
+      ],
+      "val_severity": [
+        "mild",
+        "severe"
       ],
       "n_train_dysarthric": 12,
       "n_train_control": 11,
@@ -596,39 +744,47 @@
       "fold_id": "fold_11",
       "test": "SPK_025",
       "val_dysarthric": [
-        "SPK_013",
-        "SPK_003"
+        "SPK_006",
+        "SPK_027"
+      ],
+      "val_dysarthric_group": [
+        "moderate|mild_moderate",
+        "profound|severe_profound"
       ],
       "train_dysarthric": [
-        "SPK_012",
-        "SPK_022",
-        "SPK_006",
+        "SPK_003",
+        "SPK_004",
         "SPK_005",
         "SPK_007",
-        "SPK_023",
-        "SPK_026",
-        "SPK_004",
-        "SPK_020",
+        "SPK_012",
+        "SPK_013",
         "SPK_017",
-        "SPK_027",
-        "SPK_019"
+        "SPK_019",
+        "SPK_020",
+        "SPK_022",
+        "SPK_023",
+        "SPK_026"
       ],
       "val_control": [
         "SPK_010",
-        "SPK_009"
+        "SPK_015"
       ],
       "train_control": [
-        "SPK_028",
-        "SPK_016",
-        "SPK_021",
-        "SPK_018",
-        "SPK_015",
         "SPK_001",
-        "SPK_008",
-        "SPK_014",
-        "SPK_024",
         "SPK_002",
-        "SPK_011"
+        "SPK_008",
+        "SPK_009",
+        "SPK_011",
+        "SPK_014",
+        "SPK_016",
+        "SPK_018",
+        "SPK_021",
+        "SPK_024",
+        "SPK_028"
+      ],
+      "val_severity": [
+        "moderate",
+        "profound"
       ],
       "n_train_dysarthric": 12,
       "n_train_control": 11,
@@ -637,8 +793,8 @@
       "n_utterances": {
         "fold_id": "fold_11",
         "test": "SPK_025",
-        "n_train_utterances": 17556,
-        "n_val_utterances": 3060,
+        "n_train_utterances": 17580,
+        "n_val_utterances": 3036,
         "n_test_utterances": 765,
         "n_total": 21381
       }
@@ -647,39 +803,47 @@
       "fold_id": "fold_12",
       "test": "SPK_013",
       "val_dysarthric": [
-        "SPK_003",
-        "SPK_019"
-      ],
-      "train_dysarthric": [
         "SPK_012",
-        "SPK_022",
-        "SPK_006",
-        "SPK_005",
-        "SPK_007",
-        "SPK_023",
-        "SPK_026",
-        "SPK_004",
-        "SPK_020",
-        "SPK_017",
-        "SPK_027",
         "SPK_025"
       ],
+      "val_dysarthric_group": [
+        "moderate|mild_moderate",
+        "profound|severe_profound"
+      ],
+      "train_dysarthric": [
+        "SPK_003",
+        "SPK_004",
+        "SPK_005",
+        "SPK_006",
+        "SPK_007",
+        "SPK_017",
+        "SPK_019",
+        "SPK_020",
+        "SPK_022",
+        "SPK_023",
+        "SPK_026",
+        "SPK_027"
+      ],
       "val_control": [
-        "SPK_002",
-        "SPK_011"
+        "SPK_008",
+        "SPK_028"
       ],
       "train_control": [
-        "SPK_028",
-        "SPK_016",
-        "SPK_021",
-        "SPK_018",
-        "SPK_015",
         "SPK_001",
-        "SPK_008",
-        "SPK_014",
-        "SPK_024",
+        "SPK_002",
+        "SPK_009",
         "SPK_010",
-        "SPK_009"
+        "SPK_011",
+        "SPK_014",
+        "SPK_015",
+        "SPK_016",
+        "SPK_018",
+        "SPK_021",
+        "SPK_024"
+      ],
+      "val_severity": [
+        "moderate",
+        "profound"
       ],
       "n_train_dysarthric": 12,
       "n_train_control": 11,
@@ -688,8 +852,8 @@
       "n_utterances": {
         "fold_id": "fold_12",
         "test": "SPK_013",
-        "n_train_utterances": 17556,
-        "n_val_utterances": 3060,
+        "n_train_utterances": 17571,
+        "n_val_utterances": 3045,
         "n_test_utterances": 765,
         "n_total": 21381
       }
@@ -699,38 +863,46 @@
       "test": "SPK_003",
       "val_dysarthric": [
         "SPK_019",
-        "SPK_012"
+        "SPK_026"
+      ],
+      "val_dysarthric_group": [
+        "mild|mild_moderate",
+        "severe|severe_profound"
       ],
       "train_dysarthric": [
-        "SPK_022",
-        "SPK_006",
-        "SPK_005",
-        "SPK_007",
-        "SPK_023",
-        "SPK_026",
         "SPK_004",
-        "SPK_020",
+        "SPK_005",
+        "SPK_006",
+        "SPK_007",
+        "SPK_012",
+        "SPK_013",
         "SPK_017",
-        "SPK_027",
+        "SPK_020",
+        "SPK_022",
+        "SPK_023",
         "SPK_025",
-        "SPK_013"
+        "SPK_027"
       ],
       "val_control": [
-        "SPK_028",
-        "SPK_016"
+        "SPK_016",
+        "SPK_021"
       ],
       "train_control": [
-        "SPK_021",
-        "SPK_018",
-        "SPK_015",
         "SPK_001",
-        "SPK_008",
-        "SPK_014",
-        "SPK_024",
-        "SPK_010",
-        "SPK_009",
         "SPK_002",
-        "SPK_011"
+        "SPK_008",
+        "SPK_009",
+        "SPK_010",
+        "SPK_011",
+        "SPK_014",
+        "SPK_015",
+        "SPK_018",
+        "SPK_024",
+        "SPK_028"
+      ],
+      "val_severity": [
+        "mild",
+        "severe"
       ],
       "n_train_dysarthric": 12,
       "n_train_control": 11,
@@ -739,8 +911,8 @@
       "n_utterances": {
         "fold_id": "fold_13",
         "test": "SPK_003",
-        "n_train_utterances": 17571,
-        "n_val_utterances": 3045,
+        "n_train_utterances": 17556,
+        "n_val_utterances": 3060,
         "n_test_utterances": 765,
         "n_total": 21381
       }
@@ -749,39 +921,47 @@
       "fold_id": "fold_14",
       "test": "SPK_019",
       "val_dysarthric": [
-        "SPK_012",
-        "SPK_022"
+        "SPK_005",
+        "SPK_025"
+      ],
+      "val_dysarthric_group": [
+        "mild|mild_moderate",
+        "profound|severe_profound"
       ],
       "train_dysarthric": [
+        "SPK_003",
+        "SPK_004",
         "SPK_006",
-        "SPK_005",
         "SPK_007",
+        "SPK_012",
+        "SPK_013",
+        "SPK_017",
+        "SPK_020",
+        "SPK_022",
         "SPK_023",
         "SPK_026",
-        "SPK_004",
-        "SPK_020",
-        "SPK_017",
-        "SPK_027",
-        "SPK_025",
-        "SPK_013",
-        "SPK_003"
+        "SPK_027"
       ],
       "val_control": [
-        "SPK_021",
+        "SPK_011",
         "SPK_018"
       ],
       "train_control": [
-        "SPK_028",
-        "SPK_016",
-        "SPK_015",
         "SPK_001",
-        "SPK_008",
-        "SPK_014",
-        "SPK_024",
-        "SPK_010",
-        "SPK_009",
         "SPK_002",
-        "SPK_011"
+        "SPK_008",
+        "SPK_009",
+        "SPK_010",
+        "SPK_014",
+        "SPK_015",
+        "SPK_016",
+        "SPK_021",
+        "SPK_024",
+        "SPK_028"
+      ],
+      "val_severity": [
+        "mild",
+        "profound"
       ],
       "n_train_dysarthric": 12,
       "n_train_control": 11,
@@ -790,8 +970,8 @@
       "n_utterances": {
         "fold_id": "fold_14",
         "test": "SPK_019",
-        "n_train_utterances": 17571,
-        "n_val_utterances": 3045,
+        "n_train_utterances": 17556,
+        "n_val_utterances": 3060,
         "n_test_utterances": 765,
         "n_total": 21381
       }
@@ -802,13 +982,33 @@
     "early_stopping_and_checkpoint_selection": "controls only (2 validation controls)",
     "patients_in_b1_training": 0,
     "validation_patients_role": "b1_diagnostic_only — logged, never used for model selection",
-    "rationale": "B1 is a clean-speech reference. Letting pathological validation data drive B1 checkpoint selection would leak the dysarthric domain into the control-only baseline and destroy its interpretation as a domain-shift probe."
+    "rationale": "B1 is a clean-speech reference. Letting pathological validation data drive B1 checkpoint selection would leak the dysarthric domain into the control-only baseline."
   },
   "checks": [
     {
       "check": "n_folds",
       "passed": true,
       "detail": "15 folds for 15 dysarthric speakers"
+    },
+    {
+      "check": "canonical_prompt_count",
+      "passed": true,
+      "detail": "155 canonical prompts (expected 155)"
+    },
+    {
+      "check": "canonical_composition",
+      "passed": true,
+      "detail": "{'common_word': 100, 'digit': 10, 'letter': 26, 'command_word': 19}"
+    },
+    {
+      "check": "canonical_and_uncommon_are_disjoint",
+      "passed": true,
+      "detail": "the canonical-155 and the uncommon-word sets do not overlap"
+    },
+    {
+      "check": "canonical_plus_uncommon_is_complete",
+      "passed": true,
+      "detail": "12993 canonical + 8389 uncommon = 21382 utterances"
     },
     {
       "check": "loso_csv_row_count",
@@ -826,6 +1026,11 @@
       "detail": "every dysarthric speaker is the test speaker in exactly one fold"
     },
     {
+      "check": "severity_groups",
+      "passed": true,
+      "detail": "mild_moderate=8, severe_profound=7"
+    },
+    {
       "check": "fold_00_patient_disjoint",
       "passed": true,
       "detail": "train / val / test patient sets are pairwise disjoint"
@@ -836,9 +1041,9 @@
       "detail": "train / val control sets are disjoint"
     },
     {
-      "check": "fold_00_covers_all_speakers",
+      "check": "fold_00_val_stratified",
       "passed": true,
-      "detail": "the fold assigns exactly 28 distinct speakers, once each"
+      "detail": "validation = 1 mild/moderate + 1 severe/profound (got 1+1: ['moderate', 'profound'])"
     },
     {
       "check": "fold_00_sizes",
@@ -851,6 +1056,11 @@
       "detail": "B1 trains on controls only; no patient participates in B1 training"
     },
     {
+      "check": "fold_00_covers_all_speakers",
+      "passed": true,
+      "detail": "the fold assigns exactly 28 distinct speakers, once each"
+    },
+    {
       "check": "fold_01_patient_disjoint",
       "passed": true,
       "detail": "train / val / test patient sets are pairwise disjoint"
@@ -861,9 +1071,9 @@
       "detail": "train / val control sets are disjoint"
     },
     {
-      "check": "fold_01_covers_all_speakers",
+      "check": "fold_01_val_stratified",
       "passed": true,
-      "detail": "the fold assigns exactly 28 distinct speakers, once each"
+      "detail": "validation = 1 mild/moderate + 1 severe/profound (got 1+1: ['severe', 'mild'])"
     },
     {
       "check": "fold_01_sizes",
@@ -876,6 +1086,11 @@
       "detail": "B1 trains on controls only; no patient participates in B1 training"
     },
     {
+      "check": "fold_01_covers_all_speakers",
+      "passed": true,
+      "detail": "the fold assigns exactly 28 distinct speakers, once each"
+    },
+    {
       "check": "fold_02_patient_disjoint",
       "passed": true,
       "detail": "train / val / test patient sets are pairwise disjoint"
@@ -886,9 +1101,9 @@
       "detail": "train / val control sets are disjoint"
     },
     {
-      "check": "fold_02_covers_all_speakers",
+      "check": "fold_02_val_stratified",
       "passed": true,
-      "detail": "the fold assigns exactly 28 distinct speakers, once each"
+      "detail": "validation = 1 mild/moderate + 1 severe/profound (got 1+1: ['mild', 'profound'])"
     },
     {
       "check": "fold_02_sizes",
@@ -901,6 +1116,11 @@
       "detail": "B1 trains on controls only; no patient participates in B1 training"
     },
     {
+      "check": "fold_02_covers_all_speakers",
+      "passed": true,
+      "detail": "the fold assigns exactly 28 distinct speakers, once each"
+    },
+    {
       "check": "fold_03_patient_disjoint",
       "passed": true,
       "detail": "train / val / test patient sets are pairwise disjoint"
@@ -911,9 +1131,9 @@
       "detail": "train / val control sets are disjoint"
     },
     {
-      "check": "fold_03_covers_all_speakers",
+      "check": "fold_03_val_stratified",
       "passed": true,
-      "detail": "the fold assigns exactly 28 distinct speakers, once each"
+      "detail": "validation = 1 mild/moderate + 1 severe/profound (got 1+1: ['moderate', 'severe'])"
     },
     {
       "check": "fold_03_sizes",
@@ -926,6 +1146,11 @@
       "detail": "B1 trains on controls only; no patient participates in B1 training"
     },
     {
+      "check": "fold_03_covers_all_speakers",
+      "passed": true,
+      "detail": "the fold assigns exactly 28 distinct speakers, once each"
+    },
+    {
       "check": "fold_04_patient_disjoint",
       "passed": true,
       "detail": "train / val / test patient sets are pairwise disjoint"
@@ -936,9 +1161,9 @@
       "detail": "train / val control sets are disjoint"
     },
     {
-      "check": "fold_04_covers_all_speakers",
+      "check": "fold_04_val_stratified",
       "passed": true,
-      "detail": "the fold assigns exactly 28 distinct speakers, once each"
+      "detail": "validation = 1 mild/moderate + 1 severe/profound (got 1+1: ['moderate', 'profound'])"
     },
     {
       "check": "fold_04_sizes",
@@ -951,6 +1176,11 @@
       "detail": "B1 trains on controls only; no patient participates in B1 training"
     },
     {
+      "check": "fold_04_covers_all_speakers",
+      "passed": true,
+      "detail": "the fold assigns exactly 28 distinct speakers, once each"
+    },
+    {
       "check": "fold_05_patient_disjoint",
       "passed": true,
       "detail": "train / val / test patient sets are pairwise disjoint"
@@ -961,9 +1191,9 @@
       "detail": "train / val control sets are disjoint"
     },
     {
-      "check": "fold_05_covers_all_speakers",
+      "check": "fold_05_val_stratified",
       "passed": true,
-      "detail": "the fold assigns exactly 28 distinct speakers, once each"
+      "detail": "validation = 1 mild/moderate + 1 severe/profound (got 1+1: ['profound', 'mild'])"
     },
     {
       "check": "fold_05_sizes",
@@ -976,6 +1206,11 @@
       "detail": "B1 trains on controls only; no patient participates in B1 training"
     },
     {
+      "check": "fold_05_covers_all_speakers",
+      "passed": true,
+      "detail": "the fold assigns exactly 28 distinct speakers, once each"
+    },
+    {
       "check": "fold_06_patient_disjoint",
       "passed": true,
       "detail": "train / val / test patient sets are pairwise disjoint"
@@ -986,9 +1221,9 @@
       "detail": "train / val control sets are disjoint"
     },
     {
-      "check": "fold_06_covers_all_speakers",
+      "check": "fold_06_val_stratified",
       "passed": true,
-      "detail": "the fold assigns exactly 28 distinct speakers, once each"
+      "detail": "validation = 1 mild/moderate + 1 severe/profound (got 1+1: ['mild', 'profound'])"
     },
     {
       "check": "fold_06_sizes",
@@ -1001,6 +1236,11 @@
       "detail": "B1 trains on controls only; no patient participates in B1 training"
     },
     {
+      "check": "fold_06_covers_all_speakers",
+      "passed": true,
+      "detail": "the fold assigns exactly 28 distinct speakers, once each"
+    },
+    {
       "check": "fold_07_patient_disjoint",
       "passed": true,
       "detail": "train / val / test patient sets are pairwise disjoint"
@@ -1011,9 +1251,9 @@
       "detail": "train / val control sets are disjoint"
     },
     {
-      "check": "fold_07_covers_all_speakers",
+      "check": "fold_07_val_stratified",
       "passed": true,
-      "detail": "the fold assigns exactly 28 distinct speakers, once each"
+      "detail": "validation = 1 mild/moderate + 1 severe/profound (got 1+1: ['mild', 'severe'])"
     },
     {
       "check": "fold_07_sizes",
@@ -1026,6 +1266,11 @@
       "detail": "B1 trains on controls only; no patient participates in B1 training"
     },
     {
+      "check": "fold_07_covers_all_speakers",
+      "passed": true,
+      "detail": "the fold assigns exactly 28 distinct speakers, once each"
+    },
+    {
       "check": "fold_08_patient_disjoint",
       "passed": true,
       "detail": "train / val / test patient sets are pairwise disjoint"
@@ -1036,9 +1281,9 @@
       "detail": "train / val control sets are disjoint"
     },
     {
-      "check": "fold_08_covers_all_speakers",
+      "check": "fold_08_val_stratified",
       "passed": true,
-      "detail": "the fold assigns exactly 28 distinct speakers, once each"
+      "detail": "validation = 1 mild/moderate + 1 severe/profound (got 1+1: ['severe', 'moderate'])"
     },
     {
       "check": "fold_08_sizes",
@@ -1051,6 +1296,11 @@
       "detail": "B1 trains on controls only; no patient participates in B1 training"
     },
     {
+      "check": "fold_08_covers_all_speakers",
+      "passed": true,
+      "detail": "the fold assigns exactly 28 distinct speakers, once each"
+    },
+    {
       "check": "fold_09_patient_disjoint",
       "passed": true,
       "detail": "train / val / test patient sets are pairwise disjoint"
@@ -1061,9 +1311,9 @@
       "detail": "train / val control sets are disjoint"
     },
     {
-      "check": "fold_09_covers_all_speakers",
+      "check": "fold_09_val_stratified",
       "passed": true,
-      "detail": "the fold assigns exactly 28 distinct speakers, once each"
+      "detail": "validation = 1 mild/moderate + 1 severe/profound (got 1+1: ['mild', 'profound'])"
     },
     {
       "check": "fold_09_sizes",
@@ -1076,6 +1326,11 @@
       "detail": "B1 trains on controls only; no patient participates in B1 training"
     },
     {
+      "check": "fold_09_covers_all_speakers",
+      "passed": true,
+      "detail": "the fold assigns exactly 28 distinct speakers, once each"
+    },
+    {
       "check": "fold_10_patient_disjoint",
       "passed": true,
       "detail": "train / val / test patient sets are pairwise disjoint"
@@ -1086,9 +1341,9 @@
       "detail": "train / val control sets are disjoint"
     },
     {
-      "check": "fold_10_covers_all_speakers",
+      "check": "fold_10_val_stratified",
       "passed": true,
-      "detail": "the fold assigns exactly 28 distinct speakers, once each"
+      "detail": "validation = 1 mild/moderate + 1 severe/profound (got 1+1: ['mild', 'severe'])"
     },
     {
       "check": "fold_10_sizes",
@@ -1101,6 +1356,11 @@
       "detail": "B1 trains on controls only; no patient participates in B1 training"
     },
     {
+      "check": "fold_10_covers_all_speakers",
+      "passed": true,
+      "detail": "the fold assigns exactly 28 distinct speakers, once each"
+    },
+    {
       "check": "fold_11_patient_disjoint",
       "passed": true,
       "detail": "train / val / test patient sets are pairwise disjoint"
@@ -1111,9 +1371,9 @@
       "detail": "train / val control sets are disjoint"
     },
     {
-      "check": "fold_11_covers_all_speakers",
+      "check": "fold_11_val_stratified",
       "passed": true,
-      "detail": "the fold assigns exactly 28 distinct speakers, once each"
+      "detail": "validation = 1 mild/moderate + 1 severe/profound (got 1+1: ['moderate', 'profound'])"
     },
     {
       "check": "fold_11_sizes",
@@ -1126,6 +1386,11 @@
       "detail": "B1 trains on controls only; no patient participates in B1 training"
     },
     {
+      "check": "fold_11_covers_all_speakers",
+      "passed": true,
+      "detail": "the fold assigns exactly 28 distinct speakers, once each"
+    },
+    {
       "check": "fold_12_patient_disjoint",
       "passed": true,
       "detail": "train / val / test patient sets are pairwise disjoint"
@@ -1136,9 +1401,9 @@
       "detail": "train / val control sets are disjoint"
     },
     {
-      "check": "fold_12_covers_all_speakers",
+      "check": "fold_12_val_stratified",
       "passed": true,
-      "detail": "the fold assigns exactly 28 distinct speakers, once each"
+      "detail": "validation = 1 mild/moderate + 1 severe/profound (got 1+1: ['moderate', 'profound'])"
     },
     {
       "check": "fold_12_sizes",
@@ -1151,6 +1416,11 @@
       "detail": "B1 trains on controls only; no patient participates in B1 training"
     },
     {
+      "check": "fold_12_covers_all_speakers",
+      "passed": true,
+      "detail": "the fold assigns exactly 28 distinct speakers, once each"
+    },
+    {
       "check": "fold_13_patient_disjoint",
       "passed": true,
       "detail": "train / val / test patient sets are pairwise disjoint"
@@ -1161,9 +1431,9 @@
       "detail": "train / val control sets are disjoint"
     },
     {
-      "check": "fold_13_covers_all_speakers",
+      "check": "fold_13_val_stratified",
       "passed": true,
-      "detail": "the fold assigns exactly 28 distinct speakers, once each"
+      "detail": "validation = 1 mild/moderate + 1 severe/profound (got 1+1: ['mild', 'severe'])"
     },
     {
       "check": "fold_13_sizes",
@@ -1176,6 +1446,11 @@
       "detail": "B1 trains on controls only; no patient participates in B1 training"
     },
     {
+      "check": "fold_13_covers_all_speakers",
+      "passed": true,
+      "detail": "the fold assigns exactly 28 distinct speakers, once each"
+    },
+    {
       "check": "fold_14_patient_disjoint",
       "passed": true,
       "detail": "train / val / test patient sets are pairwise disjoint"
@@ -1186,9 +1461,9 @@
       "detail": "train / val control sets are disjoint"
     },
     {
-      "check": "fold_14_covers_all_speakers",
+      "check": "fold_14_val_stratified",
       "passed": true,
-      "detail": "the fold assigns exactly 28 distinct speakers, once each"
+      "detail": "validation = 1 mild/moderate + 1 severe/profound (got 1+1: ['mild', 'profound'])"
     },
     {
       "check": "fold_14_sizes",
@@ -1201,14 +1476,34 @@
       "detail": "B1 trains on controls only; no patient participates in B1 training"
     },
     {
+      "check": "fold_14_covers_all_speakers",
+      "passed": true,
+      "detail": "the fold assigns exactly 28 distinct speakers, once each"
+    },
+    {
+      "check": "val_balance_mild_moderate",
+      "passed": true,
+      "detail": "mild/moderate validation appearances in [1, 2]"
+    },
+    {
+      "check": "val_balance_severe_profound",
+      "passed": true,
+      "detail": "severe/profound validation appearances in [2, 3]"
+    },
+    {
+      "check": "val_balance_control",
+      "passed": true,
+      "detail": "control validation appearances in [2, 3]"
+    },
+    {
       "check": "eval_mic_strict_no_fallback",
       "passed": true,
-      "detail": "all 21381 retained utterances carry microphone 5; no utterance falls back to a different channel"
+      "detail": "all 21381 retained utterances carry microphone 5; no fallback"
     },
     {
       "check": "excluded_utterances_are_dropped_not_remapped",
       "passed": true,
-      "detail": "1 utterance(s) without M5 excluded from scoring instead of being re-mapped"
+      "detail": "1 utterance(s) without M5 excluded from scoring"
     },
     {
       "check": "each_speaker_tested_once",
@@ -1218,7 +1513,7 @@
     {
       "check": "fold_utterance_partitions_complete",
       "passed": true,
-      "detail": "every fold partitions all 21381 retained utterances into train / val / test with no overlap"
+      "detail": "every fold partitions all 21381 retained utterances"
     },
     {
       "check": "block2_roles",
@@ -1226,12 +1521,22 @@
       "detail": "84 (speaker, block) rows with B2 as test and B1/B3 as train"
     },
     {
-      "check": "block2_nonempty_for_all_speakers",
+      "check": "block2_subset_sums_match_total",
       "passed": true,
-      "detail": "every speaker contributes at least one B2 test utterance under strict M5"
+      "detail": "canonical-155 + uncommon-oov = total for every (speaker, block)"
+    },
+    {
+      "check": "block2_canonical_never_exceeds_155",
+      "passed": true,
+      "detail": "no (speaker, block) has more than 155 canonical utterances"
+    },
+    {
+      "check": "block2_test_nonempty_canonical",
+      "passed": true,
+      "detail": "every speaker contributes canonical-155 B2 test utterances under strict M5"
     }
   ],
   "all_passed": true,
-  "n_checks": 85,
-  "n_checks_passed": 85
+  "n_checks": 110,
+  "n_checks_passed": 110
 }

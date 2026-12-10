@@ -189,10 +189,10 @@ def main(argv=None) -> int:
         print(f"[audit] file manifest (LOCAL ONLY): {n_f:,} rows -> {args.local_manifest}",
               file=sys.stderr)
 
-    # per-speaker + vocab side tables
-    df_utt = pd.DataFrame(utt_rows)
-    spk_summary = (df_utt.groupby(["spk_anon", "cohort", "severity_band", "intelligibility_pct",
-                                   "diagnosis"], dropna=False)
+    # Per-speaker side table. Data-minimised (v1.1): no diagnosis, no motor
+    # control, no precise intelligibility score — only the salted speaker id, the
+    # coarse cohort, the coarse severity band and utterance counts.
+    spk_summary = (df_utt.groupby(["spk_anon", "cohort", "severity_band"], dropna=False)
                    .agg(n_utterances=("utt_id", "size"),
                         dur_s_sum=("dur_s", "sum"),
                         dur_s_median=("dur_s", "median"),
@@ -200,6 +200,7 @@ def main(argv=None) -> int:
                         peak_dbfs_median=("peak_dbfs", "median"))
                    .reset_index())
     spk_summary["hours_unique"] = (spk_summary["dur_s_sum"] / 3600.0).round(4)
+    spk_summary.drop(columns=["dur_s_sum"], inplace=True)
     spk_summary.sort_values(["cohort", "spk_anon"]).to_csv(
         out_dir / "dsr_speaker_summary.csv", index=False, encoding="utf-8")
 

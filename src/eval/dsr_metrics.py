@@ -1,33 +1,35 @@
-"""Text normalisation, CER/WER and the two inference procedures used by EXP001.
+"""Text normalisation, error-rate estimators and the two inference procedures.
 
-Design constraints (see docs/RESEARCH_PROTOCOL.md and EXP001_SPEC.md):
-
-* **Pure CPU / pure numpy.** This module must never import torch.
-* **One normaliser for both sides.** ``ref_text`` and ``hyp_text`` are always
-  passed through the *same* function, selected once by
+Design contract (v1.1)
+----------------------
+* **Pure CPU / pure numpy.**  This module must never import torch.
+* **One normaliser for both sides.**  ``ref_text`` and ``hyp_text`` always pass
+  through the *same* function, selected once by
   ``experiments/exp_001_baseline/normalizer_collision_audit.json``.
-* **Inference is pre-registered.** The primary report is a paired
-  speaker-cluster bootstrap *mean difference with a 95 % CI*.  A bootstrap
-  p-value is optional and, when reported, MUST use the plus-one correction
-  ``p = (k + 1) / (B + 1)``.  The exact paired sign-flip permutation test over
-  the 15 patients is reported in its own column and is never mixed with the CI.
+* **One estimator, used everywhere.**  The primary endpoint is **Macro Speaker
+  WER**: compute the error rate per test speaker, then take the arithmetic mean
+  over speakers.  Secondary is **Macro Speaker CER**.  *Pooled* (corpus-level)
+  rates are reported separately as a literature-alignment extra and are never
+  substituted for the macro endpoint.
+* **Bootstrap and permutation act on the same vector.**  Both consume the same
+  ``{speaker: paired_difference}`` mapping of the macro endpoint, so the point
+  estimate, the confidence interval and the exact p-value all describe one
+  identical quantity.
+* **No bootstrap p-value.**  A percentile bootstrap yields an interval, not a
+  test.  A significance statement comes only from
+  :func:`exact_sign_flip_permutation`.
 
-Naming of the two normalisers
------------------------------
-``whisper_normalize``
-    The reference oracle from ``openai-whisper`` (``EnglishTextNormalizer``).
-    Only used by the collision audit; it is an *external dependency* and is
-    therefore imported lazily.
-``dsr_normalize``
-    The task-specific deterministic normaliser: NFKC -> lowercase -> punctuation
-    to space -> whitespace collapse.  It deliberately keeps the lexically
-    meaningful articles ``a / an / the`` and the original letter / digit /
-    abbreviation semantics; it never expands numbers or deletes stop words.
+Normaliser ``dsr-norm-v1.1``
+----------------------------
+Unicode NFKC -> lowercase -> punctuation (including hyphens) to space ->
+whitespace collapse.  Hyphens therefore become spaces *by design*:
+``"X-ray"`` normalises to ``"x ray"``, so a model that emits ``"x ray"`` is not
+punished for dropping the hyphen.  Articles (``a / an / the``), digit words and
+abbreviations are never deleted or expanded.
 """
 
 from __future__ import annotations
 
-import math
 import re
 import unicodedata
 from typing import Dict, Iterable, List, Optional, Sequence, Tuple
@@ -35,43 +37,44 @@ from typing import Dict, Iterable, List, Optional, Sequence, Tuple
 import numpy as np
 
 __all__ = [
+    "NORMALIZER_VERSION",
     "dsr_normalize",
     "whisper_normalize",
     "available_normalizers",
     "edit_distance",
-    "cer_pair",
-    "wer_pair",
-    "corpus_cer",
-    "paired_speaker_cluster_bootstrap",
+    "cer_counts",
+    "wer_counts",
+    "aggregate_by_speaker",
+    "speaker_rates",
+    "macro_mean",
+    "pooled_rate",
+    "paired_speaker_diffs",
+    "paired_bootstrap_ci",
     "exact_sign_flip_permutation",
-    "NORMALIZER_VERSION",
+    "directional_one_sided_bootstrap_p",
+    "closed_lexicon_word_accuracy",
 ]
 
-NORMALIZER_VERSION = "dsr-norm-v1"
+# v1.1: hyphen handling is now an explicit, documented part of the contract.
+NORMALIZER_VERSION = "dsr-norm-v1.1"
 
 # ---------------------------------------------------------------------------
 # Normalisers
 # ---------------------------------------------------------------------------
-# Anything that is not a letter / digit / whitespace becomes a space; this keeps
-# word boundaries intact instead of gluing tokens together ("a-b" -> "a b").
+# Anything that is not a letter / digit / whitespace becomes a space, so word
+# boundaries survive instead of tokens being glued together ("X-ray" -> "x ray").
 _NON_WORD_RE = re.compile(r"[^0-9a-z\s]+", re.UNICODE)
 _WS_RE = re.compile(r"\s+")
 
 
 def dsr_normalize(text: Optional[str]) -> str:
-    """Task-specific deterministic normaliser (``dsr-norm-v1``).
+    """Task-specific deterministic normaliser (``dsr-norm-v1.1``).
 
-    Steps: Unicode NFKC -> lowercase -> punctuation to space -> whitespace collapse.
+    Steps: NFKC -> lowercase -> punctuation (incl. hyphen) to space -> collapse.
 
-    It intentionally does **not**:
-
-    * delete articles (``a`` / ``an`` / ``the`` are the letters and words that
-      a dysarthric speaker is actually asked to produce),
-    * expand numbers or abbreviations (``0`` must stay ``0``, not ``zero``),
-    * spell out single letters.
-
-    Guarantees on the 449-label UASpeech vocabulary: 0 empty outputs, 0 collisions
-    (verified by ``experiments/exp_001_baseline/normalizer_collision_audit.json``).
+    It intentionally does **not** delete articles, expand number words, expand
+    abbreviations, spell out letters, or rewrite spelling variants.  Verified on
+    the 449-label UASpeech vocabulary: 0 empty outputs, 0 collisions.
     """
     if text is None:
         return ""
@@ -89,8 +92,8 @@ _WHISPER_IMPORT_ERROR: Optional[str] = None
 def whisper_normalize(text: Optional[str]) -> str:
     """Reference oracle: ``openai_whisper.normalizers.EnglishTextNormalizer``.
 
-    Imported lazily so that this module stays dependency-free for training code.
-    Raises ``RuntimeError`` when the optional dependency is unavailable.
+    Only used by the collision audit.  Imported lazily so training code stays
+    dependency-free.  Raises ``RuntimeError`` when the package is unavailable.
     """
     global _WHISPER_NORM, _WHISPER_IMPORT_ERROR
     if _WHISPER_NORM is None:
@@ -103,14 +106,13 @@ def whisper_normalize(text: Optional[str]) -> str:
             _WHISPER_IMPORT_ERROR = f"{type(exc).__name__}: {exc}"
             raise RuntimeError(
                 "openai-whisper is not importable; install it in an isolated env "
-                "(see EXP001_SPEC.md) before running the normalizer collision audit. "
+                "(see EXP001_SPEC_v1.1.md) before running the normalizer audit. "
                 f"Original error: {_WHISPER_IMPORT_ERROR}"
             ) from exc
     return _WHISPER_NORM("" if text is None else str(text))
 
 
 def available_normalizers() -> Dict[str, bool]:
-    """Report which normalisers can actually run in this interpreter."""
     out = {"dsr_normalize": True}
     try:
         whisper_normalize("probe")
@@ -121,14 +123,10 @@ def available_normalizers() -> Dict[str, bool]:
 
 
 # ---------------------------------------------------------------------------
-# Edit distance / CER / WER
+# Edit distance and per-utterance counts
 # ---------------------------------------------------------------------------
 def edit_distance(ref: Sequence, hyp: Sequence) -> int:
-    """Levenshtein distance between two token sequences (unit cost).
-
-    Iterative two-row DP so that a single call is O(len(ref) * len(hyp)) time and
-    O(min(len)) memory.
-    """
+    """Unit-cost Levenshtein distance, two-row DP."""
     r, h = len(ref), len(hyp)
     if r == 0:
         return h
@@ -140,206 +138,249 @@ def edit_distance(ref: Sequence, hyp: Sequence) -> int:
         ri = ref[i - 1]
         for j in range(1, h + 1):
             cost = 0 if ri == hyp[j - 1] else 1
-            cur[j] = min(prev[j] + 1,        # deletion
-                         cur[j - 1] + 1,     # insertion
-                         prev[j - 1] + cost)  # substitution
+            cur[j] = min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + cost)
         prev = cur
     return prev[h]
 
 
 def _chars(s: str) -> List[str]:
-    """Character sequence with runs of whitespace collapsed to one token."""
+    """Non-whitespace characters (CER operates on characters, not spaces)."""
     return [c for c in s if not c.isspace()]
 
 
 def _words(s: str) -> List[str]:
-    return s.split()
+    return (s or "").split()
 
 
-def cer_pair(ref_norm: str, hyp_norm: str) -> Tuple[int, int, int]:
-    """Return ``(edits, n_ref_chars, cer_numerator)`` for one utterance.
-
-    ``n_ref_chars`` is the CER denominator.  When it is 0 the utterance carries no
-    scorable reference and callers must exclude it from the corpus CER.
-    """
+def cer_counts(ref_norm: str, hyp_norm: str) -> Tuple[int, int]:
+    """Return ``(edits, n_ref_chars)`` for one utterance."""
     r = _chars(ref_norm or "")
     h = _chars(hyp_norm or "")
-    return edit_distance(r, h), len(r), 0
-
-
-def wer_pair(ref_norm: str, hyp_norm: str) -> Tuple[int, int]:
-    """Return ``(edits, n_ref_words)`` for one utterance."""
-    r = _words(ref_norm or "")
-    h = _words(hyp_norm or "")
     return edit_distance(r, h), len(r)
 
 
-def corpus_cer(pairs: Iterable[Tuple[int, int]]) -> float:
-    """Micro-averaged CER = sum(edits) / sum(ref_chars).
+def wer_counts(ref_norm: str, hyp_norm: str) -> Tuple[int, int]:
+    """Return ``(edits, n_ref_words)`` for one utterance."""
+    r = _words(ref_norm)
+    h = _words(hyp_norm)
+    return edit_distance(r, h), len(r)
 
-    ``pairs`` is an iterable of ``(edits, n_ref)``.  Micro-averaging is the
-    pre-registered aggregation; macro (per-utterance mean) is never substituted.
+
+# ---------------------------------------------------------------------------
+# Speaker-level aggregation and the two aggregation rules
+# ---------------------------------------------------------------------------
+def aggregate_by_speaker(rows: Iterable[dict], kind: str = "char") -> Dict[str, dict]:
+    """Sum errors and references per speaker.
+
+    ``rows`` must expose ``spk_anon`` plus ``edits_char``/``n_ref_chars``
+    (``kind="char"``) or ``edits_word``/``n_ref_words`` (``kind="word"``).
+
+    Utterances with zero references are skipped: they carry no denominator and
+    must never be scored as 0.
     """
-    total_e = 0
-    total_n = 0
-    for e, n in pairs:
-        total_e += int(e)
-        total_n += int(n)
-    if total_n == 0:
+    e_key = f"edits_{kind}" if kind in ("char", "word") else f"edits_{kind}"
+    n_key = f"n_ref_{'chars' if kind == 'char' else 'words'}"
+    agg: Dict[str, dict] = {}
+    for row in rows:
+        spk = row.get("spk_anon")
+        if spk is None:
+            continue
+        n = int(row.get(n_key) or 0)
+        if n <= 0:
+            continue
+        e = int(row.get(e_key) or 0)
+        slot = agg.setdefault(spk, {"errors": 0, "refs": 0})
+        slot["errors"] += e
+        slot["refs"] += n
+    return agg
+
+
+def speaker_rates(agg: Dict[str, dict]) -> Dict[str, float]:
+    """Per-speaker error rate (errors / refs within that speaker)."""
+    return {spk: (v["errors"] / v["refs"]) for spk, v in agg.items() if v["refs"] > 0}
+
+
+def macro_mean(rates: Dict[str, float]) -> float:
+    """Unweighted arithmetic mean over speakers — **the primary aggregation**."""
+    if not rates:
         return float("nan")
-    return total_e / total_n
+    return float(np.mean(list(rates.values())))
 
 
-# ---------------------------------------------------------------------------
-# Inference 1: paired speaker-cluster bootstrap
-# ---------------------------------------------------------------------------
-BOOTSTRAP_EXACT_NOTE = (
-    "Primary report is the mean difference and its 95% percentile CI. Any "
-    "bootstrap p-value uses the plus-one correction p=(k+1)/(B+1); a zero "
-    "empirical count is therefore reported as 1/(B+1) (e.g. 0.00009999 for "
-    "B=10000), never as 'p < 0.0001'."
-)
+def pooled_rate(agg: Dict[str, dict]) -> float:
+    """Corpus-level rate = sum(errors) / sum(refs) — literature alignment only."""
+    e = sum(v["errors"] for v in agg.values())
+    n = sum(v["refs"] for v in agg.values())
+    return e / n if n else float("nan")
 
 
-def paired_speaker_cluster_bootstrap(
-    per_speaker: Dict[str, Dict[str, float]],
-    B: int = 10000,
-    seed: int = 2000,
-    ci: float = 0.95,
-) -> dict:
-    """Paired cluster bootstrap over *speakers* (the independent unit).
+def paired_speaker_diffs(agg_a: Dict[str, dict], agg_b: Dict[str, dict],
+                         speakers: Optional[Sequence[str]] = None) -> Dict[str, float]:
+    """Per-speaker paired difference of the *same* estimator (A minus B).
 
-    ``per_speaker[spk]`` must contain ``ed_a``, ``ed_b`` and ``n_ref``: the edit
-    counts of systems A and B on that speaker's utterances plus the total number
-    of reference characters (the CER denominator).  Resampling speakers with
-    replacement preserves the within-speaker correlation that a naive
-    utterance-level bootstrap would ignore.
-
-    Returns the observed difference, the CI and — separately — a plus-one
-    corrected two-sided p-value.  The CI and the p-value answer different
-    questions and must be reported in separate columns.
+    This single mapping feeds both the bootstrap and the permutation test, which
+    is what makes the interval and the p-value statements about one quantity.
+    Only speakers present in both systems are used.
     """
-    keys = sorted(per_speaker)
+    ra = speaker_rates(agg_a)
+    rb = speaker_rates(agg_b)
+    keys = sorted(set(ra) & set(rb)) if speakers is None else list(speakers)
+    back = [k for k in keys if k in ra and k in rb]
+    return {k: ra[k] - rb[k] for k in back}
+
+
+# ---------------------------------------------------------------------------
+# Inference 1: paired bootstrap CI over speakers (no p-value)
+# ---------------------------------------------------------------------------
+def paired_bootstrap_ci(diffs: Dict[str, float], B: int = 10000, seed: int = 2000,
+                        ci: float = 0.95) -> dict:
+    """Percentile bootstrap over speakers of the **mean paired difference**.
+
+    The resampling unit is the speaker because utterances inside a speaker are
+    not independent.  The interval answers *how large* the difference is; it is
+    explicitly **not** a hypothesis test and this function returns no p-value.
+    """
+    keys = sorted(diffs)
     if not keys:
-        raise ValueError("per_speaker is empty")
-    ed_a = np.array([per_speaker[k]["ed_a"] for k in keys], dtype=np.float64)
-    ed_b = np.array([per_speaker[k]["ed_b"] for k in keys], dtype=np.float64)
-    nref = np.array([per_speaker[k]["n_ref"] for k in keys], dtype=np.float64)
-    if np.any(nref <= 0):
-        raise ValueError("every speaker needs n_ref > 0")
-
-    def _diff(mask_idx) -> np.ndarray:
-        na = nref[mask_idx].sum(axis=1)
-        with np.errstate(invalid="ignore", divide="ignore"):
-            return ed_a[mask_idx].sum(axis=1) / na - ed_b[mask_idx].sum(axis=1) / na
-
-    obs_a = ed_a.sum() / nref.sum()
-    obs_b = ed_b.sum() / nref.sum()
-    obs_diff = obs_a - obs_b
+        raise ValueError("no speaker differences supplied")
+    d = np.array([diffs[k] for k in keys], dtype=np.float64)
+    obs = float(d.mean())
 
     rng = np.random.default_rng(seed)
-    idx = rng.integers(0, len(keys), size=(B, len(keys)))
-    boot = _diff(idx)
+    idx = rng.integers(0, len(d), size=(B, len(d)))
+    boot = d[idx].mean(axis=1)
 
-    lo_q, hi_q = (1.0 - ci) / 2.0, 1.0 - (1.0 - ci) / 2.0
+    lo_q = (1.0 - ci) / 2.0
+    hi_q = 1.0 - lo_q
     lo, hi = np.percentile(boot, [lo_q * 100.0, hi_q * 100.0])
 
-    # Plus-one corrected p-value. The mandate fixes the form p = (k + 1) / (B + 1)
-    # where k counts the replicates that contradict the observed direction. It is
-    # deliberately NOT doubled: a directional bootstrap p-value and a percentile CI
-    # answer different questions and are reported in separate fields.
-    if obs_diff > 0:
-        k = int(np.count_nonzero(boot <= 0.0))
-    elif obs_diff < 0:
-        k = int(np.count_nonzero(boot >= 0.0))
-    else:
-        k = B
-    p_one = (k + 1) / (B + 1)
-
     return {
-        "n_speakers": int(len(keys)),
+        "estimator": "macro speaker mean paired difference",
+        "n_speakers": len(keys),
         "n_bootstrap": int(B),
         "seed": int(seed),
-        "cer_a": round(float(obs_a), 6),
-        "cer_b": round(float(obs_b), 6),
-        "obs_diff": round(float(obs_diff), 6),
+        "observed_mean_diff": round(obs, 8),
         "ci_level": ci,
-        "ci_low": round(float(lo), 6),
-        "ci_high": round(float(hi), 6),
+        "ci_low": round(float(lo), 8),
+        "ci_high": round(float(hi), 8),
         "ci_excludes_zero": bool(lo > 0 or hi < 0),
-        "ci_method": f"percentile bootstrap over speakers, {(1 - ci) / 2:.4f} / {(1 + ci) / 2:.4f} quantiles",
-        "p_value_plus_one": float(p_one),
-        "p_value_plus_one_str": f"{p_one:.10f}",
-        "p_value_fraction": f"{k + 1}/{B + 1}",
-        "p_value_k": int(k),
-        "p_value_direction": "directional (replicates contradicting the observed sign)",
-        "p_value_formula": "p = (k + 1) / (B + 1)",
-        "note": BOOTSTRAP_EXACT_NOTE,
+        "bootstrap_mean_of_replicates": round(float(boot.mean()), 8),
+        "p_value": None,
+        "p_value_note": ("removed by design: a percentile bootstrap gives an interval, "
+                         "not an exact test. Use exact_sign_flip_permutation() for p."),
     }
 
 
 # ---------------------------------------------------------------------------
-# Inference 2: exact paired sign-flip permutation test
+# Inference 2: exact paired sign-flip permutation
 # ---------------------------------------------------------------------------
 MAX_EXACT_N = 20
 
 
-def exact_sign_flip_permutation(
-    per_speaker_diffs: Dict[str, float],
-    tol: float = 1e-12,
-) -> dict:
-    """Exact two-sided paired sign-flip permutation test (full enumeration).
+def exact_sign_flip_permutation(diffs: Dict[str, float], tol: float = 1e-12) -> dict:
+    """Exact two-sided paired sign-flip test over all ``2**N`` sign vectors.
 
-    With ``N`` patients this enumerates all ``2**N`` sign vectors and computes
+    Statistic: ``mean(d)``.  ``p = #{s : |mean(s_i d_i)| >= |mean(d_i)|} / 2**N``.
 
-        p = #{ s : |mean(s_i * d_i)| >= |mean(d_i)| } / 2**N
-
-    Because the enumeration is exhaustive the result is *exact* (no Monte Carlo
-    error) and reproduces the classical sign-flip test for a paired design with
-    speaker-level clustering.
-
-    Reference values used as unit tests:
-
-    * all ``d_i == 0``  -> ``p = 1.0``
-    * all ``d_i == c != 0`` (N = 15) -> ``p = 2 / 32768 = 0.00006103515625``
+    With the 15 test patients this is a full enumeration of 32,768 sign vectors,
+    so the p-value is exact (no Monte-Carlo error).  Known reference values:
+    all-zero differences -> 1.0; 15 identical non-zero differences -> 2/32768.
     """
-    keys = sorted(per_speaker_diffs)
-    d = np.array([float(per_speaker_diffs[k]) for k in keys], dtype=np.float64)
+    keys = sorted(diffs)
+    d = np.array([float(diffs[k]) for k in keys], dtype=np.float64)
     n = len(d)
     if n == 0:
         raise ValueError("no speaker differences supplied")
     if n > MAX_EXACT_N:
-        raise ValueError(
-            f"exact enumeration needs n <= {MAX_EXACT_N} (got {n}); "
-            f"2**{n} sign vectors is too large"
-        )
+        raise ValueError(f"exact enumeration needs n <= {MAX_EXACT_N} (got {n})")
 
-    obs = float(np.mean(d))
     n_perm = 2 ** n
+    obs = float(d.mean())
 
     if np.allclose(d, 0.0):
         return {
-            "n_speakers": int(n),
-            "n_permutations": int(n_perm),
-            "observed_mean_diff": 0.0,
-            "p_value_exact_two_sided": 1.0,
-            "count_extreme": int(n_perm),
+            "estimator": "macro speaker mean paired difference",
             "test": "exact paired sign-flip permutation (two-sided)",
+            "n_speakers": n, "n_permutations": n_perm,
+            "observed_mean_diff": 0.0,
+            "count_extreme": int(n_perm),
+            "p_value_exact_two_sided": 1.0,
+            "p_value_fraction": f"{n_perm}/{n_perm}",
         }
 
     idx = np.arange(n_perm, dtype=np.int64)
-    signs = (((idx[:, None] >> np.arange(n, dtype=np.int64)) & 1) * 2 - 1).astype(np.int8)
-    stats = (signs.astype(np.float64) @ d) / n
+    signs = (((idx[:, None] >> np.arange(n, dtype=np.int64)) & 1) * 2 - 1).astype(np.float64)
+    stats = (signs @ d) / n
     count = int(np.count_nonzero(np.abs(stats) >= abs(obs) - tol))
-    p = count / n_perm
 
     return {
-        "n_speakers": int(n),
-        "n_permutations": int(n_perm),
-        "observed_mean_diff": round(obs, 8),
-        "p_value_exact_two_sided": float(f"{p:.10g}"),
-        "p_value_fraction": f"{count}/{n_perm}",
-        "count_extreme": count,
+        "estimator": "macro speaker mean paired difference",
         "test": "exact paired sign-flip permutation (two-sided)",
+        "n_speakers": n, "n_permutations": n_perm,
+        "observed_mean_diff": round(obs, 8),
+        "count_extreme": count,
+        "p_value_exact_two_sided": float(f"{count / n_perm:.10g}"),
+        "p_value_fraction": f"{count}/{n_perm}",
         "definition": "p = #{s in {-1,+1}^N : |mean(s_i d_i)| >= |mean(d_i)|} / 2^N",
+    }
+
+
+def directional_one_sided_bootstrap_p(diffs: Dict[str, float], B: int = 10000,
+                                      seed: int = 2000) -> dict:
+    """Optional plus-one bootstrap p-value, **directional and one-sided only**.
+
+    Kept out of the default report because it is not interchangeable with a
+    two-sided exact test and is easily misread.  When used, the plus-one form
+    ``p = (k + 1) / (B + 1)`` is applied and a zero count is reported as
+    ``1/(B+1)`` — never as ``p < 0.0001``.
+    """
+    keys = sorted(diffs)
+    if not keys:
+        raise ValueError("no speaker differences supplied")
+    d = np.array([diffs[k] for k in keys], dtype=np.float64)
+    obs = float(d.mean())
+    rng = np.random.default_rng(seed)
+    boot = d[rng.integers(0, len(d), size=(B, len(d)))].mean(axis=1)
+
+    if obs > 0:
+        k = int(np.count_nonzero(boot <= 0.0))
+    elif obs < 0:
+        k = int(np.count_nonzero(boot >= 0.0))
+    else:
+        k = B
+    p = (k + 1) / (B + 1)
+    return {
+        "kind": "directional_one_sided_bootstrap_p",
+        "warning": "one-sided, not a substitute for the exact two-sided permutation test",
+        "observed_mean_diff": round(obs, 8),
+        "n_bootstrap": int(B), "seed": int(seed), "k": k,
+        "p_value_plus_one": float(p),
+        "p_value_plus_one_str": f"{p:.10f}",
+        "p_value_fraction": f"{k + 1}/{B + 1}",
+    }
+
+
+# ---------------------------------------------------------------------------
+# Closed-lexicon diagnostic
+# ---------------------------------------------------------------------------
+def closed_lexicon_word_accuracy(rows: Iterable[dict]) -> dict:
+    """Word accuracy of the constrained decode: exact matches / scored utterances.
+
+    Utterances with an empty ``hyp_closed_norm`` cannot be an exact match, so they
+    count as misses rather than being dropped.
+    """
+    total = 0
+    hits = 0
+    for row in rows:
+        ref = (row.get("ref_norm") or "").strip()
+        if not ref:
+            continue
+        total += 1
+        if (row.get("hyp_closed_norm") or "").strip() == ref:
+            hits += 1
+    return {
+        "n_scored": total,
+        "n_exact": hits,
+        "accuracy": (hits / total) if total else float("nan"),
+        "definition": "closed-lexicon decode equals the normalised reference exactly",
     }

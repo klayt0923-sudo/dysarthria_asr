@@ -1,13 +1,13 @@
 {
   "schema_version": "1.0",
   "audit": "normalizer_collision_audit",
-  "generated_at": "2026-12-10T16:37:34+08:00",
+  "generated_at": "2026-12-10T17:18:29+08:00",
   "purpose": "Prove that the reference labels of the 449-word UASpeech vocabulary remain distinct and non-empty after normalisation, before freezing the CER metric.",
   "environment": {
     "python": "3.9.25",
     "platform": "Linux-6.8.0-149-generic-x86_64-with-glibc2.35",
     "openai_whisper_version": "20250625",
-    "dsr_normalizer_version": "dsr-norm-v1",
+    "dsr_normalizer_version": "dsr-norm-v1.1",
     "cuda_visible_devices": "<not used: pure CPU audit>",
     "normalizers_available": {
       "dsr_normalize": true,
@@ -29,8 +29,9 @@
   },
   "normalizers": {
     "dsr_normalize": {
-      "version": "dsr-norm-v1",
-      "spec": "Unicode NFKC -> lowercase -> punctuation to space -> whitespace collapse",
+      "version": "dsr-norm-v1.1",
+      "spec": "Unicode NFKC -> lowercase -> punctuation (including the hyphen) to space -> whitespace collapse. The hyphen rule is part of the v1.1 contract: 'X-ray' -> 'x ray'.",
+      "hyphen_policy": "hyphen becomes a space",
       "preserves": [
         "standalone articles a / an / the",
         "digit labels as words (no numeral expansion)",
@@ -496,6 +497,107 @@
         },
         "whisper": {
           "n_labels": 0
+        }
+      },
+      "hyphenated": {
+        "definition": "labels containing a hyphen. dsr-norm-v1.1 maps the hyphen to a single space by design, so a hypothesis that writes 'x ray' is not punished for dropping the hyphen from 'X-ray'.",
+        "n_labels": 6,
+        "policy": "hyphen -> space (symmetric on reference and hypothesis)",
+        "table": [
+          {
+            "raw_label": "X-ray",
+            "dsr_normalized": "x ray",
+            "whisper_normalized": "x ray"
+          },
+          {
+            "raw_label": "able-bodied",
+            "dsr_normalized": "able bodied",
+            "whisper_normalized": "able bodied"
+          },
+          {
+            "raw_label": "ha-ha",
+            "dsr_normalized": "ha ha",
+            "whisper_normalized": "ha ha"
+          },
+          {
+            "raw_label": "re-united",
+            "dsr_normalized": "re united",
+            "whisper_normalized": "re united"
+          },
+          {
+            "raw_label": "roly-poly",
+            "dsr_normalized": "roly poly",
+            "whisper_normalized": "roly poly"
+          },
+          {
+            "raw_label": "thirty-five",
+            "dsr_normalized": "thirty five",
+            "whisper_normalized": "35"
+          }
+        ],
+        "dsr": {
+          "n_labels": 6,
+          "n_empty": 0,
+          "n_intra_category_collisions": 0,
+          "collision_groups": {},
+          "samples": [
+            {
+              "raw": "X-ray",
+              "normalized": "x ray"
+            },
+            {
+              "raw": "able-bodied",
+              "normalized": "able bodied"
+            },
+            {
+              "raw": "ha-ha",
+              "normalized": "ha ha"
+            },
+            {
+              "raw": "re-united",
+              "normalized": "re united"
+            },
+            {
+              "raw": "roly-poly",
+              "normalized": "roly poly"
+            },
+            {
+              "raw": "thirty-five",
+              "normalized": "thirty five"
+            }
+          ]
+        },
+        "whisper": {
+          "n_labels": 6,
+          "n_empty": 0,
+          "n_intra_category_collisions": 0,
+          "collision_groups": {},
+          "samples": [
+            {
+              "raw": "X-ray",
+              "normalized": "x ray"
+            },
+            {
+              "raw": "able-bodied",
+              "normalized": "able bodied"
+            },
+            {
+              "raw": "ha-ha",
+              "normalized": "ha ha"
+            },
+            {
+              "raw": "re-united",
+              "normalized": "re united"
+            },
+            {
+              "raw": "roly-poly",
+              "normalized": "roly poly"
+            },
+            {
+              "raw": "thirty-five",
+              "normalized": "35"
+            }
+          ]
         }
       }
     }

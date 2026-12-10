@@ -1,0 +1,159 @@
+{
+  "schema_version": "1.0",
+  "generated_at": "2026-12-10T17:18:30+08:00",
+  "model_id": "openai/whisper-small.en",
+  "model_dir_label": "whisper-small.en",
+  "pinned_revision": "e8727524f962ee844a7319d92be39ac1bd25655a",
+  "pinned_weights_sha256": "6014ac49b506df900f66f4aca6b0801eed7245594ace97bcaf73e0ae5b863066",
+  "pinned_weights_bytes": 966992008,
+  "offline": {
+    "cuda_visible_devices": "",
+    "hf_hub_offline": "1",
+    "transformers_offline": "1",
+    "local_files_only": true,
+    "gpu_used": false,
+    "forward_pass_executed": false
+  },
+  "versions": {
+    "transformers": "4.57.6",
+    "torch": "2.8.0",
+    "peft": "MISSING",
+    "huggingface_hub": "0.36.2",
+    "tokenizers": "0.22.2",
+    "safetensors": "0.7.0",
+    "python": "3.9.25"
+  },
+  "files": [
+    {
+      "name": "added_tokens.json",
+      "bytes": 34604,
+      "sha256": "560be47bea388757f8d4cc185c5d82067426cbb6361e38016dd90ddc01ab203a"
+    },
+    {
+      "name": "config.json",
+      "bytes": 1943,
+      "sha256": "3441094addfb2a31ef62ea117e95bd6e437bbad8e93d3697fe420a4a6d3603a5"
+    },
+    {
+      "name": "generation_config.json",
+      "bytes": 1931,
+      "sha256": "aad4e18c0fb1d063c5b38b4080cec3c4c8cdfff95e1de4797013470654a5a72a"
+    },
+    {
+      "name": "merges.txt",
+      "bytes": 456318,
+      "sha256": "1ce1664773c50f3e0cc8842619a93edc4624525b728b188a9e0be33b7726adc5"
+    },
+    {
+      "name": "model.safetensors",
+      "bytes": 966992008,
+      "sha256": "6014ac49b506df900f66f4aca6b0801eed7245594ace97bcaf73e0ae5b863066",
+      "expected_sha256": "6014ac49b506df900f66f4aca6b0801eed7245594ace97bcaf73e0ae5b863066",
+      "sha256_matches_pinned": true
+    },
+    {
+      "name": "normalizer.json",
+      "bytes": 52666,
+      "sha256": "bf1c507dc8724ca9cf9903640dacfb69dae2f00edee4f21ceba106a7392f26dd"
+    },
+    {
+      "name": "preprocessor_config.json",
+      "bytes": 184990,
+      "sha256": "9b5cd03a36fbb8a627c64d98a5b5b126ead95a77720723944487311f0110b666"
+    },
+    {
+      "name": "special_tokens_map.json",
+      "bytes": 1830,
+      "sha256": "014f8f802366ed818919550be0ad9e35907327cb9e142e8aaa102420f460bda8"
+    },
+    {
+      "name": "tokenizer.json",
+      "bytes": 2405679,
+      "sha256": "5eb60cec1e77aeeb6869a2bb5a8e01a84c3fe5d072d75369343021fe6f5310d0"
+    },
+    {
+      "name": "tokenizer_config.json",
+      "bytes": 805,
+      "sha256": "14f84bdf4b9ecdbd4738ddc81c17a1baedfc02bb93c6e049c951e15a1b40b70d"
+    },
+    {
+      "name": "vocab.json",
+      "bytes": 798156,
+      "sha256": "3ba3c3109ff33976c4bd966589c11ee14fcaa1f4c9e5e154c2ed7f99d80709e7"
+    }
+  ],
+  "checks": [
+    {
+      "check": "model_dir_exists",
+      "passed": true,
+      "detail": "directory 'whisper-small.en' present"
+    },
+    {
+      "check": "weights_present",
+      "passed": true,
+      "detail": "model.safetensors found"
+    },
+    {
+      "check": "weights_bytes",
+      "passed": true,
+      "detail": "966992008 bytes (pinned 966992008)"
+    },
+    {
+      "check": "weights_sha256",
+      "passed": true,
+      "detail": "6014ac49b506df900f66f4aca6b0801eed7245594ace97bcaf73e0ae5b863066 (pinned 6014ac49b506df900f66f4aca6b0801eed7245594ace97bcaf73e0ae5b863066)"
+    },
+    {
+      "check": "sha256sum_manifest",
+      "passed": true,
+      "detail": "11 entries verified, 0 mismatched, 0 missing"
+    },
+    {
+      "check": "processor_loads_offline",
+      "passed": true,
+      "detail": "feature_extractor=WhisperFeatureExtractor, tokenizer=WhisperTokenizerFast"
+    },
+    {
+      "check": "model_loads_offline",
+      "passed": true,
+      "detail": "WhisperForConditionalGeneration with 241,734,144 parameters on cpu"
+    },
+    {
+      "check": "model_on_cpu",
+      "passed": true,
+      "detail": "device=cpu"
+    },
+    {
+      "check": "no_absolute_path_recorded",
+      "passed": true,
+      "detail": "the report contains only the directory label, never a host path"
+    }
+  ],
+  "sums_file_label": "whisper-small.en.SHA256SUMS",
+  "sums_manifest_entries": 11,
+  "processor": {
+    "feature_extractor": "WhisperFeatureExtractor",
+    "tokenizer": "WhisperTokenizerFast",
+    "vocab_size": 50257,
+    "sampling_rate": 16000,
+    "n_mels": 80
+  },
+  "model": {
+    "class": "WhisperForConditionalGeneration",
+    "n_parameters": 241734144,
+    "n_parameters_millions": 241.734,
+    "device": "cpu",
+    "dtype": "torch.float32",
+    "config": {
+      "d_model": 768,
+      "encoder_layers": 12,
+      "decoder_layers": 12,
+      "num_mel_bins": 80,
+      "vocab_size": 51864,
+      "max_source_positions": 1500
+    }
+  },
+  "all_passed": true,
+  "n_checks": 9,
+  "n_checks_passed": 9
+}

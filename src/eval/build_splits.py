@@ -1,26 +1,28 @@
-"""Build and validate the EXP001 Gate A split artefacts.
+"""Build and validate the EXP001 Gate A split artefacts (v1.1).
 
 Produces
 --------
-``loso_15fold.csv``      long format: one row per (fold, speaker) with its role and
-                         ``b1_role``; 15 folds x 28 speakers = 420 rows.
-``block2_split.csv``     speaker x block roles for the literature-standard
-                         B1+B3 train / B2 test hold-out.
-``split_validation.json`` machine-checked leakage report.
+``loso_15fold.csv``            long format, one row per (fold, speaker); 15 x 28 = 420 rows.
+``canonical_155_prompts.json`` the literature-aligned 155-prompt whitelist.
+``block2_split.csv``           speaker x block roles, split into the canonical-155
+                               subset and the uncommon-word OOV diagnostic subset.
+``split_validation.json``      machine-checked leakage / stratification report.
 
-Everything is derived from the committed ``dsr_manifest.csv.gz``, so the splits can
-be rebuilt by anyone who has the repository — the corpus is not needed.
+Design (v1.1)
+-------------
+1. **Severity-stratified validation.**  The 15 patients are partitioned into
+   ``mild_moderate`` (8: 5 mild + 3 moderate) and ``severe_profound``
+   (7: 3 severe + 4 profound).  Every fold validates on exactly
+   **1 mild/moderate + 1 severe/profound + 2 control** speaker, so a fold can no
+   longer end up validating on two profound patients (or on two mild ones) and
+   silently biasing early stopping.
+2. **Balanced rotation.**  Validation speakers are picked greedily from a
+   seeded per-group permutation, always taking the candidate with the fewest
+   prior validation appearances.  This is deterministic *and* balanced.
+3. **Training size is fixed.**  After removing 1 test + 2 validation patients,
+   the training pool is always **12 dysarthric + 11 control**.
 
-Rotation rule (deterministic, seeded, exhaustive)
--------------------------------------------------
-Patients and controls are permuted independently with ``SPLIT_SEED`` (a stratified
-permutation, so both cohorts keep their own rotation), then:
-
-* fold ``k`` test patient      = ``P[k]``
-* fold ``k`` validation patients = ``P[(k+1) % n]``, ``P[(k+2) % n]``
-* fold ``k`` validation controls = ``C[(2k) % m]``, ``C[(2k+1) % m]``
-
-Every patient is the test speaker exactly once, and no speaker is ever split.
+Everything derives from the local (git-ignored) ``dsr_manifest.csv.gz``.
 """
 
 from __future__ import annotations
@@ -35,63 +37,148 @@ import numpy as np
 import pandas as pd
 
 SPLIT_SEED = 20261210
-PROTOCOL_NAME = "loso_15fold_v1"
+PROTOCOL_NAME = "loso_15fold_v1_1"
 EVAL_MIC = 5
 EXPECTED_TRAIN_DYSARTHRIC = 12
 EXPECTED_TRAIN_CONTROL = 11
 EXPECTED_VAL_DYSARTHRIC = 2
 EXPECTED_VAL_CONTROL = 2
 
+MILD_MODERATE = ("mild", "moderate")
+SEVERE_PROFOUND = ("severe", "profound")
+
+CANONICAL_KINDS = ("common_word", "digit", "letter", "command_word")
+EXPECTED_CANONICAL = {"common_word": 100, "digit": 10, "letter": 26, "command_word": 19}
+EXPECTED_CANONICAL_TOTAL = 155
+
 
 def _has_mic(mics: str, mic: int) -> bool:
     return str(mic) in str(mics).split()
 
 
-def build_folds(patients, controls, seed=SPLIT_SEED):
+def _balanced_pick(candidates, counts, rank, salt, n):
+    """Pick ``n`` candidates with the fewest prior selections, rotation tie-break."""
+    ordered = sorted(
+        candidates,
+        key=lambda s: (counts[s], (rank[s] + salt) % len(rank)),
+    )
+    return ordered[:n]
+
+
+def build_folds(patients, controls, severity, seed=SPLIT_SEED):
+    """Return (folds, val_counts, ctrl_val_counts)."""
     rng = np.random.default_rng(seed)
-    P = [str(x) for x in rng.permutation(sorted(patients))]
-    C = [str(x) for x in rng.permutation(sorted(controls))]
-    nP, nC = len(P), len(C)
+
+    mm = sorted(s for s in patients if severity[s] in MILD_MODERATE)
+    sp = sorted(s for s in patients if severity[s] in SEVERE_PROFOUND)
+    if len(mm) + len(sp) != len(patients):
+        raise ValueError(f"unclassified patients: "
+                         f"{sorted(set(patients) - set(mm) - set(sp))}")
+
+    test_order = [str(x) for x in rng.permutation(sorted(patients))]
+    mm_order = [str(x) for x in rng.permutation(mm)]
+    sp_order = [str(x) for x in rng.permutation(sp)]
+    c_order = [str(x) for x in rng.permutation(sorted(controls))]
+
+    mm_rank = {s: i for i, s in enumerate(mm_order)}
+    sp_rank = {s: i for i, s in enumerate(sp_order)}
+    c_rank = {s: i for i, s in enumerate(c_order)}
+
+    val_counts = {s: 0 for s in patients}
+    ctrl_val_counts = {c: 0 for c in controls}
+
     folds = []
-    for k in range(nP):
-        test = P[k]
-        val_p = [P[(k + 1) % nP], P[(k + 2) % nP]]
-        train_p = [p for p in P if p != test and p not in val_p]
-        val_c = [C[(2 * k) % nC], C[(2 * k + 1) % nC]]
-        train_c = [c for c in C if c not in val_c]
+    for k, test in enumerate(test_order):
+        # exactly one mild/moderate and one severe/profound validation patient
+        pick_mm = _balanced_pick([s for s in mm_order if s != test],
+                                 val_counts, mm_rank, k, 1)[0]
+        pick_sp = _balanced_pick([s for s in sp_order if s != test],
+                                 val_counts, sp_rank, k, 1)[0]
+        val_counts[pick_mm] += 1
+        val_counts[pick_sp] += 1
+        val_patients = sorted([pick_mm, pick_sp])
+
+        # two validation controls
+        val_controls = sorted(_balanced_pick(c_order, ctrl_val_counts, c_rank, 2 * k, 2))
+        for c in val_controls:
+            ctrl_val_counts[c] += 1
+
         folds.append({
-            # NOTE: fold ids are deliberately NOT short letter+digit ids. Such an id
-            # is visually indistinguishable from a real corpus female-speaker id, and
-            # the commit gate (rightly) refuses to let those strings into the repo.
+            # Fold ids are deliberately not short letter+digit ids: those are
+            # indistinguishable from real corpus speaker ids and the commit gate
+            # (rightly) rejects them.
             "fold_id": f"fold_{k:02d}",
             "test": test,
-            "val_dysarthric": val_p,
-            "train_dysarthric": train_p,
-            "val_control": val_c,
-            "train_control": train_c,
+            "val_dysarthric": val_patients,
+            "val_dysarthric_group": [severity[pick_mm] + "|mild_moderate",
+                                     severity[pick_sp] + "|severe_profound"],
+            "train_dysarthric": sorted(s for s in patients
+                                       if s != test and s not in val_patients),
+            "val_control": val_controls,
+            "train_control": sorted(c for c in controls if c not in val_controls),
         })
-    return folds, P, C
+    return folds, val_counts, ctrl_val_counts
 
 
 def build(manifest_path, out_dir: Path) -> dict:
     df = pd.read_csv(manifest_path, dtype=str)
     df["n_mics"] = df["n_mics"].astype(int)
     df["has_eval_mic"] = df["mics"].fillna("").apply(lambda m: _has_mic(m, EVAL_MIC))
+    df["is_canonical"] = df["prompt_kind"].isin(CANONICAL_KINDS)
 
     retained = df[df["has_eval_mic"]].copy()
     excluded = df[~df["has_eval_mic"]].copy()
 
     patients = sorted(df.loc[df["cohort"] == "dysarthric", "spk_anon"].unique())
     controls = sorted(df.loc[df["cohort"] == "control", "spk_anon"].unique())
+    severity = (df.drop_duplicates("spk_anon").set_index("spk_anon")["severity_band"]
+                  .to_dict())
 
-    folds, P, C = build_folds(patients, controls)
+    # -------------------------------------------------- canonical 155 whitelist
+    canon_by_kind = {k: sorted(df.loc[df["prompt_kind"] == k, "prompt_id"].unique())
+                     for k in CANONICAL_KINDS}
+    canonical_prompts = sorted({p for v in canon_by_kind.values() for p in v})
+    uncommon_prompts = sorted(df.loc[df["prompt_kind"] == "uncommon_word",
+                                    "prompt_id"].unique())
+
+    canon_doc = {
+        "schema_version": "1.0",
+        "generated_at": datetime.now(timezone.utc).astimezone().isoformat(timespec="seconds"),
+        "purpose": ("The 155 prompts every speaker reads in every block. This is the "
+                    "literature-aligned evaluation subset used by block2_split.csv; the "
+                    "300 uncommon words are excluded from it by construction."),
+        "n_prompts": len(canonical_prompts),
+        "composition": {k: len(v) for k, v in canon_by_kind.items()},
+        "expected_composition": EXPECTED_CANONICAL,
+        "prompt_ids": canonical_prompts,
+        "by_kind": canon_by_kind,
+        "excluded_from_canonical": {
+            "kind": "uncommon_word",
+            "n_prompts": len(uncommon_prompts),
+            "reason": ("uncommon words are read once per speaker (one block only), so they "
+                       "are not comparable across the B1+B3 / B2 block hold-out; they form "
+                       "the separate uncommon_oov_diag subset"),
+        },
+        "utterance_counts": {
+            "canonical_155_all_blocks": int(df["is_canonical"].sum()),
+            "canonical_155_strict_m5": int(retained["is_canonical"].sum()),
+            "uncommon_oov_diag_all_blocks": int((~df["is_canonical"]).sum()),
+            "uncommon_oov_diag_strict_m5": int((~retained["is_canonical"]).sum()),
+            "total_all_blocks": int(len(df)),
+            "total_strict_m5": int(len(retained)),
+        },
+    }
+    out_dir.mkdir(parents=True, exist_ok=True)
+    (out_dir / "canonical_155_prompts.json").write_text(
+        json.dumps(canon_doc, ensure_ascii=False, indent=2), encoding="utf-8")
 
     # ---------------------------------------------------------------- LOSO CSV
+    folds, val_counts, ctrl_val_counts = build_folds(patients, controls, severity)
+
     per_spk_total = df.groupby("spk_anon").size().to_dict()
     per_spk_kept = retained.groupby("spk_anon").size().to_dict()
     meta = (df.drop_duplicates("spk_anon")
-              .set_index("spk_anon")[["cohort", "severity_band", "intelligibility_pct"]]
-              .to_dict("index"))
+              .set_index("spk_anon")[["cohort", "severity_band"]].to_dict("index"))
 
     rows = []
     for f in folds:
@@ -102,40 +189,35 @@ def build(manifest_path, out_dir: Path) -> dict:
             "n_val_control": len(f["val_control"]),
             "n_test": 1,
         }
-        role_of = {}
-        # NOTE: f["test"] is a single speaker id (a string), not a list — iterating it
-        # directly would walk its characters.
-        role_of[f["test"]] = ("test", "outer_test")
-        for s in f["val_dysarthric"]:
-            # B1 never sees patients: visible for diagnostics only, never for selection
-            role_of[s] = ("val", "b1_diagnostic_only")
+        role_of = {f["test"]: ("test", "outer_test", "")}
+        for grp, s in zip(f["val_dysarthric_group"], f["val_dysarthric"]):
+            role_of[s] = ("val", "b1_diagnostic_only", grp.split("|")[1])
         for s in f["train_dysarthric"]:
-            role_of[s] = ("train", "b1_not_used")
+            role_of[s] = ("train", "b1_not_used", "")
         for s in f["val_control"]:
-            role_of[s] = ("val", "b1_val")
+            role_of[s] = ("val", "b1_val", "")
         for s in f["train_control"]:
-            role_of[s] = ("train", "b1_train")
+            role_of[s] = ("train", "b1_train", "")
 
         for spk in sorted(role_of):
-            role, b1_role = role_of[spk]
+            role, b1_role, val_group = role_of[spk]
             m = meta.get(spk, {})
             rows.append({
                 "fold_id": f["fold_id"],
                 "split_seed": SPLIT_SEED,
                 "spk_anon": spk,
                 "cohort": m.get("cohort"),
+                "severity_band": m.get("severity_band"),
                 "role": role,
                 "b1_role": b1_role,
-                "severity_band": m.get("severity_band"),
-                "intelligibility_pct": m.get("intelligibility_pct"),
+                "val_severity_group": val_group,
                 "n_utterances_total": per_spk_total.get(spk, 0),
                 "n_utterances_eval_mic5": per_spk_kept.get(spk, 0),
                 **counts,
             })
 
     loso_df = pd.DataFrame(rows)
-    loso_path = out_dir / "loso_15fold.csv"
-    loso_df.to_csv(loso_path, index=False, encoding="utf-8")
+    loso_df.to_csv(out_dir / "loso_15fold.csv", index=False, encoding="utf-8")
 
     # ------------------------------------------------------------ block2 split
     b2_rows = []
@@ -143,20 +225,23 @@ def build(manifest_path, out_dir: Path) -> dict:
         sub = df[df["spk_anon"] == spk]
         sub_kept = retained[retained["spk_anon"] == spk]
         for block in ("B1", "B2", "B3"):
-            n_all = int((sub["block"] == block).sum())
-            n_kept = int((sub_kept["block"] == block).sum())
+            s_all = sub[sub["block"] == block]
+            s_kept = sub_kept[sub_kept["block"] == block]
             b2_rows.append({
                 "spk_anon": spk,
                 "cohort": sub["cohort"].iloc[0],
                 "block": block,
                 "role": "test" if block == "B2" else "train",
-                "n_utterances_total": n_all,
-                "n_utterances_eval_mic5": n_kept,
                 "protocol": "block_holdout_b2_v1",
+                "n_utts_total": len(s_all),
+                "n_utts_canonical_155": int(s_all["is_canonical"].sum()),
+                "n_utts_uncommon_oov_diag": int((~s_all["is_canonical"]).sum()),
+                "n_utts_eval_mic5": len(s_kept),
+                "n_utts_canonical_155_eval_mic5": int(s_kept["is_canonical"].sum()),
+                "n_utts_uncommon_oov_diag_eval_mic5": int((~s_kept["is_canonical"]).sum()),
             })
     b2_df = pd.DataFrame(b2_rows)
-    b2_path = out_dir / "block2_split.csv"
-    b2_df.to_csv(b2_path, index=False, encoding="utf-8")
+    b2_df.to_csv(out_dir / "block2_split.csv", index=False, encoding="utf-8")
 
     # --------------------------------------------------------------- validation
     checks = []
@@ -166,28 +251,49 @@ def build(manifest_path, out_dir: Path) -> dict:
 
     chk("n_folds", len(folds) == len(patients),
         f"{len(folds)} folds for {len(patients)} dysarthric speakers")
+    chk("canonical_prompt_count", len(canonical_prompts) == EXPECTED_CANONICAL_TOTAL,
+        f"{len(canonical_prompts)} canonical prompts (expected {EXPECTED_CANONICAL_TOTAL})")
+    chk("canonical_composition",
+        {k: len(v) for k, v in canon_by_kind.items()} == EXPECTED_CANONICAL,
+        f"{ {k: len(v) for k, v in canon_by_kind.items()} }")
+    chk("canonical_and_uncommon_are_disjoint",
+        not (set(canonical_prompts) & set(uncommon_prompts)),
+        "the canonical-155 and the uncommon-word sets do not overlap")
+    chk("canonical_plus_uncommon_is_complete",
+        int(df["is_canonical"].sum()) + int((~df["is_canonical"]).sum()) == len(df),
+        f"{int(df['is_canonical'].sum())} canonical + "
+        f"{int((~df['is_canonical']).sum())} uncommon = {len(df)} utterances")
+
     n_speakers = int(df["spk_anon"].nunique())
     chk("loso_csv_row_count", len(loso_df) == len(folds) * n_speakers,
         f"{len(loso_df)} rows = {len(folds)} folds x {n_speakers} speakers")
     chk("loso_csv_one_row_per_fold_speaker",
-        loso_df.groupby(["fold_id", "spk_anon"]).size().max() == 1,
+        int(loso_df.groupby(["fold_id", "spk_anon"]).size().max()) == 1,
         "no (fold, speaker) pair appears twice")
     chk("test_partition_is_a_partition",
         sorted(f["test"] for f in folds) == sorted(patients),
         "every dysarthric speaker is the test speaker in exactly one fold")
 
+    n_mm = sum(1 for s in patients if severity[s] in MILD_MODERATE)
+    n_sp = sum(1 for s in patients if severity[s] in SEVERE_PROFOUND)
+    chk("severity_groups", (n_mm, n_sp) == (8, 7),
+        f"mild_moderate={n_mm}, severe_profound={n_sp}")
+
     for f in folds:
         sets = [set(f["train_dysarthric"]), set(f["val_dysarthric"]), {f["test"]}]
+        groups = [severity[s] for s in f["val_dysarthric"]]
+        n_mm_val = sum(1 for g in groups if g in MILD_MODERATE)
+        n_sp_val = sum(1 for g in groups if g in SEVERE_PROFOUND)
         chk(f"{f['fold_id']}_patient_disjoint",
             not (sets[0] & sets[1]) and not (sets[0] & sets[2]) and not (sets[1] & sets[2]),
             "train / val / test patient sets are pairwise disjoint")
         chk(f"{f['fold_id']}_control_disjoint",
             not (set(f["train_control"]) & set(f["val_control"])),
             "train / val control sets are disjoint")
-        union = sets[0] | sets[1] | sets[2] | set(f["train_control"]) | set(f["val_control"])
-        chk(f"{f['fold_id']}_covers_all_speakers",
-            union == set(patients) | set(controls) and len(union) == len(patients) + len(controls),
-            f"the fold assigns exactly {len(union)} distinct speakers, once each")
+        chk(f"{f['fold_id']}_val_stratified",
+            (n_mm_val, n_sp_val) == (1, 1),
+            f"validation = 1 mild/moderate + 1 severe/profound "
+            f"(got {n_mm_val}+{n_sp_val}: {groups})")
         chk(f"{f['fold_id']}_sizes",
             (len(f["train_dysarthric"]) == EXPECTED_TRAIN_DYSARTHRIC
              and len(f["train_control"]) == EXPECTED_TRAIN_CONTROL
@@ -198,27 +304,46 @@ def build(manifest_path, out_dir: Path) -> dict:
         chk(f"{f['fold_id']}_b1_control_only",
             not (set(f["train_control"]) & set(patients)) and bool(f["train_control"]),
             "B1 trains on controls only; no patient participates in B1 training")
+        union = sets[0] | sets[1] | sets[2] | set(f["train_control"]) | set(f["val_control"])
+        chk(f"{f['fold_id']}_covers_all_speakers",
+            union == set(patients) | set(controls) and len(union) == len(patients) + len(controls),
+            f"the fold assigns exactly {len(union)} distinct speakers, once each")
 
-    # strict evaluation-microphone coverage
+    # balance of validation appearances
+    mm_vals = Counter(s for f in folds for s in f["val_dysarthric"]
+                      if severity[s] in MILD_MODERATE)
+    sp_vals = Counter(s for f in folds for s in f["val_dysarthric"]
+                      if severity[s] in SEVERE_PROFOUND)
+    c_vals = Counter(s for f in folds for s in f["val_control"])
+
+    def _spread(counter, universe):
+        vals = [counter.get(u, 0) for u in universe]
+        return min(vals), max(vals)
+
+    mm_min, mm_max = _spread(mm_vals, [s for s in patients if severity[s] in MILD_MODERATE])
+    sp_min, sp_max = _spread(sp_vals, [s for s in patients if severity[s] in SEVERE_PROFOUND])
+    c_min, c_max = _spread(c_vals, controls)
+    chk("val_balance_mild_moderate", mm_max - mm_min <= 1,
+        f"mild/moderate validation appearances in [{mm_min}, {mm_max}]")
+    chk("val_balance_severe_profound", sp_max - sp_min <= 1,
+        f"severe/profound validation appearances in [{sp_min}, {sp_max}]")
+    chk("val_balance_control", c_max - c_min <= 1,
+        f"control validation appearances in [{c_min}, {c_max}]")
+
+    # strict evaluation microphone coverage
     chk("eval_mic_strict_no_fallback",
         int((retained["ref_mic"].astype(int) != EVAL_MIC).sum()) == 0,
-        f"all {len(retained)} retained utterances carry microphone {EVAL_MIC}; "
-        f"no utterance falls back to a different channel")
+        f"all {len(retained)} retained utterances carry microphone {EVAL_MIC}; no fallback")
     chk("excluded_utterances_are_dropped_not_remapped",
         len(excluded) == len(df) - len(retained),
-        f"{len(excluded)} utterance(s) without M{EVAL_MIC} excluded from scoring "
-        f"instead of being re-mapped")
+        f"{len(excluded)} utterance(s) without M{EVAL_MIC} excluded from scoring")
 
     # every retained utterance lands in exactly one fold's test set
     spk_retained = retained["spk_anon"].value_counts().to_dict()
-    test_assignment = Counter()
-    for f in folds:
-        test_assignment[f["test"]] += 1
-    chk("each_speaker_tested_once",
-        all(v == 1 for v in test_assignment.values()),
+    test_assignment = Counter(f["test"] for f in folds)
+    chk("each_speaker_tested_once", all(v == 1 for v in test_assignment.values()),
         "each speaker contributes to exactly one outer test set")
 
-    # folds must account for every retained utterance exactly once
     fold_sizes = []
     for f in folds:
         n_test = spk_retained.get(f["test"], 0)
@@ -232,45 +357,64 @@ def build(manifest_path, out_dir: Path) -> dict:
         })
     chk("fold_utterance_partitions_complete",
         all(fs["n_total"] == len(retained) for fs in fold_sizes),
-        f"every fold partitions all {len(retained)} retained utterances into "
-        f"train / val / test with no overlap")
+        f"every fold partitions all {len(retained)} retained utterances")
 
     # block2 protocol
     chk("block2_roles",
         set(b2_df["role"]) == {"train", "test"} and len(b2_df) == 28 * 3,
         "84 (speaker, block) rows with B2 as test and B1/B3 as train")
-    b2_per_spk = b2_df[b2_df["role"] == "test"].set_index("spk_anon")["n_utterances_eval_mic5"]
-    chk("block2_nonempty_for_all_speakers",
-        bool((b2_per_spk > 0).all()),
-        "every speaker contributes at least one B2 test utterance under strict M5")
+    chk("block2_subset_sums_match_total",
+        bool((b2_df["n_utts_canonical_155"]
+              + b2_df["n_utts_uncommon_oov_diag"] == b2_df["n_utts_total"]).all()),
+        "canonical-155 + uncommon-oov = total for every (speaker, block)")
+    chk("block2_canonical_never_exceeds_155",
+        bool((b2_df["n_utts_canonical_155"] <= EXPECTED_CANONICAL_TOTAL).all()),
+        f"no (speaker, block) has more than {EXPECTED_CANONICAL_TOTAL} canonical utterances")
+    b2_test = b2_df[b2_df["role"] == "test"]
+    chk("block2_test_nonempty_canonical",
+        bool((b2_test["n_utts_canonical_155_eval_mic5"] > 0).all()),
+        "every speaker contributes canonical-155 B2 test utterances under strict M5")
 
     validation = {
-        "schema_version": "1.0",
+        "schema_version": "1.1",
         "generated_at": datetime.now(timezone.utc).astimezone().isoformat(timespec="seconds"),
         "protocol": PROTOCOL_NAME,
         "split_seed": SPLIT_SEED,
         "eval_mic": EVAL_MIC,
-        "source_manifest": str(manifest_path).split("/")[-1],
+        "source_manifest": str(manifest_path).split("/")[-1].split("\\")[-1],
         "summary": {
             "n_folds": len(folds),
-            "n_speakers_total": int(df["spk_anon"].nunique()),
+            "n_speakers_total": n_speakers,
             "n_dysarthric": len(patients),
             "n_control": len(controls),
             "n_utterances_total": int(len(df)),
             "n_utterances_retained_strict_m5": int(len(retained)),
             "n_utterances_excluded": int(len(excluded)),
+            "n_canonical_155_utterances": int(df["is_canonical"].sum()),
+            "n_uncommon_oov_utterances": int((~df["is_canonical"]).sum()),
             "train_dysarthric_per_fold": EXPECTED_TRAIN_DYSARTHRIC,
             "train_control_per_fold": EXPECTED_TRAIN_CONTROL,
             "val_dysarthric_per_fold": EXPECTED_VAL_DYSARTHRIC,
             "val_control_per_fold": EXPECTED_VAL_CONTROL,
+            "val_stratification": "1 mild/moderate + 1 severe/profound + 2 control",
             "test_speakers_per_fold": 1,
-            "outer_test_identical_for_B0_to_B3": True,
+            "outer_test_identical_for_all_systems": True,
+        },
+        "severity_groups": {
+            "mild_moderate": sorted(s for s in patients if severity[s] in MILD_MODERATE),
+            "severe_profound": sorted(s for s in patients if severity[s] in SEVERE_PROFOUND),
+        },
+        "val_appearance_counts": {
+            "mild_moderate": dict(sorted(mm_vals.items())),
+            "severe_profound": dict(sorted(sp_vals.items())),
+            "control": dict(sorted(c_vals.items())),
         },
         "excluded_utterances": excluded[
             ["utt_id", "spk_anon", "block", "prompt_id", "n_mics", "mics"]
         ].to_dict("records"),
         "folds": [{
             **f,
+            "val_severity": [severity[s] for s in f["val_dysarthric"]],
             "n_train_dysarthric": len(f["train_dysarthric"]),
             "n_train_control": len(f["train_control"]),
             "n_val_dysarthric": len(f["val_dysarthric"]),
@@ -281,10 +425,11 @@ def build(manifest_path, out_dir: Path) -> dict:
             "trains_on": "controls only (11 train controls)",
             "early_stopping_and_checkpoint_selection": "controls only (2 validation controls)",
             "patients_in_b1_training": 0,
-            "validation_patients_role": "b1_diagnostic_only — logged, never used for model selection",
-            "rationale": ("B1 is a clean-speech reference. Letting pathological validation data "
-                          "drive B1 checkpoint selection would leak the dysarthric domain into the "
-                          "control-only baseline and destroy its interpretation as a domain-shift probe."),
+            "validation_patients_role": ("b1_diagnostic_only — logged, never used for "
+                                         "model selection"),
+            "rationale": ("B1 is a clean-speech reference. Letting pathological validation "
+                          "data drive B1 checkpoint selection would leak the dysarthric "
+                          "domain into the control-only baseline."),
         },
         "checks": checks,
         "all_passed": all(c["passed"] for c in checks),
@@ -297,28 +442,29 @@ def build(manifest_path, out_dir: Path) -> dict:
 
     return {
         "loso_df": loso_df, "b2_df": b2_df, "validation": validation,
-        "retained": retained, "excluded": excluded,
+        "retained": retained, "excluded": excluded, "canonical": canon_doc,
     }
 
 
 def main(argv=None) -> int:
-    ap = argparse.ArgumentParser(description="Build EXP001 LOSO / block2 splits")
+    ap = argparse.ArgumentParser(description="Build EXP001 v1.1 splits")
     ap.add_argument("--manifest", required=True)
     ap.add_argument("--out-dir", required=True)
     args = ap.parse_args(argv)
 
     out_dir = Path(args.out_dir)
-    out_dir.mkdir(parents=True, exist_ok=True)
     res = build(args.manifest, out_dir)
     v = res["validation"]
     print(json.dumps({
         "out_dir": str(out_dir),
         "loso_rows": len(res["loso_df"]),
         "block2_rows": len(res["b2_df"]),
+        "canonical_prompts": res["canonical"]["n_prompts"],
+        "canonical_utts": res["canonical"]["utterance_counts"]["canonical_155_all_blocks"],
+        "uncommon_utts": res["canonical"]["utterance_counts"]["uncommon_oov_diag_all_blocks"],
         "checks_passed": f"{v['n_checks_passed']}/{v['n_checks']}",
         "all_passed": v["all_passed"],
-        "retained": v["summary"]["n_utterances_retained_strict_m5"],
-        "excluded": v["summary"]["n_utterances_excluded"],
+        "failed": [c["check"] for c in v["checks"] if not c["passed"]][:10],
     }, indent=2))
     return 0 if v["all_passed"] else 1
 

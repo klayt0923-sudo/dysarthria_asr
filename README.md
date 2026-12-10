@@ -116,13 +116,15 @@ python scripts/guard_commit.py --all
 | 阶段 | 状态 |
 |---|---|
 | Gate A — 纯 CPU 数据审计（`exp_000`） | ✅ 完成 |
-| Gate A — EXP001 规格书与 15 折 LOSO 切分 | ✅ 完成（85/85 校验） |
-| Gate A — 严格 M5 覆盖与零回退 | ✅ 完成（剔除 1 条，已列明） |
-| Gate A — 归一化碰撞审计 | ✅ 完成（Whisper 有 1 处碰撞 → 改用 `dsr-norm-v1`） |
-| Gate A — 指标 / Bootstrap / 精确置换单测 | ✅ 完成（48/48 + 28/28） |
-| Gate A — commit 门禁实测 | ✅ 完成（13/13，0 error / 0 warning） |
+| Gate A v1.1 — 规格书 / 15 折 LOSO 切分 | ✅ 完成（`EXP001_SPEC_v1.1.md`，110/110 校验） |
+| Gate A v1.1 — 严重程度分层验证集 | ✅ 完成（每折 1 mild/mod + 1 severe/prof + 2 control） |
+| Gate A v1.1 — canonical 155 提示词锁定 | ✅ 完成（uncommon 单列 OOV 诊断） |
+| Gate A v1.1 — 归一化碰撞审计 | ✅ 完成（Whisper 1 处碰撞 → `dsr-norm-v1.1`） |
+| Gate A v1.1 — 指标 / Bootstrap / 精确置换单测 | ✅ 完成（48/48 + 27/27） |
+| Gate A v1.1 — 权重离线验签 | ✅ 完成（9/9，revision + SHA256 已锁定） |
+| Gate A v1.1 — commit 门禁（index blob） | ✅ 完成（17/17，abs-path 硬拦截） |
 | Gate B — 1 轮 GPU Smoke | ⏳ 待 GPT 复核签发 |
 | Gate C — 多种子嵌套实验 | ⏳ 待 EXP001 |
 
-**下一步**：Gate A 九项产物已全部就位，等待 GPT 独立复核并签发 Gate B（GPU Smoke）许可。
-Gate B 的第一件事是回填 Whisper 权重 revision 与 SHA256（见 `EXP001_SPEC.md` §5.2）。
+**下一步**：Gate A v1.1 十一项产物已就位，等待 GPT 复核签发 Gate B。
+Gate B 的第一件事是安装 `peft` 并记录版本（详见 `EXP001_SPEC_v1.1.md` §11 B-1）。

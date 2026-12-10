@@ -2,54 +2,126 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/klayt0923-sudo/dysarthria_asr/schemas/predictions.schema.json",
   "title": "DSR EXP001 prediction record (one line of predictions.jsonl.gz)",
-  "description": "The single source of truth for every metric in EXP001. Given this file alone, CER/WER and the paired bootstrap can be recomputed without audio or weights. One object per scored utterance per system per seed.",
+  "description": "One object per scored utterance per system per seed per fold. This record is self-describing: it carries every field needed to recompute CER/WER, the macro speaker endpoints, the closed-lexicon diagnostic and all buckets WITHOUT joining an external manifest. STORAGE POLICY: predictions*.jsonl.gz is LOCAL ONLY and is blocked by .gitignore and scripts/guard_commit.py — it must never enter the repository.",
+  "x-storage-policy": "LOCAL_ONLY",
+  "x-companion-files": [
+    "experiments/exp_000_data_audit/dsr_manifest.csv.gz (local only)",
+    "experiments/exp_001_baseline/loso_15fold.csv",
+    "experiments/exp_001_baseline/canonical_155_prompts.json"
+  ],
   "type": "object",
   "additionalProperties": false,
   "required": [
+    "experiment_id",
+    "protocol_id",
+    "system",
+    "model_id",
+    "decoder_id",
+    "decoder_id_closed",
+    "normalizer",
+    "seed",
+    "fold_id",
     "utt_id",
     "spk_anon",
-    "fold_id",
-    "system",
-    "seed",
+    "cohort",
+    "severity_band",
+    "block",
+    "prompt_id",
+    "prompt_kind",
+    "word_length_chars",
     "mic",
     "ref_text",
     "hyp_text",
+    "hyp_text_closed",
     "ref_norm",
     "hyp_norm",
-    "normalizer",
+    "hyp_closed_norm",
     "n_ref_chars",
     "n_ref_words",
     "edits_char",
     "edits_word",
-    "cer",
-    "wer",
-    "dur_s"
+    "closed_exact_match"
   ],
   "properties": {
-    "utt_id": {
+    "experiment_id": {
       "type": "string",
-      "pattern": "^SPK_[0-9]{3}_B[123]_(D[0-9]{1,2}|L[A-Z]|CW[0-9]{1,3}|UW[0-9]{1,3}|C[0-9]{1,2})$",
-      "description": "Stable utterance key: <spk_anon>_<block>_<prompt code>. Must exist in experiments/exp_000_data_audit/dsr_manifest.csv.gz."
+      "pattern": "^EXP[0-9]{3}$",
+      "description": "Experiment identifier, e.g. EXP001."
     },
-    "spk_anon": {
+    "protocol_id": {
       "type": "string",
-      "pattern": "^SPK_[0-9]{3}$",
-      "description": "Salted anonymised speaker id. Real corpus participant ids are forbidden by the commit gate."
+      "const": "loso_15fold_v1_1",
+      "description": "Must match the protocol recorded in split_validation.json."
+    },
+    "system": {
+      "type": "string",
+      "enum": ["B0", "B1", "B2", "B3", "B4"],
+      "description": "B0 zero-shot; B1 Control-only LoRA; B2 Control+Dysarthric LoRA; B3 Control+Dysarthric full fine-tuning; B4 optional frozen encoder + CTC."
+    },
+    "model_id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Base checkpoint identifier, e.g. openai/whisper-small.en."
+    },
+    "decoder_id": {
+      "type": "string",
+      "enum": ["greedy_open_v1"],
+      "description": "Open-vocabulary decoder that produced hyp_text."
+    },
+    "decoder_id_closed": {
+      "type": "string",
+      "enum": ["prefix_tree_closed_v1"],
+      "description": "Constrained decoder, restricted to the canonical-155 lexicon, that produced hyp_text_closed."
+    },
+    "normalizer": {
+      "type": "string",
+      "const": "dsr-norm-v1.1",
+      "description": "Normaliser applied identically to ref_text and hyp_text. Recorded so the contract cannot silently drift."
+    },
+    "seed": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Training seed. Required even for B0 so a row is never ambiguous."
     },
     "fold_id": {
       "type": "string",
       "pattern": "^fold_[0-9]{2}$",
       "description": "LOSO fold, matching loso_15fold.csv. Deliberately not a short letter+digit id, which would be indistinguishable from a real corpus speaker id."
     },
-    "system": {
+    "utt_id": {
       "type": "string",
-      "enum": ["B0", "B1", "B2", "B3"],
-      "description": "B0 zero-shot, B1 control-only fine-tune, B2 mixed fine-tune, B3 mixed + channel augmentation."
+      "pattern": "^SPK_[0-9]{3}_B[123]_(D[0-9]{1,2}|L[A-Z]|CW[0-9]{1,3}|UW[0-9]{1,3}|C[0-9]{1,2})$"
     },
-    "seed": {
+    "spk_anon": {
+      "type": "string",
+      "pattern": "^SPK_[0-9]{3}$"
+    },
+    "cohort": {
+      "type": "string",
+      "enum": ["control", "dysarthric"]
+    },
+    "severity_band": {
+      "type": "string",
+      "enum": ["mild", "moderate", "severe", "profound", "control", "unrated"],
+      "description": "Coarse clinical band, so severity buckets can be computed without the manifest."
+    },
+    "block": {
+      "type": "string",
+      "enum": ["B1", "B2", "B3"]
+    },
+    "prompt_id": {
+      "type": "string",
+      "pattern": "^(D[0-9]{1,2}|L[A-Z]|CW[0-9]{1,3}|C[0-9]{1,2}|B[123]_UW[0-9]{1,3})$",
+      "description": "Block-qualified for uncommon words (B2_UW73), bare otherwise (CW50)."
+    },
+    "prompt_kind": {
+      "type": "string",
+      "enum": ["digit", "letter", "command_word", "common_word", "uncommon_word"]
+    },
+    "word_length_chars": {
       "type": "integer",
-      "minimum": 0,
-      "description": "Training seed. Required even for B0 so that rows are never ambiguous."
+      "minimum": 1,
+      "description": "Length of the normalised reference, for word-length bucketing without the manifest."
     },
     "mic": {
       "type": "integer",
@@ -63,58 +135,48 @@
     },
     "hyp_text": {
       "type": "string",
-      "description": "Raw model output, un-normalised. May be empty."
+      "description": "Raw open-vocabulary model output, un-normalised. May be empty."
+    },
+    "hyp_text_closed": {
+      "type": "string",
+      "description": "Raw constrained-decoding output restricted to the canonical-155 lexicon. May be empty only if the constraint failed; that must be reported as a decoder defect."
     },
     "ref_norm": {
       "type": "string",
       "minLength": 1,
-      "pattern": "^[0-9a-z]+( [0-9a-z]+)*$",
-      "description": "ref_text after the selected normalizer. Non-empty and collision-free by construction (normalizer_collision_audit.json)."
+      "pattern": "^[0-9a-z]+( [0-9a-z]+)*$"
     },
     "hyp_norm": {
       "type": "string",
-      "pattern": "^$|^[0-9a-z]+( [0-9a-z]+)*$",
-      "description": "hyp_text after the SAME normalizer used for ref_norm. May be empty (a full deletion), and may contain spaces when the model emits several words."
+      "pattern": "^$|^[0-9a-z]+( [0-9a-z]+)*$"
     },
-    "normalizer": {
+    "hyp_closed_norm": {
       "type": "string",
-      "enum": ["dsr-norm-v1"],
-      "description": "Must match the version recorded in normalizer_collision_audit.json and EXP001_SPEC.md."
+      "pattern": "^$|^[0-9a-z]+( [0-9a-z]+)*$"
     },
     "n_ref_chars": {
       "type": "integer",
       "minimum": 1,
-      "description": "CER denominator: number of non-whitespace reference characters after normalisation."
+      "description": "CER denominator: non-whitespace reference characters after normalisation."
     },
     "n_ref_words": {
       "type": "integer",
       "minimum": 1,
-      "description": "WER denominator: number of reference words after normalisation."
+      "description": "WER denominator: reference words after normalisation."
     },
     "edits_char": {
       "type": "integer",
       "minimum": 0,
-      "description": "Levenshtein distance at character level."
+      "description": "Character-level Levenshtein distance for the open decode."
     },
     "edits_word": {
       "type": "integer",
       "minimum": 0,
-      "description": "Levenshtein distance at word level."
+      "description": "Word-level Levenshtein distance for the open decode."
     },
-    "cer": {
-      "type": "number",
-      "minimum": 0,
-      "description": "edits_char / n_ref_chars for this utterance. Never aggregated by unweighted mean; the corpus CER is sum(edits)/sum(n_ref_chars)."
-    },
-    "wer": {
-      "type": "number",
-      "minimum": 0,
-      "description": "edits_word / n_ref_words for this utterance."
-    },
-    "dur_s": {
-      "type": "number",
-      "exclusiveMinimum": 0,
-      "description": "Utterance duration of the M5 reference channel, from dsr_manifest.csv.gz."
+    "closed_exact_match": {
+      "type": "boolean",
+      "description": "True when hyp_closed_norm equals ref_norm exactly. Drives the closed-lexicon word accuracy diagnostic."
     }
   }
 }

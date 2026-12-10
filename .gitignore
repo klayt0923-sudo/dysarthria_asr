@@ -100,6 +100,21 @@ dsr_file_manifest.csv.gz
 *_file_manifest.csv.gz
 dsr_manifest_full.csv.gz
 
+# ---- v1.1 data minimisation -------------------------------------------------
+# The per-utterance manifest carries a SHA256 for every audio file plus
+# fine-grained clinical fields. It stays on the analysis host only and must never
+# re-enter the repository. The committed summary (dsr_speaker_summary.csv) keeps
+# only the salted speaker id, the coarse cohort, the coarse severity band and
+# utterance counts.
+dsr_manifest.csv.gz
+experiments/exp_000_data_audit/dsr_manifest.csv.gz
+
+# Predictions hold a raw hypothesis for every utterance (i.e. model output on
+# patient speech). Local only, always.
+predictions.jsonl.gz
+predictions*.jsonl.gz
+*_predictions.jsonl.gz
+
 # ---------- 8. OS / editor / python noise ----------
 __pycache__/
 *.py[cod]

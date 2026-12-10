@@ -1,5 +1,25 @@
 # EXP001_SPEC — 构音障碍孤立词语音识别基线（UASpeech LOSO）
 
+> ## ⚠️ SUPERSEDED — 本文件是 v1.0，已作废
+>
+> **唯一有效的规格书是 [`EXP001_SPEC_v1.1.md`](EXP001_SPEC_v1.1.md)。**
+>
+> 本文件因 GPT Gate A 独立审计（4 项 BLOCKER + 6 项修订）被判为不可用，仅作**历史留痕**保留。
+> 已知与 v1.1 冲突、**不得再引用**的表述：
+>
+> | 本文件（v1.0，作废） | v1.1 的规定 |
+> |---|---|
+> | `B3` = 混合微调 + 通道增广 | `B3` = 同数据**全参数微调**；通道增广移交 `EXP002` |
+> | `B1/B2/B3` 均为全量微调 | `B1/B2` = **LoRA**，`B3` = 全参 |
+> | 主终点 = corpus CER（pooled） | 主终点 = **Macro Speaker WER**；CER 降为次要；pooled 单列为文献对齐 |
+> | 验证集随机轮换 | 验证集**严重程度分层**（1 mild/mod + 1 severe/prof + 2 control） |
+> | 强制 RMS 归一到 −20 dBFS | **取消**归一化，保持发布版原始响度 |
+> | `X-ray`「不被拆词」 | 连字符 → 空格，`X-ray` → `x ray`（`dsr-norm-v1.1`） |
+> | 报告 Bootstrap p 值 | **删除** Bootstrap p 值；显著性只由精确置换检验给出 |
+> | Block-2 含 255 提示词 | 锁定 **canonical 155**，uncommon 单列 OOV 诊断 |
+>
+> 请勿据本文件设计或执行任何实验。
+
 | 字段 | 值 |
 |---|---|
 | 实验编号 | `EXP001` |

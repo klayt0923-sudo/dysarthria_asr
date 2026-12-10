@@ -1,73 +1,67 @@
 {
-  "schema_version": "1.0",
-  "generated_at": "2026-12-10T16:41:16+08:00",
+  "schema_version": "1.1",
+  "generated_at": "2026-12-10T17:18:27+08:00",
   "suite_name": "metric_unit_tests",
   "environment": {
     "python": "3.9.25",
     "numpy": "1.26.4",
     "platform": "Linux-6.8.0-149-generic-x86_64-with-glibc2.35",
-    "normalizer_version": "dsr-norm-v1",
-    "preregistered_aggregation": "micro (sum of edits / sum of reference lengths)"
+    "normalizer_version": "dsr-norm-v1.1"
   },
   "metric_definitions": {
-    "cer": "Levenshtein distance over non-whitespace characters / reference character count",
-    "wer": "Levenshtein distance over whitespace tokens / reference token count",
-    "corpus_cer": "sum(edits_char) / sum(n_ref_chars) — micro only",
-    "corpus_wer": "sum(edits_word) / sum(n_ref_words) — micro only",
+    "primary": "Macro Speaker WER — per-speaker word error rate, then unweighted mean over the 15 test speakers",
+    "secondary": "Macro Speaker CER — per-speaker character error rate, then unweighted mean over the 15 test speakers",
+    "diagnostic": "Closed-Lexicon Word Accuracy — exact match rate of the constrained decode",
+    "literature_extra": "Pooled Corpus WER/CER — sum(errors)/sum(refs); reported separately, NEVER substituted for the macro endpoint",
     "empty_reference_policy": "excluded from the denominator; never scored as 0",
-    "normalizer_policy": "one function applied identically to ref_text and hyp_text"
+    "normalizer_policy": "one function (dsr-norm-v1.1) applied identically to ref_text and hyp_text"
   },
   "known_answer_derivations": [
     {
       "case": "identical",
       "ref": "crayon",
       "hyp": "crayon",
-      "hand_computation": "edits=0, n_ref_chars=6 -> CER=0/6"
+      "hand_computation": "0 edits / 6 refs"
     },
     {
       "case": "one substitution of three",
       "ref": "abc",
       "hyp": "abd",
-      "hand_computation": "edits=1, n_ref_chars=3 -> CER=1/3"
+      "hand_computation": "1 edits / 3 refs"
     },
     {
       "case": "one deletion of four",
       "ref": "abcd",
       "hyp": "abc",
-      "hand_computation": "edits=1, n_ref_chars=4 -> CER=1/4"
+      "hand_computation": "1 edits / 4 refs"
     },
     {
       "case": "one insertion over three",
       "ref": "abc",
       "hyp": "abcd",
-      "hand_computation": "edits=1, n_ref_chars=3 -> CER=1/3"
+      "hand_computation": "1 edits / 3 refs"
     },
     {
-      "case": "total replacement",
-      "ref": "ab",
-      "hyp": "xy",
-      "hand_computation": "edits=2, n_ref_chars=2 -> CER=2/2"
-    },
-    {
-      "case": "hypothesis empty (full deletion)",
+      "case": "full deletion",
       "ref": "abc",
       "hyp": "",
-      "hand_computation": "edits=3, n_ref_chars=3 -> CER=3/3"
+      "hand_computation": "3 edits / 3 refs"
     },
     {
-      "case": "micro_vs_macro",
-      "per_utterance": [
-        [
-          1,
-          1
-        ],
-        [
-          0,
-          9
-        ]
-      ],
-      "micro": "1/10 = 0.1 (pre-registered)",
-      "macro": "(1/1 + 0/9)/2 = 0.5 (NOT used)"
+      "case": "full replacement",
+      "ref": "ab",
+      "hyp": "xy",
+      "hand_computation": "2 edits / 2 refs"
+    },
+    {
+      "case": "macro_vs_pooled",
+      "per_speaker_a": {
+        "SPK_001": "3/10 = 0.300",
+        "SPK_002": "0/90 = 0.000",
+        "SPK_003": "5/50 = 0.100"
+      },
+      "macro_a": "(0.300 + 0.000 + 0.100) / 3 = 0.133333 (PRIMARY)",
+      "pooled_a": "8 / 150 = 0.053333 (literature-alignment extra only)"
     }
   ],
   "suite": "metric_unit_tests",
@@ -77,7 +71,15 @@
   "tests": [
     {
       "category": "normalizer",
-      "name": "dsr_normalize('A')",
+      "name": "version is v1.1",
+      "expected": "dsr-norm-v1.1",
+      "actual": "dsr-norm-v1.1",
+      "passed": true,
+      "note": null
+    },
+    {
+      "category": "normalizer",
+      "name": "article 'A' is preserved as a letter",
       "expected": "a",
       "actual": "a",
       "passed": true,
@@ -85,15 +87,7 @@
     },
     {
       "category": "normalizer",
-      "name": "dsr_normalize('an')",
-      "expected": "an",
-      "actual": "an",
-      "passed": true,
-      "note": null
-    },
-    {
-      "category": "normalizer",
-      "name": "dsr_normalize('the')",
+      "name": "'the' is never deleted",
       "expected": "the",
       "actual": "the",
       "passed": true,
@@ -101,15 +95,7 @@
     },
     {
       "category": "normalizer",
-      "name": "dsr_normalize('Three')",
-      "expected": "three",
-      "actual": "three",
-      "passed": true,
-      "note": null
-    },
-    {
-      "category": "normalizer",
-      "name": "dsr_normalize('0')",
+      "name": "digit label is not expanded",
       "expected": "0",
       "actual": "0",
       "passed": true,
@@ -117,47 +103,7 @@
     },
     {
       "category": "normalizer",
-      "name": "dsr_normalize('OK')",
-      "expected": "ok",
-      "actual": "ok",
-      "passed": true,
-      "note": null
-    },
-    {
-      "category": "normalizer",
-      "name": "dsr_normalize('crayon.')",
-      "expected": "crayon",
-      "actual": "crayon",
-      "passed": true,
-      "note": null
-    },
-    {
-      "category": "normalizer",
-      "name": "dsr_normalize('  Two  ')",
-      "expected": "two",
-      "actual": "two",
-      "passed": true,
-      "note": null
-    },
-    {
-      "category": "normalizer",
-      "name": "article 'a' is NOT deleted (must stay 'a')",
-      "expected": "a",
-      "actual": "a",
-      "passed": true,
-      "note": "Whisper-style article stripping would make the letter A unscorable"
-    },
-    {
-      "category": "normalizer",
-      "name": "digit label is NOT expanded to a word",
-      "expected": "0",
-      "actual": "0",
-      "passed": true,
-      "note": "'0' must not become 'zero', or the digit and the word zero would collide"
-    },
-    {
-      "category": "normalizer",
-      "name": "numeral vs word stay distinct",
+      "name": "numeral and number word stay distinct",
       "expected": true,
       "actual": true,
       "passed": true,
@@ -165,7 +111,47 @@
     },
     {
       "category": "normalizer",
-      "name": "empty input -> empty output",
+      "name": "hyphen becomes a space (v1.1 rule)",
+      "expected": "x ray",
+      "actual": "x ray",
+      "passed": true,
+      "note": "so a model emitting 'x ray' is not punished for dropping the hyphen"
+    },
+    {
+      "category": "normalizer",
+      "name": "multi-hyphen word",
+      "expected": "thirty five",
+      "actual": "thirty five",
+      "passed": true,
+      "note": null
+    },
+    {
+      "category": "normalizer",
+      "name": "hyphen rule is symmetric",
+      "expected": "x ray",
+      "actual": "x ray",
+      "passed": true,
+      "note": null
+    },
+    {
+      "category": "normalizer",
+      "name": "punctuation stripped",
+      "expected": "crayon",
+      "actual": "crayon",
+      "passed": true,
+      "note": null
+    },
+    {
+      "category": "normalizer",
+      "name": "whitespace collapsed and trimmed",
+      "expected": "two",
+      "actual": "two",
+      "passed": true,
+      "note": null
+    },
+    {
+      "category": "normalizer",
+      "name": "empty input",
       "expected": "",
       "actual": "",
       "passed": true,
@@ -173,7 +159,7 @@
     },
     {
       "category": "normalizer",
-      "name": "None input -> empty output",
+      "name": "None input",
       "expected": "",
       "actual": "",
       "passed": true,
@@ -181,151 +167,91 @@
     },
     {
       "category": "cer",
-      "name": "identical: edits",
-      "expected": 0,
-      "actual": 0,
+      "name": "identical: (edits, n_ref_chars)",
+      "expected": [
+        0,
+        6
+      ],
+      "actual": [
+        0,
+        6
+      ],
       "passed": true,
       "note": null
     },
     {
       "category": "cer",
-      "name": "identical: n_ref_chars",
-      "expected": 6,
-      "actual": 6,
+      "name": "one substitution of three: (edits, n_ref_chars)",
+      "expected": [
+        1,
+        3
+      ],
+      "actual": [
+        1,
+        3
+      ],
       "passed": true,
       "note": null
     },
     {
       "category": "cer",
-      "name": "identical: cer",
-      "expected": 0.0,
-      "actual": 0.0,
+      "name": "one deletion of four: (edits, n_ref_chars)",
+      "expected": [
+        1,
+        4
+      ],
+      "actual": [
+        1,
+        4
+      ],
       "passed": true,
       "note": null
     },
     {
       "category": "cer",
-      "name": "one substitution of three: edits",
-      "expected": 1,
-      "actual": 1,
+      "name": "one insertion over three: (edits, n_ref_chars)",
+      "expected": [
+        1,
+        3
+      ],
+      "actual": [
+        1,
+        3
+      ],
       "passed": true,
       "note": null
     },
     {
       "category": "cer",
-      "name": "one substitution of three: n_ref_chars",
-      "expected": 3,
-      "actual": 3,
+      "name": "full deletion: (edits, n_ref_chars)",
+      "expected": [
+        3,
+        3
+      ],
+      "actual": [
+        3,
+        3
+      ],
       "passed": true,
       "note": null
     },
     {
       "category": "cer",
-      "name": "one substitution of three: cer",
-      "expected": 0.3333333333333333,
-      "actual": 0.3333333333333333,
+      "name": "full replacement: (edits, n_ref_chars)",
+      "expected": [
+        2,
+        2
+      ],
+      "actual": [
+        2,
+        2
+      ],
       "passed": true,
       "note": null
     },
     {
       "category": "cer",
-      "name": "one deletion of four: edits",
-      "expected": 1,
-      "actual": 1,
-      "passed": true,
-      "note": null
-    },
-    {
-      "category": "cer",
-      "name": "one deletion of four: n_ref_chars",
-      "expected": 4,
-      "actual": 4,
-      "passed": true,
-      "note": null
-    },
-    {
-      "category": "cer",
-      "name": "one deletion of four: cer",
-      "expected": 0.25,
-      "actual": 0.25,
-      "passed": true,
-      "note": null
-    },
-    {
-      "category": "cer",
-      "name": "one insertion over three: edits",
-      "expected": 1,
-      "actual": 1,
-      "passed": true,
-      "note": null
-    },
-    {
-      "category": "cer",
-      "name": "one insertion over three: n_ref_chars",
-      "expected": 3,
-      "actual": 3,
-      "passed": true,
-      "note": null
-    },
-    {
-      "category": "cer",
-      "name": "one insertion over three: cer",
-      "expected": 0.3333333333333333,
-      "actual": 0.3333333333333333,
-      "passed": true,
-      "note": null
-    },
-    {
-      "category": "cer",
-      "name": "total replacement: edits",
-      "expected": 2,
-      "actual": 2,
-      "passed": true,
-      "note": null
-    },
-    {
-      "category": "cer",
-      "name": "total replacement: n_ref_chars",
-      "expected": 2,
-      "actual": 2,
-      "passed": true,
-      "note": null
-    },
-    {
-      "category": "cer",
-      "name": "total replacement: cer",
-      "expected": 1.0,
-      "actual": 1.0,
-      "passed": true,
-      "note": null
-    },
-    {
-      "category": "cer",
-      "name": "hypothesis empty (full deletion): edits",
-      "expected": 3,
-      "actual": 3,
-      "passed": true,
-      "note": null
-    },
-    {
-      "category": "cer",
-      "name": "hypothesis empty (full deletion): n_ref_chars",
-      "expected": 3,
-      "actual": 3,
-      "passed": true,
-      "note": null
-    },
-    {
-      "category": "cer",
-      "name": "hypothesis empty (full deletion): cer",
-      "expected": 1.0,
-      "actual": 1.0,
-      "passed": true,
-      "note": null
-    },
-    {
-      "category": "cer",
-      "name": "whitespace is ignored at character level",
+      "name": "whitespace ignored at character level",
       "expected": [
         0,
         2
@@ -335,7 +261,7 @@
         2
       ],
       "passed": true,
-      "note": "documented convention: CER operates on non-whitespace characters"
+      "note": null
     },
     {
       "category": "cer",
@@ -343,23 +269,7 @@
       "expected": 0,
       "actual": 0,
       "passed": true,
-      "note": "n_ref_chars == 0 -> the utterance is excluded, never scored as 0"
-    },
-    {
-      "category": "cer",
-      "name": "corpus CER is micro-averaged",
-      "expected": 0.1,
-      "actual": 0.1,
-      "passed": true,
-      "note": "sum(edits)/sum(n_ref) = 1/10"
-    },
-    {
-      "category": "cer",
-      "name": "macro average differs and is NOT used",
-      "expected": true,
-      "actual": true,
-      "passed": true,
-      "note": "macro would give (1.0 + 0.0)/2 = 0.5; the protocol mandates micro"
+      "note": "n_ref_chars == 0 -> excluded, never scored as 0"
     },
     {
       "category": "wer",
@@ -404,40 +314,130 @@
       "note": null
     },
     {
-      "category": "wer",
-      "name": "identical",
-      "expected": [
-        0,
-        2
-      ],
-      "actual": [
-        0,
-        2
-      ],
+      "category": "aggregate",
+      "name": "sums errors per speaker",
+      "expected": 3,
+      "actual": 3,
       "passed": true,
       "note": null
     },
     {
-      "category": "edit_distance",
-      "name": "symmetric",
-      "expected": 1,
-      "actual": 1,
+      "category": "aggregate",
+      "name": "sums refs per speaker",
+      "expected": 10,
+      "actual": 10,
       "passed": true,
       "note": null
     },
     {
-      "category": "edit_distance",
-      "name": "empty vs empty",
+      "category": "aggregate",
+      "name": "skips zero-reference utterances",
       "expected": 0,
       "actual": 0,
       "passed": true,
       "note": null
     },
     {
-      "category": "edit_distance",
-      "name": "empty vs nonempty",
-      "expected": 5,
-      "actual": 5,
+      "category": "aggregate",
+      "name": "per-speaker rate SPK_001",
+      "expected": 0.3,
+      "actual": 0.3,
+      "passed": true,
+      "note": null
+    },
+    {
+      "category": "aggregate",
+      "name": "per-speaker rate SPK_002",
+      "expected": 0.0,
+      "actual": 0.0,
+      "passed": true,
+      "note": null
+    },
+    {
+      "category": "aggregate",
+      "name": "macro speaker CER (system A)",
+      "expected": 0.13333333,
+      "actual": 0.13333333333333333,
+      "passed": true,
+      "note": null
+    },
+    {
+      "category": "aggregate",
+      "name": "macro speaker CER (system B)",
+      "expected": 0.04666667,
+      "actual": 0.04666666666666667,
+      "passed": true,
+      "note": null
+    },
+    {
+      "category": "aggregate",
+      "name": "pooled corpus CER (system A)",
+      "expected": 0.05333333333333334,
+      "actual": 0.05333333333333334,
+      "passed": true,
+      "note": null
+    },
+    {
+      "category": "aggregate",
+      "name": "pooled corpus CER (system B)",
+      "expected": 0.02,
+      "actual": 0.02,
+      "passed": true,
+      "note": null
+    },
+    {
+      "category": "aggregate",
+      "name": "macro and pooled differ (so the choice matters)",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "note": "macro=0.133333 vs pooled=0.053333"
+    },
+    {
+      "category": "paired",
+      "name": "one difference per speaker",
+      "expected": 3,
+      "actual": 3,
+      "passed": true,
+      "note": null
+    },
+    {
+      "category": "paired",
+      "name": "SPK_001 difference",
+      "expected": 0.2,
+      "actual": 0.19999999999999998,
+      "passed": true,
+      "note": null
+    },
+    {
+      "category": "paired",
+      "name": "macro difference equals mean of paired differences",
+      "expected": 0.08666666666666667,
+      "actual": 0.08666666666666667,
+      "passed": true,
+      "note": null
+    },
+    {
+      "category": "closed_lexicon",
+      "name": "scored utterances exclude empty refs",
+      "expected": 3,
+      "actual": 3,
+      "passed": true,
+      "note": null
+    },
+    {
+      "category": "closed_lexicon",
+      "name": "exact matches",
+      "expected": 2,
+      "actual": 2,
+      "passed": true,
+      "note": null
+    },
+    {
+      "category": "closed_lexicon",
+      "name": "accuracy",
+      "expected": 0.6666666666666666,
+      "actual": 0.6666666666666666,
       "passed": true,
       "note": null
     },
@@ -459,7 +459,23 @@
     },
     {
       "category": "schema",
-      "name": "a foreign normalizer id is rejected",
+      "name": "normalizer v1.0 is rejected",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "note": null
+    },
+    {
+      "category": "schema",
+      "name": "wrong protocol_id is rejected",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "note": null
+    },
+    {
+      "category": "schema",
+      "name": "unknown severity_band is rejected",
       "expected": true,
       "actual": true,
       "passed": true,
@@ -483,7 +499,15 @@
     },
     {
       "category": "schema",
-      "name": "a missing required field is rejected",
+      "name": "missing hyp_text_closed is rejected",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "note": null
+    },
+    {
+      "category": "schema",
+      "name": "unknown extra field is rejected",
       "expected": true,
       "actual": true,
       "passed": true,

@@ -188,6 +188,20 @@ def main(argv=None) -> int:
         "whisper": _category_report(abbrev, whisper_map, lambda _l: True) if whisper_map else None,
     }
 
+    hyphenated = sorted(l for l in labels if "-" in l)
+    checks["hyphenated"] = {
+        "definition": ("labels containing a hyphen. dsr-norm-v1.1 maps the hyphen to a single "
+                       "space by design, so a hypothesis that writes 'x ray' is not punished "
+                       "for dropping the hyphen from 'X-ray'."),
+        "n_labels": len(hyphenated),
+        "policy": "hyphen -> space (symmetric on reference and hypothesis)",
+        "table": [{"raw_label": l, "dsr_normalized": dsr_map[l],
+                   "whisper_normalized": whisper_map.get(l)} for l in hyphenated],
+        "dsr": _category_report(hyphenated, dsr_map, lambda _l: True),
+        "whisper": (_category_report(hyphenated, whisper_map, lambda _l: True)
+                    if whisper_map else None),
+    }
+
     # ---- the mapping table (the audit's ground truth) ----------------------
     mapping = []
     for lbl in labels:
@@ -248,7 +262,10 @@ def main(argv=None) -> int:
         "normalizers": {
             "dsr_normalize": {
                 "version": NORMALIZER_VERSION,
-                "spec": "Unicode NFKC -> lowercase -> punctuation to space -> whitespace collapse",
+                "spec": ("Unicode NFKC -> lowercase -> punctuation (including the hyphen) to "
+                         "space -> whitespace collapse. The hyphen rule is part of the v1.1 "
+                         "contract: 'X-ray' -> 'x ray'."),
+                "hyphen_policy": "hyphen becomes a space",
                 "preserves": ["standalone articles a / an / the",
                               "digit labels as words (no numeral expansion)",
                               "abbreviation labels (no expansion)",
