@@ -2,7 +2,7 @@
 
 - **数据集**: UASpeech (Universal Access Speech)（isolated word recognition，en-US）
 - **音频变体**: `audio/noisereduce (noisereduce-cleaned release)`
-- **生成时间**: 2026-12-10T15:48:24+08:00
+- **生成时间**: 2026-12-10T16:37:28+08:00
 - **执行环境**: 纯 CPU（`CUDA_VISIBLE_DEVICES=""`），Python 3.9.25，numpy 1.26.4，pandas 2.3.3，soundfile 0.13.1
 - **审计脚本**: `python -m src.audits.run_all --data-root <root> --scan <scan.jsonl> --out-dir experiments/exp_000_data_audit`
 - **数据根目录（本地，不入库）**: `UASpeech` ＋ 控制组补充目录 `noisereduce`
@@ -282,8 +282,8 @@
 - **platform**: Linux-6.8.0-149-generic-x86_64-with-glibc2.35
 - **gpu_used**: False
 - **scan_file**: scan_full.jsonl
-- **git_commit_at_audit**: None
-- **elapsed_s**: 14.7
+- **git_commit_at_audit**: 8cf19cb59c3a6d0bf5ec01ade41d649700a80b93
+- **elapsed_s**: 14.9
 
 ## 7. 对 EXP001 的输入约束（建议）
 

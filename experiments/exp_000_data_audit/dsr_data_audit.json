@@ -1671,7 +1671,7 @@
     }
   },
   "6_provenance": {
-    "generated_at": "2026-12-10T15:48:24+08:00",
+    "generated_at": "2026-12-10T16:37:28+08:00",
     "python": "3.9.25",
     "numpy": "1.26.4",
     "pandas": "2.3.3",
@@ -1683,8 +1683,8 @@
     "data_root": "UASpeech",
     "extra_root": "noisereduce",
     "scan_file": "scan_full.jsonl",
-    "git_commit_at_audit": null,
-    "elapsed_s": 14.7
+    "git_commit_at_audit": "8cf19cb59c3a6d0bf5ec01ade41d649700a80b93",
+    "elapsed_s": 14.9
   },
   "risks": [
     "语料为 **UASpeech (Universal Access Speech)**，任务是 **isolated word recognition**，有效语音 15.48 h / 21,382 条话语 / 28 位说话人（control 13 + dysarthric 15）。",

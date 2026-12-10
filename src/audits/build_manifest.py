@@ -69,8 +69,11 @@ def aggregate_utterances(file_records, word_tbl, speaker_tbl, anon_map) -> list:
         ref = _pick_ref(recs)
         durs = [r["duration_s"] for r in recs if r.get("duration_s") is not None]
         word = word_tbl.get(prompt_id)
+        # utt_id = <speaker>_<block>_<bare prompt code>; (spk, block, code) is unique by
+        # construction, so the block is not repeated inside the code (no "B2_B2_UW73").
+        code = recs[0].get("code", prompt_id)
         rows.append({
-            "utt_id": f"{spk_anon}_{block}_{prompt_id}",
+            "utt_id": f"{spk_anon}_{block}_{code}",
             "spk_anon": spk_anon,
             "cohort": cohort,
             "group_id": spk_anon,

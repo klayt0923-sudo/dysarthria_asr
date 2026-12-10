@@ -1,0 +1,493 @@
+{
+  "schema_version": "1.0",
+  "generated_at": "2026-12-10T16:41:16+08:00",
+  "suite_name": "metric_unit_tests",
+  "environment": {
+    "python": "3.9.25",
+    "numpy": "1.26.4",
+    "platform": "Linux-6.8.0-149-generic-x86_64-with-glibc2.35",
+    "normalizer_version": "dsr-norm-v1",
+    "preregistered_aggregation": "micro (sum of edits / sum of reference lengths)"
+  },
+  "metric_definitions": {
+    "cer": "Levenshtein distance over non-whitespace characters / reference character count",
+    "wer": "Levenshtein distance over whitespace tokens / reference token count",
+    "corpus_cer": "sum(edits_char) / sum(n_ref_chars) — micro only",
+    "corpus_wer": "sum(edits_word) / sum(n_ref_words) — micro only",
+    "empty_reference_policy": "excluded from the denominator; never scored as 0",
+    "normalizer_policy": "one function applied identically to ref_text and hyp_text"
+  },
+  "known_answer_derivations": [
+    {
+      "case": "identical",
+      "ref": "crayon",
+      "hyp": "crayon",
+      "hand_computation": "edits=0, n_ref_chars=6 -> CER=0/6"
+    },
+    {
+      "case": "one substitution of three",
+      "ref": "abc",
+      "hyp": "abd",
+      "hand_computation": "edits=1, n_ref_chars=3 -> CER=1/3"
+    },
+    {
+      "case": "one deletion of four",
+      "ref": "abcd",
+      "hyp": "abc",
+      "hand_computation": "edits=1, n_ref_chars=4 -> CER=1/4"
+    },
+    {
+      "case": "one insertion over three",
+      "ref": "abc",
+      "hyp": "abcd",
+      "hand_computation": "edits=1, n_ref_chars=3 -> CER=1/3"
+    },
+    {
+      "case": "total replacement",
+      "ref": "ab",
+      "hyp": "xy",
+      "hand_computation": "edits=2, n_ref_chars=2 -> CER=2/2"
+    },
+    {
+      "case": "hypothesis empty (full deletion)",
+      "ref": "abc",
+      "hyp": "",
+      "hand_computation": "edits=3, n_ref_chars=3 -> CER=3/3"
+    },
+    {
+      "case": "micro_vs_macro",
+      "per_utterance": [
+        [
+          1,
+          1
+        ],
+        [
+          0,
+          9
+        ]
+      ],
+      "micro": "1/10 = 0.1 (pre-registered)",
+      "macro": "(1/1 + 0/9)/2 = 0.5 (NOT used)"
+    }
+  ],
+  "suite": "metric_unit_tests",
+  "n_tests": 48,
+  "n_passed": 48,
+  "all_passed": true,
+  "tests": [
+    {
+      "category": "normalizer",
+      "name": "dsr_normalize('A')",
+      "expected": "a",
+      "actual": "a",
+      "passed": true,
+      "note": null
+    },
+    {
+      "category": "normalizer",
+      "name": "dsr_normalize('an')",
+      "expected": "an",
+      "actual": "an",
+      "passed": true,
+      "note": null
+    },
+    {
+      "category": "normalizer",
+      "name": "dsr_normalize('the')",
+      "expected": "the",
+      "actual": "the",
+      "passed": true,
+      "note": null
+    },
+    {
+      "category": "normalizer",
+      "name": "dsr_normalize('Three')",
+      "expected": "three",
+      "actual": "three",
+      "passed": true,
+      "note": null
+    },
+    {
+      "category": "normalizer",
+      "name": "dsr_normalize('0')",
+      "expected": "0",
+      "actual": "0",
+      "passed": true,
+      "note": null
+    },
+    {
+      "category": "normalizer",
+      "name": "dsr_normalize('OK')",
+      "expected": "ok",
+      "actual": "ok",
+      "passed": true,
+      "note": null
+    },
+    {
+      "category": "normalizer",
+      "name": "dsr_normalize('crayon.')",
+      "expected": "crayon",
+      "actual": "crayon",
+      "passed": true,
+      "note": null
+    },
+    {
+      "category": "normalizer",
+      "name": "dsr_normalize('  Two  ')",
+      "expected": "two",
+      "actual": "two",
+      "passed": true,
+      "note": null
+    },
+    {
+      "category": "normalizer",
+      "name": "article 'a' is NOT deleted (must stay 'a')",
+      "expected": "a",
+      "actual": "a",
+      "passed": true,
+      "note": "Whisper-style article stripping would make the letter A unscorable"
+    },
+    {
+      "category": "normalizer",
+      "name": "digit label is NOT expanded to a word",
+      "expected": "0",
+      "actual": "0",
+      "passed": true,
+      "note": "'0' must not become 'zero', or the digit and the word zero would collide"
+    },
+    {
+      "category": "normalizer",
+      "name": "numeral vs word stay distinct",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "note": null
+    },
+    {
+      "category": "normalizer",
+      "name": "empty input -> empty output",
+      "expected": "",
+      "actual": "",
+      "passed": true,
+      "note": null
+    },
+    {
+      "category": "normalizer",
+      "name": "None input -> empty output",
+      "expected": "",
+      "actual": "",
+      "passed": true,
+      "note": null
+    },
+    {
+      "category": "cer",
+      "name": "identical: edits",
+      "expected": 0,
+      "actual": 0,
+      "passed": true,
+      "note": null
+    },
+    {
+      "category": "cer",
+      "name": "identical: n_ref_chars",
+      "expected": 6,
+      "actual": 6,
+      "passed": true,
+      "note": null
+    },
+    {
+      "category": "cer",
+      "name": "identical: cer",
+      "expected": 0.0,
+      "actual": 0.0,
+      "passed": true,
+      "note": null
+    },
+    {
+      "category": "cer",
+      "name": "one substitution of three: edits",
+      "expected": 1,
+      "actual": 1,
+      "passed": true,
+      "note": null
+    },
+    {
+      "category": "cer",
+      "name": "one substitution of three: n_ref_chars",
+      "expected": 3,
+      "actual": 3,
+      "passed": true,
+      "note": null
+    },
+    {
+      "category": "cer",
+      "name": "one substitution of three: cer",
+      "expected": 0.3333333333333333,
+      "actual": 0.3333333333333333,
+      "passed": true,
+      "note": null
+    },
+    {
+      "category": "cer",
+      "name": "one deletion of four: edits",
+      "expected": 1,
+      "actual": 1,
+      "passed": true,
+      "note": null
+    },
+    {
+      "category": "cer",
+      "name": "one deletion of four: n_ref_chars",
+      "expected": 4,
+      "actual": 4,
+      "passed": true,
+      "note": null
+    },
+    {
+      "category": "cer",
+      "name": "one deletion of four: cer",
+      "expected": 0.25,
+      "actual": 0.25,
+      "passed": true,
+      "note": null
+    },
+    {
+      "category": "cer",
+      "name": "one insertion over three: edits",
+      "expected": 1,
+      "actual": 1,
+      "passed": true,
+      "note": null
+    },
+    {
+      "category": "cer",
+      "name": "one insertion over three: n_ref_chars",
+      "expected": 3,
+      "actual": 3,
+      "passed": true,
+      "note": null
+    },
+    {
+      "category": "cer",
+      "name": "one insertion over three: cer",
+      "expected": 0.3333333333333333,
+      "actual": 0.3333333333333333,
+      "passed": true,
+      "note": null
+    },
+    {
+      "category": "cer",
+      "name": "total replacement: edits",
+      "expected": 2,
+      "actual": 2,
+      "passed": true,
+      "note": null
+    },
+    {
+      "category": "cer",
+      "name": "total replacement: n_ref_chars",
+      "expected": 2,
+      "actual": 2,
+      "passed": true,
+      "note": null
+    },
+    {
+      "category": "cer",
+      "name": "total replacement: cer",
+      "expected": 1.0,
+      "actual": 1.0,
+      "passed": true,
+      "note": null
+    },
+    {
+      "category": "cer",
+      "name": "hypothesis empty (full deletion): edits",
+      "expected": 3,
+      "actual": 3,
+      "passed": true,
+      "note": null
+    },
+    {
+      "category": "cer",
+      "name": "hypothesis empty (full deletion): n_ref_chars",
+      "expected": 3,
+      "actual": 3,
+      "passed": true,
+      "note": null
+    },
+    {
+      "category": "cer",
+      "name": "hypothesis empty (full deletion): cer",
+      "expected": 1.0,
+      "actual": 1.0,
+      "passed": true,
+      "note": null
+    },
+    {
+      "category": "cer",
+      "name": "whitespace is ignored at character level",
+      "expected": [
+        0,
+        2
+      ],
+      "actual": [
+        0,
+        2
+      ],
+      "passed": true,
+      "note": "documented convention: CER operates on non-whitespace characters"
+    },
+    {
+      "category": "cer",
+      "name": "empty reference is not scorable",
+      "expected": 0,
+      "actual": 0,
+      "passed": true,
+      "note": "n_ref_chars == 0 -> the utterance is excluded, never scored as 0"
+    },
+    {
+      "category": "cer",
+      "name": "corpus CER is micro-averaged",
+      "expected": 0.1,
+      "actual": 0.1,
+      "passed": true,
+      "note": "sum(edits)/sum(n_ref) = 1/10"
+    },
+    {
+      "category": "cer",
+      "name": "macro average differs and is NOT used",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "note": "macro would give (1.0 + 0.0)/2 = 0.5; the protocol mandates micro"
+    },
+    {
+      "category": "wer",
+      "name": "one substitution of three",
+      "expected": [
+        1,
+        3
+      ],
+      "actual": [
+        1,
+        3
+      ],
+      "passed": true,
+      "note": null
+    },
+    {
+      "category": "wer",
+      "name": "one deletion of three",
+      "expected": [
+        1,
+        3
+      ],
+      "actual": [
+        1,
+        3
+      ],
+      "passed": true,
+      "note": null
+    },
+    {
+      "category": "wer",
+      "name": "one insertion over two",
+      "expected": [
+        1,
+        2
+      ],
+      "actual": [
+        1,
+        2
+      ],
+      "passed": true,
+      "note": null
+    },
+    {
+      "category": "wer",
+      "name": "identical",
+      "expected": [
+        0,
+        2
+      ],
+      "actual": [
+        0,
+        2
+      ],
+      "passed": true,
+      "note": null
+    },
+    {
+      "category": "edit_distance",
+      "name": "symmetric",
+      "expected": 1,
+      "actual": 1,
+      "passed": true,
+      "note": null
+    },
+    {
+      "category": "edit_distance",
+      "name": "empty vs empty",
+      "expected": 0,
+      "actual": 0,
+      "passed": true,
+      "note": null
+    },
+    {
+      "category": "edit_distance",
+      "name": "empty vs nonempty",
+      "expected": 5,
+      "actual": 5,
+      "passed": true,
+      "note": null
+    },
+    {
+      "category": "schema",
+      "name": "a conforming prediction record validates",
+      "expected": [],
+      "actual": [],
+      "passed": true,
+      "note": null
+    },
+    {
+      "category": "schema",
+      "name": "mic=2 is rejected (strict M5)",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "note": null
+    },
+    {
+      "category": "schema",
+      "name": "a foreign normalizer id is rejected",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "note": null
+    },
+    {
+      "category": "schema",
+      "name": "duplicated-block utt_id is rejected",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "note": null
+    },
+    {
+      "category": "schema",
+      "name": "empty ref_norm is rejected",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "note": null
+    },
+    {
+      "category": "schema",
+      "name": "a missing required field is rejected",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "note": null
+    }
+  ]
+}

@@ -80,7 +80,11 @@ TEXT_EXTENSIONS = {
 # Real UASpeech speaker ids are a 1-2 letter cohort prefix (C+FM for control,
 # F/M for dysarthric) followed by two digits.  They must never appear in a
 # committed file; the corpus is anonymised to SPK_xxx.
-SPEAKER_ID_RE = re.compile(r"(?<![A-Za-z0-9_])(?:C[FM]\d{2}|[FM]\d{2})(?![A-Za-z0-9_])")
+#
+# Underscore is deliberately NOT part of the boundary classes: real ids appear
+# inside corpus filenames such as "<id>_B1_CW7_M3.wav", so treating "_" as a word
+# character would silently miss every id that actually matters.
+SPEAKER_ID_RE = re.compile(r"(?<![A-Za-z0-9])(?:C[FM]\d{2}|[FM]\d{2})(?![A-Za-z0-9])")
 
 SECRET_RE = re.compile(
     r"(gh[pousr]_[A-Za-z0-9]{16,}"
@@ -143,7 +147,10 @@ def _read_text(path: str):
                 return fh.read(MAX_TEXT_SCAN_BYTES)
         with open(path, "r", encoding="utf-8", errors="replace") as fh:
             return fh.read(MAX_TEXT_SCAN_BYTES)
-    except (OSError, EOFError, UnicodeError):
+    except Exception:
+        # Corrupt archives raise zlib.error, which is not an OSError.  A content
+        # scan must never crash the gate: the extension / size / path rules have
+        # already run, and unreadable payloads are reported by those.
         return None
 
 
@@ -186,7 +193,12 @@ def scan_content(path: str) -> list:
 # ---------------------------------------------------------------- per-file scan
 def scan_file(path: str, root: str) -> list:
     findings = []
-    rel = os.path.relpath(path, root).replace("\\", "/")
+    try:
+        rel = os.path.relpath(path, root).replace("\\", "/")
+    except ValueError:
+        # Windows: the path lives on a different drive than the repository, so no
+        # relative path exists.  Report the absolute path rather than crash.
+        rel = str(path).replace("\\", "/")
     base = os.path.basename(path).lower()
     ext = os.path.splitext(base)[1]
 
@@ -268,7 +280,14 @@ def main(argv=None) -> int:
 
     findings = []
     for path in targets:
-        findings.extend(scan_file(path, root))
+        try:
+            findings.extend(scan_file(path, root))
+        except Exception as exc:  # noqa: BLE001
+            # Fail closed: an unreadable / unexpected file must block the commit,
+            # never be silently skipped.
+            findings.append(Finding("error", path, "scan-error",
+                                    f"could not be inspected ({type(exc).__name__}: {exc}); "
+                                    f"blocking the commit rather than skipping the file."))
 
     errors = [f for f in findings if f.level == "error"]
     warns = [f for f in findings if f.level == "warn"]

@@ -1,0 +1,269 @@
+{
+  "schema_version": "1.0",
+  "generated_at": "2026-12-10T16:41:16+08:00",
+  "suite_name": "bootstrap_unit_tests",
+  "environment": {
+    "python": "3.9.25",
+    "numpy": "1.26.4"
+  },
+  "reporting_policy": {
+    "primary": "paired speaker-cluster bootstrap: mean CER difference + 95% percentile CI",
+    "bootstrap_p_value": "optional; if reported it MUST use p = (k + 1) / (B + 1)",
+    "exact_permutation": "reported in its own column; never merged with the bootstrap CI",
+    "prohibited": [
+      "writing 'p < 0.0001' for a zero extreme count",
+      "interpreting a bootstrap CI as a hypothesis test p-value",
+      "substituting a macro average for the micro corpus CER"
+    ],
+    "separation_note": "The 95% CI answers 'how large is the difference'; the permutation p answers 'is there any effect at all'. They are different questions and are reported side by side, never collapsed into one claim."
+  },
+  "design": {
+    "bootstrap_unit": "speaker (cluster), resampled with replacement, B=10000",
+    "bootstrap_seed": 2000,
+    "permutation_unit": "patient-level paired difference, full 2**N enumeration",
+    "n_patients": 15,
+    "n_permutations": 32768
+  },
+  "suite": "bootstrap_unit_tests",
+  "n_tests": 28,
+  "n_passed": 28,
+  "all_passed": true,
+  "tests": [
+    {
+      "category": "bootstrap",
+      "name": "all-zero differences: obs_diff",
+      "expected": 0.0,
+      "actual": 0.0,
+      "passed": true,
+      "note": null
+    },
+    {
+      "category": "bootstrap",
+      "name": "all-zero differences: k == B",
+      "expected": 1000,
+      "actual": 1000,
+      "passed": true,
+      "note": null
+    },
+    {
+      "category": "bootstrap",
+      "name": "all-zero differences: p == 1.0",
+      "expected": 1.0,
+      "actual": 1.0,
+      "passed": true,
+      "note": null
+    },
+    {
+      "category": "bootstrap",
+      "name": "all-zero differences: CI is degenerate at 0",
+      "expected": [
+        0.0,
+        0.0
+      ],
+      "actual": [
+        0.0,
+        0.0
+      ],
+      "passed": true,
+      "note": null
+    },
+    {
+      "category": "bootstrap",
+      "name": "k=0 case: k",
+      "expected": 0,
+      "actual": 0,
+      "passed": true,
+      "note": null
+    },
+    {
+      "category": "bootstrap",
+      "name": "k=0 case: p fraction is 1/(B+1)",
+      "expected": "1/201",
+      "actual": "1/201",
+      "passed": true,
+      "note": null
+    },
+    {
+      "category": "bootstrap",
+      "name": "k=0 case: p value",
+      "expected": 0.004975124378109453,
+      "actual": 0.004975124378109453,
+      "passed": true,
+      "note": null
+    },
+    {
+      "category": "bootstrap",
+      "name": "k=0 case: CI excludes zero",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "note": null
+    },
+    {
+      "category": "bootstrap",
+      "name": "B=10000,k=0: fraction",
+      "expected": "1/10001",
+      "actual": "1/10001",
+      "passed": true,
+      "note": null
+    },
+    {
+      "category": "bootstrap",
+      "name": "B=10000,k=0: string form is 0.0000999900",
+      "expected": "0.0000999900",
+      "actual": "0.0000999900",
+      "passed": true,
+      "note": "mandated plus-one form; never written as '< 0.0001'"
+    },
+    {
+      "category": "bootstrap",
+      "name": "B=10000,k=0: p is not zero",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "note": null
+    },
+    {
+      "category": "bootstrap",
+      "name": "same seed reproduces the same CI",
+      "expected": [
+        1.0,
+        1.0
+      ],
+      "actual": [
+        1.0,
+        1.0
+      ],
+      "passed": true,
+      "note": null
+    },
+    {
+      "category": "bootstrap",
+      "name": "heterogeneous speakers: CI has positive width",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "note": "confirms the interval is a resampling interval, not a closed form"
+    },
+    {
+      "category": "bootstrap",
+      "name": "heterogeneous speakers: seed is recorded",
+      "expected": 2000,
+      "actual": 2000,
+      "passed": true,
+      "note": null
+    },
+    {
+      "category": "bootstrap",
+      "name": "one speaker: cer_a",
+      "expected": 0.3,
+      "actual": 0.3,
+      "passed": true,
+      "note": null
+    },
+    {
+      "category": "bootstrap",
+      "name": "one speaker: cer_b",
+      "expected": 0.1,
+      "actual": 0.1,
+      "passed": true,
+      "note": null
+    },
+    {
+      "category": "bootstrap",
+      "name": "one speaker: diff",
+      "expected": 0.2,
+      "actual": 0.2,
+      "passed": true,
+      "note": null
+    },
+    {
+      "category": "permutation",
+      "name": "all-zero: n_permutations == 2**15",
+      "expected": 32768,
+      "actual": 32768,
+      "passed": true,
+      "note": null
+    },
+    {
+      "category": "permutation",
+      "name": "all-zero: p == 1.0",
+      "expected": 1.0,
+      "actual": 1.0,
+      "passed": true,
+      "note": null
+    },
+    {
+      "category": "permutation",
+      "name": "all-zero: every sign vector is extreme",
+      "expected": 32768,
+      "actual": 32768,
+      "passed": true,
+      "note": null
+    },
+    {
+      "category": "permutation",
+      "name": "all-same-sign (N=15): count_extreme == 2",
+      "expected": 2,
+      "actual": 2,
+      "passed": true,
+      "note": null
+    },
+    {
+      "category": "permutation",
+      "name": "all-same-sign (N=15): p == 2/32768",
+      "expected": 6.103515625e-05,
+      "actual": 6.103515625e-05,
+      "passed": true,
+      "note": null
+    },
+    {
+      "category": "permutation",
+      "name": "all-same-sign (N=15): p as decimal",
+      "expected": "0.00006103515625",
+      "actual": "0.00006103515625",
+      "passed": true,
+      "note": null
+    },
+    {
+      "category": "permutation",
+      "name": "p is invariant under global sign flip",
+      "expected": 6.103515625e-05,
+      "actual": 6.103515625e-05,
+      "passed": true,
+      "note": null
+    },
+    {
+      "category": "permutation",
+      "name": "balanced signs: p is large",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "note": null
+    },
+    {
+      "category": "permutation",
+      "name": "p is always a multiple of 1/2**N",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "note": null
+    },
+    {
+      "category": "permutation",
+      "name": "more than 20 speakers is refused",
+      "expected": "ValueError",
+      "actual": "ValueError: exact enumeration needs n <= 20 (got 21); 2**21 sign vectors is too large",
+      "passed": true,
+      "note": null
+    },
+    {
+      "category": "bootstrap",
+      "name": "empty input is refused",
+      "expected": "ValueError",
+      "actual": "ValueError: per_speaker is empty",
+      "passed": true,
+      "note": null
+    }
+  ]
+}

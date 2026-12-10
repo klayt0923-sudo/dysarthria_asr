@@ -37,6 +37,7 @@ src/
   data/ models/ eval/      预留：数据、模型、评测（EXP001 起填充）
 experiments/
   exp_000_data_audit/      Day-0 数据侦察产物（已入库）
+  exp_001_baseline/       EXP001 Gate A 规格书 + 切分 + 指标单测（已入库）
 ```
 
 ---
@@ -114,10 +115,14 @@ python scripts/guard_commit.py --all
 
 | 阶段 | 状态 |
 |---|---|
-| Gate A — 纯 CPU 数据审计 | ✅ 完成（`exp_000_data_audit`） |
-| Gate A — 零泄漏切分校验 | ⏳ EXP001 规格书阶段 |
-| Gate A — 指标单元测试 | ⏳ EXP001 规格书阶段 |
-| Gate B — 1 轮 Smoke | ⏳ 待 EXP001 |
+| Gate A — 纯 CPU 数据审计（`exp_000`） | ✅ 完成 |
+| Gate A — EXP001 规格书与 15 折 LOSO 切分 | ✅ 完成（85/85 校验） |
+| Gate A — 严格 M5 覆盖与零回退 | ✅ 完成（剔除 1 条，已列明） |
+| Gate A — 归一化碰撞审计 | ✅ 完成（Whisper 有 1 处碰撞 → 改用 `dsr-norm-v1`） |
+| Gate A — 指标 / Bootstrap / 精确置换单测 | ✅ 完成（48/48 + 28/28） |
+| Gate A — commit 门禁实测 | ✅ 完成（13/13，0 error / 0 warning） |
+| Gate B — 1 轮 GPU Smoke | ⏳ 待 GPT 复核签发 |
 | Gate C — 多种子嵌套实验 | ⏳ 待 EXP001 |
 
-**下一步**：依据本审计结论撰写 `EXP001_SPEC.md`（预训练主干选型、LOSO 划分协议、基线对比）。
+**下一步**：Gate A 九项产物已全部就位，等待 GPT 独立复核并签发 Gate B（GPU Smoke）许可。
+Gate B 的第一件事是回填 Whisper 权重 revision 与 SHA256（见 `EXP001_SPEC.md` §5.2）。

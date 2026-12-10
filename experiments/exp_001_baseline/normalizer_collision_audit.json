@@ -1,0 +1,6357 @@
+{
+  "schema_version": "1.0",
+  "audit": "normalizer_collision_audit",
+  "generated_at": "2026-12-10T16:37:34+08:00",
+  "purpose": "Prove that the reference labels of the 449-word UASpeech vocabulary remain distinct and non-empty after normalisation, before freezing the CER metric.",
+  "environment": {
+    "python": "3.9.25",
+    "platform": "Linux-6.8.0-149-generic-x86_64-with-glibc2.35",
+    "openai_whisper_version": "20250625",
+    "dsr_normalizer_version": "dsr-norm-v1",
+    "cuda_visible_devices": "<not used: pure CPU audit>",
+    "normalizers_available": {
+      "dsr_normalize": true,
+      "whisper_normalize": true
+    }
+  },
+  "vocabulary": {
+    "source": "doc/speaker_wordlist.xls :: Word_filename",
+    "n_prompt_codes": 455,
+    "n_distinct_raw_labels": 449,
+    "n_labels_with_multiple_codes": 6,
+    "kinds": {
+      "letter": 26,
+      "digit": 10,
+      "command_word": 19,
+      "common_word": 100,
+      "uncommon_word": 294
+    }
+  },
+  "normalizers": {
+    "dsr_normalize": {
+      "version": "dsr-norm-v1",
+      "spec": "Unicode NFKC -> lowercase -> punctuation to space -> whitespace collapse",
+      "preserves": [
+        "standalone articles a / an / the",
+        "digit labels as words (no numeral expansion)",
+        "abbreviation labels (no expansion)",
+        "single-letter labels"
+      ],
+      "n_labels": 449,
+      "n_empty": 0,
+      "empty_labels": [],
+      "n_collision_groups": 0,
+      "n_labels_affected_by_collision": 0,
+      "collision_groups": {},
+      "n_distinct_outputs": 449,
+      "clean": true
+    },
+    "whisper_normalize": {
+      "package": "openai-whisper",
+      "class": "whisper.normalizers.EnglishTextNormalizer",
+      "version": "20250625",
+      "error": null,
+      "n_labels": 449,
+      "n_empty": 0,
+      "empty_labels": [],
+      "n_collision_groups": 1,
+      "n_labels_affected_by_collision": 2,
+      "collision_groups": {
+        "0": [
+          "Zero",
+          "oh"
+        ]
+      },
+      "n_distinct_outputs": 448,
+      "clean": false
+    }
+  },
+  "checks": {
+    "empty_output": {
+      "dsr": 0,
+      "whisper": 0,
+      "policy": "any empty output disqualifies a normaliser"
+    },
+    "many_to_one_collision": {
+      "dsr": 0,
+      "whisper": 1,
+      "policy": "any collision disqualifies a normaliser"
+    },
+    "by_sublist": {
+      "letter": {
+        "dsr": {
+          "n_labels": 26,
+          "n_empty": 0,
+          "n_intra_category_collisions": 0,
+          "collision_groups": {},
+          "samples": [
+            {
+              "raw": "Alpha",
+              "normalized": "alpha"
+            },
+            {
+              "raw": "Bravo",
+              "normalized": "bravo"
+            },
+            {
+              "raw": "Charlie",
+              "normalized": "charlie"
+            },
+            {
+              "raw": "Delta",
+              "normalized": "delta"
+            },
+            {
+              "raw": "Echo",
+              "normalized": "echo"
+            },
+            {
+              "raw": "Foxtrot",
+              "normalized": "foxtrot"
+            },
+            {
+              "raw": "Golf",
+              "normalized": "golf"
+            },
+            {
+              "raw": "Hotel",
+              "normalized": "hotel"
+            }
+          ]
+        },
+        "whisper": {
+          "n_labels": 26,
+          "n_empty": 0,
+          "n_intra_category_collisions": 0,
+          "collision_groups": {},
+          "samples": [
+            {
+              "raw": "Alpha",
+              "normalized": "alpha"
+            },
+            {
+              "raw": "Bravo",
+              "normalized": "bravo"
+            },
+            {
+              "raw": "Charlie",
+              "normalized": "charlie"
+            },
+            {
+              "raw": "Delta",
+              "normalized": "delta"
+            },
+            {
+              "raw": "Echo",
+              "normalized": "echo"
+            },
+            {
+              "raw": "Foxtrot",
+              "normalized": "foxtrot"
+            },
+            {
+              "raw": "Golf",
+              "normalized": "golf"
+            },
+            {
+              "raw": "Hotel",
+              "normalized": "hotel"
+            }
+          ]
+        }
+      },
+      "digit": {
+        "dsr": {
+          "n_labels": 10,
+          "n_empty": 0,
+          "n_intra_category_collisions": 0,
+          "collision_groups": {},
+          "samples": [
+            {
+              "raw": "Eight",
+              "normalized": "eight"
+            },
+            {
+              "raw": "Five",
+              "normalized": "five"
+            },
+            {
+              "raw": "Four",
+              "normalized": "four"
+            },
+            {
+              "raw": "Nine",
+              "normalized": "nine"
+            },
+            {
+              "raw": "One",
+              "normalized": "one"
+            },
+            {
+              "raw": "Seven",
+              "normalized": "seven"
+            },
+            {
+              "raw": "Six",
+              "normalized": "six"
+            },
+            {
+              "raw": "Three",
+              "normalized": "three"
+            }
+          ]
+        },
+        "whisper": {
+          "n_labels": 10,
+          "n_empty": 0,
+          "n_intra_category_collisions": 0,
+          "collision_groups": {},
+          "samples": [
+            {
+              "raw": "Eight",
+              "normalized": "8"
+            },
+            {
+              "raw": "Five",
+              "normalized": "5"
+            },
+            {
+              "raw": "Four",
+              "normalized": "4"
+            },
+            {
+              "raw": "Nine",
+              "normalized": "9"
+            },
+            {
+              "raw": "One",
+              "normalized": "one"
+            },
+            {
+              "raw": "Seven",
+              "normalized": "7"
+            },
+            {
+              "raw": "Six",
+              "normalized": "6"
+            },
+            {
+              "raw": "Three",
+              "normalized": "3"
+            }
+          ]
+        }
+      },
+      "command_word": {
+        "dsr": {
+          "n_labels": 19,
+          "n_empty": 0,
+          "n_intra_category_collisions": 0,
+          "collision_groups": {},
+          "samples": [
+            {
+              "raw": "Alt",
+              "normalized": "alt"
+            },
+            {
+              "raw": "Backspace",
+              "normalized": "backspace"
+            },
+            {
+              "raw": "Command",
+              "normalized": "command"
+            },
+            {
+              "raw": "Control",
+              "normalized": "control"
+            },
+            {
+              "raw": "Copy",
+              "normalized": "copy"
+            },
+            {
+              "raw": "Cut",
+              "normalized": "cut"
+            },
+            {
+              "raw": "Delete",
+              "normalized": "delete"
+            },
+            {
+              "raw": "Downward",
+              "normalized": "downward"
+            }
+          ]
+        },
+        "whisper": {
+          "n_labels": 19,
+          "n_empty": 0,
+          "n_intra_category_collisions": 0,
+          "collision_groups": {},
+          "samples": [
+            {
+              "raw": "Alt",
+              "normalized": "alt"
+            },
+            {
+              "raw": "Backspace",
+              "normalized": "backspace"
+            },
+            {
+              "raw": "Command",
+              "normalized": "command"
+            },
+            {
+              "raw": "Control",
+              "normalized": "control"
+            },
+            {
+              "raw": "Copy",
+              "normalized": "copy"
+            },
+            {
+              "raw": "Cut",
+              "normalized": "cut"
+            },
+            {
+              "raw": "Delete",
+              "normalized": "delete"
+            },
+            {
+              "raw": "Downward",
+              "normalized": "downward"
+            }
+          ]
+        }
+      },
+      "common_word": {
+        "dsr": {
+          "n_labels": 100,
+          "n_empty": 0,
+          "n_intra_category_collisions": 0,
+          "collision_groups": {},
+          "samples": [
+            {
+              "raw": "I",
+              "normalized": "i"
+            },
+            {
+              "raw": "a",
+              "normalized": "a"
+            },
+            {
+              "raw": "about",
+              "normalized": "about"
+            },
+            {
+              "raw": "all",
+              "normalized": "all"
+            },
+            {
+              "raw": "an",
+              "normalized": "an"
+            },
+            {
+              "raw": "and",
+              "normalized": "and"
+            },
+            {
+              "raw": "are",
+              "normalized": "are"
+            },
+            {
+              "raw": "as",
+              "normalized": "as"
+            }
+          ]
+        },
+        "whisper": {
+          "n_labels": 100,
+          "n_empty": 0,
+          "n_intra_category_collisions": 0,
+          "collision_groups": {},
+          "samples": [
+            {
+              "raw": "I",
+              "normalized": "i"
+            },
+            {
+              "raw": "a",
+              "normalized": "a"
+            },
+            {
+              "raw": "about",
+              "normalized": "about"
+            },
+            {
+              "raw": "all",
+              "normalized": "all"
+            },
+            {
+              "raw": "an",
+              "normalized": "an"
+            },
+            {
+              "raw": "and",
+              "normalized": "and"
+            },
+            {
+              "raw": "are",
+              "normalized": "are"
+            },
+            {
+              "raw": "as",
+              "normalized": "as"
+            }
+          ]
+        }
+      },
+      "uncommon_word": {
+        "dsr": {
+          "n_labels": 294,
+          "n_empty": 0,
+          "n_intra_category_collisions": 0,
+          "collision_groups": {},
+          "samples": [
+            {
+              "raw": "Asia",
+              "normalized": "asia"
+            },
+            {
+              "raw": "Bengal",
+              "normalized": "bengal"
+            },
+            {
+              "raw": "Birmingham",
+              "normalized": "birmingham"
+            },
+            {
+              "raw": "Catholic",
+              "normalized": "catholic"
+            },
+            {
+              "raw": "Copenhagen",
+              "normalized": "copenhagen"
+            },
+            {
+              "raw": "Emilio",
+              "normalized": "emilio"
+            },
+            {
+              "raw": "Fayetteville",
+              "normalized": "fayetteville"
+            },
+            {
+              "raw": "Gustave",
+              "normalized": "gustave"
+            }
+          ]
+        },
+        "whisper": {
+          "n_labels": 294,
+          "n_empty": 0,
+          "n_intra_category_collisions": 0,
+          "collision_groups": {},
+          "samples": [
+            {
+              "raw": "Asia",
+              "normalized": "asia"
+            },
+            {
+              "raw": "Bengal",
+              "normalized": "bengal"
+            },
+            {
+              "raw": "Birmingham",
+              "normalized": "birmingham"
+            },
+            {
+              "raw": "Catholic",
+              "normalized": "catholic"
+            },
+            {
+              "raw": "Copenhagen",
+              "normalized": "copenhagen"
+            },
+            {
+              "raw": "Emilio",
+              "normalized": "emilio"
+            },
+            {
+              "raw": "Fayetteville",
+              "normalized": "fayetteville"
+            },
+            {
+              "raw": "Gustave",
+              "normalized": "gustave"
+            }
+          ]
+        }
+      },
+      "abbreviation": {
+        "definition": "all-caps multi-character label, or label containing '.'",
+        "labels": [],
+        "dsr": {
+          "n_labels": 0
+        },
+        "whisper": {
+          "n_labels": 0
+        }
+      }
+    }
+  },
+  "mapping": [
+    {
+      "raw_label": "Alpha",
+      "codes": [
+        "LA"
+      ],
+      "kind": [
+        "letter"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "alpha",
+      "whisper_normalized": "alpha",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "Alt",
+      "codes": [
+        "C7"
+      ],
+      "kind": [
+        "command_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "alt",
+      "whisper_normalized": "alt",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "Asia",
+      "codes": [
+        "B1_UW57"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "asia",
+      "whisper_normalized": "asia",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "Backspace",
+      "codes": [
+        "C2"
+      ],
+      "kind": [
+        "command_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "backspace",
+      "whisper_normalized": "backspace",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "Bengal",
+      "codes": [
+        "B2_UW46"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "bengal",
+      "whisper_normalized": "bengal",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "Birmingham",
+      "codes": [
+        "B1_UW60"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "birmingham",
+      "whisper_normalized": "birmingham",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "Bravo",
+      "codes": [
+        "LB"
+      ],
+      "kind": [
+        "letter"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "bravo",
+      "whisper_normalized": "bravo",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "Catholic",
+      "codes": [
+        "B2_UW67"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "catholic",
+      "whisper_normalized": "catholic",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "Charlie",
+      "codes": [
+        "LC"
+      ],
+      "kind": [
+        "letter"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "charlie",
+      "whisper_normalized": "charlie",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "Command",
+      "codes": [
+        "C1"
+      ],
+      "kind": [
+        "command_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "command",
+      "whisper_normalized": "command",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "Control",
+      "codes": [
+        "C8"
+      ],
+      "kind": [
+        "command_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "control",
+      "whisper_normalized": "control",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "Copenhagen",
+      "codes": [
+        "B1_UW67"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "copenhagen",
+      "whisper_normalized": "copenhagen",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "Copy",
+      "codes": [
+        "C15"
+      ],
+      "kind": [
+        "command_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "copy",
+      "whisper_normalized": "copy",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "Cut",
+      "codes": [
+        "C14"
+      ],
+      "kind": [
+        "command_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "cut",
+      "whisper_normalized": "cut",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "Delete",
+      "codes": [
+        "C3"
+      ],
+      "kind": [
+        "command_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "delete",
+      "whisper_normalized": "delete",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "Delta",
+      "codes": [
+        "LD"
+      ],
+      "kind": [
+        "letter"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "delta",
+      "whisper_normalized": "delta",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "Downward",
+      "codes": [
+        "C17"
+      ],
+      "kind": [
+        "command_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "downward",
+      "whisper_normalized": "downward",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "Echo",
+      "codes": [
+        "LE"
+      ],
+      "kind": [
+        "letter"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "echo",
+      "whisper_normalized": "echo",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "Eight",
+      "codes": [
+        "D8"
+      ],
+      "kind": [
+        "digit"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "eight",
+      "whisper_normalized": "8",
+      "whisper_changed": true
+    },
+    {
+      "raw_label": "Emilio",
+      "codes": [
+        "B2_UW80"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "emilio",
+      "whisper_normalized": "emilio",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "Enter",
+      "codes": [
+        "C4"
+      ],
+      "kind": [
+        "command_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "enter",
+      "whisper_normalized": "enter",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "Escape",
+      "codes": [
+        "C6"
+      ],
+      "kind": [
+        "command_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "escape",
+      "whisper_normalized": "escape",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "Fayetteville",
+      "codes": [
+        "B3_UW3"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "fayetteville",
+      "whisper_normalized": "fayetteville",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "Five",
+      "codes": [
+        "D5"
+      ],
+      "kind": [
+        "digit"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "five",
+      "whisper_normalized": "5",
+      "whisper_changed": true
+    },
+    {
+      "raw_label": "Four",
+      "codes": [
+        "D4"
+      ],
+      "kind": [
+        "digit"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "four",
+      "whisper_normalized": "4",
+      "whisper_changed": true
+    },
+    {
+      "raw_label": "Foxtrot",
+      "codes": [
+        "LF"
+      ],
+      "kind": [
+        "letter"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "foxtrot",
+      "whisper_normalized": "foxtrot",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "Golf",
+      "codes": [
+        "LG"
+      ],
+      "kind": [
+        "letter"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "golf",
+      "whisper_normalized": "golf",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "Gustave",
+      "codes": [
+        "B3_UW71"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "gustave",
+      "whisper_normalized": "gustave",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "Heyward",
+      "codes": [
+        "B3_UW8"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "heyward",
+      "whisper_normalized": "heyward",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "Hotel",
+      "codes": [
+        "LH"
+      ],
+      "kind": [
+        "letter"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "hotel",
+      "whisper_normalized": "hotel",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "I",
+      "codes": [
+        "CW20"
+      ],
+      "kind": [
+        "common_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "i",
+      "whisper_normalized": "i",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "India",
+      "codes": [
+        "LI"
+      ],
+      "kind": [
+        "letter"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "india",
+      "whisper_normalized": "india",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "Iroquois",
+      "codes": [
+        "B3_UW10"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "iroquois",
+      "whisper_normalized": "iroquois",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "Joseph",
+      "codes": [
+        "B1_UW79"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "joseph",
+      "whisper_normalized": "joseph",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "Judith",
+      "codes": [
+        "B3_UW74"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "judith",
+      "whisper_normalized": "judith",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "Juliet",
+      "codes": [
+        "LJ"
+      ],
+      "kind": [
+        "letter"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "juliet",
+      "whisper_normalized": "juliet",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "Kilo",
+      "codes": [
+        "LK"
+      ],
+      "kind": [
+        "letter"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "kilo",
+      "whisper_normalized": "kilo",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "Left",
+      "codes": [
+        "C18"
+      ],
+      "kind": [
+        "command_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "left",
+      "whisper_normalized": "left",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "Lima",
+      "codes": [
+        "LL"
+      ],
+      "kind": [
+        "letter"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "lima",
+      "whisper_normalized": "lima",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "Line",
+      "codes": [
+        "C10"
+      ],
+      "kind": [
+        "command_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "line",
+      "whisper_normalized": "line",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "Massachusetts",
+      "codes": [
+        "B3_UW42"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "massachusetts",
+      "whisper_normalized": "massachusetts",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "Mike",
+      "codes": [
+        "LM"
+      ],
+      "kind": [
+        "letter"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "mike",
+      "whisper_normalized": "mike",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "Missouri",
+      "codes": [
+        "B3_UW15"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "missouri",
+      "whisper_normalized": "missouri",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "Morgantown",
+      "codes": [
+        "B3_UW75"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "morgantown",
+      "whisper_normalized": "morgantown",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "Nathaniel",
+      "codes": [
+        "B3_UW17"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "nathaniel",
+      "whisper_normalized": "nathaniel",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "Nine",
+      "codes": [
+        "D9"
+      ],
+      "kind": [
+        "digit"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "nine",
+      "whisper_normalized": "9",
+      "whisper_changed": true
+    },
+    {
+      "raw_label": "November",
+      "codes": [
+        "LN"
+      ],
+      "kind": [
+        "letter"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "november",
+      "whisper_normalized": "november",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "Nuremberg",
+      "codes": [
+        "B2_UW3"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "nuremberg",
+      "whisper_normalized": "nuremberg",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "One",
+      "codes": [
+        "D1"
+      ],
+      "kind": [
+        "digit"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "one",
+      "whisper_normalized": "one",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "Oscar",
+      "codes": [
+        "LO"
+      ],
+      "kind": [
+        "letter"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "oscar",
+      "whisper_normalized": "oscar",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "Papa",
+      "codes": [
+        "LP"
+      ],
+      "kind": [
+        "letter"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "papa",
+      "whisper_normalized": "papa",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "Paragraph",
+      "codes": [
+        "C11"
+      ],
+      "kind": [
+        "command_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "paragraph",
+      "whisper_normalized": "paragraph",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "Paste",
+      "codes": [
+        "C13"
+      ],
+      "kind": [
+        "command_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "paste",
+      "whisper_normalized": "paste",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "Pennsylvania",
+      "codes": [
+        "B1_UW17"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "pennsylvania",
+      "whisper_normalized": "pennsylvania",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "Quebec",
+      "codes": [
+        "LQ"
+      ],
+      "kind": [
+        "letter"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "quebec",
+      "whisper_normalized": "quebec",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "Right",
+      "codes": [
+        "C19"
+      ],
+      "kind": [
+        "command_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "right",
+      "whisper_normalized": "right",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "Romeo",
+      "codes": [
+        "LR"
+      ],
+      "kind": [
+        "letter"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "romeo",
+      "whisper_normalized": "romeo",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "Sawyer",
+      "codes": [
+        "B3_UW29"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "sawyer",
+      "whisper_normalized": "sawyer",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "Sentence",
+      "codes": [
+        "C12"
+      ],
+      "kind": [
+        "command_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "sentence",
+      "whisper_normalized": "sentence",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "Seven",
+      "codes": [
+        "D7"
+      ],
+      "kind": [
+        "digit"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "seven",
+      "whisper_normalized": "7",
+      "whisper_changed": true
+    },
+    {
+      "raw_label": "Shift",
+      "codes": [
+        "C9"
+      ],
+      "kind": [
+        "command_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "shift",
+      "whisper_normalized": "shift",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "Sierra",
+      "codes": [
+        "LS"
+      ],
+      "kind": [
+        "letter"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "sierra",
+      "whisper_normalized": "sierra",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "Six",
+      "codes": [
+        "D6"
+      ],
+      "kind": [
+        "digit"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "six",
+      "whisper_normalized": "6",
+      "whisper_changed": true
+    },
+    {
+      "raw_label": "Tab",
+      "codes": [
+        "C5"
+      ],
+      "kind": [
+        "command_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "tab",
+      "whisper_normalized": "tab",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "Tango",
+      "codes": [
+        "LT"
+      ],
+      "kind": [
+        "letter"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "tango",
+      "whisper_normalized": "tango",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "Three",
+      "codes": [
+        "D3"
+      ],
+      "kind": [
+        "digit"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "three",
+      "whisper_normalized": "3",
+      "whisper_changed": true
+    },
+    {
+      "raw_label": "Two",
+      "codes": [
+        "D2"
+      ],
+      "kind": [
+        "digit"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "two",
+      "whisper_normalized": "2",
+      "whisper_changed": true
+    },
+    {
+      "raw_label": "Uniform",
+      "codes": [
+        "LU"
+      ],
+      "kind": [
+        "letter"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "uniform",
+      "whisper_normalized": "uniform",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "Upward",
+      "codes": [
+        "C16"
+      ],
+      "kind": [
+        "command_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "upward",
+      "whisper_normalized": "upward",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "Victor",
+      "codes": [
+        "LV"
+      ],
+      "kind": [
+        "letter"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "victor",
+      "whisper_normalized": "victor",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "Whiskey",
+      "codes": [
+        "LW"
+      ],
+      "kind": [
+        "letter"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "whiskey",
+      "whisper_normalized": "whiskey",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "X-ray",
+      "codes": [
+        "LX"
+      ],
+      "kind": [
+        "letter"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "x ray",
+      "whisper_normalized": "x ray",
+      "whisper_changed": true
+    },
+    {
+      "raw_label": "Yale",
+      "codes": [
+        "B3_UW41"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "yale",
+      "whisper_normalized": "yale",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "Yankee",
+      "codes": [
+        "LY"
+      ],
+      "kind": [
+        "letter"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "yankee",
+      "whisper_normalized": "yankee",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "Zero",
+      "codes": [
+        "D0"
+      ],
+      "kind": [
+        "digit"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "zero",
+      "whisper_normalized": "0",
+      "whisper_changed": true
+    },
+    {
+      "raw_label": "Zulu",
+      "codes": [
+        "LZ"
+      ],
+      "kind": [
+        "letter"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "zulu",
+      "whisper_normalized": "zulu",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "a",
+      "codes": [
+        "CW4"
+      ],
+      "kind": [
+        "common_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "a",
+      "whisper_normalized": "a",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "abbreviated",
+      "codes": [
+        "B2_UW15"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "abbreviated",
+      "whisper_normalized": "abbreviated",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "able-bodied",
+      "codes": [
+        "B1_UW7"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "able bodied",
+      "whisper_normalized": "able bodied",
+      "whisper_changed": true
+    },
+    {
+      "raw_label": "ablutions",
+      "codes": [
+        "B2_UW16"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "ablutions",
+      "whisper_normalized": "ablutions",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "about",
+      "codes": [
+        "CW53"
+      ],
+      "kind": [
+        "common_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "about",
+      "whisper_normalized": "about",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "absolve",
+      "codes": [
+        "B2_UW17"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "absolve",
+      "whisper_normalized": "absolve",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "absorb",
+      "codes": [
+        "B2_UW18"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "absorb",
+      "whisper_normalized": "absorb",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "achieve",
+      "codes": [
+        "B1_UW21"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "achieve",
+      "whisper_normalized": "achieve",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "adapt",
+      "codes": [
+        "B1_UW22"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "adapt",
+      "whisper_normalized": "adapt",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "adhesion",
+      "codes": [
+        "B2_UW19"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "adhesion",
+      "whisper_normalized": "adhesion",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "adjacent",
+      "codes": [
+        "B2_UW20"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "adjacent",
+      "whisper_normalized": "adjacent",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "adulation",
+      "codes": [
+        "B1_UW52"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "adulation",
+      "whisper_normalized": "adulation",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "advantageous",
+      "codes": [
+        "B2_UW21"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "advantageous",
+      "whisper_normalized": "advantageous",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "advice",
+      "codes": [
+        "B1_UW53"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "advice",
+      "whisper_normalized": "advice",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "afterthought",
+      "codes": [
+        "B3_UW58"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "afterthought",
+      "whisper_normalized": "afterthought",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "agricultural",
+      "codes": [
+        "B2_UW22"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "agricultural",
+      "whisper_normalized": "agricultural",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "ahead",
+      "codes": [
+        "B3_UW98"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "ahead",
+      "whisper_normalized": "ahead",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "all",
+      "codes": [
+        "CW33"
+      ],
+      "kind": [
+        "common_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "all",
+      "whisper_normalized": "all",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "allure",
+      "codes": [
+        "B2_UW23"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "allure",
+      "whisper_normalized": "allure",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "aloft",
+      "codes": [
+        "B2_UW24"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "aloft",
+      "whisper_normalized": "aloft",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "aloof",
+      "codes": [
+        "B2_UW25"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "aloof",
+      "whisper_normalized": "aloof",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "although",
+      "codes": [
+        "B2_UW26"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "although",
+      "whisper_normalized": "although",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "amethysts",
+      "codes": [
+        "B1_UW54"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "amethysts",
+      "whisper_normalized": "amethysts",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "an",
+      "codes": [
+        "CW42"
+      ],
+      "kind": [
+        "common_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "an",
+      "whisper_normalized": "an",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "and",
+      "codes": [
+        "CW3"
+      ],
+      "kind": [
+        "common_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "and",
+      "whisper_normalized": "and",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "annoyed",
+      "codes": [
+        "B1_UW55"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "annoyed",
+      "whisper_normalized": "annoyed",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "anxieties",
+      "codes": [
+        "B2_UW27"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "anxieties",
+      "whisper_normalized": "anxieties",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "anybody",
+      "codes": [
+        "B2_UW28"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "anybody",
+      "whisper_normalized": "anybody",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "anything",
+      "codes": [
+        "B2_UW29"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "anything",
+      "whisper_normalized": "anything",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "apothecary",
+      "codes": [
+        "B2_UW30"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "apothecary",
+      "whisper_normalized": "apothecary",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "appreciable",
+      "codes": [
+        "B2_UW31"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "appreciable",
+      "whisper_normalized": "appreciable",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "apprehend",
+      "codes": [
+        "B2_UW32"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "apprehend",
+      "whisper_normalized": "apprehend",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "approach",
+      "codes": [
+        "B2_UW33"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "approach",
+      "whisper_normalized": "approach",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "are",
+      "codes": [
+        "CW15"
+      ],
+      "kind": [
+        "common_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "are",
+      "whisper_normalized": "are",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "as",
+      "codes": [
+        "CW16"
+      ],
+      "kind": [
+        "common_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "as",
+      "whisper_normalized": "as",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "ashamed",
+      "codes": [
+        "B1_UW56"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "ashamed",
+      "whisper_normalized": "ashamed",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "astounded",
+      "codes": [
+        "B2_UW34"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "astounded",
+      "whisper_normalized": "astounded",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "at",
+      "codes": [
+        "CW21"
+      ],
+      "kind": [
+        "common_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "at",
+      "whisper_normalized": "at",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "atrocious",
+      "codes": [
+        "B2_UW35"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "atrocious",
+      "whisper_normalized": "atrocious",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "authoritative",
+      "codes": [
+        "B2_UW36"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "authoritative",
+      "whisper_normalized": "authoritative",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "autobiography",
+      "codes": [
+        "B1_UW23"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "autobiography",
+      "whisper_normalized": "autobiography",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "avenues",
+      "codes": [
+        "B1_UW24"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "avenues",
+      "whisper_normalized": "avenues",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "aversion",
+      "codes": [
+        "B2_UW37"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "aversion",
+      "whisper_normalized": "aversion",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "away",
+      "codes": [
+        "B3_UW99"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "away",
+      "whisper_normalized": "away",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "awhile",
+      "codes": [
+        "B3_UW59"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "awhile",
+      "whisper_normalized": "awhile",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "azure",
+      "codes": [
+        "B1_UW58"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "azure",
+      "whisper_normalized": "azure",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "babyhood",
+      "codes": [
+        "B1_UW25"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "babyhood",
+      "whisper_normalized": "babyhood",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "bachelor",
+      "codes": [
+        "B2_UW38"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "bachelor",
+      "whisper_normalized": "bachelor",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "ball",
+      "codes": [
+        "B1_UW90"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "ball",
+      "whisper_normalized": "ball",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "balloons",
+      "codes": [
+        "B3_UW91"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "balloons",
+      "whisper_normalized": "balloons",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "banana",
+      "codes": [
+        "B1_UW94"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "banana",
+      "whisper_normalized": "banana",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "bath",
+      "codes": [
+        "B2_UW97"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "bath",
+      "whisper_normalized": "bath",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "bathe",
+      "codes": [
+        "B2_UW39"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "bathe",
+      "whisper_normalized": "bathe",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "baths",
+      "codes": [
+        "B2_UW40"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "baths",
+      "whisper_normalized": "baths",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "bathtub",
+      "codes": [
+        "B2_UW96"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "bathtub",
+      "whisper_normalized": "bathtub",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "battlefield",
+      "codes": [
+        "B2_UW41"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "battlefield",
+      "whisper_normalized": "battlefield",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "battlements",
+      "codes": [
+        "B2_UW42"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "battlements",
+      "whisper_normalized": "battlements",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "battleship",
+      "codes": [
+        "B2_UW43"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "battleship",
+      "whisper_normalized": "battleship",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "be",
+      "codes": [
+        "CW22"
+      ],
+      "kind": [
+        "common_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "be",
+      "whisper_normalized": "be",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "beef",
+      "codes": [
+        "B2_UW44"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "beef",
+      "whisper_normalized": "beef",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "been",
+      "codes": [
+        "CW83"
+      ],
+      "kind": [
+        "common_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "been",
+      "whisper_normalized": "been",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "beguile",
+      "codes": [
+        "B1_UW59"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "beguile",
+      "whisper_normalized": "beguile",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "behavior",
+      "codes": [
+        "B1_UW26"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "behavior",
+      "whisper_normalized": "behavior",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "beleaguering",
+      "codes": [
+        "B2_UW45"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "beleaguering",
+      "whisper_normalized": "beleaguering",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "bequeath",
+      "codes": [
+        "B2_UW47"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "bequeath",
+      "whisper_normalized": "bequeath",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "berserker",
+      "codes": [
+        "B3_UW47"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "berserker",
+      "whisper_normalized": "berserker",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "betook",
+      "codes": [
+        "B2_UW48"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "betook",
+      "whisper_normalized": "betook",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "betroth",
+      "codes": [
+        "B2_UW49"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "betroth",
+      "whisper_normalized": "betroth",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "blithe",
+      "codes": [
+        "B2_UW50"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "blithe",
+      "whisper_normalized": "blithe",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "bloodshed",
+      "codes": [
+        "B2_UW51"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "bloodshed",
+      "whisper_normalized": "bloodshed",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "blue",
+      "codes": [
+        "B2_UW88"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "blue",
+      "whisper_normalized": "blue",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "bluebells",
+      "codes": [
+        "B2_UW52"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "bluebells",
+      "whisper_normalized": "bluebells",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "bogies",
+      "codes": [
+        "B1_UW27"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "bogies",
+      "whisper_normalized": "bogies",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "booth",
+      "codes": [
+        "B2_UW53"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "booth",
+      "whisper_normalized": "booth",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "boquets",
+      "codes": [
+        "B1_UW28"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "boquets",
+      "whisper_normalized": "boquets",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "bosom",
+      "codes": [
+        "B2_UW54"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "bosom",
+      "whisper_normalized": "bosom",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "both",
+      "codes": [
+        "B2_UW55"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "both",
+      "whisper_normalized": "both",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "bother",
+      "codes": [
+        "B2_UW56"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "bother",
+      "whisper_normalized": "bother",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "boulevard",
+      "codes": [
+        "B2_UW57"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "boulevard",
+      "whisper_normalized": "boulevard",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "boyhood",
+      "codes": [
+        "B2_UW58"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "boyhood",
+      "whisper_normalized": "boyhood",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "broil",
+      "codes": [
+        "B2_UW59"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "broil",
+      "whisper_normalized": "broil",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "brotherhood",
+      "codes": [
+        "B2_UW60"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "brotherhood",
+      "whisper_normalized": "brotherhood",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "browbeat",
+      "codes": [
+        "B3_UW60"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "browbeat",
+      "whisper_normalized": "browbeat",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "brush",
+      "codes": [
+        "B3_UW86"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "brush",
+      "whisper_normalized": "brush",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "buffoon",
+      "codes": [
+        "B2_UW61"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "buffoon",
+      "whisper_normalized": "buffoon",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "bulge",
+      "codes": [
+        "B2_UW62"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "bulge",
+      "whisper_normalized": "bulge",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "bulrush",
+      "codes": [
+        "B2_UW63"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "bulrush",
+      "whisper_normalized": "bulrush",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "bungalows",
+      "codes": [
+        "B3_UW61"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "bungalows",
+      "whisper_normalized": "bungalows",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "burrows",
+      "codes": [
+        "B1_UW61"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "burrows",
+      "whisper_normalized": "burrows",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "bushels",
+      "codes": [
+        "B1_UW8"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "bushels",
+      "whisper_normalized": "bushels",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "but",
+      "codes": [
+        "CW30"
+      ],
+      "kind": [
+        "common_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "but",
+      "whisper_normalized": "but",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "butcher",
+      "codes": [
+        "B2_UW64"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "butcher",
+      "whisper_normalized": "butcher",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "butterflies",
+      "codes": [
+        "B2_UW65"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "butterflies",
+      "whisper_normalized": "butterflies",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "by",
+      "codes": [
+        "CW28"
+      ],
+      "kind": [
+        "common_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "by",
+      "whisper_normalized": "by",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "call",
+      "codes": [
+        "CW84"
+      ],
+      "kind": [
+        "common_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "call",
+      "whisper_normalized": "call",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "can",
+      "codes": [
+        "CW38"
+      ],
+      "kind": [
+        "common_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "can",
+      "whisper_normalized": "can",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "candlelight",
+      "codes": [
+        "B2_UW66"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "candlelight",
+      "whisper_normalized": "candlelight",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "car",
+      "codes": [
+        "B2_UW87"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "car",
+      "whisper_normalized": "car",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "carrot",
+      "codes": [
+        "B2_UW90"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "carrot",
+      "whisper_normalized": "carrot",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "casualties",
+      "codes": [
+        "B1_UW29"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "casualties",
+      "whisper_normalized": "casualties",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "celebrity",
+      "codes": [
+        "B2_UW68"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "celebrity",
+      "whisper_normalized": "celebrity",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "chair",
+      "codes": [
+        "B2_UW93"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "chair",
+      "whisper_normalized": "chair",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "chambermaid",
+      "codes": [
+        "B3_UW48"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "chambermaid",
+      "whisper_normalized": "chambermaid",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "chatterbox",
+      "codes": [
+        "B1_UW62"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "chatterbox",
+      "whisper_normalized": "chatterbox",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "chauffeur",
+      "codes": [
+        "B1_UW63"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "chauffeur",
+      "whisper_normalized": "chauffeur",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "cheshire",
+      "codes": [
+        "B1_UW30"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "cheshire",
+      "whisper_normalized": "cheshire",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "chide",
+      "codes": [
+        "B2_UW69"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "chide",
+      "whisper_normalized": "chide",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "choice",
+      "codes": [
+        "B1_UW64"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "choice",
+      "whisper_normalized": "choice",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "choking",
+      "codes": [
+        "B1_UW31",
+        "B3_UW62"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "choking",
+      "whisper_normalized": "choking",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "chowder",
+      "codes": [
+        "B1_UW65"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "chowder",
+      "whisper_normalized": "chowder",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "circular",
+      "codes": [
+        "B1_UW32"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "circular",
+      "whisper_normalized": "circular",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "clergyman",
+      "codes": [
+        "B3_UW63"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "clergyman",
+      "whisper_normalized": "clergyman",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "clown",
+      "codes": [
+        "B3_UW89"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "clown",
+      "whisper_normalized": "clown",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "cobblestones",
+      "codes": [
+        "B1_UW66"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "cobblestones",
+      "whisper_normalized": "cobblestones",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "coherent",
+      "codes": [
+        "B2_UW70"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "coherent",
+      "whisper_normalized": "coherent",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "coil",
+      "codes": [
+        "B2_UW71"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "coil",
+      "whisper_normalized": "coil",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "come",
+      "codes": [
+        "CW95"
+      ],
+      "kind": [
+        "common_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "come",
+      "whisper_normalized": "come",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "commercial",
+      "codes": [
+        "B3_UW64"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "commercial",
+      "whisper_normalized": "commercial",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "composure",
+      "codes": [
+        "B1_UW33"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "composure",
+      "whisper_normalized": "composure",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "convenience",
+      "codes": [
+        "B3_UW65"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "convenience",
+      "whisper_normalized": "convenience",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "convulsion",
+      "codes": [
+        "B2_UW72"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "convulsion",
+      "whisper_normalized": "convulsion",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "could",
+      "codes": [
+        "CW77"
+      ],
+      "kind": [
+        "common_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "could",
+      "whisper_normalized": "could",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "cowboys",
+      "codes": [
+        "B1_UW9"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "cowboys",
+      "whisper_normalized": "cowboys",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "cowhide",
+      "codes": [
+        "B2_UW73"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "cowhide",
+      "whisper_normalized": "cowhide",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "crayon",
+      "codes": [
+        "B3_UW100"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "crayon",
+      "whisper_normalized": "crayon",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "crying",
+      "codes": [
+        "B3_UW92"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "crying",
+      "whisper_normalized": "crying",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "cup",
+      "codes": [
+        "B1_UW86"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "cup",
+      "whisper_normalized": "cup",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "cushy",
+      "codes": [
+        "B3_UW66"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "cushy",
+      "whisper_normalized": "cushy",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "day",
+      "codes": [
+        "CW92"
+      ],
+      "kind": [
+        "common_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "day",
+      "whisper_normalized": "day",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "deluge",
+      "codes": [
+        "B2_UW74"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "deluge",
+      "whisper_normalized": "deluge",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "demolish",
+      "codes": [
+        "B3_UW49"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "demolish",
+      "whisper_normalized": "demolish",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "designate",
+      "codes": [
+        "B3_UW43"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "designate",
+      "whisper_normalized": "designate",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "did",
+      "codes": [
+        "CW93"
+      ],
+      "kind": [
+        "common_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "did",
+      "whisper_normalized": "did",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "digest",
+      "codes": [
+        "B2_UW75"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "digest",
+      "whisper_normalized": "digest",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "displeasure",
+      "codes": [
+        "B2_UW76"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "displeasure",
+      "whisper_normalized": "displeasure",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "dispossess",
+      "codes": [
+        "B2_UW77"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "dispossess",
+      "whisper_normalized": "dispossess",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "dissatisfaction",
+      "codes": [
+        "B1_UW68"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "dissatisfaction",
+      "whisper_normalized": "dissatisfaction",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "do",
+      "codes": [
+        "CW46"
+      ],
+      "kind": [
+        "common_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "do",
+      "whisper_normalized": "do",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "dodgers",
+      "codes": [
+        "B3_UW67"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "dodgers",
+      "whisper_normalized": "dodgers",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "down",
+      "codes": [
+        "CW91"
+      ],
+      "kind": [
+        "common_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "down",
+      "whisper_normalized": "down",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "dowry",
+      "codes": [
+        "B2_UW78"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "dowry",
+      "whisper_normalized": "dowry",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "drum",
+      "codes": [
+        "B3_UW87"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "drum",
+      "whisper_normalized": "drum",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "duck",
+      "codes": [
+        "B1_UW97"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "duck",
+      "whisper_normalized": "duck",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "durable",
+      "codes": [
+        "B2_UW79"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "durable",
+      "whisper_normalized": "durable",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "each",
+      "codes": [
+        "CW43"
+      ],
+      "kind": [
+        "common_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "each",
+      "whisper_normalized": "each",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "employment",
+      "codes": [
+        "B1_UW69"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "employment",
+      "whisper_normalized": "employment",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "endowments",
+      "codes": [
+        "B2_UW81"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "endowments",
+      "whisper_normalized": "endowments",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "entertainer",
+      "codes": [
+        "B1_UW10"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "entertainer",
+      "whisper_normalized": "entertainer",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "enthuse",
+      "codes": [
+        "B3_UW1"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "enthuse",
+      "whisper_normalized": "enthuse",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "episode",
+      "codes": [
+        "B3_UW68"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "episode",
+      "whisper_normalized": "episode",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "epithet",
+      "codes": [
+        "B1_UW34"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "epithet",
+      "whisper_normalized": "epithet",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "equilibrium",
+      "codes": [
+        "B1_UW35",
+        "B3_UW69"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "equilibrium",
+      "whisper_normalized": "equilibrium",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "exactitude",
+      "codes": [
+        "B1_UW36"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "exactitude",
+      "whisper_normalized": "exactitude",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "exaggerate",
+      "codes": [
+        "B3_UW50"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "exaggerate",
+      "whisper_normalized": "exaggerate",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "exploit",
+      "codes": [
+        "B3_UW2"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "exploit",
+      "whisper_normalized": "exploit",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "eyebrows",
+      "codes": [
+        "B1_UW37"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "eyebrows",
+      "whisper_normalized": "eyebrows",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "faithfulness",
+      "codes": [
+        "B1_UW2"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "faithfulness",
+      "whisper_normalized": "faithfulness",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "fathom",
+      "codes": [
+        "B3_UW70"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "fathom",
+      "whisper_normalized": "fathom",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "feather",
+      "codes": [
+        "B2_UW94"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "feather",
+      "whisper_normalized": "feather",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "find",
+      "codes": [
+        "CW89"
+      ],
+      "kind": [
+        "common_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "find",
+      "whisper_normalized": "find",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "finger",
+      "codes": [
+        "B2_UW99"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "finger",
+      "whisper_normalized": "finger",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "fire",
+      "codes": [
+        "B3_UW96"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "fire",
+      "whisper_normalized": "fire",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "first",
+      "codes": [
+        "CW81"
+      ],
+      "kind": [
+        "common_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "first",
+      "whisper_normalized": "1st",
+      "whisper_changed": true
+    },
+    {
+      "raw_label": "fishing",
+      "codes": [
+        "B2_UW92"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "fishing",
+      "whisper_normalized": "fishing",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "flowers",
+      "codes": [
+        "B3_UW85"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "flowers",
+      "whisper_normalized": "flowers",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "foil",
+      "codes": [
+        "B3_UW4"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "foil",
+      "whisper_normalized": "foil",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "footmarks",
+      "codes": [
+        "B1_UW38"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "footmarks",
+      "whisper_normalized": "footmarks",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "for",
+      "codes": [
+        "CW13"
+      ],
+      "kind": [
+        "common_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "for",
+      "whisper_normalized": "for",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "forgetfulness",
+      "codes": [
+        "B3_UW44"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "forgetfulness",
+      "whisper_normalized": "forgetfulness",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "fowler",
+      "codes": [
+        "B1_UW39"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "fowler",
+      "whisper_normalized": "fowler",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "frog",
+      "codes": [
+        "B3_UW88"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "frog",
+      "whisper_normalized": "frog",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "from",
+      "codes": [
+        "CW25"
+      ],
+      "kind": [
+        "common_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "from",
+      "whisper_normalized": "from",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "frugality",
+      "codes": [
+        "B1_UW3"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "frugality",
+      "whisper_normalized": "frugality",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "futurity",
+      "codes": [
+        "B1_UW70"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "futurity",
+      "whisper_normalized": "futurity",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "gentlewoman",
+      "codes": [
+        "B1_UW11"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "gentlewoman",
+      "whisper_normalized": "gentlewoman",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "get",
+      "codes": [
+        "CW94"
+      ],
+      "kind": [
+        "common_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "get",
+      "whisper_normalized": "get",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "gigantic",
+      "codes": [
+        "B1_UW71"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "gigantic",
+      "whisper_normalized": "gigantic",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "giggled",
+      "codes": [
+        "B1_UW12"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "giggled",
+      "whisper_normalized": "giggled",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "girl",
+      "codes": [
+        "B1_UW89"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "girl",
+      "whisper_normalized": "girl",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "glasses",
+      "codes": [
+        "B3_UW93"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "glasses",
+      "whisper_normalized": "glasses",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "go",
+      "codes": [
+        "CW72"
+      ],
+      "kind": [
+        "common_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "go",
+      "whisper_normalized": "go",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "good",
+      "codes": [
+        "B3_UW5"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "good",
+      "whisper_normalized": "good",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "gouged",
+      "codes": [
+        "B1_UW72"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "gouged",
+      "whisper_normalized": "gouged",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "goulash",
+      "codes": [
+        "B1_UW73"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "goulash",
+      "whisper_normalized": "goulash",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "green",
+      "codes": [
+        "B3_UW90"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "green",
+      "whisper_normalized": "green",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "greyhound",
+      "codes": [
+        "B3_UW6"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "greyhound",
+      "whisper_normalized": "greyhound",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "ha-ha",
+      "codes": [
+        "B1_UW40"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "ha ha",
+      "whisper_normalized": "ha ha",
+      "whisper_changed": true
+    },
+    {
+      "raw_label": "had",
+      "codes": [
+        "CW27"
+      ],
+      "kind": [
+        "common_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "had",
+      "whisper_normalized": "had",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "hallelujah",
+      "codes": [
+        "B1_UW74"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "hallelujah",
+      "whisper_normalized": "hallelujah",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "hanger",
+      "codes": [
+        "B3_UW7"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "hanger",
+      "whisper_normalized": "hanger",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "haranguing",
+      "codes": [
+        "B1_UW75"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "haranguing",
+      "whisper_normalized": "haranguing",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "has",
+      "codes": [
+        "CW68"
+      ],
+      "kind": [
+        "common_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "has",
+      "whisper_normalized": "has",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "have",
+      "codes": [
+        "CW24"
+      ],
+      "kind": [
+        "common_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "have",
+      "whisper_normalized": "have",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "he",
+      "codes": [
+        "CW11"
+      ],
+      "kind": [
+        "common_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "he",
+      "whisper_normalized": "he",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "her",
+      "codes": [
+        "CW61"
+      ],
+      "kind": [
+        "common_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "her",
+      "whisper_normalized": "her",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "him",
+      "codes": [
+        "CW65"
+      ],
+      "kind": [
+        "common_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "him",
+      "whisper_normalized": "him",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "his",
+      "codes": [
+        "CW18"
+      ],
+      "kind": [
+        "common_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "his",
+      "whisper_normalized": "his",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "hoist",
+      "codes": [
+        "B3_UW9"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "hoist",
+      "whisper_normalized": "hoist",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "homeopath",
+      "codes": [
+        "B3_UW72"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "homeopath",
+      "whisper_normalized": "homeopath",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "house",
+      "codes": [
+        "B1_UW82"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "house",
+      "whisper_normalized": "house",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "how",
+      "codes": [
+        "CW47"
+      ],
+      "kind": [
+        "common_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "how",
+      "whisper_normalized": "how",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "hulk",
+      "codes": [
+        "B1_UW76"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "hulk",
+      "whisper_normalized": "hulk",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "hypothesis",
+      "codes": [
+        "B1_UW13"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "hypothesis",
+      "whisper_normalized": "hypothesis",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "if",
+      "codes": [
+        "CW49"
+      ],
+      "kind": [
+        "common_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "if",
+      "whisper_normalized": "if",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "immovable",
+      "codes": [
+        "B1_UW77"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "immovable",
+      "whisper_normalized": "immovable",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "in",
+      "codes": [
+        "CW6"
+      ],
+      "kind": [
+        "common_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "in",
+      "whisper_normalized": "in",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "inalienable",
+      "codes": [
+        "B1_UW41"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "inalienable",
+      "whisper_normalized": "inalienable",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "inexhaustible",
+      "codes": [
+        "B3_UW73"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "inexhaustible",
+      "whisper_normalized": "inexhaustible",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "inquirers",
+      "codes": [
+        "B1_UW42"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "inquirers",
+      "whisper_normalized": "inquirers",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "interwoven",
+      "codes": [
+        "B1_UW78"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "interwoven",
+      "whisper_normalized": "interwoven",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "into",
+      "codes": [
+        "CW66"
+      ],
+      "kind": [
+        "common_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "into",
+      "whisper_normalized": "into",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "irresolute",
+      "codes": [
+        "B1_UW4"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "irresolute",
+      "whisper_normalized": "irresolute",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "is",
+      "codes": [
+        "CW7"
+      ],
+      "kind": [
+        "common_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "is",
+      "whisper_normalized": "is",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "it",
+      "codes": [
+        "CW10"
+      ],
+      "kind": [
+        "common_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "it",
+      "whisper_normalized": "it",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "its",
+      "codes": [
+        "CW87"
+      ],
+      "kind": [
+        "common_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "its",
+      "whisper_normalized": "its",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "jackdaws",
+      "codes": [
+        "B1_UW43"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "jackdaws",
+      "whisper_normalized": "jackdaws",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "journalism",
+      "codes": [
+        "B1_UW44"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "journalism",
+      "whisper_normalized": "journalism",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "jowls",
+      "codes": [
+        "B3_UW11"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "jowls",
+      "whisper_normalized": "jowls",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "joyful",
+      "codes": [
+        "B3_UW12"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "joyful",
+      "whisper_normalized": "joyful",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "jumping",
+      "codes": [
+        "B3_UW83"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "jumping",
+      "whisper_normalized": "jumping",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "juries",
+      "codes": [
+        "B3_UW13"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "juries",
+      "whisper_normalized": "juries",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "knife",
+      "codes": [
+        "B1_UW87"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "knife",
+      "whisper_normalized": "knife",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "lamp",
+      "codes": [
+        "B2_UW86"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "lamp",
+      "whisper_normalized": "lamp",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "lawyer",
+      "codes": [
+        "B3_UW14"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "lawyer",
+      "whisper_normalized": "lawyer",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "legislature",
+      "codes": [
+        "B1_UW45"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "legislature",
+      "whisper_normalized": "legislature",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "lethargy",
+      "codes": [
+        "B1_UW14"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "lethargy",
+      "whisper_normalized": "lethargy",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "like",
+      "codes": [
+        "CW64"
+      ],
+      "kind": [
+        "common_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "like",
+      "whisper_normalized": "like",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "long",
+      "codes": [
+        "CW90"
+      ],
+      "kind": [
+        "common_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "long",
+      "whisper_normalized": "long",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "look",
+      "codes": [
+        "CW69"
+      ],
+      "kind": [
+        "common_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "look",
+      "whisper_normalized": "look",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "made",
+      "codes": [
+        "CW96"
+      ],
+      "kind": [
+        "common_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "made",
+      "whisper_normalized": "made",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "make",
+      "codes": [
+        "CW63"
+      ],
+      "kind": [
+        "common_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "make",
+      "whisper_normalized": "make",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "many",
+      "codes": [
+        "CW55"
+      ],
+      "kind": [
+        "common_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "many",
+      "whisper_normalized": "many",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "massage",
+      "codes": [
+        "B1_UW80"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "massage",
+      "whisper_normalized": "massage",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "may",
+      "codes": [
+        "CW97"
+      ],
+      "kind": [
+        "common_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "may",
+      "whisper_normalized": "may",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "merchandise",
+      "codes": [
+        "B1_UW15"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "merchandise",
+      "whisper_normalized": "merchandise",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "moisten",
+      "codes": [
+        "B1_UW81"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "moisten",
+      "whisper_normalized": "moisten",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "monkey",
+      "codes": [
+        "B1_UW93"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "monkey",
+      "whisper_normalized": "monkey",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "moonshine",
+      "codes": [
+        "B3_UW16"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "moonshine",
+      "whisper_normalized": "moonshine",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "more",
+      "codes": [
+        "CW70"
+      ],
+      "kind": [
+        "common_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "more",
+      "whisper_normalized": "more",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "moustache",
+      "codes": [
+        "B1_UW46",
+        "B3_UW76"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "moustache",
+      "whisper_normalized": "mustache",
+      "whisper_changed": true
+    },
+    {
+      "raw_label": "mouth",
+      "codes": [
+        "B2_UW1"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "mouth",
+      "whisper_normalized": "mouth",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "multiflora",
+      "codes": [
+        "B3_UW51"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "multiflora",
+      "whisper_normalized": "multiflora",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "my",
+      "codes": [
+        "CW79"
+      ],
+      "kind": [
+        "common_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "my",
+      "whisper_normalized": "my",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "naturalization",
+      "codes": [
+        "B1_UW1"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "naturalization",
+      "whisper_normalized": "naturalization",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "nausea",
+      "codes": [
+        "B3_UW77"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "nausea",
+      "whisper_normalized": "nausea",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "needlepoint",
+      "codes": [
+        "B2_UW2"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "needlepoint",
+      "whisper_normalized": "needlepoint",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "nevertheless",
+      "codes": [
+        "B1_UW16"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "nevertheless",
+      "whisper_normalized": "nevertheless",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "newfound",
+      "codes": [
+        "B3_UW78"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "newfound",
+      "whisper_normalized": "newfound",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "no",
+      "codes": [
+        "CW75"
+      ],
+      "kind": [
+        "common_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "no",
+      "whisper_normalized": "no",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "nodule",
+      "codes": [
+        "B3_UW18"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "nodule",
+      "whisper_normalized": "nodule",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "not",
+      "codes": [
+        "CW31"
+      ],
+      "kind": [
+        "common_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "not",
+      "whisper_normalized": "not",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "now",
+      "codes": [
+        "CW88"
+      ],
+      "kind": [
+        "common_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "now",
+      "whisper_normalized": "now",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "nowhere",
+      "codes": [
+        "B3_UW19"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "nowhere",
+      "whisper_normalized": "nowhere",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "number",
+      "codes": [
+        "CW74"
+      ],
+      "kind": [
+        "common_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "number",
+      "whisper_normalized": "number",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "observation",
+      "codes": [
+        "B3_UW52"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "observation",
+      "whisper_normalized": "observation",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "of",
+      "codes": [
+        "CW2"
+      ],
+      "kind": [
+        "common_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "of",
+      "whisper_normalized": "of",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "oh",
+      "codes": [
+        "CW99"
+      ],
+      "kind": [
+        "common_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "oh",
+      "whisper_normalized": "0",
+      "whisper_changed": true
+    },
+    {
+      "raw_label": "oil",
+      "codes": [
+        "CW86"
+      ],
+      "kind": [
+        "common_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "oil",
+      "whisper_normalized": "oil",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "on",
+      "codes": [
+        "CW14"
+      ],
+      "kind": [
+        "common_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "on",
+      "whisper_normalized": "on",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "or",
+      "codes": [
+        "CW26"
+      ],
+      "kind": [
+        "common_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "or",
+      "whisper_normalized": "or",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "orange",
+      "codes": [
+        "B2_UW91"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "orange",
+      "whisper_normalized": "orange",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "other",
+      "codes": [
+        "CW52"
+      ],
+      "kind": [
+        "common_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "other",
+      "whisper_normalized": "other",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "out",
+      "codes": [
+        "CW54"
+      ],
+      "kind": [
+        "common_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "out",
+      "whisper_normalized": "out",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "output",
+      "codes": [
+        "B3_UW20"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "output",
+      "whisper_normalized": "output",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "overshadowed",
+      "codes": [
+        "B1_UW47"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "overshadowed",
+      "whisper_normalized": "overshadowed",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "pajamas",
+      "codes": [
+        "B3_UW84"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "pajamas",
+      "whisper_normalized": "pajamas",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "part",
+      "codes": [
+        "CW98"
+      ],
+      "kind": [
+        "common_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "part",
+      "whisper_normalized": "part",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "pencil",
+      "codes": [
+        "B2_UW95"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "pencil",
+      "whisper_normalized": "pencil",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "pennyworth",
+      "codes": [
+        "B2_UW4"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "pennyworth",
+      "whisper_normalized": "pennyworth",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "people",
+      "codes": [
+        "CW78"
+      ],
+      "kind": [
+        "common_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "people",
+      "whisper_normalized": "people",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "perpetual",
+      "codes": [
+        "B1_UW48"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "perpetual",
+      "whisper_normalized": "perpetual",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "plane",
+      "codes": [
+        "B2_UW83"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "plane",
+      "whisper_normalized": "plane",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "ploughshare",
+      "codes": [
+        "B3_UW21"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "ploughshare",
+      "whisper_normalized": "plowshare",
+      "whisper_changed": true
+    },
+    {
+      "raw_label": "powwow",
+      "codes": [
+        "B1_UW49",
+        "B3_UW79"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "powwow",
+      "whisper_normalized": "powwow",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "praiseworthy",
+      "codes": [
+        "B3_UW80"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "praiseworthy",
+      "whisper_normalized": "praiseworthy",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "professionals",
+      "codes": [
+        "B3_UW53"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "professionals",
+      "whisper_normalized": "professionals",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "promulgate",
+      "codes": [
+        "B1_UW50"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "promulgate",
+      "whisper_normalized": "promulgate",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "protege",
+      "codes": [
+        "B3_UW22"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "protege",
+      "whisper_normalized": "protege",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "psychological",
+      "codes": [
+        "B1_UW5"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "psychological",
+      "whisper_normalized": "psychological",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "python",
+      "codes": [
+        "B1_UW51"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "python",
+      "whisper_normalized": "python",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "quack",
+      "codes": [
+        "B1_UW98"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "quack",
+      "whisper_normalized": "quack",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "quadrupled",
+      "codes": [
+        "B3_UW45"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "quadrupled",
+      "whisper_normalized": "quadrupled",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "rabbit",
+      "codes": [
+        "B2_UW89"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "rabbit",
+      "whisper_normalized": "rabbit",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "re-united",
+      "codes": [
+        "B2_UW5"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "re united",
+      "whisper_normalized": "re united",
+      "whisper_changed": true
+    },
+    {
+      "raw_label": "refugee",
+      "codes": [
+        "B3_UW23"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "refugee",
+      "whisper_normalized": "refugee",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "regime",
+      "codes": [
+        "B3_UW24"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "regime",
+      "whisper_normalized": "regime",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "rejoinder",
+      "codes": [
+        "B1_UW18"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "rejoinder",
+      "whisper_normalized": "rejoinder",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "rendezvous",
+      "codes": [
+        "B3_UW25"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "rendezvous",
+      "whisper_normalized": "rendezvous",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "resound",
+      "codes": [
+        "B3_UW26"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "resound",
+      "whisper_normalized": "resound",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "reward",
+      "codes": [
+        "B3_UW27"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "reward",
+      "whisper_normalized": "reward",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "righteous",
+      "codes": [
+        "B3_UW28"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "righteous",
+      "whisper_normalized": "righteous",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "ring",
+      "codes": [
+        "B2_UW98"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "ring",
+      "whisper_normalized": "ring",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "roly-poly",
+      "codes": [
+        "B3_UW54"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "roly poly",
+      "whisper_normalized": "roly poly",
+      "whisper_changed": true
+    },
+    {
+      "raw_label": "roof",
+      "codes": [
+        "B2_UW6"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "roof",
+      "whisper_normalized": "roof",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "said",
+      "codes": [
+        "CW39"
+      ],
+      "kind": [
+        "common_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "said",
+      "whisper_normalized": "said",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "sandpipers",
+      "codes": [
+        "B3_UW81"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "sandpipers",
+      "whisper_normalized": "sandpipers",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "schoolyard",
+      "codes": [
+        "B2_UW7"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "schoolyard",
+      "whisper_normalized": "schoolyard",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "scissors",
+      "codes": [
+        "B1_UW96"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "scissors",
+      "whisper_normalized": "scissors",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "scullion",
+      "codes": [
+        "B3_UW30"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "scullion",
+      "whisper_normalized": "scullion",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "see",
+      "codes": [
+        "CW73"
+      ],
+      "kind": [
+        "common_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "see",
+      "whisper_normalized": "see",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "sharpshooter",
+      "codes": [
+        "B2_UW8"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "sharpshooter",
+      "whisper_normalized": "sharpshooter",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "she",
+      "codes": [
+        "CW45"
+      ],
+      "kind": [
+        "common_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "she",
+      "whisper_normalized": "she",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "shout",
+      "codes": [
+        "B3_UW31"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "shout",
+      "whisper_normalized": "shout",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "shovel",
+      "codes": [
+        "B1_UW92"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "shovel",
+      "whisper_normalized": "shovel",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "skyward",
+      "codes": [
+        "B2_UW9"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "skyward",
+      "whisper_normalized": "skyward",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "slide",
+      "codes": [
+        "B3_UW94"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "slide",
+      "whisper_normalized": "slide",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "so",
+      "codes": [
+        "CW59"
+      ],
+      "kind": [
+        "common_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "so",
+      "whisper_normalized": "so",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "some",
+      "codes": [
+        "CW60"
+      ],
+      "kind": [
+        "common_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "some",
+      "whisper_normalized": "some",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "soothing",
+      "codes": [
+        "B3_UW82"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "soothing",
+      "whisper_normalized": "soothing",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "southeast",
+      "codes": [
+        "B1_UW19"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "southeast",
+      "whisper_normalized": "southeast",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "southeasterly",
+      "codes": [
+        "B3_UW46"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "southeasterly",
+      "whisper_normalized": "southeasterly",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "spoon",
+      "codes": [
+        "B1_UW88"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "spoon",
+      "whisper_normalized": "spoon",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "stars",
+      "codes": [
+        "B3_UW95"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "stars",
+      "whisper_normalized": "stars",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "stringy",
+      "codes": [
+        "B3_UW32"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "stringy",
+      "whisper_normalized": "stringy",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "sugar",
+      "codes": [
+        "B2_UW10"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "sugar",
+      "whisper_normalized": "sugar",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "supervision",
+      "codes": [
+        "B1_UW6"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "supervision",
+      "whisper_normalized": "supervision",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "supreme",
+      "codes": [
+        "B2_UW11"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "supreme",
+      "whisper_normalized": "supreme",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "swimming",
+      "codes": [
+        "B2_UW84"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "swimming",
+      "whisper_normalized": "swimming",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "swoon",
+      "codes": [
+        "B3_UW33"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "swoon",
+      "whisper_normalized": "swoon",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "sympathize",
+      "codes": [
+        "B3_UW34"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "sympathize",
+      "whisper_normalized": "sympathize",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "telephone",
+      "codes": [
+        "B1_UW85"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "telephone",
+      "whisper_normalized": "telephone",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "than",
+      "codes": [
+        "CW80"
+      ],
+      "kind": [
+        "common_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "than",
+      "whisper_normalized": "than",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "that",
+      "codes": [
+        "CW9"
+      ],
+      "kind": [
+        "common_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "that",
+      "whisper_normalized": "that",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "the",
+      "codes": [
+        "CW1"
+      ],
+      "kind": [
+        "common_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "the",
+      "whisper_normalized": "the",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "their",
+      "codes": [
+        "CW48"
+      ],
+      "kind": [
+        "common_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "their",
+      "whisper_normalized": "their",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "them",
+      "codes": [
+        "CW57"
+      ],
+      "kind": [
+        "common_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "them",
+      "whisper_normalized": "them",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "then",
+      "codes": [
+        "CW56"
+      ],
+      "kind": [
+        "common_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "then",
+      "whisper_normalized": "then",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "there",
+      "codes": [
+        "CW40"
+      ],
+      "kind": [
+        "common_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "there",
+      "whisper_normalized": "there",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "these",
+      "codes": [
+        "CW58"
+      ],
+      "kind": [
+        "common_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "these",
+      "whisper_normalized": "these",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "they",
+      "codes": [
+        "CW19"
+      ],
+      "kind": [
+        "common_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "they",
+      "whisper_normalized": "they",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "thine",
+      "codes": [
+        "B3_UW35"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "thine",
+      "whisper_normalized": "thine",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "thirty-five",
+      "codes": [
+        "B3_UW55"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "thirty five",
+      "whisper_normalized": "35",
+      "whisper_changed": true
+    },
+    {
+      "raw_label": "this",
+      "codes": [
+        "CW23"
+      ],
+      "kind": [
+        "common_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "this",
+      "whisper_normalized": "this",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "thou",
+      "codes": [
+        "B3_UW36"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "thou",
+      "whisper_normalized": "thou",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "thumb",
+      "codes": [
+        "B2_UW100"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "thumb",
+      "whisper_normalized": "thumb",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "time",
+      "codes": [
+        "CW67"
+      ],
+      "kind": [
+        "common_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "time",
+      "whisper_normalized": "time",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "to",
+      "codes": [
+        "CW5"
+      ],
+      "kind": [
+        "common_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "to",
+      "whisper_normalized": "to",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "toil",
+      "codes": [
+        "B3_UW37"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "toil",
+      "whisper_normalized": "toil",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "toothache",
+      "codes": [
+        "B2_UW12"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "toothache",
+      "whisper_normalized": "toothache",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "tree",
+      "codes": [
+        "B1_UW83"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "tree",
+      "whisper_normalized": "tree",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "unusual",
+      "codes": [
+        "B2_UW13"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "unusual",
+      "whisper_normalized": "unusual",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "unyielding",
+      "codes": [
+        "B3_UW38"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "unyielding",
+      "whisper_normalized": "unyielding",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "up",
+      "codes": [
+        "CW51"
+      ],
+      "kind": [
+        "common_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "up",
+      "whisper_normalized": "up",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "use",
+      "codes": [
+        "CW41"
+      ],
+      "kind": [
+        "common_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "use",
+      "whisper_normalized": "use",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "vacuum",
+      "codes": [
+        "B1_UW100"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "vacuum",
+      "whisper_normalized": "vacuum",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "vouchsafe",
+      "codes": [
+        "B1_UW20",
+        "B3_UW56"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "vouchsafe",
+      "whisper_normalized": "vouchsafe",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "voyage",
+      "codes": [
+        "B2_UW14"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "voyage",
+      "whisper_normalized": "voyage",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "wagon",
+      "codes": [
+        "B1_UW91"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "wagon",
+      "whisper_normalized": "wagon",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "was",
+      "codes": [
+        "CW12"
+      ],
+      "kind": [
+        "common_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "was",
+      "whisper_normalized": "was",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "washerwoman",
+      "codes": [
+        "B3_UW57"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "washerwoman",
+      "whisper_normalized": "washerwoman",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "watch",
+      "codes": [
+        "B2_UW82",
+        "B3_UW97"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "watch",
+      "whisper_normalized": "watch",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "watches",
+      "codes": [
+        "B2_UW85"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "watches",
+      "whisper_normalized": "watches",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "water",
+      "codes": [
+        "CW82"
+      ],
+      "kind": [
+        "common_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "water",
+      "whisper_normalized": "water",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "way",
+      "codes": [
+        "CW76"
+      ],
+      "kind": [
+        "common_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "way",
+      "whisper_normalized": "way",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "we",
+      "codes": [
+        "CW35"
+      ],
+      "kind": [
+        "common_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "we",
+      "whisper_normalized": "we",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "were",
+      "codes": [
+        "CW34"
+      ],
+      "kind": [
+        "common_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "were",
+      "whisper_normalized": "were",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "what",
+      "codes": [
+        "CW32"
+      ],
+      "kind": [
+        "common_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "what",
+      "whisper_normalized": "what",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "when",
+      "codes": [
+        "CW36"
+      ],
+      "kind": [
+        "common_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "when",
+      "whisper_normalized": "when",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "wherewithal",
+      "codes": [
+        "B3_UW39"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "wherewithal",
+      "whisper_normalized": "wherewithal",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "which",
+      "codes": [
+        "CW44"
+      ],
+      "kind": [
+        "common_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "which",
+      "whisper_normalized": "which",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "who",
+      "codes": [
+        "CW85"
+      ],
+      "kind": [
+        "common_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "who",
+      "whisper_normalized": "who",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "will",
+      "codes": [
+        "CW50"
+      ],
+      "kind": [
+        "common_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "will",
+      "whisper_normalized": "will",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "window",
+      "codes": [
+        "B1_UW84"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "window",
+      "whisper_normalized": "window",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "with",
+      "codes": [
+        "CW17"
+      ],
+      "kind": [
+        "common_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "with",
+      "whisper_normalized": "with",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "without",
+      "codes": [
+        "B3_UW40"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "without",
+      "whisper_normalized": "without",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "word",
+      "codes": [
+        "CW29"
+      ],
+      "kind": [
+        "common_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "word",
+      "whisper_normalized": "word",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "would",
+      "codes": [
+        "CW62"
+      ],
+      "kind": [
+        "common_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "would",
+      "whisper_normalized": "would",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "write",
+      "codes": [
+        "CW71"
+      ],
+      "kind": [
+        "common_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "write",
+      "whisper_normalized": "write",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "yellow",
+      "codes": [
+        "B1_UW99"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "yellow",
+      "whisper_normalized": "yellow",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "yes",
+      "codes": [
+        "CW100"
+      ],
+      "kind": [
+        "common_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "yes",
+      "whisper_normalized": "yes",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "you",
+      "codes": [
+        "CW8"
+      ],
+      "kind": [
+        "common_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "you",
+      "whisper_normalized": "you",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "your",
+      "codes": [
+        "CW37"
+      ],
+      "kind": [
+        "common_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "your",
+      "whisper_normalized": "your",
+      "whisper_changed": false
+    },
+    {
+      "raw_label": "zipper",
+      "codes": [
+        "B1_UW95"
+      ],
+      "kind": [
+        "uncommon_word"
+      ],
+      "is_abbreviation": false,
+      "dsr_normalized": "zipper",
+      "whisper_normalized": "zipper",
+      "whisper_changed": false
+    }
+  ],
+  "verdict": {
+    "whisper_clean": false,
+    "dsr_clean": true,
+    "reason": "Whisper EnglishTextNormalizer is unsafe here: 1 collision group(s) affecting 2 labels.",
+    "selected_normalizer": "dsr_normalize",
+    "selected_function": "src.eval.dsr_metrics.dsr_normalize",
+    "applies_to": "both ref_text and hyp_text — the SAME function must be used for both",
+    "requires_switch_per_mandate": true
+  }
+}

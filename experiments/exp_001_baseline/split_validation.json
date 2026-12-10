@@ -1,0 +1,1237 @@
+{
+  "schema_version": "1.0",
+  "generated_at": "2026-12-10T16:41:15+08:00",
+  "protocol": "loso_15fold_v1",
+  "split_seed": 20261210,
+  "eval_mic": 5,
+  "source_manifest": "dsr_manifest.csv.gz",
+  "summary": {
+    "n_folds": 15,
+    "n_speakers_total": 28,
+    "n_dysarthric": 15,
+    "n_control": 13,
+    "n_utterances_total": 21382,
+    "n_utterances_retained_strict_m5": 21381,
+    "n_utterances_excluded": 1,
+    "train_dysarthric_per_fold": 12,
+    "train_control_per_fold": 11,
+    "val_dysarthric_per_fold": 2,
+    "val_control_per_fold": 2,
+    "test_speakers_per_fold": 1,
+    "outer_test_identical_for_B0_to_B3": true
+  },
+  "excluded_utterances": [
+    {
+      "utt_id": "SPK_012_B2_C13",
+      "spk_anon": "SPK_012",
+      "block": "B2",
+      "prompt_id": "C13",
+      "n_mics": 2,
+      "mics": "7 8"
+    }
+  ],
+  "folds": [
+    {
+      "fold_id": "fold_00",
+      "test": "SPK_012",
+      "val_dysarthric": [
+        "SPK_022",
+        "SPK_006"
+      ],
+      "train_dysarthric": [
+        "SPK_005",
+        "SPK_007",
+        "SPK_023",
+        "SPK_026",
+        "SPK_004",
+        "SPK_020",
+        "SPK_017",
+        "SPK_027",
+        "SPK_025",
+        "SPK_013",
+        "SPK_003",
+        "SPK_019"
+      ],
+      "val_control": [
+        "SPK_028",
+        "SPK_016"
+      ],
+      "train_control": [
+        "SPK_021",
+        "SPK_018",
+        "SPK_015",
+        "SPK_001",
+        "SPK_008",
+        "SPK_014",
+        "SPK_024",
+        "SPK_010",
+        "SPK_009",
+        "SPK_002",
+        "SPK_011"
+      ],
+      "n_train_dysarthric": 12,
+      "n_train_control": 11,
+      "n_val_dysarthric": 2,
+      "n_val_control": 2,
+      "n_utterances": {
+        "fold_id": "fold_00",
+        "test": "SPK_012",
+        "n_train_utterances": 17571,
+        "n_val_utterances": 3060,
+        "n_test_utterances": 750,
+        "n_total": 21381
+      }
+    },
+    {
+      "fold_id": "fold_01",
+      "test": "SPK_022",
+      "val_dysarthric": [
+        "SPK_006",
+        "SPK_005"
+      ],
+      "train_dysarthric": [
+        "SPK_012",
+        "SPK_007",
+        "SPK_023",
+        "SPK_026",
+        "SPK_004",
+        "SPK_020",
+        "SPK_017",
+        "SPK_027",
+        "SPK_025",
+        "SPK_013",
+        "SPK_003",
+        "SPK_019"
+      ],
+      "val_control": [
+        "SPK_021",
+        "SPK_018"
+      ],
+      "train_control": [
+        "SPK_028",
+        "SPK_016",
+        "SPK_015",
+        "SPK_001",
+        "SPK_008",
+        "SPK_014",
+        "SPK_024",
+        "SPK_010",
+        "SPK_009",
+        "SPK_002",
+        "SPK_011"
+      ],
+      "n_train_dysarthric": 12,
+      "n_train_control": 11,
+      "n_val_dysarthric": 2,
+      "n_val_control": 2,
+      "n_utterances": {
+        "fold_id": "fold_01",
+        "test": "SPK_022",
+        "n_train_utterances": 17556,
+        "n_val_utterances": 3060,
+        "n_test_utterances": 765,
+        "n_total": 21381
+      }
+    },
+    {
+      "fold_id": "fold_02",
+      "test": "SPK_006",
+      "val_dysarthric": [
+        "SPK_005",
+        "SPK_007"
+      ],
+      "train_dysarthric": [
+        "SPK_012",
+        "SPK_022",
+        "SPK_023",
+        "SPK_026",
+        "SPK_004",
+        "SPK_020",
+        "SPK_017",
+        "SPK_027",
+        "SPK_025",
+        "SPK_013",
+        "SPK_003",
+        "SPK_019"
+      ],
+      "val_control": [
+        "SPK_015",
+        "SPK_001"
+      ],
+      "train_control": [
+        "SPK_028",
+        "SPK_016",
+        "SPK_021",
+        "SPK_018",
+        "SPK_008",
+        "SPK_014",
+        "SPK_024",
+        "SPK_010",
+        "SPK_009",
+        "SPK_002",
+        "SPK_011"
+      ],
+      "n_train_dysarthric": 12,
+      "n_train_control": 11,
+      "n_val_dysarthric": 2,
+      "n_val_control": 2,
+      "n_utterances": {
+        "fold_id": "fold_02",
+        "test": "SPK_006",
+        "n_train_utterances": 17556,
+        "n_val_utterances": 3060,
+        "n_test_utterances": 765,
+        "n_total": 21381
+      }
+    },
+    {
+      "fold_id": "fold_03",
+      "test": "SPK_005",
+      "val_dysarthric": [
+        "SPK_007",
+        "SPK_023"
+      ],
+      "train_dysarthric": [
+        "SPK_012",
+        "SPK_022",
+        "SPK_006",
+        "SPK_026",
+        "SPK_004",
+        "SPK_020",
+        "SPK_017",
+        "SPK_027",
+        "SPK_025",
+        "SPK_013",
+        "SPK_003",
+        "SPK_019"
+      ],
+      "val_control": [
+        "SPK_008",
+        "SPK_014"
+      ],
+      "train_control": [
+        "SPK_028",
+        "SPK_016",
+        "SPK_021",
+        "SPK_018",
+        "SPK_015",
+        "SPK_001",
+        "SPK_024",
+        "SPK_010",
+        "SPK_009",
+        "SPK_002",
+        "SPK_011"
+      ],
+      "n_train_dysarthric": 12,
+      "n_train_control": 11,
+      "n_val_dysarthric": 2,
+      "n_val_control": 2,
+      "n_utterances": {
+        "fold_id": "fold_03",
+        "test": "SPK_005",
+        "n_train_utterances": 17556,
+        "n_val_utterances": 3060,
+        "n_test_utterances": 765,
+        "n_total": 21381
+      }
+    },
+    {
+      "fold_id": "fold_04",
+      "test": "SPK_007",
+      "val_dysarthric": [
+        "SPK_023",
+        "SPK_026"
+      ],
+      "train_dysarthric": [
+        "SPK_012",
+        "SPK_022",
+        "SPK_006",
+        "SPK_005",
+        "SPK_004",
+        "SPK_020",
+        "SPK_017",
+        "SPK_027",
+        "SPK_025",
+        "SPK_013",
+        "SPK_003",
+        "SPK_019"
+      ],
+      "val_control": [
+        "SPK_024",
+        "SPK_010"
+      ],
+      "train_control": [
+        "SPK_028",
+        "SPK_016",
+        "SPK_021",
+        "SPK_018",
+        "SPK_015",
+        "SPK_001",
+        "SPK_008",
+        "SPK_014",
+        "SPK_009",
+        "SPK_002",
+        "SPK_011"
+      ],
+      "n_train_dysarthric": 12,
+      "n_train_control": 11,
+      "n_val_dysarthric": 2,
+      "n_val_control": 2,
+      "n_utterances": {
+        "fold_id": "fold_04",
+        "test": "SPK_007",
+        "n_train_utterances": 17556,
+        "n_val_utterances": 3060,
+        "n_test_utterances": 765,
+        "n_total": 21381
+      }
+    },
+    {
+      "fold_id": "fold_05",
+      "test": "SPK_023",
+      "val_dysarthric": [
+        "SPK_026",
+        "SPK_004"
+      ],
+      "train_dysarthric": [
+        "SPK_012",
+        "SPK_022",
+        "SPK_006",
+        "SPK_005",
+        "SPK_007",
+        "SPK_020",
+        "SPK_017",
+        "SPK_027",
+        "SPK_025",
+        "SPK_013",
+        "SPK_003",
+        "SPK_019"
+      ],
+      "val_control": [
+        "SPK_009",
+        "SPK_002"
+      ],
+      "train_control": [
+        "SPK_028",
+        "SPK_016",
+        "SPK_021",
+        "SPK_018",
+        "SPK_015",
+        "SPK_001",
+        "SPK_008",
+        "SPK_014",
+        "SPK_024",
+        "SPK_010",
+        "SPK_011"
+      ],
+      "n_train_dysarthric": 12,
+      "n_train_control": 11,
+      "n_val_dysarthric": 2,
+      "n_val_control": 2,
+      "n_utterances": {
+        "fold_id": "fold_05",
+        "test": "SPK_023",
+        "n_train_utterances": 17556,
+        "n_val_utterances": 3060,
+        "n_test_utterances": 765,
+        "n_total": 21381
+      }
+    },
+    {
+      "fold_id": "fold_06",
+      "test": "SPK_026",
+      "val_dysarthric": [
+        "SPK_004",
+        "SPK_020"
+      ],
+      "train_dysarthric": [
+        "SPK_012",
+        "SPK_022",
+        "SPK_006",
+        "SPK_005",
+        "SPK_007",
+        "SPK_023",
+        "SPK_017",
+        "SPK_027",
+        "SPK_025",
+        "SPK_013",
+        "SPK_003",
+        "SPK_019"
+      ],
+      "val_control": [
+        "SPK_011",
+        "SPK_028"
+      ],
+      "train_control": [
+        "SPK_016",
+        "SPK_021",
+        "SPK_018",
+        "SPK_015",
+        "SPK_001",
+        "SPK_008",
+        "SPK_014",
+        "SPK_024",
+        "SPK_010",
+        "SPK_009",
+        "SPK_002"
+      ],
+      "n_train_dysarthric": 12,
+      "n_train_control": 11,
+      "n_val_dysarthric": 2,
+      "n_val_control": 2,
+      "n_utterances": {
+        "fold_id": "fold_06",
+        "test": "SPK_026",
+        "n_train_utterances": 17556,
+        "n_val_utterances": 3060,
+        "n_test_utterances": 765,
+        "n_total": 21381
+      }
+    },
+    {
+      "fold_id": "fold_07",
+      "test": "SPK_004",
+      "val_dysarthric": [
+        "SPK_020",
+        "SPK_017"
+      ],
+      "train_dysarthric": [
+        "SPK_012",
+        "SPK_022",
+        "SPK_006",
+        "SPK_005",
+        "SPK_007",
+        "SPK_023",
+        "SPK_026",
+        "SPK_027",
+        "SPK_025",
+        "SPK_013",
+        "SPK_003",
+        "SPK_019"
+      ],
+      "val_control": [
+        "SPK_016",
+        "SPK_021"
+      ],
+      "train_control": [
+        "SPK_028",
+        "SPK_018",
+        "SPK_015",
+        "SPK_001",
+        "SPK_008",
+        "SPK_014",
+        "SPK_024",
+        "SPK_010",
+        "SPK_009",
+        "SPK_002",
+        "SPK_011"
+      ],
+      "n_train_dysarthric": 12,
+      "n_train_control": 11,
+      "n_val_dysarthric": 2,
+      "n_val_control": 2,
+      "n_utterances": {
+        "fold_id": "fold_07",
+        "test": "SPK_004",
+        "n_train_utterances": 17556,
+        "n_val_utterances": 3060,
+        "n_test_utterances": 765,
+        "n_total": 21381
+      }
+    },
+    {
+      "fold_id": "fold_08",
+      "test": "SPK_020",
+      "val_dysarthric": [
+        "SPK_017",
+        "SPK_027"
+      ],
+      "train_dysarthric": [
+        "SPK_012",
+        "SPK_022",
+        "SPK_006",
+        "SPK_005",
+        "SPK_007",
+        "SPK_023",
+        "SPK_026",
+        "SPK_004",
+        "SPK_025",
+        "SPK_013",
+        "SPK_003",
+        "SPK_019"
+      ],
+      "val_control": [
+        "SPK_018",
+        "SPK_015"
+      ],
+      "train_control": [
+        "SPK_028",
+        "SPK_016",
+        "SPK_021",
+        "SPK_001",
+        "SPK_008",
+        "SPK_014",
+        "SPK_024",
+        "SPK_010",
+        "SPK_009",
+        "SPK_002",
+        "SPK_011"
+      ],
+      "n_train_dysarthric": 12,
+      "n_train_control": 11,
+      "n_val_dysarthric": 2,
+      "n_val_control": 2,
+      "n_utterances": {
+        "fold_id": "fold_08",
+        "test": "SPK_020",
+        "n_train_utterances": 17580,
+        "n_val_utterances": 3036,
+        "n_test_utterances": 765,
+        "n_total": 21381
+      }
+    },
+    {
+      "fold_id": "fold_09",
+      "test": "SPK_017",
+      "val_dysarthric": [
+        "SPK_027",
+        "SPK_025"
+      ],
+      "train_dysarthric": [
+        "SPK_012",
+        "SPK_022",
+        "SPK_006",
+        "SPK_005",
+        "SPK_007",
+        "SPK_023",
+        "SPK_026",
+        "SPK_004",
+        "SPK_020",
+        "SPK_013",
+        "SPK_003",
+        "SPK_019"
+      ],
+      "val_control": [
+        "SPK_001",
+        "SPK_008"
+      ],
+      "train_control": [
+        "SPK_028",
+        "SPK_016",
+        "SPK_021",
+        "SPK_018",
+        "SPK_015",
+        "SPK_014",
+        "SPK_024",
+        "SPK_010",
+        "SPK_009",
+        "SPK_002",
+        "SPK_011"
+      ],
+      "n_train_dysarthric": 12,
+      "n_train_control": 11,
+      "n_val_dysarthric": 2,
+      "n_val_control": 2,
+      "n_utterances": {
+        "fold_id": "fold_09",
+        "test": "SPK_017",
+        "n_train_utterances": 17580,
+        "n_val_utterances": 3036,
+        "n_test_utterances": 765,
+        "n_total": 21381
+      }
+    },
+    {
+      "fold_id": "fold_10",
+      "test": "SPK_027",
+      "val_dysarthric": [
+        "SPK_025",
+        "SPK_013"
+      ],
+      "train_dysarthric": [
+        "SPK_012",
+        "SPK_022",
+        "SPK_006",
+        "SPK_005",
+        "SPK_007",
+        "SPK_023",
+        "SPK_026",
+        "SPK_004",
+        "SPK_020",
+        "SPK_017",
+        "SPK_003",
+        "SPK_019"
+      ],
+      "val_control": [
+        "SPK_014",
+        "SPK_024"
+      ],
+      "train_control": [
+        "SPK_028",
+        "SPK_016",
+        "SPK_021",
+        "SPK_018",
+        "SPK_015",
+        "SPK_001",
+        "SPK_008",
+        "SPK_010",
+        "SPK_009",
+        "SPK_002",
+        "SPK_011"
+      ],
+      "n_train_dysarthric": 12,
+      "n_train_control": 11,
+      "n_val_dysarthric": 2,
+      "n_val_control": 2,
+      "n_utterances": {
+        "fold_id": "fold_10",
+        "test": "SPK_027",
+        "n_train_utterances": 17580,
+        "n_val_utterances": 3060,
+        "n_test_utterances": 741,
+        "n_total": 21381
+      }
+    },
+    {
+      "fold_id": "fold_11",
+      "test": "SPK_025",
+      "val_dysarthric": [
+        "SPK_013",
+        "SPK_003"
+      ],
+      "train_dysarthric": [
+        "SPK_012",
+        "SPK_022",
+        "SPK_006",
+        "SPK_005",
+        "SPK_007",
+        "SPK_023",
+        "SPK_026",
+        "SPK_004",
+        "SPK_020",
+        "SPK_017",
+        "SPK_027",
+        "SPK_019"
+      ],
+      "val_control": [
+        "SPK_010",
+        "SPK_009"
+      ],
+      "train_control": [
+        "SPK_028",
+        "SPK_016",
+        "SPK_021",
+        "SPK_018",
+        "SPK_015",
+        "SPK_001",
+        "SPK_008",
+        "SPK_014",
+        "SPK_024",
+        "SPK_002",
+        "SPK_011"
+      ],
+      "n_train_dysarthric": 12,
+      "n_train_control": 11,
+      "n_val_dysarthric": 2,
+      "n_val_control": 2,
+      "n_utterances": {
+        "fold_id": "fold_11",
+        "test": "SPK_025",
+        "n_train_utterances": 17556,
+        "n_val_utterances": 3060,
+        "n_test_utterances": 765,
+        "n_total": 21381
+      }
+    },
+    {
+      "fold_id": "fold_12",
+      "test": "SPK_013",
+      "val_dysarthric": [
+        "SPK_003",
+        "SPK_019"
+      ],
+      "train_dysarthric": [
+        "SPK_012",
+        "SPK_022",
+        "SPK_006",
+        "SPK_005",
+        "SPK_007",
+        "SPK_023",
+        "SPK_026",
+        "SPK_004",
+        "SPK_020",
+        "SPK_017",
+        "SPK_027",
+        "SPK_025"
+      ],
+      "val_control": [
+        "SPK_002",
+        "SPK_011"
+      ],
+      "train_control": [
+        "SPK_028",
+        "SPK_016",
+        "SPK_021",
+        "SPK_018",
+        "SPK_015",
+        "SPK_001",
+        "SPK_008",
+        "SPK_014",
+        "SPK_024",
+        "SPK_010",
+        "SPK_009"
+      ],
+      "n_train_dysarthric": 12,
+      "n_train_control": 11,
+      "n_val_dysarthric": 2,
+      "n_val_control": 2,
+      "n_utterances": {
+        "fold_id": "fold_12",
+        "test": "SPK_013",
+        "n_train_utterances": 17556,
+        "n_val_utterances": 3060,
+        "n_test_utterances": 765,
+        "n_total": 21381
+      }
+    },
+    {
+      "fold_id": "fold_13",
+      "test": "SPK_003",
+      "val_dysarthric": [
+        "SPK_019",
+        "SPK_012"
+      ],
+      "train_dysarthric": [
+        "SPK_022",
+        "SPK_006",
+        "SPK_005",
+        "SPK_007",
+        "SPK_023",
+        "SPK_026",
+        "SPK_004",
+        "SPK_020",
+        "SPK_017",
+        "SPK_027",
+        "SPK_025",
+        "SPK_013"
+      ],
+      "val_control": [
+        "SPK_028",
+        "SPK_016"
+      ],
+      "train_control": [
+        "SPK_021",
+        "SPK_018",
+        "SPK_015",
+        "SPK_001",
+        "SPK_008",
+        "SPK_014",
+        "SPK_024",
+        "SPK_010",
+        "SPK_009",
+        "SPK_002",
+        "SPK_011"
+      ],
+      "n_train_dysarthric": 12,
+      "n_train_control": 11,
+      "n_val_dysarthric": 2,
+      "n_val_control": 2,
+      "n_utterances": {
+        "fold_id": "fold_13",
+        "test": "SPK_003",
+        "n_train_utterances": 17571,
+        "n_val_utterances": 3045,
+        "n_test_utterances": 765,
+        "n_total": 21381
+      }
+    },
+    {
+      "fold_id": "fold_14",
+      "test": "SPK_019",
+      "val_dysarthric": [
+        "SPK_012",
+        "SPK_022"
+      ],
+      "train_dysarthric": [
+        "SPK_006",
+        "SPK_005",
+        "SPK_007",
+        "SPK_023",
+        "SPK_026",
+        "SPK_004",
+        "SPK_020",
+        "SPK_017",
+        "SPK_027",
+        "SPK_025",
+        "SPK_013",
+        "SPK_003"
+      ],
+      "val_control": [
+        "SPK_021",
+        "SPK_018"
+      ],
+      "train_control": [
+        "SPK_028",
+        "SPK_016",
+        "SPK_015",
+        "SPK_001",
+        "SPK_008",
+        "SPK_014",
+        "SPK_024",
+        "SPK_010",
+        "SPK_009",
+        "SPK_002",
+        "SPK_011"
+      ],
+      "n_train_dysarthric": 12,
+      "n_train_control": 11,
+      "n_val_dysarthric": 2,
+      "n_val_control": 2,
+      "n_utterances": {
+        "fold_id": "fold_14",
+        "test": "SPK_019",
+        "n_train_utterances": 17571,
+        "n_val_utterances": 3045,
+        "n_test_utterances": 765,
+        "n_total": 21381
+      }
+    }
+  ],
+  "b1_isolation": {
+    "trains_on": "controls only (11 train controls)",
+    "early_stopping_and_checkpoint_selection": "controls only (2 validation controls)",
+    "patients_in_b1_training": 0,
+    "validation_patients_role": "b1_diagnostic_only — logged, never used for model selection",
+    "rationale": "B1 is a clean-speech reference. Letting pathological validation data drive B1 checkpoint selection would leak the dysarthric domain into the control-only baseline and destroy its interpretation as a domain-shift probe."
+  },
+  "checks": [
+    {
+      "check": "n_folds",
+      "passed": true,
+      "detail": "15 folds for 15 dysarthric speakers"
+    },
+    {
+      "check": "loso_csv_row_count",
+      "passed": true,
+      "detail": "420 rows = 15 folds x 28 speakers"
+    },
+    {
+      "check": "loso_csv_one_row_per_fold_speaker",
+      "passed": true,
+      "detail": "no (fold, speaker) pair appears twice"
+    },
+    {
+      "check": "test_partition_is_a_partition",
+      "passed": true,
+      "detail": "every dysarthric speaker is the test speaker in exactly one fold"
+    },
+    {
+      "check": "fold_00_patient_disjoint",
+      "passed": true,
+      "detail": "train / val / test patient sets are pairwise disjoint"
+    },
+    {
+      "check": "fold_00_control_disjoint",
+      "passed": true,
+      "detail": "train / val control sets are disjoint"
+    },
+    {
+      "check": "fold_00_covers_all_speakers",
+      "passed": true,
+      "detail": "the fold assigns exactly 28 distinct speakers, once each"
+    },
+    {
+      "check": "fold_00_sizes",
+      "passed": true,
+      "detail": "train=12d+11c, val=2d+2c, test=1"
+    },
+    {
+      "check": "fold_00_b1_control_only",
+      "passed": true,
+      "detail": "B1 trains on controls only; no patient participates in B1 training"
+    },
+    {
+      "check": "fold_01_patient_disjoint",
+      "passed": true,
+      "detail": "train / val / test patient sets are pairwise disjoint"
+    },
+    {
+      "check": "fold_01_control_disjoint",
+      "passed": true,
+      "detail": "train / val control sets are disjoint"
+    },
+    {
+      "check": "fold_01_covers_all_speakers",
+      "passed": true,
+      "detail": "the fold assigns exactly 28 distinct speakers, once each"
+    },
+    {
+      "check": "fold_01_sizes",
+      "passed": true,
+      "detail": "train=12d+11c, val=2d+2c, test=1"
+    },
+    {
+      "check": "fold_01_b1_control_only",
+      "passed": true,
+      "detail": "B1 trains on controls only; no patient participates in B1 training"
+    },
+    {
+      "check": "fold_02_patient_disjoint",
+      "passed": true,
+      "detail": "train / val / test patient sets are pairwise disjoint"
+    },
+    {
+      "check": "fold_02_control_disjoint",
+      "passed": true,
+      "detail": "train / val control sets are disjoint"
+    },
+    {
+      "check": "fold_02_covers_all_speakers",
+      "passed": true,
+      "detail": "the fold assigns exactly 28 distinct speakers, once each"
+    },
+    {
+      "check": "fold_02_sizes",
+      "passed": true,
+      "detail": "train=12d+11c, val=2d+2c, test=1"
+    },
+    {
+      "check": "fold_02_b1_control_only",
+      "passed": true,
+      "detail": "B1 trains on controls only; no patient participates in B1 training"
+    },
+    {
+      "check": "fold_03_patient_disjoint",
+      "passed": true,
+      "detail": "train / val / test patient sets are pairwise disjoint"
+    },
+    {
+      "check": "fold_03_control_disjoint",
+      "passed": true,
+      "detail": "train / val control sets are disjoint"
+    },
+    {
+      "check": "fold_03_covers_all_speakers",
+      "passed": true,
+      "detail": "the fold assigns exactly 28 distinct speakers, once each"
+    },
+    {
+      "check": "fold_03_sizes",
+      "passed": true,
+      "detail": "train=12d+11c, val=2d+2c, test=1"
+    },
+    {
+      "check": "fold_03_b1_control_only",
+      "passed": true,
+      "detail": "B1 trains on controls only; no patient participates in B1 training"
+    },
+    {
+      "check": "fold_04_patient_disjoint",
+      "passed": true,
+      "detail": "train / val / test patient sets are pairwise disjoint"
+    },
+    {
+      "check": "fold_04_control_disjoint",
+      "passed": true,
+      "detail": "train / val control sets are disjoint"
+    },
+    {
+      "check": "fold_04_covers_all_speakers",
+      "passed": true,
+      "detail": "the fold assigns exactly 28 distinct speakers, once each"
+    },
+    {
+      "check": "fold_04_sizes",
+      "passed": true,
+      "detail": "train=12d+11c, val=2d+2c, test=1"
+    },
+    {
+      "check": "fold_04_b1_control_only",
+      "passed": true,
+      "detail": "B1 trains on controls only; no patient participates in B1 training"
+    },
+    {
+      "check": "fold_05_patient_disjoint",
+      "passed": true,
+      "detail": "train / val / test patient sets are pairwise disjoint"
+    },
+    {
+      "check": "fold_05_control_disjoint",
+      "passed": true,
+      "detail": "train / val control sets are disjoint"
+    },
+    {
+      "check": "fold_05_covers_all_speakers",
+      "passed": true,
+      "detail": "the fold assigns exactly 28 distinct speakers, once each"
+    },
+    {
+      "check": "fold_05_sizes",
+      "passed": true,
+      "detail": "train=12d+11c, val=2d+2c, test=1"
+    },
+    {
+      "check": "fold_05_b1_control_only",
+      "passed": true,
+      "detail": "B1 trains on controls only; no patient participates in B1 training"
+    },
+    {
+      "check": "fold_06_patient_disjoint",
+      "passed": true,
+      "detail": "train / val / test patient sets are pairwise disjoint"
+    },
+    {
+      "check": "fold_06_control_disjoint",
+      "passed": true,
+      "detail": "train / val control sets are disjoint"
+    },
+    {
+      "check": "fold_06_covers_all_speakers",
+      "passed": true,
+      "detail": "the fold assigns exactly 28 distinct speakers, once each"
+    },
+    {
+      "check": "fold_06_sizes",
+      "passed": true,
+      "detail": "train=12d+11c, val=2d+2c, test=1"
+    },
+    {
+      "check": "fold_06_b1_control_only",
+      "passed": true,
+      "detail": "B1 trains on controls only; no patient participates in B1 training"
+    },
+    {
+      "check": "fold_07_patient_disjoint",
+      "passed": true,
+      "detail": "train / val / test patient sets are pairwise disjoint"
+    },
+    {
+      "check": "fold_07_control_disjoint",
+      "passed": true,
+      "detail": "train / val control sets are disjoint"
+    },
+    {
+      "check": "fold_07_covers_all_speakers",
+      "passed": true,
+      "detail": "the fold assigns exactly 28 distinct speakers, once each"
+    },
+    {
+      "check": "fold_07_sizes",
+      "passed": true,
+      "detail": "train=12d+11c, val=2d+2c, test=1"
+    },
+    {
+      "check": "fold_07_b1_control_only",
+      "passed": true,
+      "detail": "B1 trains on controls only; no patient participates in B1 training"
+    },
+    {
+      "check": "fold_08_patient_disjoint",
+      "passed": true,
+      "detail": "train / val / test patient sets are pairwise disjoint"
+    },
+    {
+      "check": "fold_08_control_disjoint",
+      "passed": true,
+      "detail": "train / val control sets are disjoint"
+    },
+    {
+      "check": "fold_08_covers_all_speakers",
+      "passed": true,
+      "detail": "the fold assigns exactly 28 distinct speakers, once each"
+    },
+    {
+      "check": "fold_08_sizes",
+      "passed": true,
+      "detail": "train=12d+11c, val=2d+2c, test=1"
+    },
+    {
+      "check": "fold_08_b1_control_only",
+      "passed": true,
+      "detail": "B1 trains on controls only; no patient participates in B1 training"
+    },
+    {
+      "check": "fold_09_patient_disjoint",
+      "passed": true,
+      "detail": "train / val / test patient sets are pairwise disjoint"
+    },
+    {
+      "check": "fold_09_control_disjoint",
+      "passed": true,
+      "detail": "train / val control sets are disjoint"
+    },
+    {
+      "check": "fold_09_covers_all_speakers",
+      "passed": true,
+      "detail": "the fold assigns exactly 28 distinct speakers, once each"
+    },
+    {
+      "check": "fold_09_sizes",
+      "passed": true,
+      "detail": "train=12d+11c, val=2d+2c, test=1"
+    },
+    {
+      "check": "fold_09_b1_control_only",
+      "passed": true,
+      "detail": "B1 trains on controls only; no patient participates in B1 training"
+    },
+    {
+      "check": "fold_10_patient_disjoint",
+      "passed": true,
+      "detail": "train / val / test patient sets are pairwise disjoint"
+    },
+    {
+      "check": "fold_10_control_disjoint",
+      "passed": true,
+      "detail": "train / val control sets are disjoint"
+    },
+    {
+      "check": "fold_10_covers_all_speakers",
+      "passed": true,
+      "detail": "the fold assigns exactly 28 distinct speakers, once each"
+    },
+    {
+      "check": "fold_10_sizes",
+      "passed": true,
+      "detail": "train=12d+11c, val=2d+2c, test=1"
+    },
+    {
+      "check": "fold_10_b1_control_only",
+      "passed": true,
+      "detail": "B1 trains on controls only; no patient participates in B1 training"
+    },
+    {
+      "check": "fold_11_patient_disjoint",
+      "passed": true,
+      "detail": "train / val / test patient sets are pairwise disjoint"
+    },
+    {
+      "check": "fold_11_control_disjoint",
+      "passed": true,
+      "detail": "train / val control sets are disjoint"
+    },
+    {
+      "check": "fold_11_covers_all_speakers",
+      "passed": true,
+      "detail": "the fold assigns exactly 28 distinct speakers, once each"
+    },
+    {
+      "check": "fold_11_sizes",
+      "passed": true,
+      "detail": "train=12d+11c, val=2d+2c, test=1"
+    },
+    {
+      "check": "fold_11_b1_control_only",
+      "passed": true,
+      "detail": "B1 trains on controls only; no patient participates in B1 training"
+    },
+    {
+      "check": "fold_12_patient_disjoint",
+      "passed": true,
+      "detail": "train / val / test patient sets are pairwise disjoint"
+    },
+    {
+      "check": "fold_12_control_disjoint",
+      "passed": true,
+      "detail": "train / val control sets are disjoint"
+    },
+    {
+      "check": "fold_12_covers_all_speakers",
+      "passed": true,
+      "detail": "the fold assigns exactly 28 distinct speakers, once each"
+    },
+    {
+      "check": "fold_12_sizes",
+      "passed": true,
+      "detail": "train=12d+11c, val=2d+2c, test=1"
+    },
+    {
+      "check": "fold_12_b1_control_only",
+      "passed": true,
+      "detail": "B1 trains on controls only; no patient participates in B1 training"
+    },
+    {
+      "check": "fold_13_patient_disjoint",
+      "passed": true,
+      "detail": "train / val / test patient sets are pairwise disjoint"
+    },
+    {
+      "check": "fold_13_control_disjoint",
+      "passed": true,
+      "detail": "train / val control sets are disjoint"
+    },
+    {
+      "check": "fold_13_covers_all_speakers",
+      "passed": true,
+      "detail": "the fold assigns exactly 28 distinct speakers, once each"
+    },
+    {
+      "check": "fold_13_sizes",
+      "passed": true,
+      "detail": "train=12d+11c, val=2d+2c, test=1"
+    },
+    {
+      "check": "fold_13_b1_control_only",
+      "passed": true,
+      "detail": "B1 trains on controls only; no patient participates in B1 training"
+    },
+    {
+      "check": "fold_14_patient_disjoint",
+      "passed": true,
+      "detail": "train / val / test patient sets are pairwise disjoint"
+    },
+    {
+      "check": "fold_14_control_disjoint",
+      "passed": true,
+      "detail": "train / val control sets are disjoint"
+    },
+    {
+      "check": "fold_14_covers_all_speakers",
+      "passed": true,
+      "detail": "the fold assigns exactly 28 distinct speakers, once each"
+    },
+    {
+      "check": "fold_14_sizes",
+      "passed": true,
+      "detail": "train=12d+11c, val=2d+2c, test=1"
+    },
+    {
+      "check": "fold_14_b1_control_only",
+      "passed": true,
+      "detail": "B1 trains on controls only; no patient participates in B1 training"
+    },
+    {
+      "check": "eval_mic_strict_no_fallback",
+      "passed": true,
+      "detail": "all 21381 retained utterances carry microphone 5; no utterance falls back to a different channel"
+    },
+    {
+      "check": "excluded_utterances_are_dropped_not_remapped",
+      "passed": true,
+      "detail": "1 utterance(s) without M5 excluded from scoring instead of being re-mapped"
+    },
+    {
+      "check": "each_speaker_tested_once",
+      "passed": true,
+      "detail": "each speaker contributes to exactly one outer test set"
+    },
+    {
+      "check": "fold_utterance_partitions_complete",
+      "passed": true,
+      "detail": "every fold partitions all 21381 retained utterances into train / val / test with no overlap"
+    },
+    {
+      "check": "block2_roles",
+      "passed": true,
+      "detail": "84 (speaker, block) rows with B2 as test and B1/B3 as train"
+    },
+    {
+      "check": "block2_nonempty_for_all_speakers",
+      "passed": true,
+      "detail": "every speaker contributes at least one B2 test utterance under strict M5"
+    }
+  ],
+  "all_passed": true,
+  "n_checks": 85,
+  "n_checks_passed": 85
+}
