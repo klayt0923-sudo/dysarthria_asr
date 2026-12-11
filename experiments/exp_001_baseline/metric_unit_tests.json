@@ -1,6 +1,6 @@
 {
   "schema_version": "1.1",
-  "generated_at": "2026-12-10T17:18:27+08:00",
+  "generated_at": "2026-12-11T15:43:11+08:00",
   "suite_name": "metric_unit_tests",
   "environment": {
     "python": "3.9.25",
@@ -65,8 +65,8 @@
     }
   ],
   "suite": "metric_unit_tests",
-  "n_tests": 48,
-  "n_passed": 48,
+  "n_tests": 59,
+  "n_passed": 59,
   "all_passed": true,
   "tests": [
     {
@@ -442,6 +442,78 @@
       "note": null
     },
     {
+      "category": "closed_lexicon",
+      "name": "lexicon_id echoed back",
+      "expected": "uaspeech_canonical_155",
+      "actual": "uaspeech_canonical_155",
+      "passed": true,
+      "note": null
+    },
+    {
+      "category": "closed_lexicon",
+      "name": "toy lexicon flagged as not protocol-sized",
+      "expected": false,
+      "actual": false,
+      "passed": true,
+      "note": "toy lexicons are used for contract testing only"
+    },
+    {
+      "category": "closed_lexicon",
+      "name": "out-of-lexicon hypothesis raises in strict mode",
+      "expected": "ValueError",
+      "actual": "ValueError: 1 row(s) fall outside lexicon 'uaspeech_canonical_155' (1 hypothesis, 0 reference); first: [{'hyp_closed_norm': 'notinlexicon', 'utt_id': None}]",
+      "passed": true,
+      "note": null
+    },
+    {
+      "category": "closed_lexicon",
+      "name": "non-strict counts out-of-lexicon rows",
+      "expected": 1,
+      "actual": 1,
+      "passed": true,
+      "note": null
+    },
+    {
+      "category": "closed_lexicon",
+      "name": "non-strict scores it as a miss",
+      "expected": 0,
+      "actual": 0,
+      "passed": true,
+      "note": null
+    },
+    {
+      "category": "closed_lexicon",
+      "name": "full-449 lexicon accepts a word outside canonical-155",
+      "expected": 1.0,
+      "actual": 1.0,
+      "passed": true,
+      "note": null
+    },
+    {
+      "category": "closed_lexicon",
+      "name": "canonical-155 rejects the same word (protocols differ)",
+      "expected": "ValueError",
+      "actual": "ValueError: 2 row(s) fall outside lexicon 'uaspeech_canonical_155' (1 hypothesis, 1 reference); first: [{'hyp_closed_norm': 'vouchsafe', 'utt_id': None}]",
+      "passed": true,
+      "note": null
+    },
+    {
+      "category": "closed_lexicon",
+      "name": "unknown lexicon_id is refused",
+      "expected": "ValueError",
+      "actual": "ValueError: unknown lexicon_id 'uaspeech_whatever'; expected one of ['uaspeech_canonical_155', 'uaspeech_full_449']",
+      "passed": true,
+      "note": null
+    },
+    {
+      "category": "closed_lexicon",
+      "name": "empty lexicon is refused",
+      "expected": "ValueError",
+      "actual": "ValueError: allowed lexicon is empty",
+      "passed": true,
+      "note": null
+    },
+    {
       "category": "schema",
       "name": "a conforming prediction record validates",
       "expected": [],
@@ -460,6 +532,22 @@
     {
       "category": "schema",
       "name": "normalizer v1.0 is rejected",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "note": null
+    },
+    {
+      "category": "schema",
+      "name": "unknown lexicon_id is rejected",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "note": null
+    },
+    {
+      "category": "schema",
+      "name": "missing lexicon_id is rejected",
       "expected": true,
       "actual": true,
       "passed": true,

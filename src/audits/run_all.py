@@ -192,6 +192,7 @@ def main(argv=None) -> int:
     # Per-speaker side table. Data-minimised (v1.1): no diagnosis, no motor
     # control, no precise intelligibility score — only the salted speaker id, the
     # coarse cohort, the coarse severity band and utterance counts.
+    df_utt = pd.DataFrame(utt_rows)
     spk_summary = (df_utt.groupby(["spk_anon", "cohort", "severity_band"], dropna=False)
                    .agg(n_utterances=("utt_id", "size"),
                         dur_s_sum=("dur_s", "sum"),

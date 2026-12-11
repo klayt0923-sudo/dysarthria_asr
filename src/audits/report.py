@@ -29,6 +29,13 @@ EXPECTED_MICS = (2, 3, 4, 5, 6, 7, 8)
 OFFSET_FLAG_DB = 6.0                        # |speaker median level - global median| flag
 CLIP_FLAG_RATIO = 1e-3
 
+# v1.2 data minimisation. When True (the default, and the only configuration that
+# may be committed) the generator omits every per-speaker clinical detail:
+# diagnosis, motor-control description and the precise intelligibility score.
+# Only the salted speaker id, the coarse cohort, the coarse severity band and
+# aggregate counts survive. The unredacted variant is archived outside the repo.
+REDACT_CLINICAL = True
+
 
 def _round(x, nd=3):
     if x is None:
@@ -133,10 +140,12 @@ def section_speakers(df_utt: pd.DataFrame, df_files: pd.DataFrame, anon_map: dic
             "mean_mics": _round(g["n_mics"].mean(), 2),
             "hours_unique": _round(g["dur_s"].sum() / 3600.0, 3),
             "severity_band": meta.get("severity_band") or ("control" if cohort_of(real) == "control" else "unrated"),
-            "intelligibility_pct": meta.get("intelligibility_pct"),
-            "diagnosis": meta.get("diagnosis"),
             "has_mlf": real in set(mlf_speakers),
         })
+        if not REDACT_CLINICAL:
+            rows[-1]["intelligibility_pct"] = meta.get("intelligibility_pct")
+            rows[-1]["diagnosis"] = meta.get("diagnosis")
+            rows[-1]["motor_control"] = meta.get("motor_control")
     rows.sort(key=lambda r: (r["cohort"], r["spk_anon"]))
 
     df = pd.DataFrame(rows)
@@ -158,9 +167,19 @@ def section_speakers(df_utt: pd.DataFrame, df_files: pd.DataFrame, anon_map: dic
             "speakers": sorted(g["spk_anon"]),
         }
 
+    # Diagnosis counts are aggregate; the per-speaker mapping behind them is
+    # clinical detail and is dropped when redacting.
+    diag_of = {}
+    for spk_anon in df["spk_anon"]:
+        real = real_of.get(spk_anon)
+        diag_of[spk_anon] = ((speaker_tbl.get(real, {}) or {}).get("diagnosis")) or "n/a"
     by_diag = {}
-    for diag, g in df.groupby(df["diagnosis"].fillna("n/a")):
-        by_diag[str(diag)] = {"n_speakers": int(len(g)), "speakers": sorted(g["spk_anon"])}
+    for diag in sorted(set(diag_of.values())):
+        spks = sorted(s for s, d in diag_of.items() if d == diag)
+        entry = {"n_speakers": len(spks)}
+        if not REDACT_CLINICAL:
+            entry["speakers"] = spks
+        by_diag[str(diag)] = entry
 
     coverage = []
     for r in rows:
@@ -173,11 +192,14 @@ def section_speakers(df_utt: pd.DataFrame, df_files: pd.DataFrame, anon_map: dic
         "n_speakers_total": int(df["spk_anon"].nunique()),
         "n_control": int((df["cohort"] == "control").sum()),
         "n_dysarthric": int((df["cohort"] == "dysarthric").sum()),
-        "n_with_intelligibility_label": int(df["intelligibility_pct"].notna().sum()),
+        # count only — the per-speaker score itself is redacted in the public build
+        "n_with_severity_rating": sum(
+            1 for spk in df["spk_anon"].unique()
+            if (speaker_tbl.get(real_of.get(spk), {}) or {}).get("intelligibility_pct") is not None),
         "n_with_mlf": int(df["has_mlf"].sum()),
         "by_cohort": by_cohort,
         "by_severity_band": by_sev,
-        "by_diagnosis": by_diag,
+        "by_etiology": by_diag,
         "coverage_gaps": coverage,
         "per_speaker": rows,
     }
@@ -356,11 +378,11 @@ def render_markdown(audit: dict) -> str:
          for k, v in s["by_cohort"].items()] +
         [["**合计**", s["n_speakers_total"], "", "", ""]]))
     md.append("")
-    md.append(f"带明确清晰度（intelligibility）评分的说话人：**{s['n_with_intelligibility_label']}** / "
+    md.append(f"带明确清晰度评分的说话人：**{s['n_with_severity_rating']}** / "
               f"其余说话人为无临床评分的对照组，或原语料中已撤除录音（未授权再分发 / 数据缺失）因而"
               f"无音频、仅有元数据的个体——后者已全部排除在音频统计之外。")
     md.append("")
-    md.append("### 2.1 严重程度分层（按 intelligibility % 映射）\n")
+    md.append("### 2.1 严重程度分层（按清晰度百分比映射）\n")
     md.append("映射规则：`<25% → profound`，`25–50% → severe`，`50–75% → moderate`，`≥75% → mild`。"
               "该切点与语料自带的 very low / low / mid / high 评语一一对应。\n")
     md.append(_fmt_table(
@@ -368,18 +390,38 @@ def render_markdown(audit: dict) -> str:
         [[k, v["n_speakers"], f"{v['n_utterances']:,}", v["hours_unique"], ", ".join(v["speakers"])]
          for k, v in s["by_severity_band"].items()]))
     md.append("")
-    md.append("### 2.2 病因/运动障碍类型\n")
-    md.append(_fmt_table(
-        ["诊断", "说话人数", "说话人"],
-        [[k, v["n_speakers"], ", ".join(v["speakers"])] for k, v in s["by_diagnosis"].items()]))
+    md.append("### 2.2 病因/运动障碍类型（仅汇总计数）\n")
+    if REDACT_CLINICAL:
+        md.append(_fmt_table(
+            ["病因类型", "说话人数"],
+            [[k, v["n_speakers"]] for k, v in s["by_etiology"].items()]))
+        md.append("")
+        md.append("> **数据最小化（v1.2）**：本公开版只保留病因的**汇总人数**，"
+                  "不再给出任何「病因 → 匿名说话人」的对应关系；"
+                  "逐说话人的细粒度临床字段（病因细分、运动控制描述、精确评分）"
+                  "已全部从公开产物中移除，仅保留粗粒度 `severity_band`。"
+                  "完整版存档于仓库外的内部档案目录，不入库。")
+    else:
+        md.append(_fmt_table(
+            ["诊断", "说话人数", "说话人"],
+            [[k, v["n_speakers"], ", ".join(v["speakers"])]
+             for k, v in s["by_etiology"].items()]))
     md.append("")
     md.append("### 2.3 逐说话人明细\n")
-    md.append(_fmt_table(
-        ["SPK", "cohort", "话语数", "文件数", "平均通道数", "时长(h)", "严重程度", "清晰度%", "诊断"],
-        [[r["spk_anon"], r["cohort"], r["n_utterances"], f"{r['n_files']:,}",
-          r.get("mean_mics", "—"), r["hours_unique"],
-          r["severity_band"], r["intelligibility_pct"] if r["intelligibility_pct"] is not None else "—",
-          r["diagnosis"] or "—"] for r in s["per_speaker"]]))
+    if REDACT_CLINICAL:
+        md.append(_fmt_table(
+            ["SPK", "cohort", "话语数", "文件数", "平均通道数", "时长(h)", "严重程度"],
+            [[r["spk_anon"], r["cohort"], r["n_utterances"], f"{r['n_files']:,}",
+              r.get("mean_mics", "—"), r["hours_unique"], r["severity_band"]]
+             for r in s["per_speaker"]]))
+    else:
+        md.append(_fmt_table(
+            ["SPK", "cohort", "话语数", "文件数", "平均通道数", "时长(h)", "严重程度",
+             "清晰度%", "诊断"],
+            [[r["spk_anon"], r["cohort"], r["n_utterances"], f"{r['n_files']:,}",
+              r.get("mean_mics", "—"), r["hours_unique"], r["severity_band"],
+              r.get("intelligibility_pct", "—"), r.get("diagnosis") or "—"]
+             for r in s["per_speaker"]]))
     md.append("")
     thin = [r for r in s["per_speaker"] if (r.get("mean_mics") or 7) < 6.5]
     if thin:

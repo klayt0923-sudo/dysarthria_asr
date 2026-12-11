@@ -28,6 +28,7 @@ Usage
 from __future__ import annotations
 
 import argparse
+import gzip
 import json
 import os
 import shutil
@@ -39,10 +40,12 @@ from pathlib import Path
 GUARD = Path(__file__).resolve().parent / "guard_commit.py"
 REPO = Path(__file__).resolve().parents[1]
 
-# Assembled at runtime so that the literal never appears in this source file.
+# All assembled at runtime so the literals never appear in this source file —
+# any of them would make this file itself unacceptable to the gate.
 FAKE_PARTICIPANT_ID = "F" + "0" + "3"
-# Same reason: a literal host path in this file would trip the very rule it tests.
 FAKE_HOME = "/" + "home" + "/" + "someuser" + "/models/whisper"
+FAKE_UNIX_ROOT = "/" + "root" + "/" + "private_scratch"
+FAKE_DRIVE = "D" + ":" + "\\" + "datasets_local"
 
 
 def _write(path: Path, data, mode="wb"):
@@ -116,6 +119,32 @@ def build_payload_cases(tmp: Path):
     _write(abspath, f"weights were loaded from {FAKE_HOME}\n")
     cases.append(("payload", "absolute host path in text", None, abspath,
                   "block", "abs-path"))
+
+    unix_root = tmp / "notes_with_unix_root.md"
+    _write(unix_root, f"scratch dir was {FAKE_UNIX_ROOT}\n")
+    cases.append(("payload", "extended root path in text", None, unix_root,
+                  "block", "abs-path"))
+
+    drive = tmp / "notes_with_drive_path.md"
+    _write(drive, f"local copy at {FAKE_DRIVE}\n")
+    cases.append(("payload", "windows drive path in text", None, drive,
+                  "block", "abs-path"))
+
+    # gzip fail-closed (v1.2). Both use an allowlisted basename so the
+    # gzip-not-allowlisted rule does not mask the rule under test.
+    corrupt_dir = tmp / "corrupt_gz"
+    corrupt_dir.mkdir()
+    corrupt = corrupt_dir / "dsr_vocab_freq.csv.gz"
+    _write(corrupt, b"this is definitely not a gzip stream")
+    cases.append(("payload", "corrupt gzip -> BLOCK (fail-closed)", None, corrupt,
+                  "block", "corrupt-gzip"))
+
+    bomb_dir = tmp / "bomb_gz"
+    bomb_dir.mkdir()
+    bomb = bomb_dir / "dsr_vocab_freq.csv.gz"
+    _write(bomb, gzip.compress(b"\0" * (65 * 1024 * 1024)))
+    cases.append(("payload", "gzip expanding past 64 MB -> BLOCK", None, bomb,
+                  "block", "gzip-too-large"))
 
     clean = tmp / "clean_note.md"
     _write(clean, "# a perfectly ordinary research note\n\n- no audio\n- no identity\n")

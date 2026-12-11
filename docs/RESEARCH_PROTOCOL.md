@@ -170,5 +170,5 @@ experiments/
 - [ ] `git diff --cached --name-only` 里没有音频/权重/日志/`.env`
 - [ ] 所有文件 < 2 MB
 - [ ] 文本里没有真实说话人 ID（只有 `SPK_xxx`）
-- [ ] 没有绝对服务器路径（`/home/...`）
+- [ ] 没有绝对服务器路径（一律用 `<EXTERNAL_DSR_WORK_DIR>` / `<WORK_DIR>` 之类的占位符）
 - [ ] 本次改动没有引入测试折信息

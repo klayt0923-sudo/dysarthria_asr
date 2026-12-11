@@ -38,11 +38,11 @@ bash experiments/exp_000_data_audit/run_audit.sh
 
 ```bash
 export CUDA_VISIBLE_DEVICES=""
-python -m src.audits.scan_audio --root <root> [--root <ctrl>] --out /tmp/scan.jsonl --procs 24
-python -m src.audits.run_all  --data-root <root> --scan /tmp/scan.jsonl \
+python -m src.audits.scan_audio --root <root> [--root <ctrl>] --out <WORK_DIR>/scan.jsonl --procs 24
+python -m src.audits.run_all  --data-root <root> --scan <WORK_DIR>/scan.jsonl \
                               --out-dir experiments/exp_000_data_audit \
                               [--extra-root <ctrl>] \
-                              --local-manifest /tmp/dsr_file_manifest.csv.gz
+                              --local-manifest <WORK_DIR>/dsr_file_manifest.csv.gz
 ```
 
 **确定性**：审计输出的数字与机器无关；说话人匿名 ID 由盐决定，因此换机会得到不同的 `SPK_xxx` 排列

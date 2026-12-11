@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "audit": "normalizer_collision_audit",
-  "generated_at": "2026-12-10T17:18:29+08:00",
+  "generated_at": "2026-12-11T15:43:14+08:00",
   "purpose": "Prove that the reference labels of the 449-word UASpeech vocabulary remain distinct and non-empty after normalisation, before freezing the CER metric.",
   "environment": {
     "python": "3.9.25",

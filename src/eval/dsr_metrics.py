@@ -38,6 +38,7 @@ import numpy as np
 
 __all__ = [
     "NORMALIZER_VERSION",
+    "LEXICON_SIZES",
     "dsr_normalize",
     "whisper_normalize",
     "available_normalizers",
@@ -363,24 +364,72 @@ def directional_one_sided_bootstrap_p(diffs: Dict[str, float], B: int = 10000,
 # ---------------------------------------------------------------------------
 # Closed-lexicon diagnostic
 # ---------------------------------------------------------------------------
-def closed_lexicon_word_accuracy(rows: Iterable[dict]) -> dict:
-    """Word accuracy of the constrained decode: exact matches / scored utterances.
+# The two protocols constrain the decoder with DIFFERENT vocabularies and must
+# never be mixed.  A canonical-155 number is not comparable to a full-449 number.
+LEXICON_SIZES = {
+    "uaspeech_full_449": 449,        # 15-fold LOSO main protocol
+    "uaspeech_canonical_155": 155,   # Block-2 CTEST literature-aligned protocol
+}
 
-    Utterances with an empty ``hyp_closed_norm`` cannot be an exact match, so they
-    count as misses rather than being dropped.
+
+def closed_lexicon_word_accuracy(rows: Iterable[dict], lexicon_id: str,
+                                 allowed: Iterable[str], strict: bool = True) -> dict:
+    """Word accuracy of the constrained decode against a *named* lexicon.
+
+    ``lexicon_id`` is mandatory because the two protocols use different
+    vocabularies (449 full forms vs the 155 canonical prompts).  Both the
+    reference and the constrained hypothesis must lie inside the declared lexicon;
+    anything outside it is a protocol violation, not a model error.
+
+    ``strict=True`` raises ``ValueError`` on the first violation (the default:
+    silently scoring an out-of-lexicon row would corrupt the diagnostic).
+    ``strict=False`` counts them in ``n_out_of_lexicon`` and treats them as misses.
     """
-    total = 0
-    hits = 0
+    if lexicon_id not in LEXICON_SIZES:
+        raise ValueError(f"unknown lexicon_id {lexicon_id!r}; "
+                         f"expected one of {sorted(LEXICON_SIZES)}")
+    allowed_norm = {dsr_normalize(w) for w in allowed if w}
+    if not allowed_norm:
+        raise ValueError("allowed lexicon is empty")
+
+    expected = LEXICON_SIZES[lexicon_id]
+    size_ok = len(allowed_norm) == expected
+
+    total = hits = 0
+    out_of_lexicon = []
+    ref_out_of_lexicon = []
+
     for row in rows:
         ref = (row.get("ref_norm") or "").strip()
         if not ref:
             continue
+        hyp = (row.get("hyp_closed_norm") or "").strip()
+        if ref not in allowed_norm:
+            ref_out_of_lexicon.append({"ref_norm": ref, "utt_id": row.get("utt_id")})
+        if hyp and hyp not in allowed_norm:
+            out_of_lexicon.append({"hyp_closed_norm": hyp, "utt_id": row.get("utt_id")})
         total += 1
-        if (row.get("hyp_closed_norm") or "").strip() == ref:
+        if hyp == ref:
             hits += 1
+
+    violations = len(out_of_lexicon) + len(ref_out_of_lexicon)
+    if strict and violations:
+        raise ValueError(
+            f"{violations} row(s) fall outside lexicon {lexicon_id!r} "
+            f"({len(out_of_lexicon)} hypothesis, {len(ref_out_of_lexicon)} reference); "
+            f"first: { (out_of_lexicon or ref_out_of_lexicon)[:3] }")
+
     return {
+        "lexicon_id": lexicon_id,
+        "lexicon_expected_size": expected,
+        "lexicon_actual_size": len(allowed_norm),
+        "lexicon_size_matches_protocol": size_ok,
         "n_scored": total,
         "n_exact": hits,
         "accuracy": (hits / total) if total else float("nan"),
-        "definition": "closed-lexicon decode equals the normalised reference exactly",
+        "n_out_of_lexicon": len(out_of_lexicon),
+        "n_ref_out_of_lexicon": len(ref_out_of_lexicon),
+        "strict": strict,
+        "definition": ("constrained decode equals the normalised reference exactly, "
+                       "with ref and hyp both confined to the declared lexicon"),
     }

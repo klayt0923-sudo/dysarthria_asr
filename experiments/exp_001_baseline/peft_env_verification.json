@@ -1,0 +1,116 @@
+{
+  "schema_version": "1.0",
+  "generated_at": "2026-12-11T15:46:18+08:00",
+  "purpose": "confirm the isolated EXP001 env can run LoRA on CPU and that step-0 LoRA is a no-op",
+  "model_dir_label": "whisper-small.en",
+  "offline": {
+    "cuda_visible_devices": "",
+    "hf_hub_offline": "1",
+    "transformers_offline": "1",
+    "local_files_only": true,
+    "gpu_used": false,
+    "training_executed": false
+  },
+  "versions": {
+    "torch": "2.8.0",
+    "transformers": "4.57.6",
+    "peft": "0.17.1",
+    "accelerate": "1.10.1",
+    "soundfile": "0.13.1",
+    "huggingface_hub": "0.36.2",
+    "safetensors": "0.7.0",
+    "tokenizers": "0.22.2",
+    "numpy": "1.26.4",
+    "pandas": "2.3.3",
+    "python": "3.9.25"
+  },
+  "checks": [
+    {
+      "check": "peft_installed",
+      "passed": true,
+      "detail": "peft 0.17.1"
+    },
+    {
+      "check": "soundfile_installed",
+      "passed": true,
+      "detail": "soundfile 0.13.1"
+    },
+    {
+      "check": "peft_import",
+      "passed": true,
+      "detail": "peft.LoraConfig / get_peft_model importable"
+    },
+    {
+      "check": "model_loads_offline",
+      "passed": true,
+      "detail": "two independent CPU copies loaded"
+    },
+    {
+      "check": "only_adapters_trainable",
+      "passed": true,
+      "detail": "0 non-adapter parameter(s) trainable: []"
+    },
+    {
+      "check": "frozen_parameters_present",
+      "passed": true,
+      "detail": "479 parameter tensors frozen (requires_grad=False)"
+    },
+    {
+      "check": "lora_B_zero_initialised",
+      "passed": true,
+      "detail": "72 lora_B tensors, 0 non-zero elements"
+    },
+    {
+      "check": "zero_init_equivalence",
+      "passed": true,
+      "detail": "max |logit(base) - logit(lora_B=0)| = 0.000e+00 < 1e-06"
+    },
+    {
+      "check": "frozen_params_grad_is_none",
+      "passed": true,
+      "detail": "0 frozen parameter(s) received a gradient (expected 0; grad must be None, not merely small)"
+    },
+    {
+      "check": "adapters_receive_gradient",
+      "passed": true,
+      "detail": "144/144 adapter tensors received a gradient"
+    },
+    {
+      "check": "no_absolute_path_recorded",
+      "passed": true,
+      "detail": "report contains only the directory label, never a host path"
+    }
+  ],
+  "lora": {
+    "r": 16,
+    "lora_alpha": 32,
+    "lora_dropout": 0.05,
+    "target_modules": [
+      "q_proj",
+      "v_proj"
+    ],
+    "bias": "none",
+    "n_trainable_parameters": 1769472,
+    "n_total_parameters": 243503616,
+    "trainable_fraction_pct": 0.7267
+  },
+  "zero_init_equivalence": {
+    "tolerance": 1e-06,
+    "max_abs_logit_diff": 0.0,
+    "logits_shape": [
+      1,
+      1,
+      51864
+    ],
+    "identical": true
+  },
+  "gradient_check": {
+    "frozen_params_with_gradient": 0,
+    "frozen_examples": [],
+    "adapter_tensors": 144,
+    "adapter_tensors_with_gradient": 144
+  },
+  "all_passed": true,
+  "n_checks": 11,
+  "n_checks_passed": 11
+}

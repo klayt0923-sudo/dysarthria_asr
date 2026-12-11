@@ -127,6 +127,7 @@ def sample_prediction() -> dict:
         "model_id": "openai/whisper-small.en",
         "decoder_id": "greedy_open_v1",
         "decoder_id_closed": "prefix_tree_closed_v1",
+        "lexicon_id": "uaspeech_full_449",
         "normalizer": M.NORMALIZER_VERSION,
         "seed": 42,
         "fold_id": "fold_03",
@@ -251,17 +252,46 @@ def build_metric_suite(schema_path: Path | None):
     s.check("paired", "macro difference equals mean of paired differences",
             macro_a - macro_b, M.macro_mean(diffs))
 
-    # ---- closed-lexicon diagnostic ---------------------------------------
-    closed_rows = [
+    # ---- closed-lexicon diagnostic: two protocols, never mixed -----------
+    canon = ["crayon", "watch", "powwow"]
+    full = canon + ["vouchsafe"]
+    rows_ok = [
         {"ref_norm": "crayon", "hyp_closed_norm": "crayon"},
         {"ref_norm": "watch", "hyp_closed_norm": "watch"},
-        {"ref_norm": "powwow", "hyp_closed_norm": "powpow"},
-        {"ref_norm": "", "hyp_closed_norm": "x"},
+        {"ref_norm": "powwow", "hyp_closed_norm": "crayon"},   # in-lexicon miss
+        {"ref_norm": "", "hyp_closed_norm": "x"},              # unscorable
     ]
-    acc = M.closed_lexicon_word_accuracy(closed_rows)
+    acc = M.closed_lexicon_word_accuracy(rows_ok, "uaspeech_canonical_155", canon)
     s.check("closed_lexicon", "scored utterances exclude empty refs", 3, acc["n_scored"])
     s.check("closed_lexicon", "exact matches", 2, acc["n_exact"])
     s.check("closed_lexicon", "accuracy", 2 / 3, acc["accuracy"])
+    s.check("closed_lexicon", "lexicon_id echoed back", "uaspeech_canonical_155",
+            acc["lexicon_id"])
+    s.check("closed_lexicon", "toy lexicon flagged as not protocol-sized", False,
+            acc["lexicon_size_matches_protocol"],
+            note="toy lexicons are used for contract testing only")
+
+    bad_out = [{"ref_norm": "crayon", "hyp_closed_norm": "notinlexicon"}]
+    s.raises("closed_lexicon", "out-of-lexicon hypothesis raises in strict mode",
+             ValueError,
+             lambda: M.closed_lexicon_word_accuracy(bad_out, "uaspeech_canonical_155", canon))
+    lax = M.closed_lexicon_word_accuracy(bad_out, "uaspeech_canonical_155", canon,
+                                         strict=False)
+    s.check("closed_lexicon", "non-strict counts out-of-lexicon rows", 1,
+            lax["n_out_of_lexicon"])
+    s.check("closed_lexicon", "non-strict scores it as a miss", 0, lax["n_exact"])
+
+    full_row = [{"ref_norm": "vouchsafe", "hyp_closed_norm": "vouchsafe"}]
+    s.check("closed_lexicon", "full-449 lexicon accepts a word outside canonical-155",
+            1.0,
+            M.closed_lexicon_word_accuracy(full_row, "uaspeech_full_449", full)["accuracy"])
+    s.raises("closed_lexicon", "canonical-155 rejects the same word (protocols differ)",
+             ValueError,
+             lambda: M.closed_lexicon_word_accuracy(full_row, "uaspeech_canonical_155", canon))
+    s.raises("closed_lexicon", "unknown lexicon_id is refused", ValueError,
+             lambda: M.closed_lexicon_word_accuracy(rows_ok, "uaspeech_whatever", canon))
+    s.raises("closed_lexicon", "empty lexicon is refused", ValueError,
+             lambda: M.closed_lexicon_word_accuracy(rows_ok, "uaspeech_canonical_155", []))
 
     # ---- schema -----------------------------------------------------------
     if schema_path and Path(schema_path).exists():
@@ -273,6 +303,11 @@ def build_metric_suite(schema_path: Path | None):
                 bool(validate_record(dict(good, mic=2), schema)))
         s.check("schema", "normalizer v1.0 is rejected", True,
                 bool(validate_record(dict(good, normalizer="dsr-norm-v1.0"), schema)))
+        s.check("schema", "unknown lexicon_id is rejected", True,
+                bool(validate_record(dict(good, lexicon_id="uaspeech_whatever"), schema)))
+        s.check("schema", "missing lexicon_id is rejected", True,
+                bool(validate_record({k: v for k, v in good.items() if k != "lexicon_id"},
+                                     schema)))
         s.check("schema", "wrong protocol_id is rejected", True,
                 bool(validate_record(dict(good, protocol_id="loso_15fold_v1"), schema)))
         s.check("schema", "unknown severity_band is rejected", True,

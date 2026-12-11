@@ -188,7 +188,7 @@
 python -m src.eval.recompute \
   --preds experiments/EXP###_<topic>/predictions.jsonl.gz \
   --manifest experiments/exp_000_data_audit/dsr_manifest.csv.gz \
-  --out /tmp/recomputed.json
+  --out <WORK_DIR>/recomputed.json
 
 # 3. 对齐校验：应逐位等于 metrics.json
 python -m src.eval.recompute --verify experiments/EXP###_<topic>/metrics.json

@@ -1,15 +1,16 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""Commit gate for the DSR repository — v1.1 (index-blob based).
+"""Commit gate for the DSR repository — v1.2.
 
-Why v1.1
---------
-v1.0 scanned the **working tree**. That is the wrong object: `git commit` writes
-the **index**, and the two can disagree (a staged deletion, a staged version of a
-file that has since been edited back, `git add -p`, a build step that rewrote a
-file after staging). A gate that inspects the working tree can therefore both
-*block* a clean commit and *allow* a dirty one. v1.1 reads every byte through
-``git cat-file blob <oid>`` so it judges exactly what will enter history.
+v1.1 read every byte through ``git cat-file blob <oid>`` so it judged exactly what
+enters history. v1.2 hardens the two rules that could still be talked around:
+
+* **gzip is now fail-closed.** A ``.gz`` that cannot be decompressed, or that
+  expands past 64 MB, is an *error*. v1.1 silently skipped unreadable archives
+  and truncated oversize ones — both let unscanned content through the gate.
+* **absolute paths cover more roots** (``/home /Users /root /data /mnt /opt
+  /var /tmp`` plus Windows drive letters) and are scanned inside compressed
+  payloads too.
 
 Rules
 -----
@@ -20,15 +21,14 @@ Rules
  extension    audio / tensor / weight / archive / db / key files    error
  extension    double extensions that hide such a payload            error
  extension    gzip files outside the committed-manifest allowlist   error
+ corrupt-gzip a .gz that cannot be decompressed                     error
+ gzip-too-large  a .gz expanding beyond 64 MB (never truncated)     error
  path         blobs under data/ checkpoints/ logs/ audio/ ...       error
  secrets      .env, private keys, token-shaped strings              error
  identity     real corpus speaker ids (must be SPK_xxx)             error
- abs-path     absolute filesystem paths in committed text           error
+ abs-path     absolute host paths in committed text                 error
  scan-error   any blob that could not be inspected (fail-closed)    error
 ===========  =====================================================  ========
-
-``abs-path`` is a hard error as of v1.1: a public repository must not publish
-host paths such as a home directory or a mounted volume.
 
 Usage
 -----
@@ -36,21 +36,21 @@ Usage
     python scripts/guard_commit.py --all        # scan every tracked blob
     python scripts/guard_commit.py --paths a b  # scan working-tree files (testing)
 
-Exit code 0 = clean, 1 = violations (commit must be aborted).
-Standard library only.
+Exit code 0 = clean, 1 = violations. Standard library only.
 """
 
 from __future__ import annotations
 
 import argparse
 import gzip
+import io
 import os
 import re
 import subprocess
 import sys
 
 MAX_FILE_BYTES = 2 * 1024 * 1024
-MAX_TEXT_SCAN_BYTES = 64 * 1024 * 1024
+GZ_MAX_DECOMPRESSED = 64 * 1024 * 1024
 
 FORBIDDEN_EXTENSIONS = {
     # raw audio — patient voice is sensitive medical data
@@ -68,8 +68,9 @@ FORBIDDEN_EXTENSIONS = {
     ".pem", ".key", ".p12", ".pfx",
 }
 
+# v1.2: the per-utterance manifest is removed. Keeping it here would have let a
+# previously-tracked clinical file slip back in through the allowlist.
 GZ_ALLOWED_BASENAMES = {
-    "dsr_manifest.csv.gz",       # local-only as of v1.1, kept for completeness
     "dsr_vocab_freq.csv.gz",
 }
 
@@ -92,8 +93,7 @@ TEXT_EXTENSIONS = {
 
 # Real UASpeech speaker ids: a 1-2 letter cohort prefix (C+FM control, F/M
 # dysarthric) followed by two digits.  Underscore is deliberately NOT a boundary
-# character — ids appear inside corpus filenames such as "<id>_B1_CW7_M3.wav", so
-# treating "_" as a word character would miss every id that matters.
+# character — ids appear inside corpus filenames such as "<id>_B1_CW7_M3.wav".
 SPEAKER_ID_RE = re.compile(r"(?<![A-Za-z0-9])(?:C[FM]\d{2}|[FM]\d{2})(?![A-Za-z0-9])")
 
 SECRET_RE = re.compile(
@@ -105,14 +105,16 @@ SECRET_RE = re.compile(
     re.IGNORECASE,
 )
 
-# Host paths must never be published.  Covers /home/<user>/, /mnt/<vol>/,
-# /Users/<user>/ and Windows drive-letter paths.
+# Host paths must never be published.  Each root must be followed by at least one
+# path component, so a shell default such as "${TMPDIR:-...}/x" does not match,
+# while a genuine absolute scratch path does.  The lookbehind keeps the match
+# anchored to a token boundary: a repo-relative "src/data/build_splits.py" must
+# NOT be read as the host root "/data/".  /usr and /etc are excluded on purpose —
+# shebangs ("#!/usr/bin/env bash") are ubiquitous and harmless.
+_ABS_ROOTS = ("home", "Users", "root", "data", "mnt", "opt", "var", "tmp")
 ABS_PATH_RE = re.compile(
-    r"(/home/[A-Za-z0-9_.-]+/"
-    r"|/mnt/[A-Za-z0-9_.-]+/"
-    r"|/Users/[A-Za-z0-9_.-]+/"
-    r"|[A-Za-z]:\\\\[A-Za-z0-9_]"
-    r"|[A-Za-z]:\\[A-Za-z0-9_])"
+    r"(?<![A-Za-z0-9_.\-/])/(?:" + "|".join(_ABS_ROOTS) + r")/[A-Za-z0-9_.\-]+"
+    r"|[A-Za-z]:[\\/][A-Za-z0-9_]"
 )
 
 
@@ -127,7 +129,7 @@ class Finding:
 
     def __str__(self):
         tag = "ERROR" if self.level == "error" else "WARN "
-        return f"  [{tag}] {self.rule:<12} {self.path}\n           {self.detail}"
+        return f"  [{tag}] {self.rule:<15} {self.path}\n           {self.detail}"
 
 
 # ---------------------------------------------------------------- git helpers
@@ -151,7 +153,6 @@ def git_root() -> str:
 
 
 def _parse_ls_files(raw: str):
-    """Parse ``git ls-files -s -z`` into [(rel_path, oid, mode)]."""
     entries = []
     for record in raw.split("\0"):
         if not record:
@@ -160,13 +161,11 @@ def _parse_ls_files(raw: str):
         parts = meta.split()
         if len(parts) < 3:
             continue
-        mode, oid = parts[0], parts[1]
-        entries.append((path, oid, mode))
+        entries.append((path, parts[1], parts[0]))
     return entries
 
 
 def index_entries(only_staged: bool = False):
-    """Return index entries, optionally restricted to paths changed vs HEAD."""
     entries = _parse_ls_files(_run_git_text(["ls-files", "-s", "-z"]))
     if not only_staged:
         return entries
@@ -183,24 +182,14 @@ def blob_bytes(oid: str) -> bytes:
     return _run_git_bytes(["cat-file", "blob", oid])
 
 
-# ------------------------------------------------------------- content checks
-def _decode_text(data: bytes, is_gz: bool):
-    """Return decoded text for scannable payloads, else None."""
-    try:
-        if is_gz:
-            data = gzip.decompress(data)
-        if len(data) > MAX_TEXT_SCAN_BYTES:
-            data = data[:MAX_TEXT_SCAN_BYTES]
-        return data.decode("utf-8", errors="replace")
-    except Exception:
-        # corrupt archives raise zlib.error, which is not an OSError; a content
-        # scan must never crash the gate.
-        return None
-
-
+# ------------------------------------------------------------- payload checks
 def _is_text_candidate(name: str) -> bool:
     lower = name.lower()
     return any(lower.endswith(ext) for ext in TEXT_EXTENSIONS)
+
+
+def _basename(rel: str) -> str:
+    return rel.replace("\\", "/").rsplit("/", 1)[-1]
 
 
 def _content_findings(rel: str, text: str):
@@ -209,8 +198,7 @@ def _content_findings(rel: str, text: str):
         ids = sorted(set(SPEAKER_ID_RE.findall(text)))[:8]
         findings.append(Finding(
             "error", rel, "identity",
-            f"real corpus speaker id(s) found: {ids} — the index must use SPK_xxx ids only; "
-            f"store the id mapping outside the repository."))
+            f"real corpus speaker id(s) found: {ids} — the index must use SPK_xxx ids only."))
 
     secret = SECRET_RE.search(text)
     if secret:
@@ -223,14 +211,48 @@ def _content_findings(rel: str, text: str):
         findings.append(Finding(
             "error", rel, "abs-path",
             f"absolute host path found ({m.group(0)!r}) — rewrite it as a repo-relative "
-            f"path or an environment variable placeholder; host paths must not be published."))
+            f"path or a <PLACEHOLDER>; host paths must not be published."))
     return findings
 
 
-def _meta_findings(rel: str, size: int, is_blob: bool):
-    """Size / basename / directory / extension rules (content-independent)."""
+def _gunzip_bounded(data: bytes, limit: int) -> bytes:
+    """Decompress at most ``limit + 1`` bytes so a bomb cannot exhaust memory."""
+    with gzip.GzipFile(fileobj=io.BytesIO(data)) as fh:
+        return fh.read(limit + 1)
+
+
+def payload_findings(rel: str, data: bytes):
+    """Content rules for one payload. gzip handling is fail-closed (v1.2)."""
     findings = []
-    name = rel.replace("\\", "/").rsplit("/", 1)[-1]
+    is_gz = _basename(rel).lower().endswith(".gz")
+
+    if is_gz:
+        try:
+            raw = _gunzip_bounded(data, GZ_MAX_DECOMPRESSED)
+        except Exception as exc:  # noqa: BLE001
+            return [Finding(
+                "error", rel, "corrupt-gzip",
+                f"gzip payload cannot be decompressed ({type(exc).__name__}: {exc}); "
+                f"the gate fails closed instead of skipping unreadable content.")]
+        if len(raw) > GZ_MAX_DECOMPRESSED:
+            return [Finding(
+                "error", rel, "gzip-too-large",
+                f"decompressed size exceeds "
+                f"{GZ_MAX_DECOMPRESSED // (1024 * 1024)} MB; refusing to truncate "
+                f"and accept a partially scanned archive.")]
+        data = raw
+    elif not _is_text_candidate(rel):
+        return findings
+
+    text = data.decode("utf-8", errors="replace")
+    findings.extend(_content_findings(rel, text))
+    return findings
+
+
+def _meta_findings(rel: str, size: int):
+    """Size / basename / directory / extension rules. Returns (findings, ext)."""
+    findings = []
+    name = _basename(rel)
     base = name.lower()
     ext = os.path.splitext(base)[1]
 
@@ -267,50 +289,44 @@ def _meta_findings(rel: str, size: int, is_blob: bool):
     if stem_ext in FORBIDDEN_EXTENSIONS:
         findings.append(Finding("error", rel, "extension",
                                 f"double extension hides a '{stem_ext}' payload."))
-
     return findings, ext
 
 
 def scan_blob(rel: str, oid: str, mode: str = "100644"):
-    """Scan the exact byte stream that a commit will record."""
     size = blob_size(oid)
-    findings, ext = _meta_findings(rel, size, is_blob=True)
+    findings, ext = _meta_findings(rel, size)
     if ext is None:
         return findings
-    if mode == "160000":           # submodule gitlink: no content to read
+    if mode == "160000":
         findings.append(Finding("warn", rel, "submodule", "gitlink; content not scanned."))
         return findings
-    if not (_is_text_candidate(rel) or mode == "120000"):
+    needs = (_basename(rel).lower().endswith(".gz")
+             or _is_text_candidate(rel) or mode == "120000")
+    if not needs:
         return findings
-    data = blob_bytes(oid)
-    text = _decode_text(data, rel.lower().endswith(".gz"))
-    if text is None:
-        return findings
-    findings.extend(_content_findings(rel, text))
+    findings.extend(payload_findings(rel, blob_bytes(oid)))
     return findings
 
 
 def scan_path(path: str, root: str):
-    """Scan a working-tree file (``--paths`` mode / self-test)."""
     try:
         rel = os.path.relpath(path, root).replace("\\", "/")
     except ValueError:
         rel = str(path).replace("\\", "/")
     if not os.path.exists(path):
         return [Finding("error", rel, "missing", "file does not exist.")]
-    size = os.path.getsize(path)
-    findings, ext = _meta_findings(rel, size, is_blob=False)
-    if ext is None or not _is_text_candidate(rel):
+    findings, ext = _meta_findings(rel, os.path.getsize(path))
+    if ext is None:
+        return findings
+    needs = _basename(rel).lower().endswith(".gz") or _is_text_candidate(rel)
+    if not needs:
         return findings
     try:
         with open(path, "rb") as fh:
             data = fh.read()
     except OSError as exc:
         return findings + [Finding("error", rel, "scan-error", f"unreadable ({exc}).")]
-    text = _decode_text(data, rel.lower().endswith(".gz"))
-    if text is None:
-        return findings
-    findings.extend(_content_findings(rel, text))
+    findings.extend(payload_findings(rel, data))
     return findings
 
 
@@ -361,7 +377,7 @@ def main(argv=None) -> int:
 
     if not args.quiet:
         print("=" * 78)
-        print(f"[guard] commit gate v1.1 — {n_targets} blob(s) inspected from {source}")
+        print(f"[guard] commit gate v1.2 — {n_targets} blob(s) inspected from {source}")
         print("=" * 78)
         for f in errors + warns:
             print(f)
@@ -369,8 +385,7 @@ def main(argv=None) -> int:
     if errors:
         print()
         print(f"[guard] BLOCKED — {len(errors)} error(s), {len(warns)} warning(s).")
-        print("[guard] The commit must not proceed. Fix the files, or "
-              "`git restore --staged <path>` to unstage them.")
+        print("[guard] The commit must not proceed.")
         return 1
 
     print()

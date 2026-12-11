@@ -2,7 +2,7 @@
 
 - **数据集**: UASpeech (Universal Access Speech)（isolated word recognition，en-US）
 - **音频变体**: `audio/noisereduce (noisereduce-cleaned release)`
-- **生成时间**: 2026-12-10T16:37:28+08:00
+- **生成时间**: 2026-12-11T15:45:33+08:00
 - **执行环境**: 纯 CPU（`CUDA_VISIBLE_DEVICES=""`），Python 3.9.25，numpy 1.26.4，pandas 2.3.3，soundfile 0.13.1
 - **审计脚本**: `python -m src.audits.run_all --data-root <root> --scan <scan.jsonl> --out-dir experiments/exp_000_data_audit`
 - **数据根目录（本地，不入库）**: `UASpeech` ＋ 控制组补充目录 `noisereduce`
@@ -63,9 +63,9 @@
 | dysarthric | 15 | 11,437 | 73,675 | 10.62 |
 | **合计** | 28 |  |  |  |
 
-带明确清晰度（intelligibility）评分的说话人：**15** / 其余说话人为无临床评分的对照组，或原语料中已撤除录音（未授权再分发 / 数据缺失）因而无音频、仅有元数据的个体——后者已全部排除在音频统计之外。
+带明确清晰度评分的说话人：**15** / 其余说话人为无临床评分的对照组，或原语料中已撤除录音（未授权再分发 / 数据缺失）因而无音频、仅有元数据的个体——后者已全部排除在音频统计之外。
 
-### 2.1 严重程度分层（按 intelligibility % 映射）
+### 2.1 严重程度分层（按清晰度百分比映射）
 
 映射规则：`<25% → profound`，`25–50% → severe`，`50–75% → moderate`，`≥75% → mild`。该切点与语料自带的 very low / low / mid / high 评语一一对应。
 
@@ -77,49 +77,51 @@
 | profound | 4 | 3,036 | 3.736 | SPK_013, SPK_020, SPK_025, SPK_027 |
 | severe | 3 | 2,295 | 2.122 | SPK_007, SPK_022, SPK_026 |
 
-### 2.2 病因/运动障碍类型
+### 2.2 病因/运动障碍类型（仅汇总计数）
 
-| 诊断 | 说话人数 | 说话人 |
-|---|---|---|
-| Athetoid | 1 | SPK_006 |
-| Athetoid (or mixed) | 1 | SPK_012 |
-| Mixed | 1 | SPK_020 |
-| Not sure | 1 | SPK_005 |
-| Spastic | 11 | SPK_003, SPK_004, SPK_007, SPK_013, SPK_017, SPK_019, SPK_022, SPK_023, SPK_025, SPK_026, SPK_027 |
-| n/a | 13 | SPK_001, SPK_002, SPK_008, SPK_009, SPK_010, SPK_011, SPK_014, SPK_015, SPK_016, SPK_018, SPK_021, SPK_024, SPK_028 |
+| 病因类型 | 说话人数 |
+|---|---|
+| Athetoid | 1 |
+| Athetoid (or mixed) | 1 |
+| Mixed | 1 |
+| Not sure | 1 |
+| Spastic | 11 |
+| n/a | 13 |
+
+> **数据最小化（v1.2）**：本公开版只保留病因的**汇总人数**，不再给出任何「病因 → 匿名说话人」的对应关系；逐说话人的细粒度临床字段（病因细分、运动控制描述、精确评分）已全部从公开产物中移除，仅保留粗粒度 `severity_band`。完整版存档于仓库外的内部档案目录，不入库。
 
 ### 2.3 逐说话人明细
 
-| SPK | cohort | 话语数 | 文件数 | 平均通道数 | 时长(h) | 严重程度 | 清晰度% | 诊断 |
-|---|---|---|---|---|---|---|---|---|
-| SPK_001 | control | 765 | 5,355 | 7.0 | 0.337 | control | — | — |
-| SPK_002 | control | 765 | 5,355 | 7.0 | 0.372 | control | — | — |
-| SPK_008 | control | 765 | 5,355 | 7.0 | 0.411 | control | — | — |
-| SPK_009 | control | 765 | 5,355 | 7.0 | 0.439 | control | — | — |
-| SPK_010 | control | 765 | 5,355 | 7.0 | 0.329 | control | — | — |
-| SPK_011 | control | 765 | 5,355 | 7.0 | 0.366 | control | — | — |
-| SPK_014 | control | 765 | 5,355 | 7.0 | 0.407 | control | — | — |
-| SPK_015 | control | 765 | 5,355 | 7.0 | 0.308 | control | — | — |
-| SPK_016 | control | 765 | 5,355 | 7.0 | 0.386 | control | — | — |
-| SPK_018 | control | 765 | 5,355 | 7.0 | 0.385 | control | — | — |
-| SPK_021 | control | 765 | 5,355 | 7.0 | 0.413 | control | — | — |
-| SPK_024 | control | 765 | 5,355 | 7.0 | 0.374 | control | — | — |
-| SPK_028 | control | 765 | 5,355 | 7.0 | 0.332 | control | — | — |
-| SPK_003 | dysarthric | 765 | 5,355 | 7.0 | 0.564 | mild | 93.0 | Spastic |
-| SPK_004 | dysarthric | 765 | 5,355 | 7.0 | 0.603 | mild | 86.0 | Spastic |
-| SPK_005 | dysarthric | 765 | 5,355 | 7.0 | 0.502 | mild | 93.0 | Not sure |
-| SPK_006 | dysarthric | 765 | 4,590 | 6.0 | 0.833 | moderate | 62.0 | Athetoid |
-| SPK_007 | dysarthric | 765 | 5,355 | 7.0 | 1.001 | severe | 29.0 | Spastic |
-| SPK_012 | dysarthric | 751 | 5,251 | 6.99 | 0.597 | moderate | 62.0 | Athetoid (or mixed) |
-| SPK_013 | dysarthric | 765 | 2,805 | 3.67 | 1.503 | profound | 15.0 | Spastic |
-| SPK_017 | dysarthric | 765 | 5,355 | 7.0 | 0.49 | mild | 90.4 | Spastic |
-| SPK_019 | dysarthric | 765 | 5,355 | 7.0 | 0.533 | mild | 95.0 | Spastic |
-| SPK_020 | dysarthric | 765 | 4,590 | 6.0 | 0.934 | profound | 7.4 | Mixed |
-| SPK_022 | dysarthric | 765 | 5,355 | 7.0 | 0.635 | severe | 28.0 | Spastic |
-| SPK_023 | dysarthric | 765 | 5,355 | 7.0 | 0.64 | moderate | 58.0 | Spastic |
-| SPK_025 | dysarthric | 765 | 3,825 | 5.0 | 0.532 | profound | 2.0 | Spastic |
-| SPK_026 | dysarthric | 765 | 4,590 | 6.0 | 0.486 | severe | 43.0 | Spastic |
-| SPK_027 | dysarthric | 741 | 5,184 | 7.0 | 0.767 | profound | 6.0 | Spastic |
+| SPK | cohort | 话语数 | 文件数 | 平均通道数 | 时长(h) | 严重程度 |
+|---|---|---|---|---|---|---|
+| SPK_001 | control | 765 | 5,355 | 7.0 | 0.337 | control |
+| SPK_002 | control | 765 | 5,355 | 7.0 | 0.372 | control |
+| SPK_008 | control | 765 | 5,355 | 7.0 | 0.411 | control |
+| SPK_009 | control | 765 | 5,355 | 7.0 | 0.439 | control |
+| SPK_010 | control | 765 | 5,355 | 7.0 | 0.329 | control |
+| SPK_011 | control | 765 | 5,355 | 7.0 | 0.366 | control |
+| SPK_014 | control | 765 | 5,355 | 7.0 | 0.407 | control |
+| SPK_015 | control | 765 | 5,355 | 7.0 | 0.308 | control |
+| SPK_016 | control | 765 | 5,355 | 7.0 | 0.386 | control |
+| SPK_018 | control | 765 | 5,355 | 7.0 | 0.385 | control |
+| SPK_021 | control | 765 | 5,355 | 7.0 | 0.413 | control |
+| SPK_024 | control | 765 | 5,355 | 7.0 | 0.374 | control |
+| SPK_028 | control | 765 | 5,355 | 7.0 | 0.332 | control |
+| SPK_003 | dysarthric | 765 | 5,355 | 7.0 | 0.564 | mild |
+| SPK_004 | dysarthric | 765 | 5,355 | 7.0 | 0.603 | mild |
+| SPK_005 | dysarthric | 765 | 5,355 | 7.0 | 0.502 | mild |
+| SPK_006 | dysarthric | 765 | 4,590 | 6.0 | 0.833 | moderate |
+| SPK_007 | dysarthric | 765 | 5,355 | 7.0 | 1.001 | severe |
+| SPK_012 | dysarthric | 751 | 5,251 | 6.99 | 0.597 | moderate |
+| SPK_013 | dysarthric | 765 | 2,805 | 3.67 | 1.503 | profound |
+| SPK_017 | dysarthric | 765 | 5,355 | 7.0 | 0.49 | mild |
+| SPK_019 | dysarthric | 765 | 5,355 | 7.0 | 0.533 | mild |
+| SPK_020 | dysarthric | 765 | 4,590 | 6.0 | 0.934 | profound |
+| SPK_022 | dysarthric | 765 | 5,355 | 7.0 | 0.635 | severe |
+| SPK_023 | dysarthric | 765 | 5,355 | 7.0 | 0.64 | moderate |
+| SPK_025 | dysarthric | 765 | 3,825 | 5.0 | 0.532 | profound |
+| SPK_026 | dysarthric | 765 | 4,590 | 6.0 | 0.486 | severe |
+| SPK_027 | dysarthric | 741 | 5,184 | 7.0 | 0.767 | profound |
 
 > **通道不全的说话人**（平均可用麦克风数 < 6.5，即大量话语缺少部分通道）：SPK_006(6.0)、SPK_013(3.67)、SPK_020(6.0)、SPK_025(5.0)、SPK_026(6.0)。这些说话人若按「7 通道」口径统计会高估数据量，做通道增广时需按下标对齐、缺失通道不得补零后当作真实通道。
 
@@ -282,8 +284,8 @@
 - **platform**: Linux-6.8.0-149-generic-x86_64-with-glibc2.35
 - **gpu_used**: False
 - **scan_file**: scan_full.jsonl
-- **git_commit_at_audit**: 8cf19cb59c3a6d0bf5ec01ade41d649700a80b93
-- **elapsed_s**: 14.9
+- **git_commit_at_audit**: 97aa686f80801d2d94982fadc01eafdbb11791a2
+- **elapsed_s**: 14.3
 
 ## 7. 对 EXP001 的输入约束（建议）
 

@@ -78,11 +78,11 @@ export CUDA_VISIBLE_DEVICES=""
 
 python -m src.audits.scan_audio \
   --root <数据集根目录> \
-  --out /tmp/scan.jsonl --procs 24
+  --out <WORK_DIR>/scan.jsonl --procs 24
 
 python -m src.audits.run_all \
   --data-root <数据集根目录> \
-  --scan /tmp/scan.jsonl \
+  --scan <WORK_DIR>/scan.jsonl \
   --out-dir experiments/exp_000_data_audit
 ```
 
@@ -115,16 +115,17 @@ python scripts/guard_commit.py --all
 
 | 阶段 | 状态 |
 |---|---|
-| Gate A — 纯 CPU 数据审计（`exp_000`） | ✅ 完成 |
-| Gate A v1.1 — 规格书 / 15 折 LOSO 切分 | ✅ 完成（`EXP001_SPEC_v1.1.md`，110/110 校验） |
-| Gate A v1.1 — 严重程度分层验证集 | ✅ 完成（每折 1 mild/mod + 1 severe/prof + 2 control） |
-| Gate A v1.1 — canonical 155 提示词锁定 | ✅ 完成（uncommon 单列 OOV 诊断） |
-| Gate A v1.1 — 归一化碰撞审计 | ✅ 完成（Whisper 1 处碰撞 → `dsr-norm-v1.1`） |
-| Gate A v1.1 — 指标 / Bootstrap / 精确置换单测 | ✅ 完成（48/48 + 27/27） |
-| Gate A v1.1 — 权重离线验签 | ✅ 完成（9/9，revision + SHA256 已锁定） |
-| Gate A v1.1 — commit 门禁（index blob） | ✅ 完成（17/17，abs-path 硬拦截） |
+| Gate A — 纯 CPU 数据审计（`exp_000`，公开版已脱敏） | ✅ 完成 |
+| Gate A v1.2 — 规格书 / 15 折 LOSO 切分 | ✅ 完成（`EXP001_SPEC_v1.2.md`，122/122 校验） |
+| Gate A v1.2 — 严重程度分层验证集 | ✅ 完成（每折 1 mild/mod + 1 severe/prof + 2 control） |
+| Gate A v1.2 — canonical 155 + 双 Block-2 协议 | ✅ 完成（协议 A 自定义 / 协议 B PB-DSR CTEST） |
+| Gate A v1.2 — 归一化器 + `lexicon_id` 双词表 | ✅ 完成（`dsr-norm-v1.1`，0 空串 / 0 碰撞） |
+| Gate A v1.2 — 指标 / Bootstrap / 精确置换单测 | ✅ 完成（59/59 + 27/27） |
+| Gate A v1.2 — 权重离线验签 | ✅ 完成（9/9） |
+| Gate A v1.2 — PEFT/LoRA 离线验签 | ✅ 完成（11/11，零初始化等价性 0.0） |
+| Gate A v1.2 — commit 门禁（index blob + gzip fail-closed） | ✅ 完成（21/21） |
 | Gate B — 1 轮 GPU Smoke | ⏳ 待 GPT 复核签发 |
 | Gate C — 多种子嵌套实验 | ⏳ 待 EXP001 |
 
-**下一步**：Gate A v1.1 十一项产物已就位，等待 GPT 复核签发 Gate B。
-Gate B 的第一件事是安装 `peft` 并记录版本（详见 `EXP001_SPEC_v1.1.md` §11 B-1）。
+**下一步**：Gate A v1.2 全部产物就位，等待 GPT 复核签发 Gate B。
+Gate B 仅剩两项：约束解码真实性（B-4）与单折复算闭环（B-6）；PEFT 环境、LoRA 零初始化、冻结梯度已在纯 CPU 阶段提前验讫。

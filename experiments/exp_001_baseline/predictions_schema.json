@@ -18,6 +18,7 @@
     "model_id",
     "decoder_id",
     "decoder_id_closed",
+    "lexicon_id",
     "normalizer",
     "seed",
     "fold_id",
@@ -71,7 +72,12 @@
     "decoder_id_closed": {
       "type": "string",
       "enum": ["prefix_tree_closed_v1"],
-      "description": "Constrained decoder, restricted to the canonical-155 lexicon, that produced hyp_text_closed."
+      "description": "Constrained decoder that produced hyp_text_closed."
+    },
+    "lexicon_id": {
+      "type": "string",
+      "enum": ["uaspeech_full_449", "uaspeech_canonical_155"],
+      "description": "Vocabulary the closed decode was constrained to. The two protocols must never be mixed: uaspeech_full_449 (449 word forms) belongs to the 15-fold LOSO main protocol; uaspeech_canonical_155 (155 standard prompts) belongs to the Block-2 CTEST literature-aligned protocol. Closed-lexicon accuracies from the two are not comparable."
     },
     "normalizer": {
       "type": "string",

@@ -141,17 +141,29 @@ def build(manifest_path, out_dir: Path) -> dict:
     uncommon_prompts = sorted(df.loc[df["prompt_kind"] == "uncommon_word",
                                     "prompt_id"].unique())
 
+    canon_words = sorted({str(w).strip().lower()
+                          for w in df.loc[df["is_canonical"], "word"].dropna()})
+
     canon_doc = {
-        "schema_version": "1.0",
+        "schema_version": "1.1",
         "generated_at": datetime.now(timezone.utc).astimezone().isoformat(timespec="seconds"),
         "purpose": ("The 155 prompts every speaker reads in every block. This is the "
-                    "literature-aligned evaluation subset used by block2_split.csv; the "
-                    "300 uncommon words are excluded from it by construction."),
+                    "literature-aligned evaluation subset used by block2_split.csv and "
+                    "block2_ctest_pbdsr2024.csv; the 300 uncommon words are excluded from "
+                    "it by construction."),
+        "lexicon_id": "uaspeech_canonical_155",
         "n_prompts": len(canonical_prompts),
         "composition": {k: len(v) for k, v in canon_by_kind.items()},
         "expected_composition": EXPECTED_CANONICAL,
         "prompt_ids": canonical_prompts,
         "by_kind": canon_by_kind,
+        "lexicon_words": canon_words,
+        "n_lexicon_words": len(canon_words),
+        "note_prompts_vs_utterances": (
+            "n_prompts counts UNIQUE prompt identifiers (155). It is a different "
+            "quantity from the number of recorded utterances: each speaker produces one "
+            "utterance per prompt per block, so the utterance count is 155 x n_blocks x "
+            "n_speakers minus missing recordings."),
         "excluded_from_canonical": {
             "kind": "uncommon_word",
             "n_prompts": len(uncommon_prompts),
@@ -220,19 +232,31 @@ def build(manifest_path, out_dir: Path) -> dict:
     loso_df.to_csv(out_dir / "loso_15fold.csv", index=False, encoding="utf-8")
 
     # ------------------------------------------------------------ block2 split
+    # Protocol A: "custom_b1b3_to_b2_common_holdout".
+    # B1+B3 train / B2 test. Control speakers are held out in B2 as well, but a
+    # Control B2 score is a DIAGNOSTIC only — it must never be folded into the
+    # patient B2 main result, which is why every row carries evaluation_role.
     b2_rows = []
     for spk in sorted(df["spk_anon"].unique()):
         sub = df[df["spk_anon"] == spk]
         sub_kept = retained[retained["spk_anon"] == spk]
+        cohort = sub["cohort"].iloc[0]
         for block in ("B1", "B2", "B3"):
             s_all = sub[sub["block"] == block]
             s_kept = sub_kept[sub_kept["block"] == block]
+            if block != "B2":
+                role, eval_role = "train", "train"
+            elif cohort == "dysarthric":
+                role, eval_role = "test", "patient_main_test"
+            else:
+                role, eval_role = "test", "control_diagnostic_only"
             b2_rows.append({
                 "spk_anon": spk,
-                "cohort": sub["cohort"].iloc[0],
+                "cohort": cohort,
                 "block": block,
-                "role": "test" if block == "B2" else "train",
-                "protocol": "block_holdout_b2_v1",
+                "role": role,
+                "evaluation_role": eval_role,
+                "protocol": "custom_b1b3_to_b2_common_holdout",
                 "n_utts_total": len(s_all),
                 "n_utts_canonical_155": int(s_all["is_canonical"].sum()),
                 "n_utts_uncommon_oov_diag": int((~s_all["is_canonical"]).sum()),
@@ -242,6 +266,36 @@ def build(manifest_path, out_dir: Path) -> dict:
             })
     b2_df = pd.DataFrame(b2_rows)
     b2_df.to_csv(out_dir / "block2_split.csv", index=False, encoding="utf-8")
+
+    # ------------------------------------------- block2 CTEST (PB-DSR 2024)
+    # Protocol B: the literature-aligned CTEST split. ALL control data (B1+B2+B3)
+    # plus dysarthric B1/B3 is training; ONLY dysarthric B2 canonical-155 is test.
+    # No control utterance ever appears on the test side.
+    ctest_rows = []
+    for spk in sorted(df["spk_anon"].unique()):
+        sub = df[df["spk_anon"] == spk]
+        sub_kept = retained[retained["spk_anon"] == spk]
+        cohort = sub["cohort"].iloc[0]
+        for block in ("B1", "B2", "B3"):
+            s_all = sub[sub["block"] == block]
+            s_kept = sub_kept[sub_kept["block"] == block]
+            is_test = (cohort == "dysarthric" and block == "B2")
+            ctest_rows.append({
+                "spk_anon": spk,
+                "cohort": cohort,
+                "block": block,
+                "split": "test" if is_test else "train",
+                "test_subset": "canonical_155" if is_test else "",
+                "protocol": "pb_dsr2024_ctest",
+                "n_utts_total": len(s_all),
+                "n_utts_canonical_155": int(s_all["is_canonical"].sum()),
+                "n_utts_uncommon_oov_diag": int((~s_all["is_canonical"]).sum()),
+                "n_utts_eval_mic5": len(s_kept),
+                "n_utts_test_canonical_155_eval_mic5":
+                    int(s_kept["is_canonical"].sum()) if is_test else 0,
+            })
+    ctest_df = pd.DataFrame(ctest_rows)
+    ctest_df.to_csv(out_dir / "block2_ctest_pbdsr2024.csv", index=False, encoding="utf-8")
 
     # --------------------------------------------------------------- validation
     checks = []
@@ -359,10 +413,13 @@ def build(manifest_path, out_dir: Path) -> dict:
         all(fs["n_total"] == len(retained) for fs in fold_sizes),
         f"every fold partitions all {len(retained)} retained utterances")
 
-    # block2 protocol
+    # block2 protocol A (custom B1+B3 -> B2 hold-out)
     chk("block2_roles",
         set(b2_df["role"]) == {"train", "test"} and len(b2_df) == 28 * 3,
         "84 (speaker, block) rows with B2 as test and B1/B3 as train")
+    chk("block2_protocol_labelled",
+        set(b2_df["protocol"]) == {"custom_b1b3_to_b2_common_holdout"},
+        "protocol string identifies this as a custom split, not a literature reproduction")
     chk("block2_subset_sums_match_total",
         bool((b2_df["n_utts_canonical_155"]
               + b2_df["n_utts_uncommon_oov_diag"] == b2_df["n_utts_total"]).all()),
@@ -374,6 +431,51 @@ def build(manifest_path, out_dir: Path) -> dict:
     chk("block2_test_nonempty_canonical",
         bool((b2_test["n_utts_canonical_155_eval_mic5"] > 0).all()),
         "every speaker contributes canonical-155 B2 test utterances under strict M5")
+    chk("block2_control_b2_is_diagnostic_only",
+        set(b2_df.loc[b2_df["cohort"] == "control", "evaluation_role"]) <=
+        {"train", "control_diagnostic_only"},
+        "no Control row is ever labelled patient_main_test, so a Control B2 score "
+        "cannot be folded into the patient B2 main result")
+    chk("block2_patient_b2_is_main_test",
+        bool((b2_df.loc[(b2_df["cohort"] == "dysarthric") & (b2_df["block"] == "B2"),
+                        "evaluation_role"] == "patient_main_test").all()),
+        "dysarthric B2 carries the patient main-test role")
+
+    # block2 protocol B (PB-DSR 2024 CTEST)
+    chk("ctest_row_count", len(ctest_df) == 28 * 3,
+        f"{len(ctest_df)} (speaker, block) rows")
+    chk("ctest_protocol_labelled",
+        set(ctest_df["protocol"]) == {"pb_dsr2024_ctest"},
+        "protocol string identifies the literature-aligned CTEST split")
+    ctest_test = ctest_df[ctest_df["split"] == "test"]
+    chk("ctest_no_control_in_test",
+        set(ctest_test["cohort"]) == {"dysarthric"},
+        f"test side is dysarthric only (got {sorted(set(ctest_test['cohort']))})")
+    chk("ctest_test_is_block2_only",
+        set(ctest_test["block"]) == {"B2"},
+        f"test side is B2 only (got {sorted(set(ctest_test['block']))})")
+    chk("ctest_all_control_trained",
+        set(ctest_df.loc[ctest_df["cohort"] == "control", "split"]) == {"train"},
+        "every control block (B1+B2+B3) is on the training side")
+    chk("ctest_dysarthric_train_blocks",
+        set(ctest_df.loc[(ctest_df["cohort"] == "dysarthric")
+                         & (ctest_df["split"] == "train"), "block"]) == {"B1", "B3"},
+        "dysarthric B1 and B3 are training; only B2 is held out")
+    chk("ctest_every_patient_has_test_data",
+        bool((ctest_test["n_utts_test_canonical_155_eval_mic5"] > 0).all()),
+        "all 15 patients contribute canonical-155 test utterances under strict M5")
+
+    # prompt identifiers vs recorded utterances must not be conflated
+    chk("lexicon_word_count",
+        len(canon_words) == EXPECTED_CANONICAL_TOTAL,
+        f"{len(canon_words)} distinct canonical word forms "
+        f"(expected {EXPECTED_CANONICAL_TOTAL})")
+    chk("prompts_vs_utterances_distinguished",
+        canon_doc["n_prompts"] == 155 and
+        canon_doc["utterance_counts"]["canonical_155_all_blocks"] > 155,
+        f"{canon_doc['n_prompts']} unique prompt_ids vs "
+        f"{canon_doc['utterance_counts']['canonical_155_all_blocks']} recorded canonical "
+        f"utterances — different quantities, both reported")
 
     validation = {
         "schema_version": "1.1",
@@ -392,6 +494,12 @@ def build(manifest_path, out_dir: Path) -> dict:
             "n_utterances_excluded": int(len(excluded)),
             "n_canonical_155_utterances": int(df["is_canonical"].sum()),
             "n_uncommon_oov_utterances": int((~df["is_canonical"]).sum()),
+            "n_canonical_155_prompt_ids": len(canonical_prompts),
+            "n_canonical_155_word_forms": len(canon_words),
+            "note_prompts_vs_utterances": (
+                "155 is the number of UNIQUE prompt identifiers. Recorded canonical "
+                "utterances number 155 x blocks x speakers minus missing recordings, "
+                "which is a much larger figure. Do not report one as the other."),
             "train_dysarthric_per_fold": EXPECTED_TRAIN_DYSARTHRIC,
             "train_control_per_fold": EXPECTED_TRAIN_CONTROL,
             "val_dysarthric_per_fold": EXPECTED_VAL_DYSARTHRIC,
@@ -431,6 +539,23 @@ def build(manifest_path, out_dir: Path) -> dict:
                           "data drive B1 checkpoint selection would leak the dysarthric "
                           "domain into the control-only baseline."),
         },
+        "block2_protocols": {
+            "A_custom_b1b3_to_b2_common_holdout": {
+                "file": "block2_split.csv",
+                "train": "B1 + B3 (all speakers)",
+                "test": "B2 (all speakers)",
+                "control_b2_handling": ("scored separately as control_diagnostic_only; "
+                                        "never aggregated into the patient B2 main result"),
+            },
+            "B_pb_dsr2024_ctest": {
+                "file": "block2_ctest_pbdsr2024.csv",
+                "train": "ALL control blocks (B1+B2+B3) + dysarthric B1 + B3",
+                "test": "dysarthric B2, canonical-155 subset only",
+                "control_in_test": 0,
+                "n_test_utterances_eval_mic5":
+                    int(ctest_test["n_utts_test_canonical_155_eval_mic5"].sum()),
+            },
+        },
         "checks": checks,
         "all_passed": all(c["passed"] for c in checks),
         "n_checks": len(checks),
@@ -441,7 +566,8 @@ def build(manifest_path, out_dir: Path) -> dict:
         json.dumps(validation, ensure_ascii=False, indent=2), encoding="utf-8")
 
     return {
-        "loso_df": loso_df, "b2_df": b2_df, "validation": validation,
+        "loso_df": loso_df, "b2_df": b2_df, "ctest_df": ctest_df,
+        "validation": validation,
         "retained": retained, "excluded": excluded, "canonical": canon_doc,
     }
 
@@ -459,7 +585,9 @@ def main(argv=None) -> int:
         "out_dir": str(out_dir),
         "loso_rows": len(res["loso_df"]),
         "block2_rows": len(res["b2_df"]),
+        "block2_ctest_rows": len(res["ctest_df"]),
         "canonical_prompts": res["canonical"]["n_prompts"],
+        "canonical_words": res["canonical"]["n_lexicon_words"],
         "canonical_utts": res["canonical"]["utterance_counts"]["canonical_155_all_blocks"],
         "uncommon_utts": res["canonical"]["utterance_counts"]["uncommon_oov_diag_all_blocks"],
         "checks_passed": f"{v['n_checks_passed']}/{v['n_checks']}",

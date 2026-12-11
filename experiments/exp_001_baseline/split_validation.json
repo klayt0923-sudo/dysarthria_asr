@@ -1,6 +1,6 @@
 {
   "schema_version": "1.1",
-  "generated_at": "2026-12-10T17:18:26+08:00",
+  "generated_at": "2026-12-11T15:45:44+08:00",
   "protocol": "loso_15fold_v1_1",
   "split_seed": 20261210,
   "eval_mic": 5,
@@ -15,6 +15,9 @@
     "n_utterances_excluded": 1,
     "n_canonical_155_utterances": 12993,
     "n_uncommon_oov_utterances": 8389,
+    "n_canonical_155_prompt_ids": 155,
+    "n_canonical_155_word_forms": 155,
+    "note_prompts_vs_utterances": "155 is the number of UNIQUE prompt identifiers. Recorded canonical utterances number 155 x blocks x speakers minus missing recordings, which is a much larger figure. Do not report one as the other.",
     "train_dysarthric_per_fold": 12,
     "train_control_per_fold": 11,
     "val_dysarthric_per_fold": 2,
@@ -984,6 +987,21 @@
     "validation_patients_role": "b1_diagnostic_only — logged, never used for model selection",
     "rationale": "B1 is a clean-speech reference. Letting pathological validation data drive B1 checkpoint selection would leak the dysarthric domain into the control-only baseline."
   },
+  "block2_protocols": {
+    "A_custom_b1b3_to_b2_common_holdout": {
+      "file": "block2_split.csv",
+      "train": "B1 + B3 (all speakers)",
+      "test": "B2 (all speakers)",
+      "control_b2_handling": "scored separately as control_diagnostic_only; never aggregated into the patient B2 main result"
+    },
+    "B_pb_dsr2024_ctest": {
+      "file": "block2_ctest_pbdsr2024.csv",
+      "train": "ALL control blocks (B1+B2+B3) + dysarthric B1 + B3",
+      "test": "dysarthric B2, canonical-155 subset only",
+      "control_in_test": 0,
+      "n_test_utterances_eval_mic5": 2321
+    }
+  },
   "checks": [
     {
       "check": "n_folds",
@@ -1521,6 +1539,11 @@
       "detail": "84 (speaker, block) rows with B2 as test and B1/B3 as train"
     },
     {
+      "check": "block2_protocol_labelled",
+      "passed": true,
+      "detail": "protocol string identifies this as a custom split, not a literature reproduction"
+    },
+    {
       "check": "block2_subset_sums_match_total",
       "passed": true,
       "detail": "canonical-155 + uncommon-oov = total for every (speaker, block)"
@@ -1534,9 +1557,64 @@
       "check": "block2_test_nonempty_canonical",
       "passed": true,
       "detail": "every speaker contributes canonical-155 B2 test utterances under strict M5"
+    },
+    {
+      "check": "block2_control_b2_is_diagnostic_only",
+      "passed": true,
+      "detail": "no Control row is ever labelled patient_main_test, so a Control B2 score cannot be folded into the patient B2 main result"
+    },
+    {
+      "check": "block2_patient_b2_is_main_test",
+      "passed": true,
+      "detail": "dysarthric B2 carries the patient main-test role"
+    },
+    {
+      "check": "ctest_row_count",
+      "passed": true,
+      "detail": "84 (speaker, block) rows"
+    },
+    {
+      "check": "ctest_protocol_labelled",
+      "passed": true,
+      "detail": "protocol string identifies the literature-aligned CTEST split"
+    },
+    {
+      "check": "ctest_no_control_in_test",
+      "passed": true,
+      "detail": "test side is dysarthric only (got ['dysarthric'])"
+    },
+    {
+      "check": "ctest_test_is_block2_only",
+      "passed": true,
+      "detail": "test side is B2 only (got ['B2'])"
+    },
+    {
+      "check": "ctest_all_control_trained",
+      "passed": true,
+      "detail": "every control block (B1+B2+B3) is on the training side"
+    },
+    {
+      "check": "ctest_dysarthric_train_blocks",
+      "passed": true,
+      "detail": "dysarthric B1 and B3 are training; only B2 is held out"
+    },
+    {
+      "check": "ctest_every_patient_has_test_data",
+      "passed": true,
+      "detail": "all 15 patients contribute canonical-155 test utterances under strict M5"
+    },
+    {
+      "check": "lexicon_word_count",
+      "passed": true,
+      "detail": "155 distinct canonical word forms (expected 155)"
+    },
+    {
+      "check": "prompts_vs_utterances_distinguished",
+      "passed": true,
+      "detail": "155 unique prompt_ids vs 12993 recorded canonical utterances — different quantities, both reported"
     }
   ],
   "all_passed": true,
-  "n_checks": 110,
-  "n_checks_passed": 110
+  "n_checks": 122,
+  "n_checks_passed": 122
 }

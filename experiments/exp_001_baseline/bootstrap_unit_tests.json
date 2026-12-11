@@ -1,6 +1,6 @@
 {
   "schema_version": "1.1",
-  "generated_at": "2026-12-10T17:18:27+08:00",
+  "generated_at": "2026-12-11T15:43:11+08:00",
   "suite_name": "bootstrap_unit_tests",
   "environment": {
     "python": "3.9.25",
