@@ -1,0 +1,56 @@
+{
+  "schema_version": "1.0",
+  "suite_name": "c0_real_whisper_selftest",
+  "model": "openai/whisper-small.en (offline, CPU)",
+  "data": {
+    "n_train": 12,
+    "n_val": 4,
+    "steps_per_epoch": 4,
+    "steps_per_eval": 2
+  },
+  "n_tests": 8,
+  "n_passed": 3,
+  "all_passed": false,
+  "tests": [
+    {
+      "name": "real checkpoint was loaded on resume",
+      "passed": false,
+      "detail": "resumed at 0"
+    },
+    {
+      "name": "resumed mid-run, not from scratch",
+      "passed": false,
+      "detail": "step 0"
+    },
+    {
+      "name": "same optimiser step count",
+      "passed": true,
+      "detail": "8 vs 8"
+    },
+    {
+      "name": "real val loss matches",
+      "passed": false,
+      "detail": "9.07208824 vs 9.06743622"
+    },
+    {
+      "name": "real training loss sequence identical",
+      "passed": false,
+      "detail": "max |delta| = 1.951e+00 over 8 steps"
+    },
+    {
+      "name": "real LoRA weights identical",
+      "passed": false,
+      "detail": "max |delta| = 7.291e-02"
+    },
+    {
+      "name": "C0-4 control diagnostics produced on real data",
+      "passed": true,
+      "detail": "4 evaluations"
+    },
+    {
+      "name": "C0-4 keeps distinct control speakers",
+      "passed": true,
+      "detail": "['SPK_001']"
+    }
+  ]
+}

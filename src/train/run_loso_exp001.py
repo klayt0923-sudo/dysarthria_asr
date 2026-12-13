@@ -335,6 +335,8 @@ def main(argv=None) -> int:
     ap.add_argument("--manifest", default=str(REPO / "experiments/exp_000_data_audit/dsr_manifest.csv.gz"))
     ap.add_argument("--vocab", default=str(REPO / "experiments/exp_000_data_audit/dsr_vocab_freq.csv.gz"))
     ap.add_argument("--audio-root", action="append", default=None)
+    ap.add_argument("--ckpt-root", default=None,
+                    help="external directory for 0.5-epoch full-state snapshots")
     args = ap.parse_args(argv)
 
     raw = {}
@@ -344,6 +346,7 @@ def main(argv=None) -> int:
         raw["seed"] = args.seed
     cfg = parse_config(raw)
     cfg.raw["model_dir"] = args.model_dir or os.environ.get("DSR_MODEL_DIR", "")
+    cfg.raw["ckpt_root"] = args.ckpt_root
 
     if not args.dry_run:
         from src.eval.recompute import load_lexicon_words
@@ -501,6 +504,8 @@ def train_and_evaluate(system, fold_id, train_all, train_ctl, val_ids, test_ids,
     meta = {"epochs_run": 0, "best_eval": None, "selected_by": "none"}
     train_ids = train_ctl if system == "B1" else train_all
     if system != "B0":
+        from .engine import Engine, control_diagnostics
+
         plan = plan_steps(len(train_ids), cfg)
         params = [p for p in model.parameters() if p.requires_grad]
         opt = torch.optim.AdamW(params, lr=cfg.lr_for.get(system, cfg.raw["lr_full_ft"]),
@@ -508,45 +513,89 @@ def train_and_evaluate(system, fold_id, train_all, train_ctl, val_ids, test_ids,
                                 weight_decay=float(cfg.raw["weight_decay"]))
         sched = torch.optim.lr_scheduler.LambdaLR(
             opt, lambda s: lr_scale(s, plan["total_steps"], cfg.raw["warmup_fraction"]))
-        scaler = torch.autocast("cuda", dtype=torch.bfloat16)
+        autocast_ctx = torch.autocast("cuda", dtype=torch.bfloat16)
+        accum = int(cfg.raw["grad_accum"])
+        bsz = int(cfg.raw["per_device_batch_size"])
 
-        best, bad, evals = float("inf"), 0, 0
-        order = list(train_ids)
-        random.Random(int(cfg.raw["seed"])).shuffle(order)
-        ptr = 0
-        for step in range(1, plan["total_steps"] + 1):
+        def _labels(ids):
+            labs = [build_labels(tok, manifest[u]["word"] or "", eot) for u in ids]
+            mx = max(len(s) for s in labs)
+            lab = torch.full((len(labs), mx), -100, dtype=torch.long)
+            for i, s in enumerate(labs):
+                lab[i, :len(s)] = torch.tensor(s, dtype=torch.long)
+            return lab.to(device)
+
+        def val_loss(ids):
+            model.eval()
+            tot, ntok = 0.0, 0
+            with torch.no_grad():
+                for i in range(0, len(ids), 8):
+                    chunk = ids[i:i + 8]
+                    lab = _labels(chunk)
+                    out = model(input_features=torch.stack([feats(u) for u in chunk]).to(device),
+                                labels=lab)
+                    n = int((lab != -100).sum())
+                    tot += float(out.loss.item()) * n
+                    ntok += n
+            return tot / max(ntok, 1), ntok
+
+        ctl_spk = sorted({manifest[u]["spk_anon"] for u in val_ids
+                          if manifest[u]["cohort"] == "control"})
+
+        def evaluate(_split):
+            mixed, _ = val_loss(val_ids)
+            per = {}
+            for spk in ctl_spk:
+                ids_spk = [u for u in val_ids if manifest[u]["spk_anon"] == spk]
+                if not ids_spk:
+                    continue
+                l, ntok = val_loss(ids_spk)
+                per[spk] = (macro_wer(ids_spk), len(ids_spk), l, ntok)
+            return {"loss": mixed, "per_speaker": per,
+                    "control_summary": control_diagnostics(per) if per else None}
+
+        def train_step(batch):
             model.train()
             opt.zero_grad(set_to_none=True)
-            for _ in range(int(cfg.raw["grad_accum"])):
-                batch = [order[(ptr + k) % len(order)]
-                         for k in range(int(cfg.raw["per_device_batch_size"]))]
-                ptr += int(cfg.raw["per_device_batch_size"])
-                fe = torch.stack([feats(u) for u in batch]).to(device)
-                labs = [build_labels(tok, manifest[u]["word"] or "", eot) for u in batch]
-                mx = max(len(s) for s in labs)
-                lab = torch.full((len(labs), mx), -100, dtype=torch.long)
-                for i, s in enumerate(labs):
-                    lab[i, :len(s)] = torch.tensor(s, dtype=torch.long)
-                with scaler:
-                    loss = model(input_features=fe, labels=lab.to(device)).loss
-                (loss / int(cfg.raw["grad_accum"])).backward()
+            total = 0.0
+            for g in range(accum):
+                sub = batch[g::accum] or batch
+                with autocast_ctx:
+                    loss = model(input_features=torch.stack([feats(u) for u in sub]).to(device),
+                                 labels=_labels(sub)).loss
+                (loss / accum).backward()
+                total += float(loss.item()) / accum
             torch.nn.utils.clip_grad_norm_(params, float(cfg.raw["max_grad_norm"]))
-            opt.step()
-            sched.step()
-            meta["epochs_run"] = round(step / plan["steps_per_epoch"], 3)
+            return total
 
-            if step % plan["steps_per_eval"] == 0:
-                score = macro_wer(val_ids)
-                evals += 1
-                if score < best - 1e-9:
-                    best, bad = score, 0
-                    meta["best_eval"] = round(float(score), 6)
-                else:
-                    bad += 1
-                if bad >= int(cfg.raw["early_stopping_patience"]):
-                    break
+        engine = Engine(model, opt, sched,
+                        {"seed": int(cfg.raw["seed"]),
+                         "per_device_batch_size": bsz * accum,
+                         "steps_per_epoch": plan["steps_per_epoch"],
+                         "steps_per_eval": plan["steps_per_eval"],
+                         "max_epochs": int(cfg.raw["max_epochs"]),
+                         "early_stopping_patience": int(cfg.raw["early_stopping_patience"])},
+                        device=device)
+        ckpt_dir = None
+        if cfg.raw.get("ckpt_root"):
+            ckpt_dir = Path(cfg.raw["ckpt_root"]) / fold_id / system
+            engine.load(ckpt_dir)
+        order = list(train_ids)
+        random.Random(int(cfg.raw["seed"])).shuffle(order)
+        result = engine.run(order, train_step, evaluate, ckpt_dir=ckpt_dir)
+
+        meta["epochs_run"] = round(result["epochs_run"], 3)
+        meta["best_step"] = result["best_step"]
+        meta["best_eval"] = (round(float(result["best_val_loss"]), 6)
+                             if result["best_step"] >= 0 else None)
+        meta["evaluations"] = result["evaluations"]
+        meta["train_loss_first_last"] = (round(result["history"][0], 6),
+                                        round(result["history"][-1], 6))
+        ctrl = [h for h in engine.state.ctrl_history if h]
+        meta["b2_ctrl_val_diag"] = ctrl[-1] if ctrl else None
         meta["selected_by"] = ("control-only validation (B1)" if system == "B1"
-                              else "mixed validation (2 patients + 2 controls)")
+                              else "mixed validation loss (2 patients + 2 controls)")
+        meta["ckpt_used"] = bool(ckpt_dir)
 
     rows = []
     hyp_open = infer(test_ids, constrain=False)
