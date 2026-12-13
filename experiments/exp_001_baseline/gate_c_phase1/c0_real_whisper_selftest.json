@@ -1,7 +1,19 @@
 {
   "schema_version": "1.0",
   "suite_name": "c0_real_whisper_selftest",
+  "purpose": "real-Whisper interrupt/resume equivalence on the production ckpt path",
   "model": "openai/whisper-small.en (offline, CPU)",
+  "device": "cpu",
+  "ckpt_layout": "<ckpt_root>/<fold>/<system>/ckpt.pt",
+  "ckpt_resolver": "src/train/run_loso_exp001.py::resolve_ckpt_dir",
+  "resume_protocol": {
+    "fold": "fold_00",
+    "system": "B1",
+    "total_steps": 8,
+    "interrupted_after_eval": 1,
+    "resumed_at_step": 2,
+    "resume_steps_expected": 6
+  },
   "data": {
     "n_train": 12,
     "n_val": 4,
@@ -9,18 +21,18 @@
     "steps_per_eval": 2
   },
   "n_tests": 8,
-  "n_passed": 3,
-  "all_passed": false,
+  "n_passed": 8,
+  "all_passed": true,
   "tests": [
     {
       "name": "real checkpoint was loaded on resume",
-      "passed": false,
-      "detail": "resumed at 0"
+      "passed": true,
+      "detail": "interrupted/fold_00/B1/ckpt.pt written before the abort: True; load() -> True; layout fold_00/B1: True; train_and_evaluate uses it: True"
     },
     {
       "name": "resumed mid-run, not from scratch",
-      "passed": false,
-      "detail": "step 0"
+      "passed": true,
+      "detail": "interrupted pass ran 2 steps; resume pass started at step 2 and ran 6 of 8 (continuous pass ran 8)"
     },
     {
       "name": "same optimiser step count",
@@ -29,28 +41,28 @@
     },
     {
       "name": "real val loss matches",
-      "passed": false,
-      "detail": "9.07208824 vs 9.06743622"
+      "passed": true,
+      "detail": "9.07208824 vs 9.07208824"
     },
     {
       "name": "real training loss sequence identical",
-      "passed": false,
-      "detail": "max |delta| = 1.951e+00 over 8 steps"
+      "passed": true,
+      "detail": "max |delta| = 0.000e+00 over 8 steps"
     },
     {
       "name": "real LoRA weights identical",
-      "passed": false,
-      "detail": "max |delta| = 7.291e-02"
+      "passed": true,
+      "detail": "max |delta| = 0.000e+00 over 624 tensors"
     },
     {
       "name": "C0-4 control diagnostics produced on real data",
       "passed": true,
-      "detail": "4 evaluations"
+      "detail": "4 non-null of 4 evaluations"
     },
     {
       "name": "C0-4 keeps distinct control speakers",
       "passed": true,
-      "detail": "['SPK_001']"
+      "detail": "1 speaker(s) ['SPK_001'], 8 target tokens"
     }
   ]
 }

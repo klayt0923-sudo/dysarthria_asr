@@ -25,10 +25,12 @@ import json
 import math
 import os
 import random
+import shutil
 import sys
 import time
 from dataclasses import dataclass, field, asdict
 from datetime import datetime, timezone
+from functools import lru_cache
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
@@ -36,6 +38,10 @@ if str(REPO) not in sys.path:
     sys.path.insert(0, str(REPO))
 
 PROTOCOL_ID = "loso_15fold_v1_1"
+
+# One utterance of log-mel features is ~0.9 MB (80 x 3000 float32). 512 of them
+# keep the cache near 0.5 GB instead of letting it reach ~17 GB per fold.
+FEATURE_CACHE_ENTRIES = 512
 
 # ---------------------------------------------------------------------------
 # Frozen Gate C configuration (SPEC v1.3 §3)
@@ -190,6 +196,44 @@ def lr_scale(step: int, total_steps: int, warmup_fraction: float) -> float:
 
 
 # ---------------------------------------------------------------------------
+# Checkpoint location (single source of truth)
+# ---------------------------------------------------------------------------
+def resolve_ckpt_dir(ckpt_root, fold_id: str, system: str):
+    """``<ckpt_root>/<fold>/<system>`` — the directory that owns one ``ckpt.pt``.
+
+    A missing ``ckpt_root`` means "no snapshots at all" (``None``), never "write
+    them next to the repository". This is the only place the layout is decided:
+    the trainer restores from it and the CPU selftest proves a restore from it, so
+    a change here cannot silently desynchronise the two.
+    """
+    if not ckpt_root:
+        return None
+    return Path(ckpt_root) / str(fold_id) / str(system)
+
+
+def prune_ckpt_dir(ckpt_dir) -> bool:
+    """Drop the snapshots of one finished ``(fold, system)``.
+
+    SPEC v1.3 §6 already requires temporary checkpoints to be cleaned after
+    evaluation, and the arithmetic says why: a ``ckpt.pt`` carries the full base
+    model (plus AdamW moments for B3), so 45 retained units need ~150 GB while the
+    work filesystem has ~80 GB. The *ledger* is what makes a completed unit
+    resumable; only an unfinished unit still needs its snapshot.
+    """
+    if ckpt_dir is None:
+        return False
+    d = Path(ckpt_dir)
+    if not d.is_dir():
+        return False
+    shutil.rmtree(d, ignore_errors=True)
+    try:
+        d.parent.rmdir()          # keep ckpt_state/ tidy once the last system is gone
+    except OSError:
+        pass
+    return True
+
+
+# ---------------------------------------------------------------------------
 # Ledger / idempotent predictions
 # ---------------------------------------------------------------------------
 def state_key(fold_id: str, system: str, seed: int) -> str:
@@ -337,6 +381,9 @@ def main(argv=None) -> int:
     ap.add_argument("--audio-root", action="append", default=None)
     ap.add_argument("--ckpt-root", default=None,
                     help="external directory for 0.5-epoch full-state snapshots")
+    ap.add_argument("--keep-ckpt", action="store_true",
+                    help="keep finished units' snapshots (debug only; SPEC v1.3 §6 "
+                         "cleans temporary checkpoints after evaluation)")
     args = ap.parse_args(argv)
 
     raw = {}
@@ -439,8 +486,18 @@ def run_gpu(cfg: Config, args) -> int:
                 "n_utterances": len(rows), "elapsed_s": round(time.time() - t0, 1),
                 "epochs_run": meta["epochs_run"], "best_eval": meta["best_eval"],
                 "selected_by": meta["selected_by"],
+                # persisted so the Stage C1 gate can judge C0-4 from the ledger
+                # alone, without re-running the model
+                "b2_ctrl_val_diag": meta.get("b2_ctrl_val_diag"),
+                "ckpt_used": meta.get("ckpt_used", False),
             }
             save_state_atomic(state_path, state)
+            if not args.keep_ckpt:
+                dropped = prune_ckpt_dir(
+                    resolve_ckpt_dir(cfg.raw.get("ckpt_root"), fold_id, system))
+                if dropped:
+                    print(f"[ckpt] pruned finished unit {fold_id}/{system} "
+                          f"(ledger keeps it resumable)")
             print(progress_table(state))
     return 0
 
@@ -464,18 +521,23 @@ def train_and_evaluate(system, fold_id, train_all, train_ctl, val_ids, test_ids,
     eot = getattr(tok, "eot_token_id", None) or tok.convert_tokens_to_ids("<|endoftext|>")
     allowed_fn = make_allowed_fn(trie, eot)
 
-    cache = {}
-
+    @lru_cache(maxsize=FEATURE_CACHE_ENTRIES)
     def feats(u):
-        if u not in cache:
-            p = index[(manifest[u]["spk_anon"], manifest[u]["block"],
-                       manifest[u]["prompt_id"])]
-            x, sr = sf.read(str(p), dtype="float32")
-            if x.ndim > 1:
-                x = x.mean(axis=1)
-            cache[u] = proc.feature_extractor(x, sampling_rate=sr,
-                                              return_tensors="pt").input_features[0]
-        return cache[u]
+        """Log-mel features for one utterance.
+
+        Bounded on purpose: one set of features is 80x3000 float32 = ~0.9 MB, and a
+        fold trains on ~17.5k utterances, so an unbounded cache would climb past
+        16 GB per (fold, system) and hand the OOM killer a fully trained model.
+        The cap keeps ~0.5 GB resident; the spill cost is re-reading the WAV, which
+        is negligible next to the forward pass it feeds.
+        """
+        p = index[(manifest[u]["spk_anon"], manifest[u]["block"],
+                   manifest[u]["prompt_id"])]
+        x, sr = sf.read(str(p), dtype="float32")
+        if x.ndim > 1:
+            x = x.mean(axis=1)
+        return proc.feature_extractor(x, sampling_rate=sr,
+                                      return_tensors="pt").input_features[0]
 
     def infer(ids, constrain):
         out = []
@@ -566,6 +628,14 @@ def train_and_evaluate(system, fold_id, train_all, train_ctl, val_ids, test_ids,
                 (loss / accum).backward()
                 total += float(loss.item()) / accum
             torch.nn.utils.clip_grad_norm_(params, float(cfg.raw["max_grad_norm"]))
+            # step 1 and every 100th after it: the log must show the first bf16 step
+            # landing with a finite loss before anyone waits hours on this run.
+            step = int(engine.state.global_step) + 1
+            if step == 1 or step % 100 == 0:
+                lr = float(opt.param_groups[0]["lr"])
+                gpu_gib = torch.cuda.memory_allocated() / 2 ** 30
+                print(f"[train] {fold_id} {system} step {step}/{plan['total_steps']} "
+                      f"loss {total:.4f} lr {lr:.3e} gpu {gpu_gib:.2f} GiB", flush=True)
             return total
 
         engine = Engine(model, opt, sched,
@@ -576,9 +646,8 @@ def train_and_evaluate(system, fold_id, train_all, train_ctl, val_ids, test_ids,
                          "max_epochs": int(cfg.raw["max_epochs"]),
                          "early_stopping_patience": int(cfg.raw["early_stopping_patience"])},
                         device=device)
-        ckpt_dir = None
-        if cfg.raw.get("ckpt_root"):
-            ckpt_dir = Path(cfg.raw["ckpt_root"]) / fold_id / system
+        ckpt_dir = resolve_ckpt_dir(cfg.raw.get("ckpt_root"), fold_id, system)
+        if ckpt_dir is not None:
             engine.load(ckpt_dir)
         order = list(train_ids)
         random.Random(int(cfg.raw["seed"])).shuffle(order)
