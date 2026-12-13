@@ -1,0 +1,392 @@
+{
+  "schema_version": "1.0",
+  "suite_name": "gate_c_dryrun",
+  "purpose": "CPU dry-run of the Gate C trainer wiring",
+  "note": "no torch, no model and no GPU were used; the GPU training path is exercised by the first fold of Gate C",
+  "suite": "gate_c_dryrun",
+  "n_tests": 46,
+  "n_passed": 46,
+  "all_passed": true,
+  "tests": [
+    {
+      "category": "config",
+      "name": "default effective batch",
+      "expected": 16,
+      "actual": 16,
+      "passed": true,
+      "note": null
+    },
+    {
+      "category": "config",
+      "name": "LoRA lr",
+      "expected": 0.0001,
+      "actual": 0.0001,
+      "passed": true,
+      "note": null
+    },
+    {
+      "category": "config",
+      "name": "full-FT lr",
+      "expected": 1e-05,
+      "actual": 1e-05,
+      "passed": true,
+      "note": null
+    },
+    {
+      "category": "config",
+      "name": "weight decay",
+      "expected": 0.01,
+      "actual": 0.01,
+      "passed": true,
+      "note": null
+    },
+    {
+      "category": "config",
+      "name": "betas",
+      "expected": [
+        0.9,
+        0.999
+      ],
+      "actual": [
+        0.9,
+        0.999
+      ],
+      "passed": true,
+      "note": null
+    },
+    {
+      "category": "config",
+      "name": "warmup fraction",
+      "expected": 0.1,
+      "actual": 0.1,
+      "passed": true,
+      "note": null
+    },
+    {
+      "category": "config",
+      "name": "max epochs",
+      "expected": 10,
+      "actual": 10,
+      "passed": true,
+      "note": null
+    },
+    {
+      "category": "config",
+      "name": "patience is evaluations",
+      "expected": 4,
+      "actual": 4,
+      "passed": true,
+      "note": null
+    },
+    {
+      "category": "config",
+      "name": "precision",
+      "expected": "bf16",
+      "actual": "bf16",
+      "passed": true,
+      "note": null
+    },
+    {
+      "category": "config",
+      "name": "protocol",
+      "expected": "loso_15fold_v1_1",
+      "actual": "loso_15fold_v1_1",
+      "passed": true,
+      "note": null
+    },
+    {
+      "category": "config",
+      "name": "unknown key rejected",
+      "expected": "ValueError",
+      "actual": "unknown config key(s): ['not_a_key']",
+      "passed": true,
+      "note": null
+    },
+    {
+      "category": "config",
+      "name": "non-cosine scheduler rejected",
+      "expected": "ValueError",
+      "actual": "only cosine is authorized",
+      "passed": true,
+      "note": null
+    },
+    {
+      "category": "config",
+      "name": "non-AdamW optimizer rejected",
+      "expected": "ValueError",
+      "actual": "only AdamW is authorized",
+      "passed": true,
+      "note": null
+    },
+    {
+      "category": "config",
+      "name": "non-M5 evaluation channel rejected",
+      "expected": "ValueError",
+      "actual": "Gate C is pinned to the M5 evaluation channel",
+      "passed": true,
+      "note": null
+    },
+    {
+      "category": "config",
+      "name": "RMS normalisation rejected",
+      "expected": "ValueError",
+      "actual": "RMS normalisation and augmentation are out of scope for EXP001",
+      "passed": true,
+      "note": null
+    },
+    {
+      "category": "config",
+      "name": "augmentation rejected",
+      "expected": "ValueError",
+      "actual": "RMS normalisation and augmentation are out of scope for EXP001",
+      "passed": true,
+      "note": null
+    },
+    {
+      "category": "config",
+      "name": "wrong lexicon rejected",
+      "expected": "ValueError",
+      "actual": "the LOSO protocol uses uaspeech_full_449",
+      "passed": true,
+      "note": null
+    },
+    {
+      "category": "arithmetic",
+      "name": "steps_per_epoch(17571, 16)",
+      "expected": 1099,
+      "actual": 1099,
+      "passed": true,
+      "note": null
+    },
+    {
+      "category": "arithmetic",
+      "name": "steps_per_epoch floors up",
+      "expected": 2,
+      "actual": 2,
+      "passed": true,
+      "note": null
+    },
+    {
+      "category": "arithmetic",
+      "name": "total steps",
+      "expected": 10990,
+      "actual": 10990,
+      "passed": true,
+      "note": null
+    },
+    {
+      "category": "arithmetic",
+      "name": "warmup steps",
+      "expected": 1099,
+      "actual": 1099,
+      "passed": true,
+      "note": null
+    },
+    {
+      "category": "arithmetic",
+      "name": "evaluations per epoch",
+      "expected": 2,
+      "actual": 2,
+      "passed": true,
+      "note": null
+    },
+    {
+      "category": "arithmetic",
+      "name": "steps per eval",
+      "expected": 549,
+      "actual": 549,
+      "passed": true,
+      "note": null
+    },
+    {
+      "category": "arithmetic",
+      "name": "max evaluations",
+      "expected": 20,
+      "actual": 20,
+      "passed": true,
+      "note": null
+    },
+    {
+      "category": "arithmetic",
+      "name": "zero samples rejected",
+      "expected": "ValueError",
+      "actual": "n_samples must be positive",
+      "passed": true,
+      "note": null
+    },
+    {
+      "category": "lr",
+      "name": "first step is one warmup increment",
+      "expected": 0.0009099181073703367,
+      "actual": 0.0009099181073703367,
+      "passed": true,
+      "note": null
+    },
+    {
+      "category": "lr",
+      "name": "peaks at end of warmup",
+      "expected": 1.0,
+      "actual": 1.0,
+      "passed": true,
+      "note": null
+    },
+    {
+      "category": "lr",
+      "name": "decays to zero at the end",
+      "expected": 0.0,
+      "actual": 0.0,
+      "passed": true,
+      "note": null
+    },
+    {
+      "category": "lr",
+      "name": "mid-run value is below peak",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "note": "lr_scale(mid) = 0.5868"
+    },
+    {
+      "category": "lr",
+      "name": "monotonically decreasing after warmup",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "note": null
+    },
+    {
+      "category": "lr",
+      "name": "never negative",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "note": null
+    },
+    {
+      "category": "resume",
+      "name": "nothing done initially",
+      "expected": false,
+      "actual": false,
+      "passed": true,
+      "note": null
+    },
+    {
+      "category": "resume",
+      "name": "completed unit is skipped",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "note": null
+    },
+    {
+      "category": "resume",
+      "name": "different system not skipped",
+      "expected": false,
+      "actual": false,
+      "passed": true,
+      "note": null
+    },
+    {
+      "category": "resume",
+      "name": "different seed not skipped",
+      "expected": false,
+      "actual": false,
+      "passed": true,
+      "note": null
+    },
+    {
+      "category": "merge",
+      "name": "disjoint rows add",
+      "expected": 2,
+      "actual": 2,
+      "passed": true,
+      "note": null
+    },
+    {
+      "category": "merge",
+      "name": "re-adding the same row does not duplicate",
+      "expected": 1,
+      "actual": 1,
+      "passed": true,
+      "note": null
+    },
+    {
+      "category": "merge",
+      "name": "a re-run replaces rather than appends",
+      "expected": 2,
+      "actual": 2,
+      "passed": true,
+      "note": null
+    },
+    {
+      "category": "merge",
+      "name": "fold is part of the key",
+      "expected": 2,
+      "actual": 2,
+      "passed": true,
+      "note": null
+    },
+    {
+      "category": "merge",
+      "name": "on-disk merge is idempotent",
+      "expected": [
+        2,
+        2
+      ],
+      "actual": [
+        2,
+        2
+      ],
+      "passed": true,
+      "note": null
+    },
+    {
+      "category": "merge",
+      "name": "on-disk row count matches",
+      "expected": 2,
+      "actual": 2,
+      "passed": true,
+      "note": null
+    },
+    {
+      "category": "merge",
+      "name": "no .tmp file left behind",
+      "expected": false,
+      "actual": false,
+      "passed": true,
+      "note": null
+    },
+    {
+      "category": "resume",
+      "name": "state round-trips",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "note": null
+    },
+    {
+      "category": "resume",
+      "name": "state records updated_at",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "note": null
+    },
+    {
+      "category": "resume",
+      "name": "missing state file starts empty",
+      "expected": {},
+      "actual": {},
+      "passed": true,
+      "note": null
+    },
+    {
+      "category": "lexicon",
+      "name": "trainer lexicon matches the frozen 449 fingerprint",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "note": null
+    }
+  ]
+}

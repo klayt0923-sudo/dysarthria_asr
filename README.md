@@ -127,8 +127,9 @@ python scripts/guard_commit.py --all
 | Gate B — 单折 GPU Smoke（`fold_00`，GPU 1） | ✅ 跑通（23/23 断言，峰值 7.57 GB） |
 | Gate B — 标准化 11 件套（`smoke_gate_b/`，授权 `DSR-EXP001-GATEB-B051109-GPU1`） | ✅ 交付 |
 | Gate B — 端到端纯文本复算闭环 | ✅ 差值 0.000e+00 |
-| Gate C — 多种子嵌套实验 | ⏳ 待 GPT 复核签发 |
+| Gate C — 重续训训练器（纯 CPU 预装配） | ✅ 完成（dry-run 46/46） |
+| Gate C — 规格 v1.3 + 冻结超参 | ✅ 完成（`EXP001_SPEC_v1.3.md`） |
+| Gate C — Phase 1 实跑 | ⏳ 待 GPT 签发授权 |
 
-**下一步**：Gate B 标准化产物已入库（`experiments/exp_001_baseline/smoke_gate_b/`）。
+**下一步**：Gate C 训练器已装配并在纯 CPU 下验证（`gate_c/`）。**预算预警见 SPEC v1.3 §7：冻结超参预计需 56–138 GPU·h，而非 Smoke 外推的 12 h**，需授权方在开跑前裁决验证子集 / 频率 / 最大轮数。
 按实测外推，15 折 × 4 系统约 **13 GPU·h/遍**，三种子合计约 **39 GPU·h**（不含数据加载与早停）。
-待 GPT 复核后进入 Gate C。
