@@ -1,0 +1,85 @@
+{
+  "schema_version": "1.0",
+  "suite_name": "c0_trainer_selftest",
+  "purpose": "CPU interruption/resume equivalence for the Gate C trainer",
+  "n_tests": 15,
+  "n_passed": 15,
+  "all_passed": true,
+  "tests": [
+    {
+      "name": "snapshot was found and loaded",
+      "passed": true,
+      "detail": "resumed at step 8"
+    },
+    {
+      "name": "interruption resumed at the saved step",
+      "passed": true,
+      "detail": "8"
+    },
+    {
+      "name": "same number of optimiser steps",
+      "passed": true,
+      "detail": "16 vs 16"
+    },
+    {
+      "name": "same best validation loss",
+      "passed": true,
+      "detail": "1.2238630056 vs 1.2238630056"
+    },
+    {
+      "name": "same best step",
+      "passed": true,
+      "detail": "16 vs 16"
+    },
+    {
+      "name": "training loss sequence identical",
+      "passed": true,
+      "detail": "max |delta| = 0.000e+00 over 16 steps"
+    },
+    {
+      "name": "final parameters identical",
+      "passed": true,
+      "detail": "max |delta| = 0.000e+00"
+    },
+    {
+      "name": "learning rate identical",
+      "passed": true,
+      "detail": "0.01 vs 0.01"
+    },
+    {
+      "name": "same evaluation count",
+      "passed": true,
+      "detail": "4 vs 4"
+    },
+    {
+      "name": "C0-4 history recorded every evaluation",
+      "passed": true,
+      "detail": "4"
+    },
+    {
+      "name": "C0-4 keeps real speaker ids",
+      "passed": true,
+      "detail": "['SPK_101', 'SPK_102']"
+    },
+    {
+      "name": "C0-4 macro WER is equal-weight over controls",
+      "passed": true,
+      "detail": "0.4"
+    },
+    {
+      "name": "C0-4 loss is token-weighted, not speaker-averaged",
+      "passed": true,
+      "detail": "2.5"
+    },
+    {
+      "name": "C0-4 token-weighted loss differs from the equal-weight mean",
+      "passed": true,
+      "detail": "2.5000 vs naive 2.0"
+    },
+    {
+      "name": "C0-4 total token count",
+      "passed": true,
+      "detail": "400"
+    }
+  ]
+}

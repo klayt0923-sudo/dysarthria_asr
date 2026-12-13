@@ -1,0 +1,198 @@
+"""Interruptible training engine (C0-4 + 0.5-epoch full-state checkpointing).
+
+The engine knows nothing about Whisper. It drives a caller-supplied loop:
+
+    engine = Engine(model, optimizer, scheduler, cfg, device)
+    engine.run(order, train_step_fn, evaluate_fn)
+
+``train_step_fn(batch_indices)`` must perform one optimiser step and return the
+loss. ``evaluate_fn(split)`` must return ``{"per_speaker": {spk: (wer, n_words,
+loss, n_tokens)}}`` so the B2 control-only diagnostic can be computed from the two
+real control ids rather than a merged pseudo-speaker.
+
+State is written as a single ``ckpt.pt`` swapped in with ``os.replace``, so a
+process killed mid-write leaves the previous snapshot intact and complete.
+"""
+
+from __future__ import annotations
+
+import json
+import os
+import random
+from dataclasses import dataclass, field, asdict
+from pathlib import Path
+
+import numpy as np
+import torch
+
+
+@dataclass
+class TrainState:
+    epoch: float = 0.0
+    global_step: int = 0
+    best_val_loss: float = float("inf")
+    best_step: int = -1
+    patience: int = 0
+    batch_offset: int = 0
+    eval_index: int = 0
+    history: list = field(default_factory=list)
+    ctrl_history: list = field(default_factory=list)
+
+    def as_dict(self):
+        return asdict(self)
+
+
+def rng_snapshot() -> dict:
+    snap = {"python": random.getstate(), "numpy": np.random.get_state(),
+            "torch": torch.get_rng_state()}
+    if torch.cuda.is_available():
+        snap["cuda"] = torch.cuda.get_rng_state_all()
+    return snap
+
+
+def rng_restore(snap: dict) -> None:
+    random.setstate(snap["python"])
+    np.random.set_state(snap["numpy"])
+    torch.set_rng_state(snap["torch"])
+    if "cuda" in snap and torch.cuda.is_available():
+        torch.cuda.set_rng_state_all(snap["cuda"])
+
+
+def control_diagnostics(per_speaker: dict) -> dict:
+    """Equal-weight Macro WER and token-weighted loss over the control speakers.
+
+    ``per_speaker`` maps a real anonymous speaker id to
+    ``(wer, n_ref_words, mean_loss, n_tokens)``. Controls are never merged into a
+    synthetic ``"diag"`` speaker: each keeps its own identity, and the macro WER is
+    the unweighted mean of the per-speaker WERs while the loss is weighted by the
+    number of target tokens, which is what a token-level mean actually is.
+    """
+    if not per_speaker:
+        raise ValueError("no control speakers supplied")
+    wers = [v[0] for v in per_speaker.values()]
+    total_tokens = sum(v[3] for v in per_speaker.values())
+    if total_tokens <= 0:
+        raise ValueError("control speakers carry zero target tokens")
+    weighted = sum(v[2] * v[3] for v in per_speaker.values()) / total_tokens
+    return {
+        "speakers": sorted(per_speaker),
+        "n_speakers": len(per_speaker),
+        "per_speaker_wer": {k: v[0] for k, v in per_speaker.items()},
+        "macro_wer_equal_weight": sum(wers) / len(wers),
+        "token_weighted_loss": weighted,
+        "total_target_tokens": total_tokens,
+    }
+
+
+class Interrupted(Exception):
+    """Raised by the test hook to simulate a booking window expiring."""
+
+
+class Engine:
+    def __init__(self, model, optimizer, scheduler, cfg, device="cpu", scaler=None):
+        self.model = model
+        self.optimizer = optimizer
+        self.scheduler = scheduler
+        self.scaler = scaler
+        self.cfg = cfg
+        self.device = device
+        self.state = TrainState()
+        self.seed = int(cfg.get("seed", 42))
+        self.steps_per_epoch = int(cfg["steps_per_epoch"])
+        self.steps_per_eval = int(cfg["steps_per_eval"])
+        self.max_epochs = int(cfg["max_epochs"])
+        self.patience_limit = int(cfg["early_stopping_patience"])
+        self.eval_hook = None
+
+    # -- persistence ----------------------------------------------------
+    def save(self, ckpt_dir) -> Path:
+        d = Path(ckpt_dir)
+        d.mkdir(parents=True, exist_ok=True)
+        payload = {
+            "model": self.model.state_dict(),
+            "optimizer": self.optimizer.state_dict(),
+            "scheduler": self.scheduler.state_dict(),
+            "state": self.state.as_dict(),
+            "rng": rng_snapshot(),
+            "seed": self.seed,
+        }
+        if self.scaler is not None:
+            payload["scaler"] = self.scaler.state_dict()
+        tmp = d / "ckpt.pt.tmp"
+        torch.save(payload, tmp)
+        os.replace(tmp, d / "ckpt.pt")          # atomic swap
+        if self.state.best_step >= 0:
+            best = d / "best.pt.tmp"
+            torch.save({"model": self.model.state_dict(),
+                        "state": self.state.as_dict()}, best)
+            os.replace(best, d / "best.pt")
+        (d / "state.json").write_text(
+            json.dumps(self.state.as_dict(), ensure_ascii=False, indent=2),
+            encoding="utf-8")
+        return d / "ckpt.pt"
+
+    def load(self, ckpt_dir) -> bool:
+        p = Path(ckpt_dir) / "ckpt.pt"
+        if not p.exists():
+            return False
+        payload = torch.load(p, map_location=self.device, weights_only=False)
+        self.model.load_state_dict(payload["model"])
+        self.optimizer.load_state_dict(payload["optimizer"])
+        self.scheduler.load_state_dict(payload["scheduler"])
+        self.state = TrainState(**payload["state"])
+        if self.scaler is not None and "scaler" in payload:
+            self.scaler.load_state_dict(payload["scaler"])
+        rng_restore(payload["rng"])
+        return True
+
+    # -- loop -----------------------------------------------------------
+    def run(self, order, train_step_fn, evaluate_fn, ckpt_dir=None) -> dict:
+        total_steps = self.steps_per_epoch * self.max_epochs
+        order = list(order)
+
+        while self.state.global_step < total_steps:
+            if self.state.batch_offset >= len(order):
+                self.state.batch_offset = 0
+
+            batch = order[self.state.batch_offset:
+                          self.state.batch_offset + int(self.cfg["per_device_batch_size"])]
+            if not batch:
+                self.state.batch_offset = 0
+                continue
+
+            loss = train_step_fn(batch)
+            if not np.isfinite(float(loss)):
+                raise FloatingPointError(f"non-finite training loss at step "
+                                         f"{self.state.global_step}: {loss}")
+            self.optimizer.step()
+            self.scheduler.step()
+            self.optimizer.zero_grad(set_to_none=True)
+
+            self.state.global_step += 1
+            self.state.batch_offset += len(batch)
+            self.state.epoch = self.state.global_step / self.steps_per_epoch
+            self.state.history.append(float(loss))
+
+            if self.state.global_step % self.steps_per_eval == 0:
+                val = evaluate_fn("val")
+                self.state.eval_index += 1
+                self.state.ctrl_history.append(val.get("control_summary"))
+                improved = val["loss"] < self.state.best_val_loss
+                if improved:
+                    self.state.best_val_loss = float(val["loss"])
+                    self.state.best_step = self.state.global_step
+                    self.state.patience = 0
+                else:
+                    self.state.patience += 1
+                if ckpt_dir:
+                    self.save(ckpt_dir)
+                if self.eval_hook is not None:
+                    self.eval_hook(self.state.eval_index, self)
+                if self.state.patience >= self.patience_limit:
+                    break
+        return {"global_step": self.state.global_step,
+                "best_step": self.state.best_step,
+                "best_val_loss": self.state.best_val_loss,
+                "epochs_run": self.state.epoch,
+                "evaluations": self.state.eval_index,
+                "history": list(self.state.history)}
