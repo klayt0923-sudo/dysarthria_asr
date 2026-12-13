@@ -51,8 +51,8 @@
     },
     "protocol_id": {
       "type": "string",
-      "const": "loso_15fold_v1_1",
-      "description": "Must match the protocol recorded in split_validation.json."
+      "enum": ["loso_15fold_v1_1", "block2_ctest_pbdsr2024"],
+      "description": "Must match the protocol recorded in split_validation.json. loso_15fold_v1_1 = 15-fold LOSO main protocol (lexicon uaspeech_full_449); block2_ctest_pbdsr2024 = literature-aligned CTEST split (lexicon uaspeech_canonical_155)."
     },
     "system": {
       "type": "string",

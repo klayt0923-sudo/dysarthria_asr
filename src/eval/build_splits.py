@@ -97,6 +97,14 @@ def build_folds(patients, controls, severity, seed=SPLIT_SEED):
         val_counts[pick_mm] += 1
         val_counts[pick_sp] += 1
         val_patients = sorted([pick_mm, pick_sp])
+        # P1: the severity label must follow the SPEAKER, not the position in the
+        # [pick_mm, pick_sp] list. Sorting the speaker ids can swap them, which
+        # previously mislabelled six validation rows across fold_01/05/08.
+        def _grp_label(spk: str) -> str:
+            sev = severity[spk]
+            return f"{sev}|{'mild_moderate' if sev in MILD_MODERATE else 'severe_profound'}"
+
+        val_groups = [_grp_label(s) for s in val_patients]
 
         # two validation controls
         val_controls = sorted(_balanced_pick(c_order, ctrl_val_counts, c_rank, 2 * k, 2))
@@ -110,8 +118,7 @@ def build_folds(patients, controls, severity, seed=SPLIT_SEED):
             "fold_id": f"fold_{k:02d}",
             "test": test,
             "val_dysarthric": val_patients,
-            "val_dysarthric_group": [severity[pick_mm] + "|mild_moderate",
-                                     severity[pick_sp] + "|severe_profound"],
+            "val_dysarthric_group": val_groups,
             "train_dysarthric": sorted(s for s in patients
                                        if s != test and s not in val_patients),
             "val_control": val_controls,
@@ -348,6 +355,15 @@ def build(manifest_path, out_dir: Path) -> dict:
             (n_mm_val, n_sp_val) == (1, 1),
             f"validation = 1 mild/moderate + 1 severe/profound "
             f"(got {n_mm_val}+{n_sp_val}: {groups})")
+        # P1: every (speaker, label) pair must be internally consistent
+        label_bad = []
+        for spk, grp in zip(f["val_dysarthric"], f["val_dysarthric_group"]):
+            want_grp = "mild_moderate" if severity[spk] in MILD_MODERATE else "severe_profound"
+            if grp != f"{severity[spk]}|{want_grp}":
+                label_bad.append((spk, grp, severity[spk]))
+        chk(f"{f['fold_id']}_val_group_labels",
+            not label_bad,
+            f"severity label attached to the right speaker (bad: {label_bad})")
         chk(f"{f['fold_id']}_sizes",
             (len(f["train_dysarthric"]) == EXPECTED_TRAIN_DYSARTHRIC
              and len(f["train_control"]) == EXPECTED_TRAIN_CONTROL

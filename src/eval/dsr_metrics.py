@@ -30,6 +30,7 @@ abbreviations are never deleted or expanded.
 
 from __future__ import annotations
 
+import hashlib
 import re
 import unicodedata
 from typing import Dict, Iterable, List, Optional, Sequence, Tuple
@@ -50,6 +51,10 @@ __all__ = [
     "macro_mean",
     "pooled_rate",
     "paired_speaker_diffs",
+    "verified_paired_diffs",
+    "lexicon_fingerprint",
+    "verify_lexicon",
+    "LEXICON_FINGERPRINTS",
     "paired_bootstrap_ci",
     "exact_sign_flip_permutation",
     "directional_one_sided_bootstrap_p",
@@ -219,15 +224,107 @@ def paired_speaker_diffs(agg_a: Dict[str, dict], agg_b: Dict[str, dict],
                          speakers: Optional[Sequence[str]] = None) -> Dict[str, float]:
     """Per-speaker paired difference of the *same* estimator (A minus B).
 
-    This single mapping feeds both the bootstrap and the permutation test, which
-    is what makes the interval and the p-value statements about one quantity.
-    Only speakers present in both systems are used.
+    **Fail-closed (P3):** the two systems must cover exactly the same speakers.
+    An earlier version silently intersected the key sets, which would quietly
+    shrink the comparison to whatever happened to overlap.
     """
     ra = speaker_rates(agg_a)
     rb = speaker_rates(agg_b)
-    keys = sorted(set(ra) & set(rb)) if speakers is None else list(speakers)
-    back = [k for k in keys if k in ra and k in rb]
-    return {k: ra[k] - rb[k] for k in back}
+    if set(ra) != set(rb):
+        only_a = sorted(set(ra) - set(rb))[:5]
+        only_b = sorted(set(rb) - set(ra))[:5]
+        raise ValueError(
+            f"speaker sets differ between systems (only in A: {only_a}, "
+            f"only in B: {only_b}); refusing to intersect silently")
+    keys = sorted(ra) if speakers is None else list(speakers)
+    missing = [k for k in keys if k not in ra]
+    if missing:
+        raise ValueError(f"requested speakers missing from both systems: {missing[:5]}")
+    return {k: ra[k] - rb[k] for k in keys}
+
+
+def verified_paired_diffs(rows_a: Iterable[dict], rows_b: Iterable[dict],
+                          expect_speakers: int, kind: str = "word") -> dict:
+    """Fail-closed paired comparison over per-utterance prediction rows (P3).
+
+    Checks, in order, and raises on the first failure:
+
+    1. no duplicate ``utt_id`` inside either system;
+    2. the two systems cover an **identical** utterance set;
+    3. ``ref_text`` and ``ref_norm`` agree per utterance;
+    4. the edit counts are **recomputed** from ``ref_norm`` / ``hyp_norm`` — cached
+       ``edits_*`` fields are never trusted;
+    5. the number of scored speakers equals ``expect_speakers`` (Gate B = 1,
+       Gate C = 15).
+
+    Returns the per-speaker differences plus an audit record of what was checked.
+    """
+    if expect_speakers < 1:
+        raise ValueError("expect_speakers must be >= 1")
+
+    def _index(rows, tag):
+        idx, dups = {}, []
+        for r in rows:
+            u = r.get("utt_id")
+            if u in idx:
+                dups.append(u)
+            idx[u] = r
+        if dups:
+            raise ValueError(f"system {tag}: duplicate utt_id(s): {sorted(set(dups))[:5]}")
+        if not idx:
+            raise ValueError(f"system {tag}: no rows")
+        return idx
+
+    ia, ib = _index(rows_a, "A"), _index(rows_b, "B")
+    if set(ia) != set(ib):
+        only_a = sorted(set(ia) - set(ib))[:5]
+        only_b = sorted(set(ib) - set(ia))[:5]
+        raise ValueError(f"utterance sets differ (only A: {only_a}, only B: {only_b})")
+
+    mismatches = []
+    ra, rb = [], []
+    for u in sorted(ia):
+        a, b = ia[u], ib[u]
+        if (a.get("ref_text") or "") != (b.get("ref_text") or ""):
+            mismatches.append({"utt_id": u, "field": "ref_text"})
+            continue
+        if (a.get("ref_norm") or "") != (b.get("ref_norm") or ""):
+            mismatches.append({"utt_id": u, "field": "ref_norm"})
+            continue
+        rn = a["ref_norm"]
+        for tag, row, bucket in (("A", a, ra), ("B", b, rb)):
+            if kind == "word":
+                e, n = wer_counts(rn, row.get("hyp_norm") or "")
+                bucket.append({"spk_anon": row["spk_anon"], "edits_word": e,
+                               "n_ref_words": n})
+            else:
+                e, n = cer_counts(rn, row.get("hyp_norm") or "")
+                bucket.append({"spk_anon": row["spk_anon"], "edits_char": e,
+                               "n_ref_chars": n})
+    if mismatches:
+        raise ValueError(f"reference mismatch on {len(mismatches)} utterance(s): "
+                         f"{mismatches[:3]}")
+
+    agg_a = aggregate_by_speaker(ra, kind)
+    agg_b = aggregate_by_speaker(rb, kind)
+    diffs = paired_speaker_diffs(agg_a, agg_b)
+    if len(diffs) != expect_speakers:
+        raise ValueError(f"expected {expect_speakers} scored speaker(s), got {len(diffs)}")
+
+    return {
+        "diffs": diffs,
+        "n_utterances": len(ia),
+        "n_speakers": len(diffs),
+        "expect_speakers": expect_speakers,
+        "metric": kind,
+        "edits_recomputed_from_text": True,
+        "checks": {
+            "no_duplicate_utt_ids": True,
+            "utterance_sets_identical": True,
+            "reference_text_identical": True,
+            "speaker_count_as_expected": True,
+        },
+    }
 
 
 # ---------------------------------------------------------------------------
@@ -371,9 +468,47 @@ LEXICON_SIZES = {
     "uaspeech_canonical_155": 155,   # Block-2 CTEST literature-aligned protocol
 }
 
+# Content fingerprints (P2). A size check alone cannot detect a *different* set of
+# words of the same size, so the normalised word set is hashed as well. If the
+# vocabulary ever changes legitimately, these constants must change with it — and
+# that change is exactly what we want a reviewer to notice.
+LEXICON_FINGERPRINTS = {
+    "uaspeech_full_449": {
+        "n_words": 449,
+        "sha256": "7202749dd7460695522c7ef9f8344ac505c05d922e99125be4928c85341781e3",
+    },
+    "uaspeech_canonical_155": {
+        "n_words": 155,
+        "sha256": "2b19981f0a110b172c19731c9de83f2298f3d90f399fb0beab242b5a421e39bc",
+    },
+}
+
+
+def lexicon_fingerprint(words) -> str:
+    """sha256 over the sorted, normalised word set (one word per line)."""
+    normed = sorted({dsr_normalize(w) for w in words if w})
+    return hashlib.sha256("\n".join(normed).encode("utf-8")).hexdigest()
+
+
+def verify_lexicon(lexicon_id: str, words) -> dict:
+    """Return the fingerprint record, raising if the lexicon does not match."""
+    if lexicon_id not in LEXICON_FINGERPRINTS:
+        raise ValueError(f"unknown lexicon_id {lexicon_id!r}")
+    exp = LEXICON_FINGERPRINTS[lexicon_id]
+    normed = {dsr_normalize(w) for w in words if w}
+    got = lexicon_fingerprint(words)
+    if len(normed) != exp["n_words"] or got != exp["sha256"]:
+        raise ValueError(
+            f"lexicon {lexicon_id!r} does not match its frozen fingerprint: "
+            f"expected n={exp['n_words']} sha256={exp['sha256'][:16]}…, "
+            f"got n={len(normed)} sha256={got[:16]}…")
+    return {"lexicon_id": lexicon_id, "n_words": len(normed), "sha256": got,
+            "matches_frozen_fingerprint": True}
+
 
 def closed_lexicon_word_accuracy(rows: Iterable[dict], lexicon_id: str,
-                                 allowed: Iterable[str], strict: bool = True) -> dict:
+                                 allowed: Iterable[str], strict: bool = True,
+                                 verify: bool = True) -> dict:
     """Word accuracy of the constrained decode against a *named* lexicon.
 
     ``lexicon_id`` is mandatory because the two protocols use different
@@ -381,9 +516,11 @@ def closed_lexicon_word_accuracy(rows: Iterable[dict], lexicon_id: str,
     reference and the constrained hypothesis must lie inside the declared lexicon;
     anything outside it is a protocol violation, not a model error.
 
-    ``strict=True`` raises ``ValueError`` on the first violation (the default:
-    silently scoring an out-of-lexicon row would corrupt the diagnostic).
-    ``strict=False`` counts them in ``n_out_of_lexicon`` and treats them as misses.
+    ``strict=True`` (default) raises on the first violation. It also rejects an
+    **empty** constrained hypothesis: for the closed decoder an empty string means
+    the constraint failed, which must block rather than be scored as a miss.
+    ``verify=True`` (default) additionally checks the lexicon against its frozen
+    content fingerprint, so passing a same-sized but different word set is caught.
     """
     if lexicon_id not in LEXICON_SIZES:
         raise ValueError(f"unknown lexicon_id {lexicon_id!r}; "
@@ -392,35 +529,41 @@ def closed_lexicon_word_accuracy(rows: Iterable[dict], lexicon_id: str,
     if not allowed_norm:
         raise ValueError("allowed lexicon is empty")
 
+    fp = verify_lexicon(lexicon_id, allowed) if verify else None
     expected = LEXICON_SIZES[lexicon_id]
     size_ok = len(allowed_norm) == expected
 
     total = hits = 0
     out_of_lexicon = []
     ref_out_of_lexicon = []
+    empty_closed = []
 
     for row in rows:
         ref = (row.get("ref_norm") or "").strip()
         if not ref:
             continue
         hyp = (row.get("hyp_closed_norm") or "").strip()
+        if not hyp:
+            empty_closed.append({"utt_id": row.get("utt_id")})
+        elif hyp not in allowed_norm:
+            out_of_lexicon.append({"hyp_closed_norm": hyp, "utt_id": row.get("utt_id")})
         if ref not in allowed_norm:
             ref_out_of_lexicon.append({"ref_norm": ref, "utt_id": row.get("utt_id")})
-        if hyp and hyp not in allowed_norm:
-            out_of_lexicon.append({"hyp_closed_norm": hyp, "utt_id": row.get("utt_id")})
         total += 1
         if hyp == ref:
             hits += 1
 
-    violations = len(out_of_lexicon) + len(ref_out_of_lexicon)
+    violations = len(out_of_lexicon) + len(ref_out_of_lexicon) + len(empty_closed)
     if strict and violations:
         raise ValueError(
-            f"{violations} row(s) fall outside lexicon {lexicon_id!r} "
-            f"({len(out_of_lexicon)} hypothesis, {len(ref_out_of_lexicon)} reference); "
-            f"first: { (out_of_lexicon or ref_out_of_lexicon)[:3] }")
+            f"{violations} row(s) violate lexicon {lexicon_id!r} "
+            f"({len(empty_closed)} empty closed hypothesis, {len(out_of_lexicon)} hypothesis "
+            f"outside, {len(ref_out_of_lexicon)} reference outside); "
+            f"first: {(empty_closed or out_of_lexicon or ref_out_of_lexicon)[:3]}")
 
     return {
         "lexicon_id": lexicon_id,
+        "lexicon_fingerprint": fp,
         "lexicon_expected_size": expected,
         "lexicon_actual_size": len(allowed_norm),
         "lexicon_size_matches_protocol": size_ok,
@@ -429,7 +572,9 @@ def closed_lexicon_word_accuracy(rows: Iterable[dict], lexicon_id: str,
         "accuracy": (hits / total) if total else float("nan"),
         "n_out_of_lexicon": len(out_of_lexicon),
         "n_ref_out_of_lexicon": len(ref_out_of_lexicon),
+        "n_empty_closed": len(empty_closed),
         "strict": strict,
         "definition": ("constrained decode equals the normalised reference exactly, "
-                       "with ref and hyp both confined to the declared lexicon"),
+                       "with ref and hyp both confined to the declared lexicon and the "
+                       "closed hypothesis non-empty"),
     }

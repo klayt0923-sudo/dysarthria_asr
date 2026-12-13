@@ -1,6 +1,6 @@
 {
   "schema_version": "1.1",
-  "generated_at": "2026-12-11T15:43:11+08:00",
+  "generated_at": "2026-12-13T16:21:00+08:00",
   "suite_name": "metric_unit_tests",
   "environment": {
     "python": "3.9.25",
@@ -65,8 +65,8 @@
     }
   ],
   "suite": "metric_unit_tests",
-  "n_tests": 59,
-  "n_passed": 59,
+  "n_tests": 72,
+  "n_passed": 72,
   "all_passed": true,
   "tests": [
     {
@@ -461,7 +461,7 @@
       "category": "closed_lexicon",
       "name": "out-of-lexicon hypothesis raises in strict mode",
       "expected": "ValueError",
-      "actual": "ValueError: 1 row(s) fall outside lexicon 'uaspeech_canonical_155' (1 hypothesis, 0 reference); first: [{'hyp_closed_norm': 'notinlexicon', 'utt_id': None}]",
+      "actual": "ValueError: 1 row(s) violate lexicon 'uaspeech_canonical_155' (0 empty closed hypothesis, 1 hypothesis outside, 0 reference outside); first: [{'hyp_closed_norm': 'notinlexicon', 'utt_id': None}]",
       "passed": true,
       "note": null
     },
@@ -493,7 +493,7 @@
       "category": "closed_lexicon",
       "name": "canonical-155 rejects the same word (protocols differ)",
       "expected": "ValueError",
-      "actual": "ValueError: 2 row(s) fall outside lexicon 'uaspeech_canonical_155' (1 hypothesis, 1 reference); first: [{'hyp_closed_norm': 'vouchsafe', 'utt_id': None}]",
+      "actual": "ValueError: 2 row(s) violate lexicon 'uaspeech_canonical_155' (0 empty closed hypothesis, 1 hypothesis outside, 1 reference outside); first: [{'hyp_closed_norm': 'vouchsafe', 'utt_id': None}]",
       "passed": true,
       "note": null
     },
@@ -510,6 +510,110 @@
       "name": "empty lexicon is refused",
       "expected": "ValueError",
       "actual": "ValueError: allowed lexicon is empty",
+      "passed": true,
+      "note": null
+    },
+    {
+      "category": "closed_lexicon",
+      "name": "empty closed hypothesis is blocked in strict mode",
+      "expected": "ValueError",
+      "actual": "ValueError: 1 row(s) violate lexicon 'uaspeech_canonical_155' (1 empty closed hypothesis, 0 hypothesis outside, 0 reference outside); first: [{'utt_id': None}]",
+      "passed": true,
+      "note": null
+    },
+    {
+      "category": "lexicon",
+      "name": "full-449 lexicon matches its frozen fingerprint",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "note": null
+    },
+    {
+      "category": "lexicon",
+      "name": "canonical-155 lexicon matches its frozen fingerprint",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "note": null
+    },
+    {
+      "category": "lexicon",
+      "name": "a 448-word lexicon is rejected",
+      "expected": "ValueError",
+      "actual": "ValueError: lexicon 'uaspeech_full_449' does not match its frozen fingerprint: expected n=449 sha256=7202749dd7460695…, got n=448 sha256=11d519bf7f44f940…",
+      "passed": true,
+      "note": null
+    },
+    {
+      "category": "lexicon",
+      "name": "same-size substitution is rejected",
+      "expected": "ValueError",
+      "actual": "ValueError: lexicon 'uaspeech_full_449' does not match its frozen fingerprint: expected n=449 sha256=7202749dd7460695…, got n=449 sha256=80ecd0476d8bb36e…",
+      "passed": true,
+      "note": null
+    },
+    {
+      "category": "lexicon",
+      "name": "449 and 155 fingerprints differ",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "note": null
+    },
+    {
+      "category": "pairing",
+      "name": "identical systems give zero differences",
+      "expected": 0.0,
+      "actual": 0.0,
+      "passed": true,
+      "note": null
+    },
+    {
+      "category": "pairing",
+      "name": "edits are recomputed from text",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "note": null
+    },
+    {
+      "category": "pairing",
+      "name": "duplicate utt_id is rejected",
+      "expected": "ValueError",
+      "actual": "ValueError: system A: duplicate utt_id(s): ['u1']",
+      "passed": true,
+      "note": null
+    },
+    {
+      "category": "pairing",
+      "name": "different utterance sets are rejected",
+      "expected": "ValueError",
+      "actual": "ValueError: utterance sets differ (only A: [], only B: ['u2'])",
+      "passed": true,
+      "note": null
+    },
+    {
+      "category": "pairing",
+      "name": "reference mismatch is rejected",
+      "expected": "ValueError",
+      "actual": "ValueError: reference mismatch on 1 utterance(s): [{'utt_id': 'u2', 'field': 'ref_norm'}]",
+      "passed": true,
+      "note": null
+    },
+    {
+      "category": "pairing",
+      "name": "wrong speaker count is rejected",
+      "expected": "ValueError",
+      "actual": "ValueError: expected 15 scored speaker(s), got 1",
+      "passed": true,
+      "note": null
+    },
+    {
+      "category": "pairing",
+      "name": "paired_speaker_diffs refuses mismatched speaker sets",
+      "expected": "ValueError",
+      "actual": "ValueError: speaker sets differ between systems (only in A: ['A'], only in B: ['B', 'C']); refusing to intersect silently",
       "passed": true,
       "note": null
     },

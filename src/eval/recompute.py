@@ -109,22 +109,35 @@ def severity_buckets(rows, lexicon_id, lexicon_words) -> dict:
     return out
 
 
-def recompute(preds_path, folds_csv, fold_id, lexicon_id, lexicon_words) -> dict:
+def recompute(preds_path, folds_csv, fold_id, lexicon_id, lexicon_words,
+              expect_test_speakers: int = 1) -> dict:
     rows = load_predictions(preds_path)
     roles = load_role_map(folds_csv, fold_id)
+
+    # P2: every prediction must declare the lexicon the run was configured with.
+    declared = sorted({r.get("lexicon_id") for r in rows})
+    if declared != [lexicon_id]:
+        raise ValueError(
+            f"predictions declare lexicon_id {declared} but the recompute was asked "
+            f"for {lexicon_id!r}; mixing the two protocols is not allowed")
 
     by_system = defaultdict(list)
     for r in rows:
         by_system[r["system"]].append(r)
 
+    # P2: verify the lexicon against its frozen content fingerprint up front.
+    fp = M.verify_lexicon(lexicon_id, lexicon_words)
+
     result = {
         "source": Path(preds_path).name,
         "fold_id": fold_id,
         "lexicon_id": lexicon_id,
+        "lexicon_fingerprint": fp,
         "n_prediction_rows": len(rows),
         "systems": {},
     }
 
+    test_speakers = set()
     for system in sorted(by_system):
         sys_rows = by_system[system]
         splits = {
@@ -137,12 +150,50 @@ def recompute(preds_path, folds_csv, fold_id, lexicon_id, lexicon_words) -> dict
                 continue
             entry[split] = metrics_for_rows(sub, lexicon_id, lexicon_words)
             entry[split]["severity_buckets"] = severity_buckets(sub, lexicon_id, lexicon_words)
-
-            if split == "test" and len(sub):
-                speakers = sorted({r["spk_anon"] for r in sub})
-                if len(speakers) >= 1:
-                    entry[split]["n_test_speakers"] = len(speakers)
+            speakers = sorted({r["spk_anon"] for r in sub})
+            entry[split]["n_test_speakers" if split == "test" else "n_val_speakers"] = len(speakers)
+            if split == "test":
+                test_speakers |= set(speakers)
         result["systems"][system] = entry
+
+    # P3: the outer test set must contain exactly the expected number of patients.
+    if expect_test_speakers and len(test_speakers) != expect_test_speakers:
+        raise ValueError(
+            f"outer test set covers {len(test_speakers)} speaker(s) "
+            f"({sorted(test_speakers)}), expected {expect_test_speakers}")
+
+    # P3: fail-closed pairing across every pair of systems, per split.
+    pairing = []
+    systems = sorted(by_system)
+    for split in ("val", "test"):
+        for i in range(len(systems)):
+            for j in range(i + 1, len(systems)):
+                a = [r for r in by_system[systems[i]] if roles.get(r["spk_anon"]) == split]
+                b = [r for r in by_system[systems[j]] if roles.get(r["spk_anon"]) == split]
+                if not a or not b:
+                    continue
+                n_spk = len({r["spk_anon"] for r in a})
+                try:
+                    chk = M.verified_paired_diffs(a, b, expect_speakers=n_spk, kind="word")
+                    pairing.append({
+                        "split": split, "a": systems[i], "b": systems[j],
+                        "status": "PASS", "n_utterances": chk["n_utterances"],
+                        "n_speakers": chk["n_speakers"],
+                    })
+                except ValueError as exc:
+                    pairing.append({
+                        "split": split, "a": systems[i], "b": systems[j],
+                        "status": "FAIL", "error": str(exc),
+                    })
+    result["pairing_integrity"] = {
+        "policy": ("fail-closed: identical utt_id sets, no duplicates, identical "
+                   "ref_text/ref_norm, edits recomputed from text"),
+        "checks": pairing,
+        "all_passed": all(p["status"] == "PASS" for p in pairing) and bool(pairing),
+    }
+    if not result["pairing_integrity"]["all_passed"]:
+        raise ValueError(f"pairing integrity failed: "
+                         f"{[p for p in pairing if p['status'] != 'PASS'][:3]}")
     return result
 
 

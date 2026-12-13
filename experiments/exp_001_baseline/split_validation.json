@@ -1,6 +1,6 @@
 {
   "schema_version": "1.1",
-  "generated_at": "2026-12-11T15:45:44+08:00",
+  "generated_at": "2026-12-13T16:21:00+08:00",
   "protocol": "loso_15fold_v1_1",
   "split_seed": 20261210,
   "eval_mic": 5,
@@ -161,8 +161,8 @@
         "SPK_017"
       ],
       "val_dysarthric_group": [
-        "mild|mild_moderate",
-        "severe|severe_profound"
+        "severe|severe_profound",
+        "mild|mild_moderate"
       ],
       "train_dysarthric": [
         "SPK_003",
@@ -397,8 +397,8 @@
         "SPK_019"
       ],
       "val_dysarthric_group": [
-        "mild|mild_moderate",
-        "profound|severe_profound"
+        "profound|severe_profound",
+        "mild|mild_moderate"
       ],
       "train_dysarthric": [
         "SPK_003",
@@ -574,8 +574,8 @@
         "SPK_023"
       ],
       "val_dysarthric_group": [
-        "moderate|mild_moderate",
-        "severe|severe_profound"
+        "severe|severe_profound",
+        "moderate|mild_moderate"
       ],
       "train_dysarthric": [
         "SPK_003",
@@ -1064,6 +1064,11 @@
       "detail": "validation = 1 mild/moderate + 1 severe/profound (got 1+1: ['moderate', 'profound'])"
     },
     {
+      "check": "fold_00_val_group_labels",
+      "passed": true,
+      "detail": "severity label attached to the right speaker (bad: [])"
+    },
+    {
       "check": "fold_00_sizes",
       "passed": true,
       "detail": "train=12d+11c, val=2d+2c, test=1"
@@ -1092,6 +1097,11 @@
       "check": "fold_01_val_stratified",
       "passed": true,
       "detail": "validation = 1 mild/moderate + 1 severe/profound (got 1+1: ['severe', 'mild'])"
+    },
+    {
+      "check": "fold_01_val_group_labels",
+      "passed": true,
+      "detail": "severity label attached to the right speaker (bad: [])"
     },
     {
       "check": "fold_01_sizes",
@@ -1124,6 +1134,11 @@
       "detail": "validation = 1 mild/moderate + 1 severe/profound (got 1+1: ['mild', 'profound'])"
     },
     {
+      "check": "fold_02_val_group_labels",
+      "passed": true,
+      "detail": "severity label attached to the right speaker (bad: [])"
+    },
+    {
       "check": "fold_02_sizes",
       "passed": true,
       "detail": "train=12d+11c, val=2d+2c, test=1"
@@ -1152,6 +1167,11 @@
       "check": "fold_03_val_stratified",
       "passed": true,
       "detail": "validation = 1 mild/moderate + 1 severe/profound (got 1+1: ['moderate', 'severe'])"
+    },
+    {
+      "check": "fold_03_val_group_labels",
+      "passed": true,
+      "detail": "severity label attached to the right speaker (bad: [])"
     },
     {
       "check": "fold_03_sizes",
@@ -1184,6 +1204,11 @@
       "detail": "validation = 1 mild/moderate + 1 severe/profound (got 1+1: ['moderate', 'profound'])"
     },
     {
+      "check": "fold_04_val_group_labels",
+      "passed": true,
+      "detail": "severity label attached to the right speaker (bad: [])"
+    },
+    {
       "check": "fold_04_sizes",
       "passed": true,
       "detail": "train=12d+11c, val=2d+2c, test=1"
@@ -1212,6 +1237,11 @@
       "check": "fold_05_val_stratified",
       "passed": true,
       "detail": "validation = 1 mild/moderate + 1 severe/profound (got 1+1: ['profound', 'mild'])"
+    },
+    {
+      "check": "fold_05_val_group_labels",
+      "passed": true,
+      "detail": "severity label attached to the right speaker (bad: [])"
     },
     {
       "check": "fold_05_sizes",
@@ -1244,6 +1274,11 @@
       "detail": "validation = 1 mild/moderate + 1 severe/profound (got 1+1: ['mild', 'profound'])"
     },
     {
+      "check": "fold_06_val_group_labels",
+      "passed": true,
+      "detail": "severity label attached to the right speaker (bad: [])"
+    },
+    {
       "check": "fold_06_sizes",
       "passed": true,
       "detail": "train=12d+11c, val=2d+2c, test=1"
@@ -1272,6 +1307,11 @@
       "check": "fold_07_val_stratified",
       "passed": true,
       "detail": "validation = 1 mild/moderate + 1 severe/profound (got 1+1: ['mild', 'severe'])"
+    },
+    {
+      "check": "fold_07_val_group_labels",
+      "passed": true,
+      "detail": "severity label attached to the right speaker (bad: [])"
     },
     {
       "check": "fold_07_sizes",
@@ -1304,6 +1344,11 @@
       "detail": "validation = 1 mild/moderate + 1 severe/profound (got 1+1: ['severe', 'moderate'])"
     },
     {
+      "check": "fold_08_val_group_labels",
+      "passed": true,
+      "detail": "severity label attached to the right speaker (bad: [])"
+    },
+    {
       "check": "fold_08_sizes",
       "passed": true,
       "detail": "train=12d+11c, val=2d+2c, test=1"
@@ -1332,6 +1377,11 @@
       "check": "fold_09_val_stratified",
       "passed": true,
       "detail": "validation = 1 mild/moderate + 1 severe/profound (got 1+1: ['mild', 'profound'])"
+    },
+    {
+      "check": "fold_09_val_group_labels",
+      "passed": true,
+      "detail": "severity label attached to the right speaker (bad: [])"
     },
     {
       "check": "fold_09_sizes",
@@ -1364,6 +1414,11 @@
       "detail": "validation = 1 mild/moderate + 1 severe/profound (got 1+1: ['mild', 'severe'])"
     },
     {
+      "check": "fold_10_val_group_labels",
+      "passed": true,
+      "detail": "severity label attached to the right speaker (bad: [])"
+    },
+    {
       "check": "fold_10_sizes",
       "passed": true,
       "detail": "train=12d+11c, val=2d+2c, test=1"
@@ -1392,6 +1447,11 @@
       "check": "fold_11_val_stratified",
       "passed": true,
       "detail": "validation = 1 mild/moderate + 1 severe/profound (got 1+1: ['moderate', 'profound'])"
+    },
+    {
+      "check": "fold_11_val_group_labels",
+      "passed": true,
+      "detail": "severity label attached to the right speaker (bad: [])"
     },
     {
       "check": "fold_11_sizes",
@@ -1424,6 +1484,11 @@
       "detail": "validation = 1 mild/moderate + 1 severe/profound (got 1+1: ['moderate', 'profound'])"
     },
     {
+      "check": "fold_12_val_group_labels",
+      "passed": true,
+      "detail": "severity label attached to the right speaker (bad: [])"
+    },
+    {
       "check": "fold_12_sizes",
       "passed": true,
       "detail": "train=12d+11c, val=2d+2c, test=1"
@@ -1454,6 +1519,11 @@
       "detail": "validation = 1 mild/moderate + 1 severe/profound (got 1+1: ['mild', 'severe'])"
     },
     {
+      "check": "fold_13_val_group_labels",
+      "passed": true,
+      "detail": "severity label attached to the right speaker (bad: [])"
+    },
+    {
       "check": "fold_13_sizes",
       "passed": true,
       "detail": "train=12d+11c, val=2d+2c, test=1"
@@ -1482,6 +1552,11 @@
       "check": "fold_14_val_stratified",
       "passed": true,
       "detail": "validation = 1 mild/moderate + 1 severe/profound (got 1+1: ['mild', 'profound'])"
+    },
+    {
+      "check": "fold_14_val_group_labels",
+      "passed": true,
+      "detail": "severity label attached to the right speaker (bad: [])"
     },
     {
       "check": "fold_14_sizes",
@@ -1615,6 +1690,6 @@
     }
   ],
   "all_passed": true,
-  "n_checks": 122,
-  "n_checks_passed": 122
+  "n_checks": 137,
+  "n_checks_passed": 137
 }

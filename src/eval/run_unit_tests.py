@@ -23,6 +23,8 @@ import re
 from datetime import datetime, timezone
 from pathlib import Path
 
+import gzip
+
 import numpy as np
 
 from . import dsr_metrics as M
@@ -170,9 +172,18 @@ SYS_B = {"SPK_001": (1, 10), "SPK_002": (0, 90), "SPK_003": (2, 50)}
 # ---------------------------------------------------------------------------
 # Metric suite
 # ---------------------------------------------------------------------------
-def build_metric_suite(schema_path: Path | None):
+def build_metric_suite(schema_path: Path | None, vocab_path=None, canonical_path=None):
     s = Suite("metric_unit_tests")
     derivations = []
+
+    real_vocab = real_canonical = None
+    if vocab_path and Path(vocab_path).exists():
+        import csv as _csv
+        with gzip.open(vocab_path, "rt", encoding="utf-8") as fh:
+            real_vocab = sorted({r["word"].strip().lower() for r in _csv.DictReader(fh)
+                                 if r.get("word")})
+    if canonical_path and Path(canonical_path).exists():
+        real_canonical = json.loads(Path(canonical_path).read_text(encoding="utf-8"))["lexicon_words"]
 
     # ---- normaliser v1.1 -------------------------------------------------
     s.check("normalizer", "version is v1.1", "dsr-norm-v1.1", M.NORMALIZER_VERSION)
@@ -261,7 +272,7 @@ def build_metric_suite(schema_path: Path | None):
         {"ref_norm": "powwow", "hyp_closed_norm": "crayon"},   # in-lexicon miss
         {"ref_norm": "", "hyp_closed_norm": "x"},              # unscorable
     ]
-    acc = M.closed_lexicon_word_accuracy(rows_ok, "uaspeech_canonical_155", canon)
+    acc = M.closed_lexicon_word_accuracy(rows_ok, "uaspeech_canonical_155", canon, verify=False)
     s.check("closed_lexicon", "scored utterances exclude empty refs", 3, acc["n_scored"])
     s.check("closed_lexicon", "exact matches", 2, acc["n_exact"])
     s.check("closed_lexicon", "accuracy", 2 / 3, acc["accuracy"])
@@ -274,8 +285,8 @@ def build_metric_suite(schema_path: Path | None):
     bad_out = [{"ref_norm": "crayon", "hyp_closed_norm": "notinlexicon"}]
     s.raises("closed_lexicon", "out-of-lexicon hypothesis raises in strict mode",
              ValueError,
-             lambda: M.closed_lexicon_word_accuracy(bad_out, "uaspeech_canonical_155", canon))
-    lax = M.closed_lexicon_word_accuracy(bad_out, "uaspeech_canonical_155", canon,
+             lambda: M.closed_lexicon_word_accuracy(bad_out, "uaspeech_canonical_155", canon, verify=False))
+    lax = M.closed_lexicon_word_accuracy(bad_out, "uaspeech_canonical_155", canon, verify=False,
                                          strict=False)
     s.check("closed_lexicon", "non-strict counts out-of-lexicon rows", 1,
             lax["n_out_of_lexicon"])
@@ -284,14 +295,57 @@ def build_metric_suite(schema_path: Path | None):
     full_row = [{"ref_norm": "vouchsafe", "hyp_closed_norm": "vouchsafe"}]
     s.check("closed_lexicon", "full-449 lexicon accepts a word outside canonical-155",
             1.0,
-            M.closed_lexicon_word_accuracy(full_row, "uaspeech_full_449", full)["accuracy"])
+            M.closed_lexicon_word_accuracy(full_row, "uaspeech_full_449", full, verify=False)["accuracy"])
     s.raises("closed_lexicon", "canonical-155 rejects the same word (protocols differ)",
              ValueError,
-             lambda: M.closed_lexicon_word_accuracy(full_row, "uaspeech_canonical_155", canon))
+             lambda: M.closed_lexicon_word_accuracy(full_row, "uaspeech_canonical_155", canon, verify=False))
     s.raises("closed_lexicon", "unknown lexicon_id is refused", ValueError,
              lambda: M.closed_lexicon_word_accuracy(rows_ok, "uaspeech_whatever", canon))
     s.raises("closed_lexicon", "empty lexicon is refused", ValueError,
              lambda: M.closed_lexicon_word_accuracy(rows_ok, "uaspeech_canonical_155", []))
+    s.raises("closed_lexicon", "empty closed hypothesis is blocked in strict mode",
+             ValueError,
+             lambda: M.closed_lexicon_word_accuracy(
+                 [{"ref_norm": "crayon", "hyp_closed_norm": ""}],
+                 "uaspeech_canonical_155", canon, verify=False))
+
+    # ---- P2: real lexicon fingerprints ----------------------------------
+    if real_vocab and real_canonical:
+        s.check("lexicon", "full-449 lexicon matches its frozen fingerprint", True,
+                M.verify_lexicon("uaspeech_full_449", real_vocab)["matches_frozen_fingerprint"])
+        s.check("lexicon", "canonical-155 lexicon matches its frozen fingerprint", True,
+                M.verify_lexicon("uaspeech_canonical_155", real_canonical)["matches_frozen_fingerprint"])
+        s.raises("lexicon", "a 448-word lexicon is rejected", ValueError,
+                 lambda: M.verify_lexicon("uaspeech_full_449", real_vocab[:-1]))
+        swapped = list(real_vocab[:-1]) + ["zzzznotaword"]
+        s.raises("lexicon", "same-size substitution is rejected", ValueError,
+                 lambda: M.verify_lexicon("uaspeech_full_449", swapped))
+        s.check("lexicon", "449 and 155 fingerprints differ", True,
+                M.lexicon_fingerprint(real_vocab) != M.lexicon_fingerprint(real_canonical))
+
+    # ---- P3: fail-closed pairing ----------------------------------------
+    base = [{"utt_id": "u1", "spk_anon": "SPK_001", "ref_text": "a", "ref_norm": "a",
+             "hyp_norm": "a"},
+            {"utt_id": "u2", "spk_anon": "SPK_001", "ref_text": "b", "ref_norm": "b",
+             "hyp_norm": "c"}]
+    other = [dict(r) for r in base]
+    v = M.verified_paired_diffs(base, other, expect_speakers=1)
+    s.check("pairing", "identical systems give zero differences", 0.0, v["diffs"]["SPK_001"])
+    s.check("pairing", "edits are recomputed from text", True, v["edits_recomputed_from_text"])
+    s.raises("pairing", "duplicate utt_id is rejected", ValueError,
+             lambda: M.verified_paired_diffs(base + [base[0]], other, expect_speakers=1))
+    s.raises("pairing", "different utterance sets are rejected", ValueError,
+             lambda: M.verified_paired_diffs(base[:1], other, expect_speakers=1))
+    mismatched = [dict(r) for r in base]
+    mismatched[1]["ref_norm"] = "zzz"
+    s.raises("pairing", "reference mismatch is rejected", ValueError,
+             lambda: M.verified_paired_diffs(base, mismatched, expect_speakers=1))
+    s.raises("pairing", "wrong speaker count is rejected", ValueError,
+             lambda: M.verified_paired_diffs(base, other, expect_speakers=15))
+    s.raises("pairing", "paired_speaker_diffs refuses mismatched speaker sets", ValueError,
+             lambda: M.paired_speaker_diffs({"A": {"errors": 1, "refs": 10}},
+                                            {"B": {"errors": 1, "refs": 10},
+                                             "C": {"errors": 2, "refs": 10}}))
 
     # ---- schema -----------------------------------------------------------
     if schema_path and Path(schema_path).exists():
@@ -478,13 +532,16 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description="EXP001 Gate A unit tests (v1.1)")
     ap.add_argument("--out-dir", required=True)
     ap.add_argument("--schema", default=None)
+    ap.add_argument("--vocab", default=None, help="dsr_vocab_freq.csv.gz (449 words)")
+    ap.add_argument("--canonical", default=None, help="canonical_155_prompts.json")
     args = ap.parse_args(argv)
 
     out = Path(args.out_dir)
     out.mkdir(parents=True, exist_ok=True)
 
     metric_payload, metric_suite = build_metric_suite(
-        Path(args.schema) if args.schema else None)
+        Path(args.schema) if args.schema else None,
+        vocab_path=args.vocab, canonical_path=args.canonical)
     boot_payload, boot_suite = build_bootstrap_suite()
 
     (out / "metric_unit_tests.json").write_text(
