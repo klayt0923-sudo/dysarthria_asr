@@ -58,7 +58,7 @@ DEFAULTS = {
     "max_epochs": 10,
     "eval_every_epochs": 0.5,
     "early_stopping_patience": 4,   # number of evaluations, not epochs
-    "max_new_tokens": 16,
+    "max_new_tokens": 64,
     "mic": 5,
     "rms_normalization": False,
     "augmentation": False,
@@ -137,6 +137,22 @@ def steps_per_epoch(n_samples: int, effective_batch: int) -> int:
     return math.ceil(n_samples / effective_batch)
 
 
+def build_labels(tok, word: str, eot_id: int) -> list:
+    """Training transcript for one utterance: normalised tokens + EOT.
+
+    Empirically ``tokenizer(word).input_ids`` returns
+    ``[<|startoftranscript|>, <|notimestamps|>, *tokens, <|endoftext|>]`` for
+    whisper-small.en. Feeding that straight in as ``labels`` duplicates the start
+    token (the model prepends ``decoder_start_token_id`` itself when shifting) and
+    trains on the *unnormalised* surface form, e.g. ``roly-poly`` instead of the
+    ``roly poly`` the decoder output is normalised to before scoring.
+    """
+    from src.eval import dsr_metrics as M
+
+    ids = tok(M.dsr_normalize(word), add_special_tokens=False).input_ids
+    return list(ids) + [int(eot_id)]
+
+
 def plan_steps(n_train: int, cfg: Config) -> dict:
     spe = steps_per_epoch(n_train, cfg.effective_batch)
     total = spe * int(cfg.raw["max_epochs"])
@@ -156,7 +172,7 @@ def plan_steps(n_train: int, cfg: Config) -> dict:
 
 
 def lr_scale(step: int, total_steps: int, warmup_fraction: float) -> float:
-    """Learning-rate multiplier: linear warmup then cosine decay to 0.
+    """Learning-rate multiplier: linear warmup then cosine decay to zero.
 
     ``step`` is 1-based. At ``step == 1`` the multiplier is one warmup increment,
     at ``step == warmup_steps`` it is 1.0, and at ``step == total_steps`` it is 0.
@@ -506,7 +522,7 @@ def train_and_evaluate(system, fold_id, train_all, train_ctl, val_ids, test_ids,
                          for k in range(int(cfg.raw["per_device_batch_size"]))]
                 ptr += int(cfg.raw["per_device_batch_size"])
                 fe = torch.stack([feats(u) for u in batch]).to(device)
-                labs = [tok(manifest[u]["word"] or "").input_ids for u in batch]
+                labs = [build_labels(tok, manifest[u]["word"] or "", eot) for u in batch]
                 mx = max(len(s) for s in labs)
                 lab = torch.full((len(labs), mx), -100, dtype=torch.long)
                 for i, s in enumerate(labs):
