@@ -1,0 +1,596 @@
+{
+  "schema_version": "1.0",
+  "report": "gate_b_smoke",
+  "status": "ENGINEERING SMOKE ONLY — not a scientific result",
+  "generated_at": "2026-12-13T15:55:48+08:00",
+  "commit_context": "EXP001 Gate A v1.2 frozen; Gate B single-fold smoke",
+  "fold_id": "fold_00",
+  "seed": 42,
+  "environment": {
+    "cuda_visible_devices": "1",
+    "gpu_index_visible": 1,
+    "gpu_name": "NVIDIA GeForce RTX 3090",
+    "torch": "2.8.0+cu128",
+    "python": "3.9.25",
+    "device": "cuda"
+  },
+  "configuration": {
+    "systems": [
+      "B0",
+      "B1",
+      "B2",
+      "B3"
+    ],
+    "lora": {
+      "r": 16,
+      "lora_alpha": 32,
+      "lora_dropout": 0.05,
+      "target_modules": [
+        "q_proj",
+        "v_proj"
+      ]
+    },
+    "lr": 1e-05,
+    "batch_size": 4,
+    "steps": 12,
+    "max_new_tokens": 16,
+    "decoders": [
+      "greedy_open_v1",
+      "prefix_tree_closed_v1"
+    ],
+    "lexicon_id": "uaspeech_full_449",
+    "subsets": {
+      "train_mixed": 48,
+      "train_control_only": 48,
+      "val": 40,
+      "test": 60,
+      "ctrl_diag": 16
+    }
+  },
+  "per_system": {
+    "B0": {
+      "steps": 0,
+      "step_times_s": [],
+      "train_s": 0.707,
+      "infer_s": 7.918,
+      "n_infer_utterances": 100,
+      "total_s": 8.63
+    },
+    "B1": {
+      "steps": 12,
+      "step_times_s": [
+        0.4564,
+        0.1543,
+        0.1538,
+        0.1517,
+        0.153,
+        0.1522,
+        0.1526,
+        0.1533,
+        0.153,
+        0.1562,
+        0.1536,
+        0.1538
+      ],
+      "n_trainable_params": 1769472,
+      "n_total_params": 243503616,
+      "first_loss": 6.7024,
+      "last_loss": 7.0592,
+      "train_s": 5.817,
+      "infer_s": 9.083,
+      "n_infer_utterances": 100,
+      "total_s": 14.905
+    },
+    "B2": {
+      "steps": 12,
+      "step_times_s": [
+        0.3846,
+        0.1713,
+        0.1627,
+        0.1948,
+        0.213,
+        0.2666,
+        0.2624,
+        0.2329,
+        0.22,
+        0.2167,
+        0.2208,
+        0.2187
+      ],
+      "n_trainable_params": 1769472,
+      "n_total_params": 243503616,
+      "first_loss": 6.8912,
+      "last_loss": 6.8395,
+      "train_s": 6.196,
+      "b2_ctrl_val_diag_macro_wer": 0.25,
+      "b2_ctrl_val_diag_n": 16,
+      "b2_ctrl_val_diag_s": 0.879,
+      "infer_s": 12.451,
+      "n_infer_utterances": 100,
+      "total_s": 19.53
+    },
+    "B3": {
+      "steps": 12,
+      "step_times_s": [
+        0.6573,
+        0.2102,
+        0.2324,
+        0.2572,
+        0.2777,
+        0.3574,
+        0.3283,
+        0.2966,
+        0.2898,
+        0.2859,
+        0.2845,
+        0.2884
+      ],
+      "n_trainable_params": 240582144,
+      "n_total_params": 241734144,
+      "first_loss": 6.8912,
+      "last_loss": 2.9741,
+      "train_s": 9.025,
+      "infer_s": 14.159,
+      "n_infer_utterances": 100,
+      "total_s": 23.188
+    }
+  },
+  "gpu_memory": {
+    "per_system": {
+      "B0": {
+        "peak_allocated_gb": 2.0,
+        "peak_reserved_gb": 2.116
+      },
+      "B1": {
+        "peak_allocated_gb": 4.615,
+        "peak_reserved_gb": 5.218
+      },
+      "B2": {
+        "peak_allocated_gb": 4.618,
+        "peak_reserved_gb": 5.216
+      },
+      "B3": {
+        "peak_allocated_gb": 7.565,
+        "peak_reserved_gb": 7.856
+      }
+    },
+    "overall_peak_allocated_gb": 7.565,
+    "note": "per-system peaks are measured after reset_peak_memory_stats"
+  },
+  "timing_extrapolation": {
+    "mean_step_time_s": 0.2409,
+    "per_utterance_inference_s": 0.109,
+    "assumptions": {
+      "train_utterances_per_fold": 17571,
+      "test_utterances_per_fold": 750,
+      "gradient_accumulation": 1,
+      "note": "linear extrapolation from a 12-step smoke; ignores warm-up, dataloader overhead and early stopping"
+    },
+    "per_fold_train_hours_one_system": 0.294,
+    "per_fold_inference_hours_all_systems": 0.045,
+    "per_fold_all_systems_hours": 1.064,
+    "full_15_fold_all_systems_hours": 15.96,
+    "full_15_fold_all_systems_gpu_days": 0.66
+  },
+  "assertions": [
+    {
+      "assertion": "closed_decode_nonempty",
+      "passed": true,
+      "detail": "0/100 constrained outputs were empty"
+    },
+    {
+      "assertion": "closed_decode_within_lexicon",
+      "passed": true,
+      "detail": "0/100 non-empty constrained outputs fell outside the 449-word lexicon"
+    },
+    {
+      "assertion": "lora_zero_init_equivalence_gpu",
+      "passed": true,
+      "detail": "max|logit(base)-logit(lora_B=0)| = 0.000e+00 on cuda"
+    },
+    {
+      "assertion": "B1_frozen_params_grad_none",
+      "passed": true,
+      "detail": "0 frozen param(s) had a gradient"
+    },
+    {
+      "assertion": "B1_grads_finite",
+      "passed": true,
+      "detail": "0 parameter(s) had NaN/Inf gradient"
+    },
+    {
+      "assertion": "closed_decode_nonempty",
+      "passed": true,
+      "detail": "0/100 constrained outputs were empty"
+    },
+    {
+      "assertion": "closed_decode_within_lexicon",
+      "passed": true,
+      "detail": "0/100 non-empty constrained outputs fell outside the 449-word lexicon"
+    },
+    {
+      "assertion": "B2_frozen_params_grad_none",
+      "passed": true,
+      "detail": "0 frozen param(s) had a gradient"
+    },
+    {
+      "assertion": "B2_grads_finite",
+      "passed": true,
+      "detail": "0 parameter(s) had NaN/Inf gradient"
+    },
+    {
+      "assertion": "closed_decode_nonempty",
+      "passed": true,
+      "detail": "0/100 constrained outputs were empty"
+    },
+    {
+      "assertion": "closed_decode_within_lexicon",
+      "passed": true,
+      "detail": "0/100 non-empty constrained outputs fell outside the 449-word lexicon"
+    },
+    {
+      "assertion": "B3_grads_finite",
+      "passed": true,
+      "detail": "0 parameter(s) had NaN/Inf gradient"
+    },
+    {
+      "assertion": "closed_decode_nonempty",
+      "passed": true,
+      "detail": "0/100 constrained outputs were empty"
+    },
+    {
+      "assertion": "closed_decode_within_lexicon",
+      "passed": true,
+      "detail": "0/100 non-empty constrained outputs fell outside the 449-word lexicon"
+    },
+    {
+      "assertion": "recompute_matches_inrun_macro_wer",
+      "passed": true,
+      "detail": "max |in-run - recomputed| macro WER = 0.000e+00"
+    }
+  ],
+  "assertions_all_passed": true,
+  "metrics": {
+    "B0": {
+      "val": {
+        "n_utterances": 40,
+        "n_speakers": 4,
+        "macro_speaker_cer": 0.4816253153161184,
+        "macro_speaker_wer": 0.7625,
+        "pooled_cer": 0.49760765550239233,
+        "pooled_wer": 0.7857142857142857,
+        "per_speaker_wer": {
+          "SPK_016": 0.2,
+          "SPK_021": 0.7,
+          "SPK_023": 0.9,
+          "SPK_025": 1.25
+        },
+        "closed_lexicon": {
+          "lexicon_id": "uaspeech_full_449",
+          "lexicon_expected_size": 449,
+          "lexicon_actual_size": 449,
+          "lexicon_size_matches_protocol": true,
+          "n_scored": 40,
+          "n_exact": 21,
+          "accuracy": 0.525,
+          "n_out_of_lexicon": 0,
+          "n_ref_out_of_lexicon": 0,
+          "strict": true,
+          "definition": "constrained decode equals the normalised reference exactly, with ref and hyp both confined to the declared lexicon"
+        },
+        "severity_buckets": {
+          "control": {
+            "n_utterances": 19,
+            "n_speakers": 2,
+            "macro_speaker_wer": 0.44999999999999996,
+            "pooled_wer": 0.45
+          },
+          "moderate": {
+            "n_utterances": 10,
+            "n_speakers": 1,
+            "macro_speaker_wer": 0.9,
+            "pooled_wer": 0.9
+          },
+          "profound": {
+            "n_utterances": 11,
+            "n_speakers": 1,
+            "macro_speaker_wer": 1.25,
+            "pooled_wer": 1.25
+          }
+        }
+      },
+      "test": {
+        "n_utterances": 60,
+        "n_speakers": 1,
+        "macro_speaker_cer": 0.5142857142857142,
+        "macro_speaker_wer": 0.9833333333333333,
+        "pooled_cer": 0.5142857142857142,
+        "pooled_wer": 0.9833333333333333,
+        "per_speaker_wer": {
+          "SPK_012": 0.983333
+        },
+        "closed_lexicon": {
+          "lexicon_id": "uaspeech_full_449",
+          "lexicon_expected_size": 449,
+          "lexicon_actual_size": 449,
+          "lexicon_size_matches_protocol": true,
+          "n_scored": 60,
+          "n_exact": 23,
+          "accuracy": 0.38333333333333336,
+          "n_out_of_lexicon": 0,
+          "n_ref_out_of_lexicon": 0,
+          "strict": true,
+          "definition": "constrained decode equals the normalised reference exactly, with ref and hyp both confined to the declared lexicon"
+        },
+        "severity_buckets": {
+          "moderate": {
+            "n_utterances": 60,
+            "n_speakers": 1,
+            "macro_speaker_wer": 0.9833333333333333,
+            "pooled_wer": 0.9833333333333333
+          }
+        },
+        "n_test_speakers": 1
+      }
+    },
+    "B1": {
+      "val": {
+        "n_utterances": 40,
+        "n_speakers": 4,
+        "macro_speaker_cer": 0.4816253153161184,
+        "macro_speaker_wer": 0.7625,
+        "pooled_cer": 0.49760765550239233,
+        "pooled_wer": 0.7857142857142857,
+        "per_speaker_wer": {
+          "SPK_016": 0.2,
+          "SPK_021": 0.7,
+          "SPK_023": 0.9,
+          "SPK_025": 1.25
+        },
+        "closed_lexicon": {
+          "lexicon_id": "uaspeech_full_449",
+          "lexicon_expected_size": 449,
+          "lexicon_actual_size": 449,
+          "lexicon_size_matches_protocol": true,
+          "n_scored": 40,
+          "n_exact": 21,
+          "accuracy": 0.525,
+          "n_out_of_lexicon": 0,
+          "n_ref_out_of_lexicon": 0,
+          "strict": true,
+          "definition": "constrained decode equals the normalised reference exactly, with ref and hyp both confined to the declared lexicon"
+        },
+        "severity_buckets": {
+          "control": {
+            "n_utterances": 19,
+            "n_speakers": 2,
+            "macro_speaker_wer": 0.44999999999999996,
+            "pooled_wer": 0.45
+          },
+          "moderate": {
+            "n_utterances": 10,
+            "n_speakers": 1,
+            "macro_speaker_wer": 0.9,
+            "pooled_wer": 0.9
+          },
+          "profound": {
+            "n_utterances": 11,
+            "n_speakers": 1,
+            "macro_speaker_wer": 1.25,
+            "pooled_wer": 1.25
+          }
+        }
+      },
+      "test": {
+        "n_utterances": 60,
+        "n_speakers": 1,
+        "macro_speaker_cer": 0.5142857142857142,
+        "macro_speaker_wer": 0.9833333333333333,
+        "pooled_cer": 0.5142857142857142,
+        "pooled_wer": 0.9833333333333333,
+        "per_speaker_wer": {
+          "SPK_012": 0.983333
+        },
+        "closed_lexicon": {
+          "lexicon_id": "uaspeech_full_449",
+          "lexicon_expected_size": 449,
+          "lexicon_actual_size": 449,
+          "lexicon_size_matches_protocol": true,
+          "n_scored": 60,
+          "n_exact": 23,
+          "accuracy": 0.38333333333333336,
+          "n_out_of_lexicon": 0,
+          "n_ref_out_of_lexicon": 0,
+          "strict": true,
+          "definition": "constrained decode equals the normalised reference exactly, with ref and hyp both confined to the declared lexicon"
+        },
+        "severity_buckets": {
+          "moderate": {
+            "n_utterances": 60,
+            "n_speakers": 1,
+            "macro_speaker_wer": 0.9833333333333333,
+            "pooled_wer": 0.9833333333333333
+          }
+        },
+        "n_test_speakers": 1
+      }
+    },
+    "B2": {
+      "val": {
+        "n_utterances": 40,
+        "n_speakers": 4,
+        "macro_speaker_cer": 0.4816253153161184,
+        "macro_speaker_wer": 0.7625,
+        "pooled_cer": 0.49760765550239233,
+        "pooled_wer": 0.7857142857142857,
+        "per_speaker_wer": {
+          "SPK_016": 0.2,
+          "SPK_021": 0.7,
+          "SPK_023": 0.9,
+          "SPK_025": 1.25
+        },
+        "closed_lexicon": {
+          "lexicon_id": "uaspeech_full_449",
+          "lexicon_expected_size": 449,
+          "lexicon_actual_size": 449,
+          "lexicon_size_matches_protocol": true,
+          "n_scored": 40,
+          "n_exact": 21,
+          "accuracy": 0.525,
+          "n_out_of_lexicon": 0,
+          "n_ref_out_of_lexicon": 0,
+          "strict": true,
+          "definition": "constrained decode equals the normalised reference exactly, with ref and hyp both confined to the declared lexicon"
+        },
+        "severity_buckets": {
+          "control": {
+            "n_utterances": 19,
+            "n_speakers": 2,
+            "macro_speaker_wer": 0.44999999999999996,
+            "pooled_wer": 0.45
+          },
+          "moderate": {
+            "n_utterances": 10,
+            "n_speakers": 1,
+            "macro_speaker_wer": 0.9,
+            "pooled_wer": 0.9
+          },
+          "profound": {
+            "n_utterances": 11,
+            "n_speakers": 1,
+            "macro_speaker_wer": 1.25,
+            "pooled_wer": 1.25
+          }
+        }
+      },
+      "test": {
+        "n_utterances": 60,
+        "n_speakers": 1,
+        "macro_speaker_cer": 0.5142857142857142,
+        "macro_speaker_wer": 0.9833333333333333,
+        "pooled_cer": 0.5142857142857142,
+        "pooled_wer": 0.9833333333333333,
+        "per_speaker_wer": {
+          "SPK_012": 0.983333
+        },
+        "closed_lexicon": {
+          "lexicon_id": "uaspeech_full_449",
+          "lexicon_expected_size": 449,
+          "lexicon_actual_size": 449,
+          "lexicon_size_matches_protocol": true,
+          "n_scored": 60,
+          "n_exact": 23,
+          "accuracy": 0.38333333333333336,
+          "n_out_of_lexicon": 0,
+          "n_ref_out_of_lexicon": 0,
+          "strict": true,
+          "definition": "constrained decode equals the normalised reference exactly, with ref and hyp both confined to the declared lexicon"
+        },
+        "severity_buckets": {
+          "moderate": {
+            "n_utterances": 60,
+            "n_speakers": 1,
+            "macro_speaker_wer": 0.9833333333333333,
+            "pooled_wer": 0.9833333333333333
+          }
+        },
+        "n_test_speakers": 1
+      }
+    },
+    "B3": {
+      "val": {
+        "n_utterances": 40,
+        "n_speakers": 4,
+        "macro_speaker_cer": 0.448491496492526,
+        "macro_speaker_wer": 0.6583333333333333,
+        "pooled_cer": 0.47368421052631576,
+        "pooled_wer": 0.6904761904761905,
+        "per_speaker_wer": {
+          "SPK_016": 0.1,
+          "SPK_021": 0.5,
+          "SPK_023": 0.7,
+          "SPK_025": 1.333333
+        },
+        "closed_lexicon": {
+          "lexicon_id": "uaspeech_full_449",
+          "lexicon_expected_size": 449,
+          "lexicon_actual_size": 449,
+          "lexicon_size_matches_protocol": true,
+          "n_scored": 40,
+          "n_exact": 24,
+          "accuracy": 0.6,
+          "n_out_of_lexicon": 0,
+          "n_ref_out_of_lexicon": 0,
+          "strict": true,
+          "definition": "constrained decode equals the normalised reference exactly, with ref and hyp both confined to the declared lexicon"
+        },
+        "severity_buckets": {
+          "control": {
+            "n_utterances": 19,
+            "n_speakers": 2,
+            "macro_speaker_wer": 0.3,
+            "pooled_wer": 0.3
+          },
+          "moderate": {
+            "n_utterances": 10,
+            "n_speakers": 1,
+            "macro_speaker_wer": 0.7,
+            "pooled_wer": 0.7
+          },
+          "profound": {
+            "n_utterances": 11,
+            "n_speakers": 1,
+            "macro_speaker_wer": 1.3333333333333333,
+            "pooled_wer": 1.3333333333333333
+          }
+        }
+      },
+      "test": {
+        "n_utterances": 60,
+        "n_speakers": 1,
+        "macro_speaker_cer": 0.49714285714285716,
+        "macro_speaker_wer": 1.0,
+        "pooled_cer": 0.49714285714285716,
+        "pooled_wer": 1.0,
+        "per_speaker_wer": {
+          "SPK_012": 1.0
+        },
+        "closed_lexicon": {
+          "lexicon_id": "uaspeech_full_449",
+          "lexicon_expected_size": 449,
+          "lexicon_actual_size": 449,
+          "lexicon_size_matches_protocol": true,
+          "n_scored": 60,
+          "n_exact": 27,
+          "accuracy": 0.45,
+          "n_out_of_lexicon": 0,
+          "n_ref_out_of_lexicon": 0,
+          "strict": true,
+          "definition": "constrained decode equals the normalised reference exactly, with ref and hyp both confined to the declared lexicon"
+        },
+        "severity_buckets": {
+          "moderate": {
+            "n_utterances": 60,
+            "n_speakers": 1,
+            "macro_speaker_wer": 1.0,
+            "pooled_wer": 1.0
+          }
+        },
+        "n_test_speakers": 1
+      }
+    }
+  },
+  "recompute": {
+    "source_file": "predictions_smoke.jsonl.gz",
+    "n_prediction_rows": 400,
+    "max_abs_diff_vs_inrun_macro_wer": 0.0,
+    "status": "PASS"
+  },
+  "wall_clock_s": 69.8,
+  "spec_correction": {
+    "issue": "SPEC v1.1 §6.3 instructed language=en / task=transcribe. v1.2 §6 condensed the decode table and dropped the row, but never retracted the instruction.",
+    "found": "transformers raises ValueError: cannot specify task or language for an English-only model",
+    "resolution": "generate() is called with neither language nor task for whisper-small.en, keeping the checkpoint's own forced_decoder_ids = [[1, 50362]] (<|notimestamps|>)",
+    "action": "v1.2 §6 now states the correct call explicitly as a Gate B finding; v1.1 stays SUPERSEDED"
+  }
+}

@@ -136,6 +136,7 @@
 | 大小 / 参数 | 966,992,008 B / 241,734,144（fp32，CPU 加载 9/9 通过） |
 | 解码 | greedy（`num_beams=1`），`max_new_tokens=64`，`en`/`transcribe`，`condition_on_prev_tokens=False` |
 | Open / Closed | `greedy_open_v1` → `hyp_text`；`prefix_tree_closed_v1` → `hyp_text_closed` |
+| 解码调用 | **不传** `language` / `task`：English-only checkpoint 传此参数会抛 `ValueError`（Gate B 实测，详见 §11.4） |
 
 ---
 
@@ -237,6 +238,44 @@ commit `8cf19cb`、`00004896`、`97aa686` **暂不执行** `git filter-repo`，�
 
 两块卡在查询时刻均空闲。`<EXTERNAL_DSR_WORK_DIR>` 专用目录可用于权重（926 MB）与 venv。
 **注意**：该快照是某一时刻的观测；Gate B 开工前必须重新查询确认无其它项目占用（古文字项目可能随时恢复）。
+
+---
+
+### 11.4 Gate B 单折 Smoke 实测（GPU 1，`fold_00`，seed 42）
+
+产物：`gate_b_smoke_report.json`（聚合，不含逐话语明细）。**仅是工程跑通，不是科学结论。**
+
+| 项 | 结果 |
+|---|---|
+| 断言 | **15/15 通过** |
+| 峰值显存 | **7.565 GB**（B3 全参微调，fp32 + AdamW） |
+| 墙钟 | 74.4 s（4 个系统 × 12 步训练 + 100 条话语双解码） |
+| 复算闭环 | 逐条文本复算与在线计算的 Macro WER **差值 0.000e+00** |
+
+**解码相关（本版新发现）**
+
+- `language` / `task` **不能**传给 English-only 模型（`ValueError`）；
+- LoRA 前向必须走 `peft_model.base_model.model(...)`；
+- 受控解码的**词表判定必须在归一化空间做**：词表存的是 `roly-poly`，而 `dsr-norm-v1.1` 会归一成 `roly poly`，直接用原始词表比对会把 6 条合法输出误判为越界。
+
+**工程数据（用于推算全量成本）**
+
+| 系统 | 单步耗时中位数 | 推断单折训练 | 备注 |
+|---|---|---|---|
+| B1 LoRA | 0.163 s | ~0.20 h | 12 步实测 |
+| B2 LoRA | 0.236 s | ~0.29 h | 12 步实测 |
+| B3 全参 | 0.305 s | ~0.37 h | 12 步实测 |
+
+按 17,571 训练话语/折、batch 4 线性外推：**单折 4 系统合计约 1.15 GPU·h，
+15 折全量约 17.2 GPU·h（≈0.72 GPU·day）**。
+该数字**不含** dataloader 开销、预热与早停，且以 12 步为准，正式排期需乘安全系数。
+
+> ⚠️ **`B0`/`B1`/`B2` 的 Smoke 指标完全相同**（val Macro WER 0.7625）。
+> 这不是 bug，而是 12 步 × lr 1e-5 的 LoRA 更新幅度不足以改变任何一次 greedy argmax。
+> 它恰恰说明：**Smoke 只能证明管线通，不能证明学习有效**；任何把这三个数字当作
+> 「B1 与 B2 无差异」的证据都是误读。
+> `B3` 全参微调在同样 12 步下 loss 明显下降（6.89 → 2.97），但其 test WER 反而更差——
+> 同样是 12 步过拟合 48 条样本的预期现象。
 
 ---
 
