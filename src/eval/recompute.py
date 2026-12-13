@@ -204,11 +204,14 @@ def main(argv=None) -> int:
     ap.add_argument("--fold", required=True)
     ap.add_argument("--lexicon-id", default="uaspeech_full_449")
     ap.add_argument("--lexicon-words", required=True)
+    ap.add_argument("--expect-test-speakers", type=int, default=1,
+                    help="exact number of outer test speakers (Gate B=1, Gate C=15)")
     ap.add_argument("--out", default=None)
     args = ap.parse_args(argv)
 
     words = load_lexicon_words(args.lexicon_words)
-    res = recompute(args.preds, args.folds, args.fold, args.lexicon_id, words)
+    res = recompute(args.preds, args.folds, args.fold, args.lexicon_id, words,
+                    expect_test_speakers=args.expect_test_speakers)
 
     text = json.dumps(res, ensure_ascii=False, indent=2)
     if args.out:

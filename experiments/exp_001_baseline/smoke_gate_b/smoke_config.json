@@ -1,0 +1,54 @@
+{
+  "schema_version": "1.0",
+  "authorization_id": "DSR-EXP001-GATEB-B051109-GPU1",
+  "generated_at": "2026-12-13T16:39:05+08:00",
+  "fold_id": "fold_00",
+  "seed": 42,
+  "p1p4_commit": "e3e575a",
+  "caps": {
+    "train_max": 64,
+    "val_max": 16,
+    "test_max": 32,
+    "steps_max": 5
+  },
+  "actual": {
+    "train_mixed": 64,
+    "train_control_only": 64,
+    "val": 16,
+    "test": 32,
+    "ctrl_diag": 16,
+    "steps": 5
+  },
+  "systems": [
+    "B0",
+    "B1",
+    "B2",
+    "B3"
+  ],
+  "config": {
+    "mic": 5,
+    "rms_normalization": false,
+    "augmentation": false,
+    "language_task_passed": false,
+    "lora": {
+      "r": 16,
+      "lora_alpha": 32,
+      "lora_dropout": 0.05,
+      "target_modules": [
+        "q_proj",
+        "v_proj"
+      ]
+    },
+    "lr": 1e-05,
+    "batch_size": 4,
+    "max_new_tokens": 16,
+    "decoders": [
+      "greedy_open_v1",
+      "prefix_tree_closed_v1"
+    ],
+    "lexicon_id": "uaspeech_full_449"
+  },
+  "test_set_shared_by_all_systems": true,
+  "b2_b3_training_subset_identical": true,
+  "b1_trains_on_control_only": true
+}

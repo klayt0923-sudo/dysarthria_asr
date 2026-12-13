@@ -1,0 +1,40 @@
+{
+  "schema_version": "1.0",
+  "authorization_id": "DSR-EXP001-GATEB-B051109-GPU1",
+  "generated_at": "2026-12-13T16:39:05+08:00",
+  "fold_id": "fold_00",
+  "seed": 42,
+  "gpu_index": 1,
+  "gpu_name": "NVIDIA GeForce RTX 3090",
+  "gpu_uuid_redacted": "GPU-ab0020f2…6fbf",
+  "per_system_peak": {
+    "B0": {
+      "peak_allocated_gb": 2.0,
+      "peak_reserved_gb": 2.116
+    },
+    "B1": {
+      "peak_allocated_gb": 4.637,
+      "peak_reserved_gb": 5.239
+    },
+    "B2": {
+      "peak_allocated_gb": 4.638,
+      "peak_reserved_gb": 5.018
+    },
+    "B3": {
+      "peak_allocated_gb": 7.569,
+      "peak_reserved_gb": 7.858
+    }
+  },
+  "overall_peak_allocated_gb": 7.569,
+  "overall_peak_reserved_gb": 7.858,
+  "total_vram_gb": 25.3,
+  "timing": {
+    "mean_step_time_s": 0.2159,
+    "per_utterance_inference_s": 0.0849,
+    "per_fold_all_systems_hours": 0.826,
+    "full_15_fold_all_systems_hours": 12.38,
+    "full_15_fold_all_systems_gpu_days": 0.52,
+    "assumptions": "linear from a 5-step smoke; train=17571 utts/fold at batch 4, test=750 utts/fold x 2 decoders; excludes dataloader, warm-up, early stopping"
+  },
+  "wall_clock_s": 31.0
+}

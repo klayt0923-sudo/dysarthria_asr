@@ -386,7 +386,9 @@ def main(argv=None) -> int:
 
         # ---- B2 adapter save/reload round-trip -------------------------
         if system == "B2" and wrapper is not None:
-            adapter_dir = Path(args.out_dir).parent / "lora_adapter_b2"
+            # The adapter is a model weight: it belongs OUTSIDE the repository,
+            # next to the predictions, never under experiments/.
+            adapter_dir = Path(args.pred_out).parent / "lora_adapter_b2"
             if adapter_dir.exists():
                 shutil.rmtree(adapter_dir)
             wrapper.save_pretrained(str(adapter_dir))
@@ -397,6 +399,9 @@ def main(argv=None) -> int:
             probe = train_mixed[:4]
             dec = torch.full((len(probe), 1), model.config.decoder_start_token_id,
                              dtype=torch.long, device=device)
+            # both sides must be in eval(): lora_dropout is active in train mode and
+            # would make an otherwise identical reload look different
+            model.eval()
             with torch.no_grad():
                 l1 = model(input_features=stack(probe), decoder_input_ids=dec).logits
                 l2 = rm(input_features=stack(probe), decoder_input_ids=dec).logits
@@ -621,6 +626,10 @@ def main(argv=None) -> int:
                            "lora_update": v["lora_update"],
                            "n_trainable_params": v.get("n_trainable_params")}
                        for s, v in per_system.items()},
+        "assertions": assertions,
+        "assertions_all_passed": all(a["passed"] for a in assertions),
+        "n_checks": len(assertions),
+        "n_passed": sum(1 for a in assertions if a["passed"]),
         "note": ("loss values are per-batch and therefore not a learning curve; a "
                  "5-step smoke cannot show convergence"),
     })
@@ -645,13 +654,6 @@ def main(argv=None) -> int:
                    "greedy argmax, so B0/B1/B2 metrics can coincide. That is a property of "
                    "the smoke budget, not evidence that the systems are equivalent."),
     })
-
-    (out / "_assertions.json").write_text(
-        json.dumps({**common, "assertions": assertions,
-                    "all_passed": all(a["passed"] for a in assertions),
-                    "n_checks": len(assertions),
-                    "n_passed": sum(1 for a in assertions if a["passed"])},
-                   ensure_ascii=False, indent=2), encoding="utf-8")
 
     print(json.dumps({
         "out_dir": str(out),

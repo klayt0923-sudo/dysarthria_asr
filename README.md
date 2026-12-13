@@ -124,10 +124,11 @@ python scripts/guard_commit.py --all
 | Gate A v1.2 — 权重离线验签 | ✅ 完成（9/9） |
 | Gate A v1.2 — PEFT/LoRA 离线验签 | ✅ 完成（11/11，零初始化等价性 0.0） |
 | Gate A v1.2 — commit 门禁（index blob + gzip fail-closed） | ✅ 完成（21/21） |
-| Gate B — 单折 GPU Smoke（`fold_00`，GPU 1） | ✅ 跑通（15/15 断言，峰值 7.57 GB） |
+| Gate B — 单折 GPU Smoke（`fold_00`，GPU 1） | ✅ 跑通（23/23 断言，峰值 7.57 GB） |
+| Gate B — 标准化 11 件套（`smoke_gate_b/`，授权 `DSR-EXP001-GATEB-B051109-GPU1`） | ✅ 交付 |
 | Gate B — 端到端纯文本复算闭环 | ✅ 差值 0.000e+00 |
 | Gate C — 多种子嵌套实验 | ⏳ 待 GPT 复核签发 |
 
-**下一步**：Gate B 单折 Smoke 已完成并入库聚合报告 `gate_b_smoke_report.json`。
-按实测外推，15 折 × 4 系统全量约 **17.2 GPU·h**（不含数据加载与早停开销）。
-待 GPT 复核后进入 Gate C：多种子（42/43/44）× 全部 15 折。
+**下一步**：Gate B 标准化产物已入库（`experiments/exp_001_baseline/smoke_gate_b/`）。
+按实测外推，15 折 × 4 系统约 **13 GPU·h/遍**，三种子合计约 **39 GPU·h**（不含数据加载与早停）。
+待 GPT 复核后进入 Gate C。

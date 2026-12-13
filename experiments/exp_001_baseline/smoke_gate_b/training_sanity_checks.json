@@ -1,0 +1,225 @@
+{
+  "schema_version": "1.0",
+  "authorization_id": "DSR-EXP001-GATEB-B051109-GPU1",
+  "generated_at": "2026-12-13T16:39:05+08:00",
+  "fold_id": "fold_00",
+  "seed": 42,
+  "per_system": {
+    "B0": {
+      "steps": 0,
+      "losses": [],
+      "step_times_s": [],
+      "frozen_weight_check": null,
+      "lora_update": null,
+      "n_trainable_params": null
+    },
+    "B1": {
+      "steps": 5,
+      "losses": [
+        6.7024,
+        6.8399,
+        5.777,
+        7.3867,
+        5.4055
+      ],
+      "step_times_s": [
+        0.4545,
+        0.1499,
+        0.1518,
+        0.1499,
+        0.1512
+      ],
+      "frozen_weight_check": {
+        "n_checked": 12,
+        "n_changed": 0,
+        "changed": [],
+        "unchanged": true
+      },
+      "lora_update": {
+        "n_lora_B_tensors": 72,
+        "norm_before_zero": true,
+        "frobenius_norm_after_min": 0.0030429,
+        "frobenius_norm_after_max": 0.00509585,
+        "adapter_moved": true
+      },
+      "n_trainable_params": null
+    },
+    "B2": {
+      "steps": 5,
+      "losses": [
+        6.8912,
+        7.5764,
+        6.7732,
+        7.051,
+        7.8929
+      ],
+      "step_times_s": [
+        0.3798,
+        0.1517,
+        0.1545,
+        0.1519,
+        0.1518
+      ],
+      "frozen_weight_check": {
+        "n_checked": 12,
+        "n_changed": 0,
+        "changed": [],
+        "unchanged": true
+      },
+      "lora_update": {
+        "n_lora_B_tensors": 72,
+        "norm_before_zero": true,
+        "frobenius_norm_after_min": 0.00301124,
+        "frobenius_norm_after_max": 0.00458468,
+        "adapter_moved": true
+      },
+      "n_trainable_params": null
+    },
+    "B3": {
+      "steps": 5,
+      "losses": [
+        6.8912,
+        7.1783,
+        5.7385,
+        5.3785,
+        4.8063
+      ],
+      "step_times_s": [
+        0.542,
+        0.1663,
+        0.1569,
+        0.1631,
+        0.1627
+      ],
+      "frozen_weight_check": {
+        "n_checked": 1,
+        "n_changed": 0,
+        "changed": [],
+        "unchanged": true
+      },
+      "lora_update": null,
+      "n_trainable_params": null
+    }
+  },
+  "assertions": [
+    {
+      "assertion": "caps_respected",
+      "passed": true,
+      "detail": "train<=64 val<=16 test<=32 steps<=5"
+    },
+    {
+      "assertion": "b1_trains_on_controls_only",
+      "passed": true,
+      "detail": "B1 speaker set = 11 training controls, no patients"
+    },
+    {
+      "assertion": "closed_decode_nonempty",
+      "passed": true,
+      "detail": "0/48 constrained outputs were empty"
+    },
+    {
+      "assertion": "closed_decode_within_lexicon",
+      "passed": true,
+      "detail": "0/48 non-empty constrained outputs fell outside the 449-word lexicon"
+    },
+    {
+      "assertion": "lora_zero_init_equivalence_gpu",
+      "passed": true,
+      "detail": "max|logit(base)-logit(lora_B=0)| = 0.000e+00 on cuda"
+    },
+    {
+      "assertion": "B1_frozen_params_grad_none",
+      "passed": true,
+      "detail": "0 frozen parameter(s) received a gradient"
+    },
+    {
+      "assertion": "B1_grads_finite",
+      "passed": true,
+      "detail": "0 parameter(s) had NaN/Inf gradient"
+    },
+    {
+      "assertion": "B1_frozen_weights_unchanged",
+      "passed": true,
+      "detail": "0/12 frozen tensors changed during training"
+    },
+    {
+      "assertion": "B1_lora_adapter_updated",
+      "passed": true,
+      "detail": "lora_B Frobenius norm grew from 0 after training"
+    },
+    {
+      "assertion": "closed_decode_nonempty",
+      "passed": true,
+      "detail": "0/48 constrained outputs were empty"
+    },
+    {
+      "assertion": "closed_decode_within_lexicon",
+      "passed": true,
+      "detail": "0/48 non-empty constrained outputs fell outside the 449-word lexicon"
+    },
+    {
+      "assertion": "B2_frozen_params_grad_none",
+      "passed": true,
+      "detail": "0 frozen parameter(s) received a gradient"
+    },
+    {
+      "assertion": "B2_grads_finite",
+      "passed": true,
+      "detail": "0 parameter(s) had NaN/Inf gradient"
+    },
+    {
+      "assertion": "B2_frozen_weights_unchanged",
+      "passed": true,
+      "detail": "0/12 frozen tensors changed during training"
+    },
+    {
+      "assertion": "B2_lora_adapter_updated",
+      "passed": true,
+      "detail": "lora_B Frobenius norm grew from 0 after training"
+    },
+    {
+      "assertion": "lora_adapter_reload_identical",
+      "passed": true,
+      "detail": "reload max|Δlogit| = 0.000e+00, generations identical = True"
+    },
+    {
+      "assertion": "closed_decode_nonempty",
+      "passed": true,
+      "detail": "0/48 constrained outputs were empty"
+    },
+    {
+      "assertion": "closed_decode_within_lexicon",
+      "passed": true,
+      "detail": "0/48 non-empty constrained outputs fell outside the 449-word lexicon"
+    },
+    {
+      "assertion": "B3_grads_finite",
+      "passed": true,
+      "detail": "0 parameter(s) had NaN/Inf gradient"
+    },
+    {
+      "assertion": "B3_frozen_weights_unchanged",
+      "passed": true,
+      "detail": "0/1 frozen tensors changed during training"
+    },
+    {
+      "assertion": "closed_decode_nonempty",
+      "passed": true,
+      "detail": "0/48 constrained outputs were empty"
+    },
+    {
+      "assertion": "closed_decode_within_lexicon",
+      "passed": true,
+      "detail": "0/48 non-empty constrained outputs fell outside the 449-word lexicon"
+    },
+    {
+      "assertion": "recompute_matches_inrun_macro_wer",
+      "passed": true,
+      "detail": "max |in-run - recomputed| macro WER = 0.000e+00"
+    }
+  ],
+  "assertions_all_passed": true,
+  "n_checks": 23,
+  "n_passed": 23,
+  "note": "loss values are per-batch and therefore not a learning curve; a 5-step smoke cannot show convergence"
+}

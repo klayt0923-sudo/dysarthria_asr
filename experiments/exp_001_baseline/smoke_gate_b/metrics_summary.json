@@ -1,0 +1,400 @@
+{
+  "schema_version": "1.0",
+  "authorization_id": "DSR-EXP001-GATEB-B051109-GPU1",
+  "generated_at": "2026-12-13T16:39:05+08:00",
+  "fold_id": "fold_00",
+  "seed": 42,
+  "status": "ENGINEERING SMOKE ONLY — not a scientific result",
+  "metrics": {
+    "B0": {
+      "val": {
+        "n_utterances": 16,
+        "n_speakers": 4,
+        "macro_speaker_cer": 0.39654365904365907,
+        "macro_speaker_wer": 0.725,
+        "pooled_cer": 0.4625,
+        "pooled_wer": 0.8888888888888888,
+        "per_speaker_wer": {
+          "SPK_016": 0.0,
+          "SPK_021": 1.0,
+          "SPK_023": 0.5,
+          "SPK_025": 1.4
+        },
+        "closed_lexicon": {
+          "lexicon_id": "uaspeech_full_449",
+          "lexicon_fingerprint": {
+            "lexicon_id": "uaspeech_full_449",
+            "n_words": 449,
+            "sha256": "7202749dd7460695522c7ef9f8344ac505c05d922e99125be4928c85341781e3",
+            "matches_frozen_fingerprint": true
+          },
+          "lexicon_expected_size": 449,
+          "lexicon_actual_size": 449,
+          "lexicon_size_matches_protocol": true,
+          "n_scored": 16,
+          "n_exact": 8,
+          "accuracy": 0.5,
+          "n_out_of_lexicon": 0,
+          "n_ref_out_of_lexicon": 0,
+          "n_empty_closed": 0,
+          "strict": true,
+          "definition": "constrained decode equals the normalised reference exactly, with ref and hyp both confined to the declared lexicon and the closed hypothesis non-empty"
+        },
+        "severity_buckets": {
+          "control": {
+            "n_utterances": 8,
+            "n_speakers": 2,
+            "macro_speaker_wer": 0.5,
+            "pooled_wer": 0.7777777777777778
+          },
+          "moderate": {
+            "n_utterances": 4,
+            "n_speakers": 1,
+            "macro_speaker_wer": 0.5,
+            "pooled_wer": 0.5
+          },
+          "profound": {
+            "n_utterances": 4,
+            "n_speakers": 1,
+            "macro_speaker_wer": 1.4,
+            "pooled_wer": 1.4
+          }
+        },
+        "n_val_speakers": 4
+      },
+      "test": {
+        "n_utterances": 32,
+        "n_speakers": 1,
+        "macro_speaker_cer": 0.5095238095238095,
+        "macro_speaker_wer": 1.03125,
+        "pooled_cer": 0.5095238095238095,
+        "pooled_wer": 1.03125,
+        "per_speaker_wer": {
+          "SPK_012": 1.03125
+        },
+        "closed_lexicon": {
+          "lexicon_id": "uaspeech_full_449",
+          "lexicon_fingerprint": {
+            "lexicon_id": "uaspeech_full_449",
+            "n_words": 449,
+            "sha256": "7202749dd7460695522c7ef9f8344ac505c05d922e99125be4928c85341781e3",
+            "matches_frozen_fingerprint": true
+          },
+          "lexicon_expected_size": 449,
+          "lexicon_actual_size": 449,
+          "lexicon_size_matches_protocol": true,
+          "n_scored": 32,
+          "n_exact": 12,
+          "accuracy": 0.375,
+          "n_out_of_lexicon": 0,
+          "n_ref_out_of_lexicon": 0,
+          "n_empty_closed": 0,
+          "strict": true,
+          "definition": "constrained decode equals the normalised reference exactly, with ref and hyp both confined to the declared lexicon and the closed hypothesis non-empty"
+        },
+        "severity_buckets": {
+          "moderate": {
+            "n_utterances": 32,
+            "n_speakers": 1,
+            "macro_speaker_wer": 1.03125,
+            "pooled_wer": 1.03125
+          }
+        },
+        "n_test_speakers": 1
+      }
+    },
+    "B1": {
+      "val": {
+        "n_utterances": 16,
+        "n_speakers": 4,
+        "macro_speaker_cer": 0.39654365904365907,
+        "macro_speaker_wer": 0.725,
+        "pooled_cer": 0.4625,
+        "pooled_wer": 0.8888888888888888,
+        "per_speaker_wer": {
+          "SPK_016": 0.0,
+          "SPK_021": 1.0,
+          "SPK_023": 0.5,
+          "SPK_025": 1.4
+        },
+        "closed_lexicon": {
+          "lexicon_id": "uaspeech_full_449",
+          "lexicon_fingerprint": {
+            "lexicon_id": "uaspeech_full_449",
+            "n_words": 449,
+            "sha256": "7202749dd7460695522c7ef9f8344ac505c05d922e99125be4928c85341781e3",
+            "matches_frozen_fingerprint": true
+          },
+          "lexicon_expected_size": 449,
+          "lexicon_actual_size": 449,
+          "lexicon_size_matches_protocol": true,
+          "n_scored": 16,
+          "n_exact": 8,
+          "accuracy": 0.5,
+          "n_out_of_lexicon": 0,
+          "n_ref_out_of_lexicon": 0,
+          "n_empty_closed": 0,
+          "strict": true,
+          "definition": "constrained decode equals the normalised reference exactly, with ref and hyp both confined to the declared lexicon and the closed hypothesis non-empty"
+        },
+        "severity_buckets": {
+          "control": {
+            "n_utterances": 8,
+            "n_speakers": 2,
+            "macro_speaker_wer": 0.5,
+            "pooled_wer": 0.7777777777777778
+          },
+          "moderate": {
+            "n_utterances": 4,
+            "n_speakers": 1,
+            "macro_speaker_wer": 0.5,
+            "pooled_wer": 0.5
+          },
+          "profound": {
+            "n_utterances": 4,
+            "n_speakers": 1,
+            "macro_speaker_wer": 1.4,
+            "pooled_wer": 1.4
+          }
+        },
+        "n_val_speakers": 4
+      },
+      "test": {
+        "n_utterances": 32,
+        "n_speakers": 1,
+        "macro_speaker_cer": 0.5095238095238095,
+        "macro_speaker_wer": 1.03125,
+        "pooled_cer": 0.5095238095238095,
+        "pooled_wer": 1.03125,
+        "per_speaker_wer": {
+          "SPK_012": 1.03125
+        },
+        "closed_lexicon": {
+          "lexicon_id": "uaspeech_full_449",
+          "lexicon_fingerprint": {
+            "lexicon_id": "uaspeech_full_449",
+            "n_words": 449,
+            "sha256": "7202749dd7460695522c7ef9f8344ac505c05d922e99125be4928c85341781e3",
+            "matches_frozen_fingerprint": true
+          },
+          "lexicon_expected_size": 449,
+          "lexicon_actual_size": 449,
+          "lexicon_size_matches_protocol": true,
+          "n_scored": 32,
+          "n_exact": 12,
+          "accuracy": 0.375,
+          "n_out_of_lexicon": 0,
+          "n_ref_out_of_lexicon": 0,
+          "n_empty_closed": 0,
+          "strict": true,
+          "definition": "constrained decode equals the normalised reference exactly, with ref and hyp both confined to the declared lexicon and the closed hypothesis non-empty"
+        },
+        "severity_buckets": {
+          "moderate": {
+            "n_utterances": 32,
+            "n_speakers": 1,
+            "macro_speaker_wer": 1.03125,
+            "pooled_wer": 1.03125
+          }
+        },
+        "n_test_speakers": 1
+      }
+    },
+    "B2": {
+      "val": {
+        "n_utterances": 16,
+        "n_speakers": 4,
+        "macro_speaker_cer": 0.39654365904365907,
+        "macro_speaker_wer": 0.725,
+        "pooled_cer": 0.4625,
+        "pooled_wer": 0.8888888888888888,
+        "per_speaker_wer": {
+          "SPK_016": 0.0,
+          "SPK_021": 1.0,
+          "SPK_023": 0.5,
+          "SPK_025": 1.4
+        },
+        "closed_lexicon": {
+          "lexicon_id": "uaspeech_full_449",
+          "lexicon_fingerprint": {
+            "lexicon_id": "uaspeech_full_449",
+            "n_words": 449,
+            "sha256": "7202749dd7460695522c7ef9f8344ac505c05d922e99125be4928c85341781e3",
+            "matches_frozen_fingerprint": true
+          },
+          "lexicon_expected_size": 449,
+          "lexicon_actual_size": 449,
+          "lexicon_size_matches_protocol": true,
+          "n_scored": 16,
+          "n_exact": 8,
+          "accuracy": 0.5,
+          "n_out_of_lexicon": 0,
+          "n_ref_out_of_lexicon": 0,
+          "n_empty_closed": 0,
+          "strict": true,
+          "definition": "constrained decode equals the normalised reference exactly, with ref and hyp both confined to the declared lexicon and the closed hypothesis non-empty"
+        },
+        "severity_buckets": {
+          "control": {
+            "n_utterances": 8,
+            "n_speakers": 2,
+            "macro_speaker_wer": 0.5,
+            "pooled_wer": 0.7777777777777778
+          },
+          "moderate": {
+            "n_utterances": 4,
+            "n_speakers": 1,
+            "macro_speaker_wer": 0.5,
+            "pooled_wer": 0.5
+          },
+          "profound": {
+            "n_utterances": 4,
+            "n_speakers": 1,
+            "macro_speaker_wer": 1.4,
+            "pooled_wer": 1.4
+          }
+        },
+        "n_val_speakers": 4
+      },
+      "test": {
+        "n_utterances": 32,
+        "n_speakers": 1,
+        "macro_speaker_cer": 0.5095238095238095,
+        "macro_speaker_wer": 1.03125,
+        "pooled_cer": 0.5095238095238095,
+        "pooled_wer": 1.03125,
+        "per_speaker_wer": {
+          "SPK_012": 1.03125
+        },
+        "closed_lexicon": {
+          "lexicon_id": "uaspeech_full_449",
+          "lexicon_fingerprint": {
+            "lexicon_id": "uaspeech_full_449",
+            "n_words": 449,
+            "sha256": "7202749dd7460695522c7ef9f8344ac505c05d922e99125be4928c85341781e3",
+            "matches_frozen_fingerprint": true
+          },
+          "lexicon_expected_size": 449,
+          "lexicon_actual_size": 449,
+          "lexicon_size_matches_protocol": true,
+          "n_scored": 32,
+          "n_exact": 12,
+          "accuracy": 0.375,
+          "n_out_of_lexicon": 0,
+          "n_ref_out_of_lexicon": 0,
+          "n_empty_closed": 0,
+          "strict": true,
+          "definition": "constrained decode equals the normalised reference exactly, with ref and hyp both confined to the declared lexicon and the closed hypothesis non-empty"
+        },
+        "severity_buckets": {
+          "moderate": {
+            "n_utterances": 32,
+            "n_speakers": 1,
+            "macro_speaker_wer": 1.03125,
+            "pooled_wer": 1.03125
+          }
+        },
+        "n_test_speakers": 1
+      }
+    },
+    "B3": {
+      "val": {
+        "n_utterances": 16,
+        "n_speakers": 4,
+        "macro_speaker_cer": 0.486018711018711,
+        "macro_speaker_wer": 0.7875,
+        "pooled_cer": 0.55,
+        "pooled_wer": 0.9444444444444444,
+        "per_speaker_wer": {
+          "SPK_016": 0.0,
+          "SPK_021": 1.0,
+          "SPK_023": 0.75,
+          "SPK_025": 1.4
+        },
+        "closed_lexicon": {
+          "lexicon_id": "uaspeech_full_449",
+          "lexicon_fingerprint": {
+            "lexicon_id": "uaspeech_full_449",
+            "n_words": 449,
+            "sha256": "7202749dd7460695522c7ef9f8344ac505c05d922e99125be4928c85341781e3",
+            "matches_frozen_fingerprint": true
+          },
+          "lexicon_expected_size": 449,
+          "lexicon_actual_size": 449,
+          "lexicon_size_matches_protocol": true,
+          "n_scored": 16,
+          "n_exact": 9,
+          "accuracy": 0.5625,
+          "n_out_of_lexicon": 0,
+          "n_ref_out_of_lexicon": 0,
+          "n_empty_closed": 0,
+          "strict": true,
+          "definition": "constrained decode equals the normalised reference exactly, with ref and hyp both confined to the declared lexicon and the closed hypothesis non-empty"
+        },
+        "severity_buckets": {
+          "control": {
+            "n_utterances": 8,
+            "n_speakers": 2,
+            "macro_speaker_wer": 0.5,
+            "pooled_wer": 0.7777777777777778
+          },
+          "moderate": {
+            "n_utterances": 4,
+            "n_speakers": 1,
+            "macro_speaker_wer": 0.75,
+            "pooled_wer": 0.75
+          },
+          "profound": {
+            "n_utterances": 4,
+            "n_speakers": 1,
+            "macro_speaker_wer": 1.4,
+            "pooled_wer": 1.4
+          }
+        },
+        "n_val_speakers": 4
+      },
+      "test": {
+        "n_utterances": 32,
+        "n_speakers": 1,
+        "macro_speaker_cer": 0.49047619047619045,
+        "macro_speaker_wer": 1.0625,
+        "pooled_cer": 0.49047619047619045,
+        "pooled_wer": 1.0625,
+        "per_speaker_wer": {
+          "SPK_012": 1.0625
+        },
+        "closed_lexicon": {
+          "lexicon_id": "uaspeech_full_449",
+          "lexicon_fingerprint": {
+            "lexicon_id": "uaspeech_full_449",
+            "n_words": 449,
+            "sha256": "7202749dd7460695522c7ef9f8344ac505c05d922e99125be4928c85341781e3",
+            "matches_frozen_fingerprint": true
+          },
+          "lexicon_expected_size": 449,
+          "lexicon_actual_size": 449,
+          "lexicon_size_matches_protocol": true,
+          "n_scored": 32,
+          "n_exact": 12,
+          "accuracy": 0.375,
+          "n_out_of_lexicon": 0,
+          "n_ref_out_of_lexicon": 0,
+          "n_empty_closed": 0,
+          "strict": true,
+          "definition": "constrained decode equals the normalised reference exactly, with ref and hyp both confined to the declared lexicon and the closed hypothesis non-empty"
+        },
+        "severity_buckets": {
+          "moderate": {
+            "n_utterances": 32,
+            "n_speakers": 1,
+            "macro_speaker_wer": 1.0625,
+            "pooled_wer": 1.0625
+          }
+        },
+        "n_test_speakers": 1
+      }
+    }
+  },
+  "b2_ctrl_val_diag_macro_wer": 0.25,
+  "caveat": "12-step and 5-step LoRA runs move the adapters too little to flip any greedy argmax, so B0/B1/B2 metrics can coincide. That is a property of the smoke budget, not evidence that the systems are equivalent."
+}

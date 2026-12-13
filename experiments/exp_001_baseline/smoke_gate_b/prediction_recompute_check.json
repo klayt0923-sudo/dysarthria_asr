@@ -1,0 +1,115 @@
+{
+  "schema_version": "1.0",
+  "authorization_id": "DSR-EXP001-GATEB-B051109-GPU1",
+  "generated_at": "2026-12-13T16:39:05+08:00",
+  "fold_id": "fold_00",
+  "seed": 42,
+  "source_file": "predictions_smoke.jsonl.gz",
+  "n_prediction_rows": 192,
+  "max_abs_diff_vs_inrun_macro_wer": 0.0,
+  "status": "PASS",
+  "pairing_integrity": {
+    "policy": "fail-closed: identical utt_id sets, no duplicates, identical ref_text/ref_norm, edits recomputed from text",
+    "checks": [
+      {
+        "split": "val",
+        "a": "B0",
+        "b": "B1",
+        "status": "PASS",
+        "n_utterances": 16,
+        "n_speakers": 4
+      },
+      {
+        "split": "val",
+        "a": "B0",
+        "b": "B2",
+        "status": "PASS",
+        "n_utterances": 16,
+        "n_speakers": 4
+      },
+      {
+        "split": "val",
+        "a": "B0",
+        "b": "B3",
+        "status": "PASS",
+        "n_utterances": 16,
+        "n_speakers": 4
+      },
+      {
+        "split": "val",
+        "a": "B1",
+        "b": "B2",
+        "status": "PASS",
+        "n_utterances": 16,
+        "n_speakers": 4
+      },
+      {
+        "split": "val",
+        "a": "B1",
+        "b": "B3",
+        "status": "PASS",
+        "n_utterances": 16,
+        "n_speakers": 4
+      },
+      {
+        "split": "val",
+        "a": "B2",
+        "b": "B3",
+        "status": "PASS",
+        "n_utterances": 16,
+        "n_speakers": 4
+      },
+      {
+        "split": "test",
+        "a": "B0",
+        "b": "B1",
+        "status": "PASS",
+        "n_utterances": 32,
+        "n_speakers": 1
+      },
+      {
+        "split": "test",
+        "a": "B0",
+        "b": "B2",
+        "status": "PASS",
+        "n_utterances": 32,
+        "n_speakers": 1
+      },
+      {
+        "split": "test",
+        "a": "B0",
+        "b": "B3",
+        "status": "PASS",
+        "n_utterances": 32,
+        "n_speakers": 1
+      },
+      {
+        "split": "test",
+        "a": "B1",
+        "b": "B2",
+        "status": "PASS",
+        "n_utterances": 32,
+        "n_speakers": 1
+      },
+      {
+        "split": "test",
+        "a": "B1",
+        "b": "B3",
+        "status": "PASS",
+        "n_utterances": 32,
+        "n_speakers": 1
+      },
+      {
+        "split": "test",
+        "a": "B2",
+        "b": "B3",
+        "status": "PASS",
+        "n_utterances": 32,
+        "n_speakers": 1
+      }
+    ],
+    "all_passed": true
+  },
+  "expect_test_speakers": 1,
+  "note": "no bootstrap CI and no significance claim: Gate B is a smoke"
+}

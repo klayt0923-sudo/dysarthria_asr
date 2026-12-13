@@ -1,0 +1,106 @@
+{
+  "schema_version": "1.0",
+  "authorization_id": "DSR-EXP001-GATEB-B051109-GPU1",
+  "generated_at": "2026-12-13T16:39:05+08:00",
+  "fold_id": "fold_00",
+  "seed": 42,
+  "per_system": {
+    "B0": {
+      "lexicon_id": "uaspeech_full_449",
+      "lexicon_fingerprint": {
+        "lexicon_id": "uaspeech_full_449",
+        "n_words": 449,
+        "sha256": "7202749dd7460695522c7ef9f8344ac505c05d922e99125be4928c85341781e3",
+        "matches_frozen_fingerprint": true
+      },
+      "n_decoded": 48,
+      "n_empty": 0,
+      "n_out_of_lexicon": 0,
+      "n_in_lexicon": 48,
+      "within_lexicon_pct": 100.0,
+      "samples_in_lexicon": [
+        "a",
+        "about",
+        "advantageous",
+        "amethysts",
+        "and",
+        "appreciable",
+        "berserker",
+        "by"
+      ]
+    },
+    "B1": {
+      "lexicon_id": "uaspeech_full_449",
+      "lexicon_fingerprint": {
+        "lexicon_id": "uaspeech_full_449",
+        "n_words": 449,
+        "sha256": "7202749dd7460695522c7ef9f8344ac505c05d922e99125be4928c85341781e3",
+        "matches_frozen_fingerprint": true
+      },
+      "n_decoded": 48,
+      "n_empty": 0,
+      "n_out_of_lexicon": 0,
+      "n_in_lexicon": 48,
+      "within_lexicon_pct": 100.0,
+      "samples_in_lexicon": [
+        "a",
+        "about",
+        "advantageous",
+        "amethysts",
+        "and",
+        "appreciable",
+        "berserker",
+        "by"
+      ]
+    },
+    "B2": {
+      "lexicon_id": "uaspeech_full_449",
+      "lexicon_fingerprint": {
+        "lexicon_id": "uaspeech_full_449",
+        "n_words": 449,
+        "sha256": "7202749dd7460695522c7ef9f8344ac505c05d922e99125be4928c85341781e3",
+        "matches_frozen_fingerprint": true
+      },
+      "n_decoded": 48,
+      "n_empty": 0,
+      "n_out_of_lexicon": 0,
+      "n_in_lexicon": 48,
+      "within_lexicon_pct": 100.0,
+      "samples_in_lexicon": [
+        "a",
+        "about",
+        "advantageous",
+        "amethysts",
+        "and",
+        "appreciable",
+        "berserker",
+        "by"
+      ]
+    },
+    "B3": {
+      "lexicon_id": "uaspeech_full_449",
+      "lexicon_fingerprint": {
+        "lexicon_id": "uaspeech_full_449",
+        "n_words": 449,
+        "sha256": "7202749dd7460695522c7ef9f8344ac505c05d922e99125be4928c85341781e3",
+        "matches_frozen_fingerprint": true
+      },
+      "n_decoded": 48,
+      "n_empty": 0,
+      "n_out_of_lexicon": 0,
+      "n_in_lexicon": 48,
+      "within_lexicon_pct": 100.0,
+      "samples_in_lexicon": [
+        "a",
+        "about",
+        "advantageous",
+        "amethysts",
+        "and",
+        "appreciable",
+        "berserker",
+        "by"
+      ]
+    }
+  },
+  "policy": "eprint fingerprint + 100% membership"
+}
