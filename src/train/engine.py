@@ -53,9 +53,14 @@ def rng_snapshot() -> dict:
 def rng_restore(snap: dict) -> None:
     random.setstate(snap["python"])
     np.random.set_state(snap["numpy"])
-    torch.set_rng_state(snap["torch"])
+    # set_rng_state insists on a CPU ByteTensor. Loading the snapshot with
+    # map_location="cpu" keeps it that way; coerce anyway so a snapshot restored
+    # after an explicit device move cannot raise on the resume path, which is the
+    # one path nobody can retry for free.
+    torch.set_rng_state(snap["torch"].detach().to("cpu", torch.uint8))
     if "cuda" in snap and torch.cuda.is_available():
-        torch.cuda.set_rng_state_all(snap["cuda"])
+        torch.cuda.set_rng_state_all(
+            [s.detach().to("cpu", torch.uint8) for s in snap["cuda"]])
 
 
 def control_diagnostics(per_speaker: dict) -> dict:
@@ -135,7 +140,7 @@ class Engine:
         p = Path(ckpt_dir) / "ckpt.pt"
         if not p.exists():
             return False
-        payload = torch.load(p, map_location=self.device, weights_only=False)
+        payload = torch.load(p, map_location="cpu", weights_only=False)
         self.model.load_state_dict(payload["model"])
         self.optimizer.load_state_dict(payload["optimizer"])
         self.scheduler.load_state_dict(payload["scheduler"])

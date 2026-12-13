@@ -389,6 +389,14 @@ def main(argv=None) -> int:
     raw = {}
     if args.config:
         raw = json.loads(Path(args.config).read_text(encoding="utf-8"))
+        # Keys starting with "_" are documentation (``_comment``), not
+        # configuration: the frozen config file carries one and parse_config is
+        # deliberately strict about real unknowns.
+        dropped = sorted(k for k in raw if str(k).startswith("_"))
+        for k in dropped:
+            raw.pop(k)
+        if dropped:
+            print(f"[config] ignoring documentation key(s): {dropped}")
     if args.seed is not None:
         raw["seed"] = args.seed
     cfg = parse_config(raw)
