@@ -1,0 +1,464 @@
+{
+  "status": "PASS",
+  "n_manifest_rows": 21381,
+  "n_audio_files_indexed": 21381,
+  "n_folds": 15,
+  "outer_test_total": 11436,
+  "audio_headers_checked": true,
+  "audio_hashed": false,
+  "n_audio_hashes": 0,
+  "sample_rate_check": "16000 Hz mono enforced",
+  "folds": {
+    "fold_00": {
+      "splits": {
+        "train": {
+          "n_utterances": 17571,
+          "n_speakers": 23,
+          "sha256": "10bae566bf2e255e73d1c2c4461fb2a437a431410ae8bcd116c90e3766e012d7"
+        },
+        "val": {
+          "n_utterances": 3060,
+          "n_speakers": 4,
+          "sha256": "bbb124bb47c4311c56ef844657f0e8910b93e552fa6ea31258c609ca3a869b73"
+        },
+        "test": {
+          "n_utterances": 750,
+          "n_speakers": 1,
+          "sha256": "c849fc5090e80bbf61d2c6f0a59e7315793c8dbebb738bf4c15cd78786b76d0a"
+        }
+      },
+      "test_speakers": [
+        "SPK_012"
+      ],
+      "val_speakers": [
+        "SPK_016",
+        "SPK_021",
+        "SPK_023",
+        "SPK_025"
+      ],
+      "n_train_speakers": 23,
+      "controls_in_test": 0
+    },
+    "fold_01": {
+      "splits": {
+        "train": {
+          "n_utterances": 17556,
+          "n_speakers": 23,
+          "sha256": "af26b86f18521dce1bae8b475f16fb781fec01b526b733a1f66397ca6e0db9ba"
+        },
+        "val": {
+          "n_utterances": 3060,
+          "n_speakers": 4,
+          "sha256": "dc8e4ade708b816b783c0fc47a249eaec784834721618c831b3959a3b2a4f7c3"
+        },
+        "test": {
+          "n_utterances": 765,
+          "n_speakers": 1,
+          "sha256": "244845a34b6d84e9f79875bd6223dbe772dc417c7407a26399433c4b4a96d0f1"
+        }
+      },
+      "test_speakers": [
+        "SPK_022"
+      ],
+      "val_speakers": [
+        "SPK_007",
+        "SPK_011",
+        "SPK_017",
+        "SPK_018"
+      ],
+      "n_train_speakers": 23,
+      "controls_in_test": 0
+    },
+    "fold_02": {
+      "splits": {
+        "train": {
+          "n_utterances": 17556,
+          "n_speakers": 23,
+          "sha256": "5fac9512ddb15bcf6ae350d325e18f154ef324c59eb9e9a562e1cd7801415769"
+        },
+        "val": {
+          "n_utterances": 3060,
+          "n_speakers": 4,
+          "sha256": "1f6a1a4c486023cef22bfb64bbd195639056b2f219e3568ecc44fe4de2f981fa"
+        },
+        "test": {
+          "n_utterances": 765,
+          "n_speakers": 1,
+          "sha256": "1109475a6c7c76e4ceb7e0a9910388f13dd74c17c4973acceceecea6a986d589"
+        }
+      },
+      "test_speakers": [
+        "SPK_006"
+      ],
+      "val_speakers": [
+        "SPK_001",
+        "SPK_004",
+        "SPK_014",
+        "SPK_020"
+      ],
+      "n_train_speakers": 23,
+      "controls_in_test": 0
+    },
+    "fold_03": {
+      "splits": {
+        "train": {
+          "n_utterances": 17556,
+          "n_speakers": 23,
+          "sha256": "1c190d1ea3367e44829640824891054e724a53832f4311b86ca2e60b231b3538"
+        },
+        "val": {
+          "n_utterances": 3060,
+          "n_speakers": 4,
+          "sha256": "cc1b0070d9700f8e10c3915ccc390b085f68c95074b96460b5f8af62b0c45fd8"
+        },
+        "test": {
+          "n_utterances": 765,
+          "n_speakers": 1,
+          "sha256": "675ffaf34e5c387494bb01fba811d41d65aa94b7851a0b7531effaca927dba37"
+        }
+      },
+      "test_speakers": [
+        "SPK_005"
+      ],
+      "val_speakers": [
+        "SPK_002",
+        "SPK_006",
+        "SPK_022",
+        "SPK_024"
+      ],
+      "n_train_speakers": 23,
+      "controls_in_test": 0
+    },
+    "fold_04": {
+      "splits": {
+        "train": {
+          "n_utterances": 17595,
+          "n_speakers": 23,
+          "sha256": "2b6312b721ce097baf9ac03a8b55a26e7889c3a4aa909afa68398c7d268fa227"
+        },
+        "val": {
+          "n_utterances": 3021,
+          "n_speakers": 4,
+          "sha256": "90f82ff0d1187514c2caf96e647225ab8b327f112eba13a2e49ab966480f67ce"
+        },
+        "test": {
+          "n_utterances": 765,
+          "n_speakers": 1,
+          "sha256": "30e294232bd789b3e486a7c0608f2e78341c8c1ac9b195c95f4126a95643198a"
+        }
+      },
+      "test_speakers": [
+        "SPK_007"
+      ],
+      "val_speakers": [
+        "SPK_009",
+        "SPK_012",
+        "SPK_015",
+        "SPK_027"
+      ],
+      "n_train_speakers": 23,
+      "controls_in_test": 0
+    },
+    "fold_05": {
+      "splits": {
+        "train": {
+          "n_utterances": 17556,
+          "n_speakers": 23,
+          "sha256": "ce2f85cd2da5eec78e5f6dcef04a7e91c90c28689fc1fc0fe724cdab710bf768"
+        },
+        "val": {
+          "n_utterances": 3060,
+          "n_speakers": 4,
+          "sha256": "0a67a93bcc4049fc36939c09b055b261b3ad60b54321a46cc24fb62cd42e5dbf"
+        },
+        "test": {
+          "n_utterances": 765,
+          "n_speakers": 1,
+          "sha256": "9157f387782ab17559ce6f5829a866d5f285d6e14381abb1601273da69fc0fdc"
+        }
+      },
+      "test_speakers": [
+        "SPK_023"
+      ],
+      "val_speakers": [
+        "SPK_008",
+        "SPK_010",
+        "SPK_013",
+        "SPK_019"
+      ],
+      "n_train_speakers": 23,
+      "controls_in_test": 0
+    },
+    "fold_06": {
+      "splits": {
+        "train": {
+          "n_utterances": 17556,
+          "n_speakers": 23,
+          "sha256": "9b4940a17b61484cca5c4dc4e39f3db6c86ed113cf044030ac75a397e4917f22"
+        },
+        "val": {
+          "n_utterances": 3060,
+          "n_speakers": 4,
+          "sha256": "fa598716789aa43a9dd3d3b911854ec44040373e80678dcb89c1a9afbeda80ab"
+        },
+        "test": {
+          "n_utterances": 765,
+          "n_speakers": 1,
+          "sha256": "aeaaea735645aa78cf31116bbe0dd2d1df1497576bb126c0651183bcf1fa9d3a"
+        }
+      },
+      "test_speakers": [
+        "SPK_026"
+      ],
+      "val_speakers": [
+        "SPK_005",
+        "SPK_013",
+        "SPK_021",
+        "SPK_028"
+      ],
+      "n_train_speakers": 23,
+      "controls_in_test": 0
+    },
+    "fold_07": {
+      "splits": {
+        "train": {
+          "n_utterances": 17556,
+          "n_speakers": 23,
+          "sha256": "6e2785f716040df76f6c97e99ac0630a65db0491c2bdbcbadb2f238eeb1cf2ce"
+        },
+        "val": {
+          "n_utterances": 3060,
+          "n_speakers": 4,
+          "sha256": "0072fe5f2bafdbadbef7fcfebfaf691ed99aa5fe0bc18a89e158c7fd25d60d23"
+        },
+        "test": {
+          "n_utterances": 765,
+          "n_speakers": 1,
+          "sha256": "08516a78ccbb50a5c0d3e6baead111c43a2c21c6f77f3e20398b63265542bd3d"
+        }
+      },
+      "test_speakers": [
+        "SPK_004"
+      ],
+      "val_speakers": [
+        "SPK_003",
+        "SPK_016",
+        "SPK_018",
+        "SPK_026"
+      ],
+      "n_train_speakers": 23,
+      "controls_in_test": 0
+    },
+    "fold_08": {
+      "splits": {
+        "train": {
+          "n_utterances": 17556,
+          "n_speakers": 23,
+          "sha256": "25a799b9831fe24f3fa4bfd25d1bcbba399aec86d222f41deaf7b455f3d96300"
+        },
+        "val": {
+          "n_utterances": 3060,
+          "n_speakers": 4,
+          "sha256": "2180c6b5dabd88e64fde2d01ec6992c741e0c599abbd564dc2eb0ca76a4d8356"
+        },
+        "test": {
+          "n_utterances": 765,
+          "n_speakers": 1,
+          "sha256": "510898a88a8f908542ca81165a238f7f08a6cbe618f668c2713ae35462fee430"
+        }
+      },
+      "test_speakers": [
+        "SPK_020"
+      ],
+      "val_speakers": [
+        "SPK_007",
+        "SPK_011",
+        "SPK_014",
+        "SPK_023"
+      ],
+      "n_train_speakers": 23,
+      "controls_in_test": 0
+    },
+    "fold_09": {
+      "splits": {
+        "train": {
+          "n_utterances": 17556,
+          "n_speakers": 23,
+          "sha256": "eb9152e3aacf7aac9f13a9e66334ac368578e8d1f78e763fd71c7783df2b9288"
+        },
+        "val": {
+          "n_utterances": 3060,
+          "n_speakers": 4,
+          "sha256": "4ae564088c8b86c3f3769bb848d942ab7e9a04bd42d359564194d5bd9ba7a2e4"
+        },
+        "test": {
+          "n_utterances": 765,
+          "n_speakers": 1,
+          "sha256": "d2742c884153a246f95afbfede951dbff8ce39297c854c959865beb43dddd68f"
+        }
+      },
+      "test_speakers": [
+        "SPK_017"
+      ],
+      "val_speakers": [
+        "SPK_001",
+        "SPK_003",
+        "SPK_020",
+        "SPK_024"
+      ],
+      "n_train_speakers": 23,
+      "controls_in_test": 0
+    },
+    "fold_10": {
+      "splits": {
+        "train": {
+          "n_utterances": 17580,
+          "n_speakers": 23,
+          "sha256": "e640b1438b884a7c9f6cb042e14635c543cb32a939e63c98d1b07c44df70eef1"
+        },
+        "val": {
+          "n_utterances": 3060,
+          "n_speakers": 4,
+          "sha256": "bef63c7b82a77b872833002efabc0df99d82919b86baa50952b4523a597623bf"
+        },
+        "test": {
+          "n_utterances": 741,
+          "n_speakers": 1,
+          "sha256": "ddc384d61938e4721f2ba470270327e0fb59b0d56c2d2645a7541f9165ef52ef"
+        }
+      },
+      "test_speakers": [
+        "SPK_027"
+      ],
+      "val_speakers": [
+        "SPK_002",
+        "SPK_004",
+        "SPK_009",
+        "SPK_022"
+      ],
+      "n_train_speakers": 23,
+      "controls_in_test": 0
+    },
+    "fold_11": {
+      "splits": {
+        "train": {
+          "n_utterances": 17580,
+          "n_speakers": 23,
+          "sha256": "f742f2f4f7c9c08d8192635e33bf5ae0f40b25b56991180112c2b0ca54b9d305"
+        },
+        "val": {
+          "n_utterances": 3036,
+          "n_speakers": 4,
+          "sha256": "7d40aedd69582c9adddc6e3f3cd8abc917e16355a7daf3bf8688bb15a3fbc62b"
+        },
+        "test": {
+          "n_utterances": 765,
+          "n_speakers": 1,
+          "sha256": "fc76085dd3050d590874cdd6e557a478611e2911debfc9678ee803af576ad7e5"
+        }
+      },
+      "test_speakers": [
+        "SPK_025"
+      ],
+      "val_speakers": [
+        "SPK_006",
+        "SPK_010",
+        "SPK_015",
+        "SPK_027"
+      ],
+      "n_train_speakers": 23,
+      "controls_in_test": 0
+    },
+    "fold_12": {
+      "splits": {
+        "train": {
+          "n_utterances": 17571,
+          "n_speakers": 23,
+          "sha256": "959c62a0cfb180a9a781938d7d51132488165386529e6ad65d53cbf2575c0bdf"
+        },
+        "val": {
+          "n_utterances": 3045,
+          "n_speakers": 4,
+          "sha256": "4b4861d95ae68d97817b6edf4e7da0500d17133fc7fdfb38c176a2928105028c"
+        },
+        "test": {
+          "n_utterances": 765,
+          "n_speakers": 1,
+          "sha256": "828ca21f269587c7152b9dfd7206caef66eee5fe9583080159d54bd25e9563c8"
+        }
+      },
+      "test_speakers": [
+        "SPK_013"
+      ],
+      "val_speakers": [
+        "SPK_008",
+        "SPK_012",
+        "SPK_025",
+        "SPK_028"
+      ],
+      "n_train_speakers": 23,
+      "controls_in_test": 0
+    },
+    "fold_13": {
+      "splits": {
+        "train": {
+          "n_utterances": 17556,
+          "n_speakers": 23,
+          "sha256": "91795ad77be24fd28689e15fb97fa06b679079a9eb06a2a9fff1123f9c816761"
+        },
+        "val": {
+          "n_utterances": 3060,
+          "n_speakers": 4,
+          "sha256": "8f9a723ef329acaf3d97ec715247cd4fd87c2a1c2cc351c0505b2431aef598cd"
+        },
+        "test": {
+          "n_utterances": 765,
+          "n_speakers": 1,
+          "sha256": "c02f4cfa459dda0d0ad6faba5bf3fe262439f7fb538ddf1bf2febf008eba7cc9"
+        }
+      },
+      "test_speakers": [
+        "SPK_003"
+      ],
+      "val_speakers": [
+        "SPK_016",
+        "SPK_019",
+        "SPK_021",
+        "SPK_026"
+      ],
+      "n_train_speakers": 23,
+      "controls_in_test": 0
+    },
+    "fold_14": {
+      "splits": {
+        "train": {
+          "n_utterances": 17556,
+          "n_speakers": 23,
+          "sha256": "76f98cdfeb512db27ff9cfdfbd5ea33c4a49ab26fbcff04a3af70422a621ef61"
+        },
+        "val": {
+          "n_utterances": 3060,
+          "n_speakers": 4,
+          "sha256": "693f7a49764c339a5839c7107224588e1f154d53e87dd6096c2c3b7481acb12d"
+        },
+        "test": {
+          "n_utterances": 765,
+          "n_speakers": 1,
+          "sha256": "24b4100ed3b1c7e25a9a46890bc9fbe916782125291c51006a059612165a4ae5"
+        }
+      },
+      "test_speakers": [
+        "SPK_019"
+      ],
+      "val_speakers": [
+        "SPK_005",
+        "SPK_011",
+        "SPK_018",
+        "SPK_025"
+      ],
+      "n_train_speakers": 23,
+      "controls_in_test": 0
+    }
+  },
+  "note": "B2 and B3 must use the identical 'train' list; the per-split sha256 above is the contract that proves it."
+}

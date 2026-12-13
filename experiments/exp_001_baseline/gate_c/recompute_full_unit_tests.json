@@ -1,0 +1,109 @@
+{
+  "schema_version": "1.0",
+  "suite_name": "recompute_full_loso",
+  "n_tests": 20,
+  "n_passed": 20,
+  "all_passed": true,
+  "tests": [
+    {
+      "name": "clean universe passes",
+      "passed": true,
+      "detail": "16"
+    },
+    {
+      "name": "four systems reported",
+      "passed": true,
+      "detail": "['B0', 'B1', 'B2', 'B3']"
+    },
+    {
+      "name": "two folds reported",
+      "passed": true,
+      "detail": "['fold_00', 'fold_01']"
+    },
+    {
+      "name": "edits are recomputed, cache untrusted",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "preview mode restricts to one fold",
+      "passed": true,
+      "detail": "['fold_00']"
+    },
+    {
+      "name": "tampered_edits fails closed",
+      "passed": true,
+      "detail": "B0/fold_00/u1: edits_word cached=1 recomputed=0"
+    },
+    {
+      "name": "tampered_char fails closed",
+      "passed": true,
+      "detail": "B0/fold_00/u1: edits_char cached=1 recomputed=0"
+    },
+    {
+      "name": "tampered_refnorm fails closed",
+      "passed": true,
+      "detail": "B0/fold_00/u1: ref_norm cached='zzz' recomputed='three'"
+    },
+    {
+      "name": "tampered_hypnorm fails closed",
+      "passed": true,
+      "detail": "B0/fold_00/u1: hyp_norm cached='zzz' recomputed='three'"
+    },
+    {
+      "name": "tampered_nref fails closed",
+      "passed": true,
+      "detail": "B0/fold_00/u1: n_ref_words cached=99 recomputed=1"
+    },
+    {
+      "name": "tampered_match fails closed",
+      "passed": true,
+      "detail": "B0/fold_00/u1: closed_exact_match disagrees with the text"
+    },
+    {
+      "name": "closed_outside_lexicon fails closed",
+      "passed": true,
+      "detail": "B0/fold_00/u1: hyp_closed_norm cached='three' recomputed='notinlexicon'; closed_exact_match disagrees with the text; closed hypothesis 'noti"
+    },
+    {
+      "name": "wrong_lexicon fails closed",
+      "passed": true,
+      "detail": "row declares lexicon_id 'uaspeech_canonical_155' but this run is uaspeech_full_449; the two protocols must never be mixed"
+    },
+    {
+      "name": "wrong_mic fails closed",
+      "passed": true,
+      "detail": "row 'u1': mic=4 not in [5]"
+    },
+    {
+      "name": "duplicate_row fails closed",
+      "passed": true,
+      "detail": "duplicate prediction row ('B0', 42, 'fold_00', 'u1')"
+    },
+    {
+      "name": "missing_system fails closed",
+      "passed": true,
+      "detail": "systems present ['B0', 'B1', 'B2'] != expected ['B0', 'B1', 'B2', 'B3']"
+    },
+    {
+      "name": "missing_fold fails closed",
+      "passed": true,
+      "detail": "folds missing from predictions: ['fold_01']"
+    },
+    {
+      "name": "wrong_test_speaker fails closed",
+      "passed": true,
+      "detail": "fold_00: test rows cover ['A', 'B'] but the fold's test speaker(s) are ['A']"
+    },
+    {
+      "name": "wrong expected total fails",
+      "passed": true,
+      "detail": "lexicon fingerprint check failed: lexicon 'uaspeech_full_449' does not match its frozen fingerprint: expected n=449 sha256=7202749dd7460695…"
+    },
+    {
+      "name": "real 449 lexicon fingerprint verifies",
+      "passed": true,
+      "detail": "True"
+    }
+  ]
+}
