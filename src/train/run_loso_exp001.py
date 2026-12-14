@@ -633,6 +633,14 @@ def train_and_evaluate(system, fold_id, train_all, train_ctl, val_ids, test_ids,
 
     meta = {"epochs_run": 0, "best_eval": None, "selected_by": "none"}
     train_ids = train_ctl if system == "B1" else train_all
+    if system == "B1":
+        # SPEC v1.3 §2: B1 validates and selects strictly on the two control
+        # speakers. Restricting the validation set here -- rather than only
+        # changing the number that gets reported -- means a patient utterance can
+        # neither decide B1's stopping point nor be forwarded at all.
+        val_ids = [u for u in val_ids if manifest[u]["cohort"] == "control"]
+        if not val_ids:
+            raise ValueError(f"{fold_id}: B1 has no control validation utterances")
     if system != "B0":
         from .engine import Engine
 

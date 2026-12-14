@@ -6,34 +6,42 @@ receipt must say.
 
 ---
 
-## D-1 — B1 selects its stopping point on the **mixed** validation loss
+## D-1 — B1 selected its stopping point on the **mixed** validation loss (fixed 2026-12-14)
 
 **Spec.** `EXP001_SPEC_v1.3.md` §2: "`B1` 的验证与选点**严格只用 2 位对照**".
 
-**Implementation.** `src/train/run_loso_exp001.py::train_and_evaluate` builds
-`val_ids` once per fold (the fold's 2 patients + 2 controls) and `evaluate()` returns
-`val_loss(val_ids)` for **every** system. `Engine.run` uses that number for
-`best_val_loss` and early-stopping patience, so B1's stopping point is decided by the
-mixed loss. Its C0-4 diagnostics stay control-only, but `meta["selected_by"]` is
-written as `"control-only validation (B1)"`, which is wrong as worded.
+**Implementation (before the fix).** `src/train/run_loso_exp001.py::train_and_evaluate`
+built `val_ids` once per fold (the fold's 2 patients + 2 controls) and `evaluate()`
+returned `val_loss(val_ids)` for **every** system. `Engine.run` uses that number for
+`best_val_loss` and early-stopping patience, so B1's stopping point was decided by the
+mixed loss. Its C0-4 diagnostics stayed control-only, but `meta["selected_by"]` was
+written as `"control-only validation (B1)"`, which was wrong as worded.
 
 **Evidence.** `fold_00|B1|42` recorded `best_eval = 1.731064` after 4.5 epochs, while
 the control-only token-weighted loss is an order of magnitude lower at a comparable
 point (`fold_00|B2|42` C0-4 reports 0.52 at step 2745). 1.73 is the mixed quantity.
 The run's stopping epochs are B1 4.5, B2 6.494, B3 3.497 — all decided by that metric.
 
-**Decision** (authorization round, 2026-12-13, option A). Keep the implementation as
-it ran; do **not** re-run B1; record the deviation here and amend the spec in v1.4.
-Rationale: `fold_00` B1 already completed under this rule, so changing it for
-`fold_01..14` would make the 15 folds inconsistent — worse than one documented
-deviation.
+**Decision** (2026-12-14, supersedes the option-A call of 2026-12-13). Fix it now:
+B1 validates and selects on the 2 control speakers only (1,530 utterances), the
+affected B1 units are purged from the ledger and the prediction file, and they are
+re-run so that **all 15 folds have zero patient leakage in B1's model selection**.
+The earlier "keep it and document it" call was reversed because re-running the B1
+arm alone is cheap compared with shipping 15 folds whose B1 stopping points were
+chosen on patient utterances.
 
-**Consequence for the receipt.** State explicitly that B1 was stopped/selected on the
-mixed validation loss; keep reporting B1's C0-4 diagnostics as control-only; the
-early-stopping epoch count for B1 carries this deviation.
+**Purged / re-run.** `fold_00|B1|42` and `fold_01|B1|42` were removed from
+`progress_state.json` and from `predictions_seed42.jsonl.gz`; their snapshots had
+already been pruned. Both are re-run under the corrected rule.
 
-**v1.4 amendment (proposed).** §2 becomes: "`B1` 的验证与选点使用与 `B2` 相同的混合
-验证集 Loss；C0-4 仍只在 2 位对照上计算。`B2_ctrl_val_diag` 仅作诊断，不参与选点。"
+**Consequence for the receipt.** B1's `best_eval` is now the control-only
+token-weighted loss over the 2 control speakers (~0.5-0.8) rather than the mixed
+value (~1.7); `selected_by = "control-only validation (B1)"` is now literally true.
+B1's C0-4 diagnostics are unchanged, because they were always computed on the
+controls alone.
+
+**Spec.** No amendment is needed: the implementation now matches SPEC v1.3 §2. The
+mixed-loss behaviour of the first two B1 runs is recorded here as superseded.
 
 ---
 
