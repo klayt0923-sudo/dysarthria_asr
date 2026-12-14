@@ -510,6 +510,66 @@ def run_gpu(cfg: Config, args) -> int:
     return 0
 
 
+# ---------------------------------------------------------------------------
+# Validation: one forward per utterance
+# ---------------------------------------------------------------------------
+def _chunk_loss(model, ids, feats, labels_fn, device, chunk=8):
+    """Token-weighted validation loss over ``ids`` -> ``(mean_loss, n_tokens)``.
+
+    This is the body the inline ``val_loss`` had, moved verbatim: same chunk size,
+    same padding, same token weighting. A caller that passes the same ids gets the
+    same numbers.
+    """
+    import torch
+
+    model.eval()
+    tot, ntok = 0.0, 0
+    with torch.no_grad():
+        for i in range(0, len(ids), chunk):
+            part = ids[i:i + chunk]
+            lab = labels_fn(part)
+            out = model(input_features=torch.stack([feats(u) for u in part]).to(device),
+                        labels=lab)
+            n = int((lab != -100).sum())
+            tot += float(out.loss.item()) * n
+            ntok += n
+    return tot / max(ntok, 1), ntok
+
+
+def evaluate_validation(model, val_ids, manifest, control_speakers, feats, labels_fn,
+                        device, macro_wer_fn):
+    """Mixed validation loss plus the C0-4 per-control-speaker entries.
+
+    Deduped: every validation utterance is forwarded **once**. The previous
+    implementation ran the mixed pass over all 3,060 validation utterances and then
+    forwarded each control speaker again (2 x 765), so a third of the validation
+    compute was a repeat of work already done.
+
+    The per-speaker entries keep calling exactly what they called before - same
+    ids, same order, same chunking - so their losses and WERs are unchanged; the
+    mixed loss is the same token-weighted mean, accumulated per speaker instead of
+    in one cross-speaker pass (``scripts/ab_validation.py`` measures the float
+    reassociation on real weights).
+    """
+    from .engine import control_diagnostics
+
+    by_spk = {}
+    for u in val_ids:
+        by_spk.setdefault(manifest[u]["spk_anon"], []).append(u)
+
+    per, tot, ntok_all = {}, 0.0, 0
+    for spk in sorted(by_spk):
+        ids_spk = by_spk[spk]
+        loss, ntok = _chunk_loss(model, ids_spk, feats, labels_fn, device)
+        tot += loss * ntok
+        ntok_all += ntok
+        if spk in control_speakers:
+            per[spk] = (macro_wer_fn(ids_spk), len(ids_spk), loss, ntok)
+
+    return {"loss": tot / max(ntok_all, 1), "per_speaker": per,
+            "control_summary": control_diagnostics(per) if per else None}
+
+
 def train_and_evaluate(system, fold_id, train_all, train_ctl, val_ids, test_ids,
                        manifest, proc, tok, index, cfg) -> tuple:
     """One (fold, system): train with resume-free full schedule, then dual-decode test.
@@ -574,7 +634,7 @@ def train_and_evaluate(system, fold_id, train_all, train_ctl, val_ids, test_ids,
     meta = {"epochs_run": 0, "best_eval": None, "selected_by": "none"}
     train_ids = train_ctl if system == "B1" else train_all
     if system != "B0":
-        from .engine import Engine, control_diagnostics
+        from .engine import Engine
 
         plan = plan_steps(len(train_ids), cfg)
         params = [p for p in model.parameters() if p.requires_grad]
@@ -595,34 +655,12 @@ def train_and_evaluate(system, fold_id, train_all, train_ctl, val_ids, test_ids,
                 lab[i, :len(s)] = torch.tensor(s, dtype=torch.long)
             return lab.to(device)
 
-        def val_loss(ids):
-            model.eval()
-            tot, ntok = 0.0, 0
-            with torch.no_grad():
-                for i in range(0, len(ids), 8):
-                    chunk = ids[i:i + 8]
-                    lab = _labels(chunk)
-                    out = model(input_features=torch.stack([feats(u) for u in chunk]).to(device),
-                                labels=lab)
-                    n = int((lab != -100).sum())
-                    tot += float(out.loss.item()) * n
-                    ntok += n
-            return tot / max(ntok, 1), ntok
-
-        ctl_spk = sorted({manifest[u]["spk_anon"] for u in val_ids
-                          if manifest[u]["cohort"] == "control"})
+        ctl_spk = frozenset(manifest[u]["spk_anon"] for u in val_ids
+                            if manifest[u]["cohort"] == "control")
 
         def evaluate(_split):
-            mixed, _ = val_loss(val_ids)
-            per = {}
-            for spk in ctl_spk:
-                ids_spk = [u for u in val_ids if manifest[u]["spk_anon"] == spk]
-                if not ids_spk:
-                    continue
-                l, ntok = val_loss(ids_spk)
-                per[spk] = (macro_wer(ids_spk), len(ids_spk), l, ntok)
-            return {"loss": mixed, "per_speaker": per,
-                    "control_summary": control_diagnostics(per) if per else None}
+            return evaluate_validation(model, val_ids, manifest, ctl_spk, feats,
+                                       _labels, device, macro_wer)
 
         def train_step(batch):
             model.train()

@@ -32,6 +32,12 @@ import math
 import sys
 from pathlib import Path
 
+REPO = Path(__file__).resolve().parents[1]
+if str(REPO) not in sys.path:
+    sys.path.insert(0, str(REPO))
+
+from src.eval import dsr_metrics as M  # noqa: E402
+
 N_CHECKS = 10
 
 
@@ -141,31 +147,42 @@ def main(argv=None) -> int:
     check("pooled word error rates are finite and in range", not degenerate,
           {k: round(v, 4) for k, v in wers.items()} if not degenerate else f"bad {degenerate}")
 
-    # 6 -- the constrained decoder never left the lexicon
-    lexicon = load_lexicon(args.lexicon)
+    # 6 -- the constrained decoder never left the lexicon. The frozen word list is
+    # stored in surface form ("able-bodied") while predictions are normalised
+    # ("able bodied"), so both sides go through dsr-norm-v1.1 -- the same comparison
+    # the trainer itself makes before it writes a row.
+    lexicon = {M.dsr_normalize(w) for w in load_lexicon(args.lexicon)}
     escaped = sorted({r.get("hyp_closed_norm") for s in systems
                       for r in by_system.get(s, [])
                       if r.get("hyp_closed_norm") and r["hyp_closed_norm"] not in lexicon})
     check("closed decode stayed inside the frozen lexicon", not escaped,
-          f"escaped {escaped[:5]}" if escaped else f"{len(lexicon)} words")
+          f"escaped {escaped[:5]}" if escaped else f"{len(lexicon)} normalised words")
 
-    # 7 -- snapshots exist exactly where resume will look for them
+    # 7 -- snapshots were wired for every trained arm. A *completed* unit has its
+    # snapshot deleted on purpose (SPEC v1.3 §6: temporary checkpoints are cleaned
+    # after evaluation), so demanding the file for it would fail by design; what
+    # must hold is that the ckpt directory was configured (ledger ckpt_used) and
+    # that any unit still unfinished keeps the snapshot resume would read.
     ckpt_state, no_ckpt = {}, []
     for s in trained:
         d = ckpt_root / fold / s
         f = d / "ckpt.pt"
-        step = 0
+        step, exists = 0, f.exists()
         sj = d / "state.json"
         if sj.exists():
             try:
                 step = int(json.loads(sj.read_text(encoding="utf-8")).get("global_step", 0))
             except Exception:  # noqa: BLE001
                 step = 0
-        ckpt_state[s] = {"ckpt_pt": f.exists(), "global_step": step}
-        if not f.exists() or step <= 0:
+        entry = completed.get(f"{fold}|{s}|{seed}") or {}
+        wired = bool(entry.get("ckpt_used"))
+        finished = bool(entry)
+        ckpt_state[s] = {"ckpt_used": wired, "finished": finished,
+                         "ckpt_pt": exists, "global_step": step}
+        if not wired or (not finished and not exists):
             no_ckpt.append(s)
-    check("0.5-epoch ckpt.pt exists for every trained arm", not no_ckpt,
-          f"missing {no_ckpt}" if no_ckpt else ckpt_state)
+    check("snapshot wiring is armed for every trained arm", not no_ckpt,
+          f"unwired {no_ckpt}" if no_ckpt else ckpt_state)
 
     # 8 -- training really ran (not an instant early stop on a frozen model)
     idle = []
