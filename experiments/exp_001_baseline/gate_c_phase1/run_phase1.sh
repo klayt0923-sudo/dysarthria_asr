@@ -67,13 +67,23 @@ fi
 
 trap 'echo "[$(date -Is)] interrupted — re-run the same command to resume from ckpt.pt"' INT TERM
 
-# ---- disk guard: a B3 snapshot is ~3 GB and is rewritten every 0.5 epoch ----
-AVAIL_KB="$(df -Pk "$GATE_DIR" | awk 'NR==2{print $4}')"
-if [ "${AVAIL_KB:-0}" -lt 15728640 ]; then
-    echo "ABORT: only ${AVAIL_KB} KB free on the work filesystem; need >= 15 GB" >&2
+# ---- disk guard -------------------------------------------------------------
+# A snapshot is the big item: a full-finetune B3 ckpt.pt + best.pt is several GB
+# and is rewritten every 0.5 epoch. ckpt_state may be a symlink to another
+# filesystem, so the snapshot target is measured on its own -- on this shared node
+# the root filesystem can sit at 100% while the big disk is nearly empty.
+avail_kb() { df -Pk "$1" | awk 'NR==2{print $4}'; }
+A_GATE="$(avail_kb "$GATE_DIR")"
+A_CKPT="$(avail_kb "$CKPT")"
+if [ "${A_GATE:-0}" -lt 1048576 ]; then
+    echo "ABORT: only ${A_GATE} KB free on the gate filesystem; need >= 1 GB for ledger/predictions/logs" >&2
     exit 1
 fi
-echo "disk OK: $((AVAIL_KB / 1024 / 1024)) GB free on $GATE_DIR"
+if [ "${A_CKPT:-0}" -lt 10485760 ]; then
+    echo "ABORT: only ${A_CKPT} KB free on the snapshot filesystem ($CKPT); need >= 10 GB" >&2
+    exit 1
+fi
+echo "disk OK: gate $((A_GATE / 1024 / 1024)) GB free, snapshots $((A_CKPT / 1024 / 1024)) GB free"
 
 # ---- hardware lock (no '|| true': any failure must abort) -------------------
 nvidia-smi --query-gpu=index,name,uuid,memory.used,utilization.gpu --format=csv,noheader
