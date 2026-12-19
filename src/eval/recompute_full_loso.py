@@ -38,6 +38,10 @@ from . import dsr_metrics as M
 from .recompute import load_lexicon_words
 
 SYSTEMS = ["B0", "B1", "B2", "B3"]
+PROTOCOL_ID = "loso_15fold_v1_1"
+EXPECTED_N_FOLDS = 15
+DEFAULT_SCHEMA = (Path(__file__).resolve().parents[2] / "experiments"
+                  / "exp_001_baseline" / "predictions_schema.json")
 
 REQUIRED_FIELDS = (
     "experiment_id", "protocol_id", "system", "model_id", "decoder_id",
@@ -105,6 +109,39 @@ def _check_schema_fields(row):
         raise RecomputeError(f"row {row['utt_id']!r}: seed must be an int")
 
 
+def _load_validator(schema_path):
+    """Build a Draft 2020-12 validator from the committed prediction schema.
+
+    v1.4: real JSON Schema validation is mandatory. A missing schema or a missing
+    ``jsonschema`` package is an error, never a silent skip.
+    """
+    path = Path(schema_path) if schema_path else DEFAULT_SCHEMA
+    if not path.exists():
+        raise RecomputeError(f"prediction schema not found: {path}")
+    try:
+        from jsonschema import Draft202012Validator
+    except ImportError as exc:  # pragma: no cover - env guard
+        raise RecomputeError("jsonschema is required for schema validation") from exc
+    try:
+        schema = json.loads(path.read_text(encoding="utf-8"))
+    except json.JSONDecodeError as exc:
+        raise RecomputeError(f"prediction schema is not valid JSON: {exc}") from exc
+    try:
+        return Draft202012Validator(schema)
+    except Exception as exc:  # noqa: BLE001
+        raise RecomputeError(f"invalid JSON schema: {exc}") from exc
+
+
+def _validate_row(validator, row):
+    errors = sorted(validator.iter_errors(row), key=lambda e: list(e.path))
+    if errors:
+        first = errors[0]
+        where = "/".join(str(p) for p in first.path) or "<row>"
+        raise RecomputeError(
+            f"row {row.get('utt_id')!r} violates the prediction schema at "
+            f"{where}: {first.message}")
+
+
 def _recheck_row(row, lexicon_norm):
     """Recompute every derived field from raw text; fail on any disagreement."""
     rn = M.dsr_normalize(row["ref_text"])
@@ -147,13 +184,15 @@ def _recheck_row(row, lexicon_norm):
 
 def recompute_full(pred_paths, folds_csv, manifest_csv, vocab_path,
                    expect_total=None, only_fold=None, systems=None,
-                   verify_lexicon_fingerprint: bool = True) -> dict:
+                   verify_lexicon_fingerprint: bool = True,
+                   schema_path=None) -> dict:
     """Recompute everything from text and fail closed on any inconsistency.
 
     ``verify_lexicon_fingerprint`` exists only so synthetic unit tests can use a
     toy lexicon; every production call leaves it True.
     """
     systems = list(systems) if systems else list(SYSTEMS)
+    validator = _load_validator(schema_path)
     words = load_lexicon_words(vocab_path)
     lexicon_norm = {M.dsr_normalize(w) for w in words}
     if verify_lexicon_fingerprint:
@@ -170,6 +209,10 @@ def recompute_full(pred_paths, folds_csv, manifest_csv, vocab_path,
     missing_folds = [f for f in expected_folds if f not in roles]
     if missing_folds:
         raise RecomputeError(f"unknown fold(s): {missing_folds}")
+    if only_fold is None and len(expected_folds) != EXPECTED_N_FOLDS:
+        raise RecomputeError(
+            f"fold table carries {len(expected_folds)} folds, expected "
+            f"{EXPECTED_N_FOLDS}")
 
     seen = set()
     rows_per_system = defaultdict(set)
@@ -179,7 +222,12 @@ def recompute_full(pred_paths, folds_csv, manifest_csv, vocab_path,
 
     for path in pred_paths:
         for row in _read_jsonl(path):
+            _validate_row(validator, row)
             _check_schema_fields(row)
+            if row["protocol_id"] != PROTOCOL_ID:
+                raise RecomputeError(
+                    f"row {row['utt_id']!r} declares protocol_id "
+                    f"{row['protocol_id']!r}; this run is {PROTOCOL_ID!r}")
             if only_fold and row["fold_id"] != only_fold:
                 continue
             key = (row["system"], row["seed"], row["fold_id"], row["utt_id"])
@@ -206,9 +254,17 @@ def recompute_full(pred_paths, folds_csv, manifest_csv, vocab_path,
         raise RecomputeError(f"systems present {got_systems} != expected {sorted(systems)}")
 
     got_folds = sorted({r["fold_id"] for r in kept})
-    if expect_total is not None and only_fold is None and got_folds != expected_folds:
+    # v1.4: all 15 folds are required unconditionally; no --expect-total opt-out.
+    if only_fold is None:
         missing = sorted(set(expected_folds) - set(got_folds))
-        raise RecomputeError(f"folds missing from predictions: {missing}")
+        extra = sorted(set(got_folds) - set(expected_folds))
+        if missing or extra:
+            raise RecomputeError(
+                f"fold coverage mismatch: missing={missing} unexpected={extra}")
+    for system in systems:
+        for fold in expected_folds:
+            if (system, fold) not in rows_per_fold:
+                raise RecomputeError(f"{system}: fold {fold} has no prediction rows")
 
     # every fold's test rows must belong exclusively to that fold's test speakers
     for fold, spks in spk_per_fold.items():
@@ -298,7 +354,7 @@ def main(argv=None) -> int:
     try:
         res = recompute_full(args.preds, args.folds, args.manifest, args.vocab,
                              expect_total=args.expect_total, only_fold=args.fold,
-                             systems=tuple(args.systems))
+                             systems=tuple(args.systems), schema_path=args.schema)
     except RecomputeError as exc:
         print(json.dumps({"status": "FAIL", "error": str(exc)}, indent=2))
         return 2

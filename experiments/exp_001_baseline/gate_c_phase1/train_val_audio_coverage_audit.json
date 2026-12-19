@@ -1,0 +1,598 @@
+{
+  "schema_version": "1.0",
+  "audit": "train_val_audio_coverage",
+  "status": "PASS",
+  "manifest": {
+    "n_rows": 21382,
+    "m5_total_expected": 21381,
+    "m5_total_resolved": 21381
+  },
+  "audio_index": {
+    "files_parsed": 21381,
+    "duplicate_same_sha": 0,
+    "unparsed_or_unmapped_skipped": 0
+  },
+  "n_folds": 15,
+  "folds": {
+    "fold_00": {
+      "train": {
+        "n_speakers": 23,
+        "expected_m5": 17571,
+        "actual_m5": 17571
+      },
+      "val": {
+        "n_speakers": 4,
+        "expected_m5": 3060,
+        "actual_m5": 3060
+      },
+      "test": {
+        "n_speakers": 1,
+        "expected_m5": 750,
+        "actual_m5": 750
+      }
+    },
+    "fold_01": {
+      "train": {
+        "n_speakers": 23,
+        "expected_m5": 17556,
+        "actual_m5": 17556
+      },
+      "val": {
+        "n_speakers": 4,
+        "expected_m5": 3060,
+        "actual_m5": 3060
+      },
+      "test": {
+        "n_speakers": 1,
+        "expected_m5": 765,
+        "actual_m5": 765
+      }
+    },
+    "fold_02": {
+      "train": {
+        "n_speakers": 23,
+        "expected_m5": 17556,
+        "actual_m5": 17556
+      },
+      "val": {
+        "n_speakers": 4,
+        "expected_m5": 3060,
+        "actual_m5": 3060
+      },
+      "test": {
+        "n_speakers": 1,
+        "expected_m5": 765,
+        "actual_m5": 765
+      }
+    },
+    "fold_03": {
+      "train": {
+        "n_speakers": 23,
+        "expected_m5": 17556,
+        "actual_m5": 17556
+      },
+      "val": {
+        "n_speakers": 4,
+        "expected_m5": 3060,
+        "actual_m5": 3060
+      },
+      "test": {
+        "n_speakers": 1,
+        "expected_m5": 765,
+        "actual_m5": 765
+      }
+    },
+    "fold_04": {
+      "train": {
+        "n_speakers": 23,
+        "expected_m5": 17595,
+        "actual_m5": 17595
+      },
+      "val": {
+        "n_speakers": 4,
+        "expected_m5": 3021,
+        "actual_m5": 3021
+      },
+      "test": {
+        "n_speakers": 1,
+        "expected_m5": 765,
+        "actual_m5": 765
+      }
+    },
+    "fold_05": {
+      "train": {
+        "n_speakers": 23,
+        "expected_m5": 17556,
+        "actual_m5": 17556
+      },
+      "val": {
+        "n_speakers": 4,
+        "expected_m5": 3060,
+        "actual_m5": 3060
+      },
+      "test": {
+        "n_speakers": 1,
+        "expected_m5": 765,
+        "actual_m5": 765
+      }
+    },
+    "fold_06": {
+      "train": {
+        "n_speakers": 23,
+        "expected_m5": 17556,
+        "actual_m5": 17556
+      },
+      "val": {
+        "n_speakers": 4,
+        "expected_m5": 3060,
+        "actual_m5": 3060
+      },
+      "test": {
+        "n_speakers": 1,
+        "expected_m5": 765,
+        "actual_m5": 765
+      }
+    },
+    "fold_07": {
+      "train": {
+        "n_speakers": 23,
+        "expected_m5": 17556,
+        "actual_m5": 17556
+      },
+      "val": {
+        "n_speakers": 4,
+        "expected_m5": 3060,
+        "actual_m5": 3060
+      },
+      "test": {
+        "n_speakers": 1,
+        "expected_m5": 765,
+        "actual_m5": 765
+      }
+    },
+    "fold_08": {
+      "train": {
+        "n_speakers": 23,
+        "expected_m5": 17556,
+        "actual_m5": 17556
+      },
+      "val": {
+        "n_speakers": 4,
+        "expected_m5": 3060,
+        "actual_m5": 3060
+      },
+      "test": {
+        "n_speakers": 1,
+        "expected_m5": 765,
+        "actual_m5": 765
+      }
+    },
+    "fold_09": {
+      "train": {
+        "n_speakers": 23,
+        "expected_m5": 17556,
+        "actual_m5": 17556
+      },
+      "val": {
+        "n_speakers": 4,
+        "expected_m5": 3060,
+        "actual_m5": 3060
+      },
+      "test": {
+        "n_speakers": 1,
+        "expected_m5": 765,
+        "actual_m5": 765
+      }
+    },
+    "fold_10": {
+      "train": {
+        "n_speakers": 23,
+        "expected_m5": 17580,
+        "actual_m5": 17580
+      },
+      "val": {
+        "n_speakers": 4,
+        "expected_m5": 3060,
+        "actual_m5": 3060
+      },
+      "test": {
+        "n_speakers": 1,
+        "expected_m5": 741,
+        "actual_m5": 741
+      }
+    },
+    "fold_11": {
+      "train": {
+        "n_speakers": 23,
+        "expected_m5": 17580,
+        "actual_m5": 17580
+      },
+      "val": {
+        "n_speakers": 4,
+        "expected_m5": 3036,
+        "actual_m5": 3036
+      },
+      "test": {
+        "n_speakers": 1,
+        "expected_m5": 765,
+        "actual_m5": 765
+      }
+    },
+    "fold_12": {
+      "train": {
+        "n_speakers": 23,
+        "expected_m5": 17571,
+        "actual_m5": 17571
+      },
+      "val": {
+        "n_speakers": 4,
+        "expected_m5": 3045,
+        "actual_m5": 3045
+      },
+      "test": {
+        "n_speakers": 1,
+        "expected_m5": 765,
+        "actual_m5": 765
+      }
+    },
+    "fold_13": {
+      "train": {
+        "n_speakers": 23,
+        "expected_m5": 17556,
+        "actual_m5": 17556
+      },
+      "val": {
+        "n_speakers": 4,
+        "expected_m5": 3060,
+        "actual_m5": 3060
+      },
+      "test": {
+        "n_speakers": 1,
+        "expected_m5": 765,
+        "actual_m5": 765
+      }
+    },
+    "fold_14": {
+      "train": {
+        "n_speakers": 23,
+        "expected_m5": 17556,
+        "actual_m5": 17556
+      },
+      "val": {
+        "n_speakers": 4,
+        "expected_m5": 3060,
+        "actual_m5": 3060
+      },
+      "test": {
+        "n_speakers": 1,
+        "expected_m5": 765,
+        "actual_m5": 765
+      }
+    }
+  },
+  "system_training_sets": {
+    "fold_00": {
+      "B0": {
+        "train_utterances": 0,
+        "note": "zero-shot, no training"
+      },
+      "B1": {
+        "train_utterances": 8415,
+        "n_train_speakers": 11,
+        "cohorts": [
+          "control"
+        ]
+      },
+      "B2": {
+        "train_utterances": 17571,
+        "n_train_speakers": 23
+      },
+      "B3": {
+        "train_utterances": 17571,
+        "n_train_speakers": 23
+      }
+    },
+    "fold_01": {
+      "B0": {
+        "train_utterances": 0,
+        "note": "zero-shot, no training"
+      },
+      "B1": {
+        "train_utterances": 8415,
+        "n_train_speakers": 11,
+        "cohorts": [
+          "control"
+        ]
+      },
+      "B2": {
+        "train_utterances": 17556,
+        "n_train_speakers": 23
+      },
+      "B3": {
+        "train_utterances": 17556,
+        "n_train_speakers": 23
+      }
+    },
+    "fold_02": {
+      "B0": {
+        "train_utterances": 0,
+        "note": "zero-shot, no training"
+      },
+      "B1": {
+        "train_utterances": 8415,
+        "n_train_speakers": 11,
+        "cohorts": [
+          "control"
+        ]
+      },
+      "B2": {
+        "train_utterances": 17556,
+        "n_train_speakers": 23
+      },
+      "B3": {
+        "train_utterances": 17556,
+        "n_train_speakers": 23
+      }
+    },
+    "fold_03": {
+      "B0": {
+        "train_utterances": 0,
+        "note": "zero-shot, no training"
+      },
+      "B1": {
+        "train_utterances": 8415,
+        "n_train_speakers": 11,
+        "cohorts": [
+          "control"
+        ]
+      },
+      "B2": {
+        "train_utterances": 17556,
+        "n_train_speakers": 23
+      },
+      "B3": {
+        "train_utterances": 17556,
+        "n_train_speakers": 23
+      }
+    },
+    "fold_04": {
+      "B0": {
+        "train_utterances": 0,
+        "note": "zero-shot, no training"
+      },
+      "B1": {
+        "train_utterances": 8415,
+        "n_train_speakers": 11,
+        "cohorts": [
+          "control"
+        ]
+      },
+      "B2": {
+        "train_utterances": 17595,
+        "n_train_speakers": 23
+      },
+      "B3": {
+        "train_utterances": 17595,
+        "n_train_speakers": 23
+      }
+    },
+    "fold_05": {
+      "B0": {
+        "train_utterances": 0,
+        "note": "zero-shot, no training"
+      },
+      "B1": {
+        "train_utterances": 8415,
+        "n_train_speakers": 11,
+        "cohorts": [
+          "control"
+        ]
+      },
+      "B2": {
+        "train_utterances": 17556,
+        "n_train_speakers": 23
+      },
+      "B3": {
+        "train_utterances": 17556,
+        "n_train_speakers": 23
+      }
+    },
+    "fold_06": {
+      "B0": {
+        "train_utterances": 0,
+        "note": "zero-shot, no training"
+      },
+      "B1": {
+        "train_utterances": 8415,
+        "n_train_speakers": 11,
+        "cohorts": [
+          "control"
+        ]
+      },
+      "B2": {
+        "train_utterances": 17556,
+        "n_train_speakers": 23
+      },
+      "B3": {
+        "train_utterances": 17556,
+        "n_train_speakers": 23
+      }
+    },
+    "fold_07": {
+      "B0": {
+        "train_utterances": 0,
+        "note": "zero-shot, no training"
+      },
+      "B1": {
+        "train_utterances": 8415,
+        "n_train_speakers": 11,
+        "cohorts": [
+          "control"
+        ]
+      },
+      "B2": {
+        "train_utterances": 17556,
+        "n_train_speakers": 23
+      },
+      "B3": {
+        "train_utterances": 17556,
+        "n_train_speakers": 23
+      }
+    },
+    "fold_08": {
+      "B0": {
+        "train_utterances": 0,
+        "note": "zero-shot, no training"
+      },
+      "B1": {
+        "train_utterances": 8415,
+        "n_train_speakers": 11,
+        "cohorts": [
+          "control"
+        ]
+      },
+      "B2": {
+        "train_utterances": 17556,
+        "n_train_speakers": 23
+      },
+      "B3": {
+        "train_utterances": 17556,
+        "n_train_speakers": 23
+      }
+    },
+    "fold_09": {
+      "B0": {
+        "train_utterances": 0,
+        "note": "zero-shot, no training"
+      },
+      "B1": {
+        "train_utterances": 8415,
+        "n_train_speakers": 11,
+        "cohorts": [
+          "control"
+        ]
+      },
+      "B2": {
+        "train_utterances": 17556,
+        "n_train_speakers": 23
+      },
+      "B3": {
+        "train_utterances": 17556,
+        "n_train_speakers": 23
+      }
+    },
+    "fold_10": {
+      "B0": {
+        "train_utterances": 0,
+        "note": "zero-shot, no training"
+      },
+      "B1": {
+        "train_utterances": 8415,
+        "n_train_speakers": 11,
+        "cohorts": [
+          "control"
+        ]
+      },
+      "B2": {
+        "train_utterances": 17580,
+        "n_train_speakers": 23
+      },
+      "B3": {
+        "train_utterances": 17580,
+        "n_train_speakers": 23
+      }
+    },
+    "fold_11": {
+      "B0": {
+        "train_utterances": 0,
+        "note": "zero-shot, no training"
+      },
+      "B1": {
+        "train_utterances": 8415,
+        "n_train_speakers": 11,
+        "cohorts": [
+          "control"
+        ]
+      },
+      "B2": {
+        "train_utterances": 17580,
+        "n_train_speakers": 23
+      },
+      "B3": {
+        "train_utterances": 17580,
+        "n_train_speakers": 23
+      }
+    },
+    "fold_12": {
+      "B0": {
+        "train_utterances": 0,
+        "note": "zero-shot, no training"
+      },
+      "B1": {
+        "train_utterances": 8415,
+        "n_train_speakers": 11,
+        "cohorts": [
+          "control"
+        ]
+      },
+      "B2": {
+        "train_utterances": 17571,
+        "n_train_speakers": 23
+      },
+      "B3": {
+        "train_utterances": 17571,
+        "n_train_speakers": 23
+      }
+    },
+    "fold_13": {
+      "B0": {
+        "train_utterances": 0,
+        "note": "zero-shot, no training"
+      },
+      "B1": {
+        "train_utterances": 8415,
+        "n_train_speakers": 11,
+        "cohorts": [
+          "control"
+        ]
+      },
+      "B2": {
+        "train_utterances": 17556,
+        "n_train_speakers": 23
+      },
+      "B3": {
+        "train_utterances": 17556,
+        "n_train_speakers": 23
+      }
+    },
+    "fold_14": {
+      "B0": {
+        "train_utterances": 0,
+        "note": "zero-shot, no training"
+      },
+      "B1": {
+        "train_utterances": 8415,
+        "n_train_speakers": 11,
+        "cohorts": [
+          "control"
+        ]
+      },
+      "B2": {
+        "train_utterances": 17556,
+        "n_train_speakers": 23
+      },
+      "B3": {
+        "train_utterances": 17556,
+        "n_train_speakers": 23
+      }
+    }
+  },
+  "checks": [
+    "manifest M5 total equals 21,381",
+    "every M5 utterance resolves to an audio file (zero silent skips)",
+    "same (speaker, block, prompt_id) key never maps to two different sha256",
+    "train+val+test covers the M5 total in every fold",
+    "B2 and B3 train on the identical utterance list",
+    "B1 trains on the Control cohort only"
+  ]
+}

@@ -1,5 +1,12 @@
 # EXP001 Gate C · Phase 1 报告（seed 42，15 折 LOSO，B0–B3）
 
+> **STATUS: EXECUTION COMPLETE — SCIENTIFIC ACCEPTANCE HOLD (EXPLORATORY)**
+>
+> Phase 1 的 60/60 单元与独立复算已完成；但按 EXP001 v1.4 审计，本归档仅作**探索性证据**
+> 使用（历史运行的测试推理使用了末步而非最优步权重、config_phase1.json 的
+> max_new_tokens 曾与 YAML 不一致、两处跨会话 GPU·h 已修正为 110.39）。修复见
+> experiments/exp_001_baseline/EXP001_SPEC_v1.4.md；Phase 2 暂缓。
+
 | 字段 | 值 |
 |---|---|
 | 实验编号 | `EXP001` |

@@ -39,6 +39,66 @@ if str(REPO) not in sys.path:
 
 PROTOCOL_ID = "loso_15fold_v1_1"
 
+# ---- frozen config: one file, one hash, one decoding budget -------------------
+# v1.4: the config is the single source of truth and its sha256 is pinned here.
+# A change to the file (including max_new_tokens) refuses to start until the
+# constant is updated together with a new spec version.
+PINNED_CONFIG_PATH = REPO / "experiments/exp_001_baseline/gate_c/config_phase1.json"
+PINNED_CONFIG_SHA256 = "cd2bb809d206f59e42a872cc9fc796b1369b8789d59c867c1939572d1d67ac01"
+PINNED_MAX_NEW_TOKENS = 64
+
+
+def load_pinned_config(path=None) -> tuple:
+    """Load the only config the trainer accepts and verify its sha256.
+
+    Returns ``(raw, sha256)``. Any other path, a digest mismatch, or a decoding
+    budget other than ``PINNED_MAX_NEW_TOKENS`` aborts before a model is built.
+    """
+    import hashlib
+
+    p = Path(path).resolve() if path else PINNED_CONFIG_PATH.resolve()
+    if p != PINNED_CONFIG_PATH.resolve():
+        raise SystemExit(
+            f"only the frozen config {PINNED_CONFIG_PATH.name} is accepted "
+            f"(got {p.name}); a different config needs a new spec version")
+    data = PINNED_CONFIG_PATH.read_bytes()
+    digest = hashlib.sha256(data).hexdigest()
+    if digest != PINNED_CONFIG_SHA256:
+        raise SystemExit(
+            f"frozen config sha256 mismatch: {digest} != {PINNED_CONFIG_SHA256}; "
+            f"a config change needs a new spec version and a new pinned hash")
+    raw = json.loads(data.decode("utf-8"))
+    # Keys starting with "_" are documentation (``_comment``), not configuration.
+    dropped = sorted(k for k in raw if str(k).startswith("_"))
+    for k in dropped:
+        raw.pop(k)
+    if int(raw.get("max_new_tokens", -1)) != PINNED_MAX_NEW_TOKENS:
+        raise SystemExit(
+            f"max_new_tokens={raw.get('max_new_tokens')!r} but v1.4 locks "
+            f"{PINNED_MAX_NEW_TOKENS}")
+    print(f"[config] {p.name} sha256={digest[:16]}… "
+          f"max_new_tokens={raw['max_new_tokens']} seed={raw['seed']}")
+    return raw, digest
+
+
+def accum_micro_batches(batch, accum: int) -> list:
+    """Split ``batch`` into strided micro-batches, dropping empty ones.
+
+    ``batch[g::accum]`` is empty when ``g >= len(batch)``. The v1.3 code fell back
+    to ``or batch``, which re-visited samples already seen at ``g = 0`` and divided
+    the loss by the *nominal* ``accum`` instead of the number of micro-batches that
+    actually ran. Here every sample appears exactly once and the loss is scaled by
+    the real count (see ``train_step``).
+    """
+    if int(accum) < 1:
+        raise ValueError("accum must be >= 1")
+    groups = []
+    for g in range(int(accum)):
+        sub = list(batch[g::int(accum)])
+        if sub:
+            groups.append(sub)
+    return groups
+
 # One utterance of log-mel features is ~0.9 MB (80 x 3000 float32). 512 of them
 # keep the cache near 0.5 GB instead of letting it reach ~17 GB per fold.
 FEATURE_CACHE_ENTRIES = 512
@@ -386,20 +446,18 @@ def main(argv=None) -> int:
                          "cleans temporary checkpoints after evaluation)")
     args = ap.parse_args(argv)
 
-    raw = {}
-    if args.config:
-        raw = json.loads(Path(args.config).read_text(encoding="utf-8"))
-        # Keys starting with "_" are documentation (``_comment``), not
-        # configuration: the frozen config file carries one and parse_config is
-        # deliberately strict about real unknowns.
-        dropped = sorted(k for k in raw if str(k).startswith("_"))
-        for k in dropped:
-            raw.pop(k)
-        if dropped:
-            print(f"[config] ignoring documentation key(s): {dropped}")
+    raw, config_sha256 = load_pinned_config(args.config)
+    if args.seed is not None and int(args.seed) != int(raw["seed"]):
+        raise SystemExit(
+            f"--seed {args.seed} differs from the frozen seed {raw['seed']}; a new "
+            f"seed needs its own frozen config and spec version")
     if args.seed is not None:
         raw["seed"] = args.seed
     cfg = parse_config(raw)
+    cfg.raw["config_sha256"] = config_sha256
+    cfg.raw["max_new_tokens"] = int(cfg.raw["max_new_tokens"])
+    if cfg.raw["max_new_tokens"] != PINNED_MAX_NEW_TOKENS:
+        raise SystemExit(f"max_new_tokens drift: {cfg.raw['max_new_tokens']}")
     cfg.raw["model_dir"] = args.model_dir or os.environ.get("DSR_MODEL_DIR", "")
     cfg.raw["ckpt_root"] = args.ckpt_root
 
@@ -498,9 +556,18 @@ def run_gpu(cfg: Config, args) -> int:
                 # alone, without re-running the model
                 "b2_ctrl_val_diag": meta.get("b2_ctrl_val_diag"),
                 "ckpt_used": meta.get("ckpt_used", False),
+                # v1.4 inference provenance: which snapshot was actually decoded
+                "best_step": meta.get("best_step"),
+                "final_step": meta.get("final_step"),
+                "loaded_best_step": meta.get("loaded_best_step"),
+                "ckpt_sha256": meta.get("ckpt_sha256"),
+                "best_sha256": meta.get("best_sha256"),
+                "inference_model": meta.get("inference_model"),
             }
             save_state_atomic(state_path, state)
-            if not args.keep_ckpt:
+            # v1.4: snapshots are removed only AFTER the test inference has
+            # completed (train_and_evaluate runs inference before returning rows).
+            if not args.keep_ckpt and meta.get("inference_done"):
                 dropped = prune_ckpt_dir(
                     resolve_ckpt_dir(cfg.raw.get("ckpt_root"), fold_id, system))
                 if dropped:
@@ -673,14 +740,18 @@ def train_and_evaluate(system, fold_id, train_all, train_ctl, val_ids, test_ids,
         def train_step(batch):
             model.train()
             opt.zero_grad(set_to_none=True)
+            micro = accum_micro_batches(batch, accum)
+            if not micro:
+                raise ValueError("empty batch passed to train_step")
             total = 0.0
-            for g in range(accum):
-                sub = batch[g::accum] or batch
+            for sub in micro:
                 with autocast_ctx:
                     loss = model(input_features=torch.stack([feats(u) for u in sub]).to(device),
                                  labels=_labels(sub)).loss
-                (loss / accum).backward()
-                total += float(loss.item()) / accum
+                # v1.4: scale by the number of micro-batches that actually ran, not
+                # by the nominal grad_accum (no ``or batch`` fallback, no repeats).
+                (loss / len(micro)).backward()
+                total += float(loss.item()) / len(micro)
             torch.nn.utils.clip_grad_norm_(params, float(cfg.raw["max_grad_norm"]))
             # step 1 and every 100th after it: the log must show the first bf16 step
             # landing with a finite loss before anyone waits hours on this run.
@@ -707,8 +778,22 @@ def train_and_evaluate(system, fold_id, train_all, train_ctl, val_ids, test_ids,
         random.Random(int(cfg.raw["seed"])).shuffle(order)
         result = engine.run(order, train_step, evaluate, ckpt_dir=ckpt_dir)
 
-        meta["epochs_run"] = round(result["epochs_run"], 3)
+        # v1.4: inference MUST run on the best snapshot, not on the last step.
+        restore = result.get("restore")
+        if ckpt_dir is None or not restore:
+            raise RuntimeError(
+                f"{fold_id}|{system}: no best.pt was restored; refusing to infer")
+        if int(restore["loaded_best_step"]) != int(result["best_step"]):
+            raise AssertionError(
+                f"loaded_best_step {restore['loaded_best_step']} != best_step "
+                f"{result['best_step']}")
         meta["best_step"] = result["best_step"]
+        meta["final_step"] = restore["final_step"]
+        meta["loaded_best_step"] = restore["loaded_best_step"]
+        meta["ckpt_sha256"] = restore["ckpt_sha256"]
+        meta["best_sha256"] = restore["best_sha256"]
+        meta["inference_model"] = f"best.pt@step{restore['loaded_best_step']}"
+        meta["epochs_run"] = round(result["epochs_run"], 3)
         meta["best_eval"] = (round(float(result["best_val_loss"]), 6)
                              if result["best_step"] >= 0 else None)
         meta["evaluations"] = result["evaluations"]
@@ -748,6 +833,7 @@ def train_and_evaluate(system, fold_id, train_all, train_ctl, val_ids, test_ids,
             "edits_char": ec, "edits_word": ew,
             "closed_exact_match": bool(hcn == rn),
         })
+    meta["inference_done"] = True
     return rows, meta
 
 

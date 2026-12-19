@@ -1,5 +1,5 @@
 {
-  "_comment": "Frozen Gate C Phase 1 configuration. Machine-readable mirror of EXP001_SPEC_v1.3.md §3. Changing any value here requires a new spec version.",
+  "_comment": "Frozen Gate C Phase 1 configuration, v1.4. Machine-readable mirror of EXP001_SPEC_v1.4.md §3. Changing any value here requires a new spec version AND a new pinned sha256 in src/train/run_loso_exp001.py.",
   "protocol_id": "loso_15fold_v1_1",
   "systems": ["B0", "B1", "B2", "B3"],
   "seed": 42,
@@ -17,7 +17,7 @@
   "max_epochs": 10,
   "eval_every_epochs": 0.5,
   "early_stopping_patience": 4,
-  "max_new_tokens": 16,
+  "max_new_tokens": 64,
   "mic": 5,
   "rms_normalization": false,
   "augmentation": false,

@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.0",
+  "schema_version": "1.1",
   "authorization_id": "DSR-EXP001-GATEC-P1-B602D80-GPU1-SEED42",
   "protocol_id": "loso_15fold_v1_1",
   "seed": 42,
@@ -13,19 +13,43 @@
   },
   "units_completed": 60,
   "gpu_hours": {
-    "total": 106.9,
+    "total": 110.39,
     "per_system": {
-      "B0": 0.5,
-      "B1": 28.2,
-      "B2": 53.1,
-      "B3": 25.2
+      "B0": 0.48,
+      "B1": 31.61,
+      "B2": 53.07,
+      "B3": 25.23
     }
   },
   "wall_clock": {
     "first_start": "2026-12-13T17:57:17+08:00",
     "last_line": "2026-12-19T10:42:27+08:00"
   },
-  "gpu_hours_note": "sum of per-unit elapsed_s from the ledger; excludes idle gaps between restarts and the disk-full incident",
+  "gpu_hours_note": "v1.4 recomputation. The ledger only records the final resuming segment of a unit that was interrupted mid-training. Session logs are used to reconstruct the earlier segment for the two affected units. Excludes idle gaps between restarts and the shared-disk-full incident.",
+  "gpu_hours_recomputation": {
+    "method": "for each interrupted unit, the pre-interruption segment = (session start from the log 'started' line -> log file mtime) minus the ledger elapsed_s of every other unit completed in the same session; residual is attributed to the interrupted unit's first segment",
+    "corrections": {
+      "fold_01|B1|42": {
+        "ledger_segment_s": 3087.5,
+        "reconstructed_segment_s": 3341.6,
+        "true_total_s": 6429.1,
+        "true_total_h": 1.79,
+        "session": "2026-12-14T12:48:01+08:00 -> 2026-12-14T15:55:10+08:00",
+        "same_session_completed": "fold_00|B1 (7887.4 s)"
+      },
+      "fold_08|B1|42": {
+        "ledger_segment_s": 649.8,
+        "reconstructed_segment_s": 9055.3,
+        "true_total_s": 9705.1,
+        "true_total_h": 2.7,
+        "session": "2026-12-14T16:06:10+08:00 -> 2026-12-16T21:15:45+08:00",
+        "same_session_completed": "28 completed units, 182319.7 s (includes fold_08|B0 136.4 s)"
+      }
+    },
+    "other_58_units": "completed in a single segment; ledger elapsed_s is the true cost",
+    "previous_total_h": 106.9,
+    "corrected_total_h": 110.39
+  },
   "environment": {
     "python": "3.9.25",
     "torch": "2.8.0+cu128",

@@ -1,0 +1,49 @@
+# EXP003 v0.1 — pre-registered adapter configuration (mirror of EXP003_SPEC_v0.1.md)
+# Changing any value here requires a new spec version.
+experiment: EXP003
+version: v0.1
+protocol: loso_15fold_v1_1          # inherited EXP001 splits, M5, dsr-norm-v1.1
+seed: 42
+base_model: openai/whisper-small.en
+base_params: 241734144              # as instantiated by transformers for whisper-small.en
+base_frozen: true
+
+budget:
+  max_trainable_params_V4: 4870000  # <= 4.87M (<= 2.0% of the ~243.5M named budget)
+  max_trainable_percent: 2.0
+
+variants:
+  V0:  {module: "B2 parity LoRA",       lora: {r: 16, alpha: 32, dropout: 0.05, targets: [q_proj, v_proj]}}
+  V1:  {module: "wide LoRA capacity",   lora: {r: 8,  alpha: 16, dropout: 0.0,  targets: [q_proj, k_proj, v_proj, out_proj, fc1, fc2]}}
+  V2:  {module: "Module A only"}
+  V3:  {module: "Module B only"}
+  V4:  {module: "Module A + Module B"}
+  V5:  {module: "Module A + Module B, dense router"}
+  REF: {module: "B3 full fine-tuning (reference, not budget-capped)"}
+
+module_a:                            # PathologicalTFResidualAdapter
+  n_mels: 80
+  hidden: 32
+  n_freq_bands: 8
+  n_time_bands: 4
+  kernel: 5
+  init: "residual conv2 weights + biases zero; band gains zero"
+  loudness: "preserved; multiplicative band gains and additive residual only, no RMS"
+
+module_b:                            # AcousticStateSparseExpertAdapter
+  state_dim: 17                     # 2*8 band statistics + 1 high/low spectral ratio
+  n_bands: 8
+  n_experts: 4
+  top_k: 2
+  router_hidden: 64
+  expert_r: 8
+  expert_alpha: 16
+  targets: [q_proj, v_proj]
+  uses_severity_label_at_inference: false
+  router_input: "acoustic state from the log-mel front end only"
+  balance_loss: "switch-style: E * sum_e f_e * P_e"
+
+evaluation:                          # D1 internal development screening
+  outer_test_contact: none           # Block-2 canonical_155 and any held-out test stay untouched
+  splits_allowed: [train, val]
+  disclosure: "EXP001 Phase 1 (exploratory) informed the hypothesis; no new data were used"

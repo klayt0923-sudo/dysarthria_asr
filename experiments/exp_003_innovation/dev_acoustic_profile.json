@@ -1,0 +1,154 @@
+{
+  "schema_version": "1.0",
+  "experiment": "EXP003",
+  "artifact": "dev_acoustic_profile",
+  "status": "dev_only",
+  "fold_used": "fold_00",
+  "roles_used": [
+    "train"
+  ],
+  "leakage_guard": {
+    "train_speakers": 23,
+    "non_train_speakers_excluded": 5,
+    "val_or_test_speaker_used": false
+  },
+  "feature_definitions": {
+    "duration_s": "utterance length in seconds",
+    "hi_lo_mel_db": "10*log10(mean mel energy of mel bins 40-79 / bins 0-39)",
+    "spectral_tilt_db_khz": "slope of log power spectrum vs frequency, 80 Hz..7.8 kHz, in dB per kHz",
+    "silence_ratio": "fraction of 25 ms frames more than 20 dB below the 95th-percentile frame energy"
+  },
+  "note": "descriptive only; it does NOT license Module A to assume noise suppression, and it never touches validation/test speakers",
+  "buckets": {
+    "control": {
+      "n_speakers": 11,
+      "n_utterances": 8415,
+      "features": {
+        "duration_s": {
+          "mean": 1.736806,
+          "sd": 0.437371,
+          "median": 1.680625
+        },
+        "hi_lo_mel_db": {
+          "mean": -11.637906,
+          "sd": 6.984666,
+          "median": -11.479477
+        },
+        "spectral_tilt_db_khz": {
+          "mean": -5.217633,
+          "sd": 1.598232,
+          "median": -5.439631
+        },
+        "silence_ratio": {
+          "mean": 0.703487,
+          "sd": 0.081038,
+          "median": 0.710938
+        }
+      }
+    },
+    "mild": {
+      "n_speakers": 5,
+      "n_utterances": 3825,
+      "features": {
+        "duration_s": {
+          "mean": 2.533789,
+          "sd": 1.662309,
+          "median": 2.30475
+        },
+        "hi_lo_mel_db": {
+          "mean": -15.263284,
+          "sd": 8.268293,
+          "median": -14.474742
+        },
+        "spectral_tilt_db_khz": {
+          "mean": -6.300744,
+          "sd": 1.578889,
+          "median": -6.497302
+        },
+        "silence_ratio": {
+          "mean": 0.790528,
+          "sd": 0.055715,
+          "median": 0.79602
+        }
+      }
+    },
+    "moderate": {
+      "n_speakers": 1,
+      "n_utterances": 765,
+      "features": {
+        "duration_s": {
+          "mean": 3.919671,
+          "sd": 1.308087,
+          "median": 3.663625
+        },
+        "hi_lo_mel_db": {
+          "mean": -19.405439,
+          "sd": 6.49526,
+          "median": -19.088856
+        },
+        "spectral_tilt_db_khz": {
+          "mean": -6.650287,
+          "sd": 1.220715,
+          "median": -6.644683
+        },
+        "silence_ratio": {
+          "mean": 0.804347,
+          "sd": 0.058728,
+          "median": 0.812734
+        }
+      }
+    },
+    "severe": {
+      "n_speakers": 3,
+      "n_utterances": 2295,
+      "features": {
+        "duration_s": {
+          "mean": 3.32933,
+          "sd": 1.749769,
+          "median": 2.767125
+        },
+        "hi_lo_mel_db": {
+          "mean": -16.681466,
+          "sd": 6.848302,
+          "median": -16.780764
+        },
+        "spectral_tilt_db_khz": {
+          "mean": -4.727417,
+          "sd": 1.008765,
+          "median": -4.835472
+        },
+        "silence_ratio": {
+          "mean": 0.705984,
+          "sd": 0.085846,
+          "median": 0.713636
+        }
+      }
+    },
+    "profound": {
+      "n_speakers": 3,
+      "n_utterances": 2271,
+      "features": {
+        "duration_s": {
+          "mean": 5.079273,
+          "sd": 3.633702,
+          "median": 3.90925
+        },
+        "hi_lo_mel_db": {
+          "mean": -20.313106,
+          "sd": 5.201348,
+          "median": -20.186631
+        },
+        "spectral_tilt_db_khz": {
+          "mean": -4.801669,
+          "sd": 0.98504,
+          "median": -4.724682
+        },
+        "silence_ratio": {
+          "mean": 0.732022,
+          "sd": 0.08284,
+          "median": 0.738197
+        }
+      }
+    }
+  }
+}

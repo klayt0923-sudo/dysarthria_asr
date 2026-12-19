@@ -16,6 +16,7 @@ process killed mid-write leaves the previous snapshot intact and complete.
 
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import random
@@ -24,6 +25,15 @@ from pathlib import Path
 
 import numpy as np
 import torch
+
+
+def file_sha256(path) -> str:
+    """sha256 of a snapshot file, streamed (a ckpt.pt is ~1-4 GB)."""
+    h = hashlib.sha256()
+    with open(path, "rb") as fh:
+        for block in iter(lambda: fh.read(1 << 20), b""):
+            h.update(block)
+    return h.hexdigest()
 
 
 @dataclass
@@ -110,7 +120,7 @@ class Engine:
         self.eval_hook = None
 
     # -- persistence ----------------------------------------------------
-    def save(self, ckpt_dir) -> Path:
+    def save(self, ckpt_dir, is_best: bool = False) -> Path:
         d = Path(ckpt_dir)
         d.mkdir(parents=True, exist_ok=True)
         payload = {
@@ -126,7 +136,11 @@ class Engine:
         tmp = d / "ckpt.pt.tmp"
         torch.save(payload, tmp)
         os.replace(tmp, d / "ckpt.pt")          # atomic swap
-        if self.state.best_step >= 0:
+        # best.pt is written ONLY when this evaluation set a new best. It used to be
+        # rewritten on every save, which replaced the best weights with the current
+        # (possibly worse) ones while state.best_step still pointed at the earlier
+        # step -- restoring "best" then silently scored the last-step model.
+        if is_best and self.state.best_step >= 0:
             best = d / "best.pt.tmp"
             torch.save({"model": self.model.state_dict(),
                         "state": self.state.as_dict()}, best)
@@ -135,6 +149,39 @@ class Engine:
             json.dumps(self.state.as_dict(), ensure_ascii=False, indent=2),
             encoding="utf-8")
         return d / "ckpt.pt"
+
+    def load_best(self, ckpt_dir) -> dict:
+        """Restore ``best.pt`` and prove it is the step the state recorded.
+
+        Returns ``best_step / final_step / loaded_best_step / ckpt_sha256 /
+        best_sha256``. A missing ``best.pt`` or a step mismatch raises: inference
+        must never silently run on last-step weights while the ledger claims an
+        intermediate best.
+        """
+        d = Path(ckpt_dir)
+        best_path = d / "best.pt"
+        ckpt_path = d / "ckpt.pt"
+        if self.state.best_step < 0:
+            raise ValueError("no best_step recorded; best.pt cannot be verified")
+        if not best_path.exists():
+            raise FileNotFoundError(
+                f"{best_path}: best.pt is missing; refusing to run inference")
+        payload = torch.load(best_path, map_location="cpu", weights_only=False)
+        st = payload.get("state") or {}
+        loaded_best_step = int(st.get("best_step", -1))
+        if loaded_best_step != int(self.state.best_step):
+            raise ValueError(
+                f"best.pt records best_step={loaded_best_step} but the engine state "
+                f"expects {self.state.best_step}")
+        self.model.load_state_dict(payload["model"])
+        self.best_restored = loaded_best_step
+        return {
+            "best_step": int(self.state.best_step),
+            "final_step": int(self.state.global_step),
+            "loaded_best_step": loaded_best_step,
+            "ckpt_sha256": file_sha256(ckpt_path) if ckpt_path.exists() else None,
+            "best_sha256": file_sha256(best_path),
+        }
 
     def load(self, ckpt_dir) -> bool:
         p = Path(ckpt_dir) / "ckpt.pt"
@@ -190,14 +237,24 @@ class Engine:
                 else:
                     self.state.patience += 1
                 if ckpt_dir:
-                    self.save(ckpt_dir)
+                    self.save(ckpt_dir, is_best=improved)
                 if self.eval_hook is not None:
                     self.eval_hook(self.state.eval_index, self)
                 if self.state.patience >= self.patience_limit:
                     break
+
+        restore = None
+        if ckpt_dir and self.state.best_step >= 0:
+            # v1.4: the run exits on the best snapshot, not on the last step.
+            restore = self.load_best(ckpt_dir)
+            if restore["loaded_best_step"] != int(self.state.best_step):
+                raise AssertionError(
+                    f"restored best_step {restore['loaded_best_step']} != "
+                    f"recorded {self.state.best_step}")
         return {"global_step": self.state.global_step,
                 "best_step": self.state.best_step,
                 "best_val_loss": self.state.best_val_loss,
                 "epochs_run": self.state.epoch,
                 "evaluations": self.state.eval_index,
-                "history": list(self.state.history)}
+                "history": list(self.state.history),
+                "restore": restore}
