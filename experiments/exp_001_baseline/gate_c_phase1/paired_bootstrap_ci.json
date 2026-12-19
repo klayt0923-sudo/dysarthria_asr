@@ -1,0 +1,56 @@
+{
+  "schema_version": "1.0",
+  "authorization_id": "DSR-EXP001-GATEC-P1-B602D80-GPU1-SEED42",
+  "protocol_id": "loso_15fold_v1_1",
+  "phase": "phase1",
+  "seed": 42,
+  "endpoint": "macro_speaker_wer",
+  "method": "percentile bootstrap over the 15 test speakers (B=10000, seed=2000)",
+  "hypotheses": {
+    "H1_B2_vs_B1": {
+      "candidate": "B2",
+      "reference": "B1",
+      "estimator": "macro speaker WER, paired difference (candidate - reference)",
+      "observed_mean_diff": -0.22059423,
+      "ci_level": 0.95,
+      "ci_low": -0.32413233,
+      "ci_high": -0.12737811,
+      "ci_excludes_zero": true,
+      "n_speakers": 15,
+      "n_bootstrap": 10000,
+      "seed": 2000,
+      "p_value": null,
+      "note": "bootstrap gives an interval only; the exact test is in permutation_holm_results.json"
+    },
+    "H2_B3_vs_B2": {
+      "candidate": "B3",
+      "reference": "B2",
+      "estimator": "macro speaker WER, paired difference (candidate - reference)",
+      "observed_mean_diff": -0.17451583,
+      "ci_level": 0.95,
+      "ci_low": -0.21957956,
+      "ci_high": -0.1306284,
+      "ci_excludes_zero": true,
+      "n_speakers": 15,
+      "n_bootstrap": 10000,
+      "seed": 2000,
+      "p_value": null,
+      "note": "bootstrap gives an interval only; the exact test is in permutation_holm_results.json"
+    },
+    "H3_B2_vs_B0": {
+      "candidate": "B2",
+      "reference": "B0",
+      "estimator": "macro speaker WER, paired difference (candidate - reference)",
+      "observed_mean_diff": -0.61167566,
+      "ci_level": 0.95,
+      "ci_low": -0.81639911,
+      "ci_high": -0.4451829,
+      "ci_excludes_zero": true,
+      "n_speakers": 15,
+      "n_bootstrap": 10000,
+      "seed": 2000,
+      "p_value": null,
+      "note": "bootstrap gives an interval only; the exact test is in permutation_holm_results.json"
+    }
+  }
+}

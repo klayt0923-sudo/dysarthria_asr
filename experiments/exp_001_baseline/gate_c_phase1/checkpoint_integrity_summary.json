@@ -1,0 +1,54 @@
+{
+  "schema_version": "1.0",
+  "authorization_id": "DSR-EXP001-GATEC-P1-B602D80-GPU1-SEED42",
+  "protocol_id": "loso_15fold_v1_1",
+  "seed": 42,
+  "checkpoint": {
+    "file": "ckpt.pt",
+    "interval": "0.5 epoch",
+    "format": "model + optimizer + scheduler + scaler + state + rng + seed",
+    "atomic_swap": "torch.save to ckpt.pt.tmp then os.replace"
+  },
+  "layout": "<EXTERNAL_DSR_WORK_DIR>/exp001_gate_c_phase1/ckpt_state/<fold>/<system>/ckpt.pt",
+  "trained_units": 45,
+  "trained_units_with_ckpt_wiring": 45,
+  "ckpt_used_field_all_true": true,
+  "resume_events_detected": [
+    {
+      "unit": "fold_01|B1",
+      "snapshot_global_step": 1841,
+      "first_logged_step": 1900,
+      "when": "2026-12-14 after the operator stop; resumed on the 16:06 restart",
+      "logs": [
+        "train_stdout.diskfull_crash.log"
+      ]
+    },
+    {
+      "unit": "fold_08|B1",
+      "snapshot_global_step": 4471,
+      "first_logged_step": 4500,
+      "when": "2026-12-17 after the shared-disk-full incident and the move; resumed at 10:25",
+      "logs": [
+        "train_stdout.pre_move.log",
+        "train_stdout.log"
+      ]
+    }
+  ],
+  "resume_skip_events_logged": 79,
+  "prune_events_logged": 47,
+  "completion_cleanup": "SPEC v1.3 §6: a finished unit's snapshots are removed; the ledger, not the snapshot, keeps completed units resumable",
+  "stage_c1_gate_all_passed": true,
+  "incident": {
+    "kind": "disk full on shared root filesystem",
+    "when": "2026-12-16 evening",
+    "impact": "fold_08|B1 snapshot write failed; the previous atomic ckpt.pt (step 4471) survived and the unit resumed from it",
+    "resolution": "ckpt_state moved to a separate filesystem; disk guard now checks the snapshot filesystem separately"
+  },
+  "resumes_mid_unit": 2,
+  "stage_c1_gate": {
+    "n_passed": 10,
+    "n_checks": 10,
+    "all_passed": true,
+    "snapshot_check_passed": true
+  }
+}

@@ -1,0 +1,100 @@
+{
+  "schema_version": "1.0",
+  "authorization_id": "DSR-EXP001-GATEC-P1-B602D80-GPU1-SEED42",
+  "protocol_id": "loso_15fold_v1_1",
+  "phase": "phase1",
+  "seed": 42,
+  "status": "COMPLETED",
+  "n_folds": 15,
+  "systems": [
+    "B0",
+    "B1",
+    "B2",
+    "B3"
+  ],
+  "n_prediction_rows": 45744,
+  "endpoint_primary": "macro_speaker_wer",
+  "endpoint_secondary": "macro_speaker_cer",
+  "diagnostic": "closed_lexicon_word_accuracy",
+  "metrics": {
+    "B0": {
+      "macro_speaker_wer": 1.176839,
+      "macro_speaker_cer": 0.670802,
+      "pooled_wer": 1.176618,
+      "pooled_cer": 0.670247,
+      "n_utterances": 11436,
+      "n_speakers": 15,
+      "closed_lexicon": {
+        "lexicon_id": "uaspeech_full_449",
+        "n_scored": 11436,
+        "n_exact": 4822,
+        "accuracy": 0.421651,
+        "n_out_of_lexicon": 0,
+        "n_ref_out_of_lexicon": 0,
+        "n_empty_closed": 0,
+        "lexicon_size_matches_protocol": true
+      },
+      "selection": "none"
+    },
+    "B1": {
+      "macro_speaker_wer": 0.785757,
+      "macro_speaker_cer": 0.505742,
+      "pooled_wer": 0.785393,
+      "pooled_cer": 0.505306,
+      "n_utterances": 11436,
+      "n_speakers": 15,
+      "closed_lexicon": {
+        "lexicon_id": "uaspeech_full_449",
+        "n_scored": 11436,
+        "n_exact": 5581,
+        "accuracy": 0.48802,
+        "n_out_of_lexicon": 0,
+        "n_ref_out_of_lexicon": 0,
+        "n_empty_closed": 0,
+        "lexicon_size_matches_protocol": true
+      },
+      "selection": "control-only validation (2 control speakers, mixed loss fixed 2026-12-14)"
+    },
+    "B2": {
+      "macro_speaker_wer": 0.565163,
+      "macro_speaker_cer": 0.427914,
+      "pooled_wer": 0.564555,
+      "pooled_cer": 0.427307,
+      "n_utterances": 11436,
+      "n_speakers": 15,
+      "closed_lexicon": {
+        "lexicon_id": "uaspeech_full_449",
+        "n_scored": 11436,
+        "n_exact": 6082,
+        "accuracy": 0.531829,
+        "n_out_of_lexicon": 0,
+        "n_ref_out_of_lexicon": 0,
+        "n_empty_closed": 0,
+        "lexicon_size_matches_protocol": true
+      },
+      "selection": "mixed validation loss (2 patients + 2 controls)"
+    },
+    "B3": {
+      "macro_speaker_wer": 0.390647,
+      "macro_speaker_cer": 0.342377,
+      "pooled_wer": 0.389927,
+      "pooled_cer": 0.341727,
+      "n_utterances": 11436,
+      "n_speakers": 15,
+      "closed_lexicon": {
+        "lexicon_id": "uaspeech_full_449",
+        "n_scored": 11436,
+        "n_exact": 7141,
+        "accuracy": 0.624432,
+        "n_out_of_lexicon": 0,
+        "n_ref_out_of_lexicon": 0,
+        "n_empty_closed": 0,
+        "lexicon_size_matches_protocol": true
+      },
+      "selection": "mixed validation loss (2 patients + 2 controls)"
+    }
+  },
+  "per_fold_or_per_speaker_metrics_published": false,
+  "privacy_note": "only aggregate and bucketed statistics are published; per-utterance predictions and per-speaker WER detail stay outside the repository",
+  "caveat": "LOSO folds share 22/23 training speakers; folds are not independent replicates. Induction is over the 15 test patients, not a population."
+}

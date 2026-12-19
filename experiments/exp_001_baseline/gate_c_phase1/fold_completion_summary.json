@@ -1,0 +1,551 @@
+{
+  "schema_version": "1.0",
+  "authorization_id": "DSR-EXP001-GATEC-P1-B602D80-GPU1-SEED42",
+  "protocol_id": "loso_15fold_v1_1",
+  "seed": 42,
+  "n_folds": 15,
+  "n_folds_complete": 15,
+  "folds": {
+    "fold_00": {
+      "complete": true,
+      "systems": [
+        "B0",
+        "B1",
+        "B2",
+        "B3"
+      ],
+      "arms": {
+        "B0": {
+          "n_utterances": 750,
+          "elapsed_s": 92.3,
+          "epochs_run": 0,
+          "best_eval": null
+        },
+        "B1": {
+          "n_utterances": 750,
+          "elapsed_s": 7887.4,
+          "epochs_run": 9.0,
+          "best_eval": 0.067066
+        },
+        "B2": {
+          "n_utterances": 750,
+          "elapsed_s": 13971.9,
+          "epochs_run": 6.494,
+          "best_eval": 1.165599
+        },
+        "B3": {
+          "n_utterances": 750,
+          "elapsed_s": 6831.6,
+          "epochs_run": 3.497,
+          "best_eval": 0.809173
+        }
+      },
+      "total_elapsed_s": 28783.2
+    },
+    "fold_01": {
+      "complete": true,
+      "systems": [
+        "B0",
+        "B1",
+        "B2",
+        "B3"
+      ],
+      "arms": {
+        "B0": {
+          "n_utterances": 765,
+          "elapsed_s": 86.4,
+          "epochs_run": 0,
+          "best_eval": null
+        },
+        "B1": {
+          "n_utterances": 765,
+          "elapsed_s": 3087.5,
+          "epochs_run": 7.0,
+          "best_eval": 0.170071
+        },
+        "B2": {
+          "n_utterances": 765,
+          "elapsed_s": 12963.9,
+          "epochs_run": 8.5,
+          "best_eval": 0.475644
+        },
+        "B3": {
+          "n_utterances": 765,
+          "elapsed_s": 5635.3,
+          "epochs_run": 3.5,
+          "best_eval": 0.315744
+        }
+      },
+      "total_elapsed_s": 21773.1
+    },
+    "fold_02": {
+      "complete": true,
+      "systems": [
+        "B0",
+        "B1",
+        "B2",
+        "B3"
+      ],
+      "arms": {
+        "B0": {
+          "n_utterances": 765,
+          "elapsed_s": 114.2,
+          "epochs_run": 0,
+          "best_eval": null
+        },
+        "B1": {
+          "n_utterances": 765,
+          "elapsed_s": 6099.3,
+          "epochs_run": 7.0,
+          "best_eval": 0.054087
+        },
+        "B2": {
+          "n_utterances": 765,
+          "elapsed_s": 11346.9,
+          "epochs_run": 7.5,
+          "best_eval": 0.778017
+        },
+        "B3": {
+          "n_utterances": 765,
+          "elapsed_s": 5700.7,
+          "epochs_run": 3.5,
+          "best_eval": 0.583807
+        }
+      },
+      "total_elapsed_s": 23261.1
+    },
+    "fold_03": {
+      "complete": true,
+      "systems": [
+        "B0",
+        "B1",
+        "B2",
+        "B3"
+      ],
+      "arms": {
+        "B0": {
+          "n_utterances": 765,
+          "elapsed_s": 113.1,
+          "epochs_run": 0,
+          "best_eval": null
+        },
+        "B1": {
+          "n_utterances": 765,
+          "elapsed_s": 6203.4,
+          "epochs_run": 6.5,
+          "best_eval": 0.344807
+        },
+        "B2": {
+          "n_utterances": 765,
+          "elapsed_s": 14671.0,
+          "epochs_run": 8.5,
+          "best_eval": 0.679141
+        },
+        "B3": {
+          "n_utterances": 765,
+          "elapsed_s": 7215.0,
+          "epochs_run": 4.0,
+          "best_eval": 0.365746
+        }
+      },
+      "total_elapsed_s": 28202.5
+    },
+    "fold_04": {
+      "complete": true,
+      "systems": [
+        "B0",
+        "B1",
+        "B2",
+        "B3"
+      ],
+      "arms": {
+        "B0": {
+          "n_utterances": 765,
+          "elapsed_s": 124.3,
+          "epochs_run": 0,
+          "best_eval": null
+        },
+        "B1": {
+          "n_utterances": 765,
+          "elapsed_s": 9102.4,
+          "epochs_run": 10.0,
+          "best_eval": 0.045151
+        },
+        "B2": {
+          "n_utterances": 765,
+          "elapsed_s": 12188.8,
+          "epochs_run": 7.5,
+          "best_eval": 0.811526
+        },
+        "B3": {
+          "n_utterances": 765,
+          "elapsed_s": 5727.2,
+          "epochs_run": 3.5,
+          "best_eval": 0.567828
+        }
+      },
+      "total_elapsed_s": 27142.7
+    },
+    "fold_05": {
+      "complete": true,
+      "systems": [
+        "B0",
+        "B1",
+        "B2",
+        "B3"
+      ],
+      "arms": {
+        "B0": {
+          "n_utterances": 765,
+          "elapsed_s": 110.0,
+          "epochs_run": 0,
+          "best_eval": null
+        },
+        "B1": {
+          "n_utterances": 765,
+          "elapsed_s": 8050.6,
+          "epochs_run": 9.0,
+          "best_eval": 0.041107
+        },
+        "B2": {
+          "n_utterances": 765,
+          "elapsed_s": 12241.4,
+          "epochs_run": 7.5,
+          "best_eval": 0.592096
+        },
+        "B3": {
+          "n_utterances": 765,
+          "elapsed_s": 5657.8,
+          "epochs_run": 3.5,
+          "best_eval": 0.394622
+        }
+      },
+      "total_elapsed_s": 26059.8
+    },
+    "fold_06": {
+      "complete": true,
+      "systems": [
+        "B0",
+        "B1",
+        "B2",
+        "B3"
+      ],
+      "arms": {
+        "B0": {
+          "n_utterances": 765,
+          "elapsed_s": 108.3,
+          "epochs_run": 0,
+          "best_eval": null
+        },
+        "B1": {
+          "n_utterances": 765,
+          "elapsed_s": 8033.3,
+          "epochs_run": 9.5,
+          "best_eval": 0.068522
+        },
+        "B2": {
+          "n_utterances": 765,
+          "elapsed_s": 11775.8,
+          "epochs_run": 8.0,
+          "best_eval": 0.564735
+        },
+        "B3": {
+          "n_utterances": 765,
+          "elapsed_s": 5302.6,
+          "epochs_run": 3.5,
+          "best_eval": 0.376655
+        }
+      },
+      "total_elapsed_s": 25220.0
+    },
+    "fold_07": {
+      "complete": true,
+      "systems": [
+        "B0",
+        "B1",
+        "B2",
+        "B3"
+      ],
+      "arms": {
+        "B0": {
+          "n_utterances": 765,
+          "elapsed_s": 101.3,
+          "epochs_run": 0,
+          "best_eval": null
+        },
+        "B1": {
+          "n_utterances": 765,
+          "elapsed_s": 8049.4,
+          "epochs_run": 9.0,
+          "best_eval": 0.144427
+        },
+        "B2": {
+          "n_utterances": 765,
+          "elapsed_s": 15341.3,
+          "epochs_run": 9.0,
+          "best_eval": 0.302248
+        },
+        "B3": {
+          "n_utterances": 765,
+          "elapsed_s": 7118.5,
+          "epochs_run": 4.0,
+          "best_eval": 0.160746
+        }
+      },
+      "total_elapsed_s": 30610.5
+    },
+    "fold_08": {
+      "complete": true,
+      "systems": [
+        "B0",
+        "B1",
+        "B2",
+        "B3"
+      ],
+      "arms": {
+        "B0": {
+          "n_utterances": 765,
+          "elapsed_s": 136.4,
+          "epochs_run": 0,
+          "best_eval": null
+        },
+        "B1": {
+          "n_utterances": 765,
+          "elapsed_s": 649.8,
+          "epochs_run": 9.0,
+          "best_eval": 0.055327
+        },
+        "B2": {
+          "n_utterances": 765,
+          "elapsed_s": 15925.0,
+          "epochs_run": 9.0,
+          "best_eval": 0.661769
+        },
+        "B3": {
+          "n_utterances": 765,
+          "elapsed_s": 6511.4,
+          "epochs_run": 3.5,
+          "best_eval": 0.419722
+        }
+      },
+      "total_elapsed_s": 23222.6
+    },
+    "fold_09": {
+      "complete": true,
+      "systems": [
+        "B0",
+        "B1",
+        "B2",
+        "B3"
+      ],
+      "arms": {
+        "B0": {
+          "n_utterances": 765,
+          "elapsed_s": 135.6,
+          "epochs_run": 0,
+          "best_eval": null
+        },
+        "B1": {
+          "n_utterances": 765,
+          "elapsed_s": 7149.9,
+          "epochs_run": 7.0,
+          "best_eval": 0.251482
+        },
+        "B2": {
+          "n_utterances": 765,
+          "elapsed_s": 10336.8,
+          "epochs_run": 6.0,
+          "best_eval": 0.793537
+        },
+        "B3": {
+          "n_utterances": 765,
+          "elapsed_s": 5462.6,
+          "epochs_run": 3.0,
+          "best_eval": 0.564355
+        }
+      },
+      "total_elapsed_s": 23084.9
+    },
+    "fold_10": {
+      "complete": true,
+      "systems": [
+        "B0",
+        "B1",
+        "B2",
+        "B3"
+      ],
+      "arms": {
+        "B0": {
+          "n_utterances": 741,
+          "elapsed_s": 131.5,
+          "epochs_run": 0,
+          "best_eval": null
+        },
+        "B1": {
+          "n_utterances": 741,
+          "elapsed_s": 6488.0,
+          "epochs_run": 6.5,
+          "best_eval": 0.117743
+        },
+        "B2": {
+          "n_utterances": 741,
+          "elapsed_s": 13290.3,
+          "epochs_run": 7.993,
+          "best_eval": 0.443316
+        },
+        "B3": {
+          "n_utterances": 741,
+          "elapsed_s": 6670.9,
+          "epochs_run": 3.996,
+          "best_eval": 0.228124
+        }
+      },
+      "total_elapsed_s": 26580.7
+    },
+    "fold_11": {
+      "complete": true,
+      "systems": [
+        "B0",
+        "B1",
+        "B2",
+        "B3"
+      ],
+      "arms": {
+        "B0": {
+          "n_utterances": 765,
+          "elapsed_s": 119.5,
+          "epochs_run": 0,
+          "best_eval": null
+        },
+        "B1": {
+          "n_utterances": 765,
+          "elapsed_s": 8778.5,
+          "epochs_run": 10.0,
+          "best_eval": 0.041643
+        },
+        "B2": {
+          "n_utterances": 765,
+          "elapsed_s": 10737.1,
+          "epochs_run": 6.994,
+          "best_eval": 0.91051
+        },
+        "B3": {
+          "n_utterances": 765,
+          "elapsed_s": 7112.4,
+          "epochs_run": 4.496,
+          "best_eval": 0.661004
+        }
+      },
+      "total_elapsed_s": 26747.5
+    },
+    "fold_12": {
+      "complete": true,
+      "systems": [
+        "B0",
+        "B1",
+        "B2",
+        "B3"
+      ],
+      "arms": {
+        "B0": {
+          "n_utterances": 765,
+          "elapsed_s": 114.1,
+          "epochs_run": 0,
+          "best_eval": null
+        },
+        "B1": {
+          "n_utterances": 765,
+          "elapsed_s": 7485.1,
+          "epochs_run": 8.5,
+          "best_eval": 0.044041
+        },
+        "B2": {
+          "n_utterances": 765,
+          "elapsed_s": 10386.2,
+          "epochs_run": 6.494,
+          "best_eval": 1.119291
+        },
+        "B3": {
+          "n_utterances": 765,
+          "elapsed_s": 5798.1,
+          "epochs_run": 3.497,
+          "best_eval": 0.802057
+        }
+      },
+      "total_elapsed_s": 23783.5
+    },
+    "fold_13": {
+      "complete": true,
+      "systems": [
+        "B0",
+        "B1",
+        "B2",
+        "B3"
+      ],
+      "arms": {
+        "B0": {
+          "n_utterances": 765,
+          "elapsed_s": 111.1,
+          "epochs_run": 0,
+          "best_eval": null
+        },
+        "B1": {
+          "n_utterances": 765,
+          "elapsed_s": 6995.8,
+          "epochs_run": 7.5,
+          "best_eval": 0.05781
+        },
+        "B2": {
+          "n_utterances": 765,
+          "elapsed_s": 17133.0,
+          "epochs_run": 10.0,
+          "best_eval": 0.28811
+        },
+        "B3": {
+          "n_utterances": 765,
+          "elapsed_s": 6121.5,
+          "epochs_run": 3.5,
+          "best_eval": 0.167256
+        }
+      },
+      "total_elapsed_s": 30361.4
+    },
+    "fold_14": {
+      "complete": true,
+      "systems": [
+        "B0",
+        "B1",
+        "B2",
+        "B3"
+      ],
+      "arms": {
+        "B0": {
+          "n_utterances": 765,
+          "elapsed_s": 122.4,
+          "epochs_run": 0,
+          "best_eval": null
+        },
+        "B1": {
+          "n_utterances": 765,
+          "elapsed_s": 7350.6,
+          "epochs_run": 8.0,
+          "best_eval": 0.172966
+        },
+        "B2": {
+          "n_utterances": 765,
+          "elapsed_s": 8736.0,
+          "epochs_run": 6.0,
+          "best_eval": 0.965478
+        },
+        "B3": {
+          "n_utterances": 765,
+          "elapsed_s": 3962.8,
+          "epochs_run": 3.0,
+          "best_eval": 0.721156
+        }
+      },
+      "total_elapsed_s": 20171.8
+    }
+  },
+  "total_elapsed_s": 385005.3
+}

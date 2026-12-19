@@ -1,0 +1,56 @@
+{
+  "schema_version": "1.0",
+  "authorization_id": "DSR-EXP001-GATEC-P1-B602D80-GPU1-SEED42",
+  "protocol_id": "loso_15fold_v1_1",
+  "phase": "phase1",
+  "seed": 42,
+  "endpoint": "macro_speaker_wer",
+  "method": "exact paired sign-flip permutation (two-sided, 2**15 = 32768) + Holm-Bonferroni (m=3, alpha=0.05)",
+  "families": {
+    "H1": "B2 vs B1",
+    "H2": "B3 vs B2",
+    "H3": "B2 vs B0"
+  },
+  "alpha": 0.05,
+  "n_tests": 3,
+  "hypotheses": {
+    "H1_B2_vs_B1": {
+      "candidate": "B2",
+      "reference": "B1",
+      "n_speakers": 15,
+      "n_permutations": 32768,
+      "observed_mean_diff": -0.22059423,
+      "count_extreme": 22,
+      "p_value_exact_two_sided": 0.0006713867188,
+      "p_value_fraction": "22/32768",
+      "holm_adjusted_p": 0.0006713867188,
+      "rejected_at_alpha_0.05": true
+    },
+    "H2_B3_vs_B2": {
+      "candidate": "B3",
+      "reference": "B2",
+      "n_speakers": 15,
+      "n_permutations": 32768,
+      "observed_mean_diff": -0.17451583,
+      "count_extreme": 2,
+      "p_value_exact_two_sided": 6.103515625e-05,
+      "p_value_fraction": "2/32768",
+      "holm_adjusted_p": 0.0001831054688,
+      "rejected_at_alpha_0.05": true
+    },
+    "H3_B2_vs_B0": {
+      "candidate": "B2",
+      "reference": "B0",
+      "n_speakers": 15,
+      "n_permutations": 32768,
+      "observed_mean_diff": -0.61167566,
+      "count_extreme": 2,
+      "p_value_exact_two_sided": 6.103515625e-05,
+      "p_value_fraction": "2/32768",
+      "holm_adjusted_p": 0.0001831054688,
+      "rejected_at_alpha_0.05": true
+    }
+  },
+  "lossless_correction": "no p-value was reported as significant before correction; uncorrected and Holm-adjusted values are both given",
+  "caveat": "exact sign-flip p tests effect consistency across the 15 test patients; it is not a population inference"
+}

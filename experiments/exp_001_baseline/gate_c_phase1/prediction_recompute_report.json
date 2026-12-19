@@ -1,0 +1,79 @@
+{
+  "schema_version": "1.0",
+  "authorization_id": "DSR-EXP001-GATEC-P1-B602D80-GPU1-SEED42",
+  "protocol_id": "loso_15fold_v1_1",
+  "seed": 42,
+  "status": "PASS",
+  "scope": {
+    "n_folds": 15,
+    "n_rows": 45744,
+    "n_unique_per_system": {
+      "B0": 11436,
+      "B1": 11436,
+      "B2": 11436,
+      "B3": 11436
+    },
+    "expected_per_fold": {
+      "fold_00": 750,
+      "fold_01": 765,
+      "fold_02": 765,
+      "fold_03": 765,
+      "fold_04": 765,
+      "fold_05": 765,
+      "fold_06": 765,
+      "fold_07": 765,
+      "fold_08": 765,
+      "fold_09": 765,
+      "fold_10": 741,
+      "fold_11": 765,
+      "fold_12": 765,
+      "fold_13": 765,
+      "fold_14": 765
+    }
+  },
+  "lexicon_fingerprint": {
+    "lexicon_id": "uaspeech_full_449",
+    "n_words": 449,
+    "sha256": "7202749dd7460695522c7ef9f8344ac505c05d922e99125be4928c85341781e3",
+    "matches_frozen_fingerprint": true
+  },
+  "edits_recomputed_from_text": true,
+  "cached_fields_trusted": false,
+  "online_vs_recomputed_abs_delta": {
+    "B0": {
+      "macro_speaker_wer": 0.0,
+      "macro_speaker_cer": 0.0,
+      "pooled_wer": 0.0,
+      "pooled_cer": 0.0
+    },
+    "B1": {
+      "macro_speaker_wer": 0.0,
+      "macro_speaker_cer": 0.0,
+      "pooled_wer": 0.0,
+      "pooled_cer": 0.0
+    },
+    "B2": {
+      "macro_speaker_wer": 0.0,
+      "macro_speaker_cer": 0.0,
+      "pooled_wer": 0.0,
+      "pooled_cer": 0.0
+    },
+    "B3": {
+      "macro_speaker_wer": 0.0,
+      "macro_speaker_cer": 0.0,
+      "pooled_wer": 0.0,
+      "pooled_cer": 0.0
+    }
+  },
+  "all_deltas_zero": true,
+  "fold_00_preview_recompute_present": true,
+  "fail_closed_checks": [
+    "every fold's test rows belong to that fold's test speaker(s)",
+    "rows per (system, fold) equal the manifest's M5 utterance count",
+    "each system covers every test utterance exactly once",
+    "lexicon fingerprint matches the frozen uaspeech_full_449",
+    "both reference and constrained hypothesis lie inside the declared lexicon",
+    "edits are recomputed from text, never read from cached fields"
+  ],
+  "per_utterance_predictions_published": false
+}

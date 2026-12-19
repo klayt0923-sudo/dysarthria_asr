@@ -1,0 +1,41 @@
+{
+  "schema_version": "1.0",
+  "authorization_id": "DSR-EXP001-GATEC-P1-B602D80-GPU1-SEED42",
+  "protocol_id": "loso_15fold_v1_1",
+  "seed": 42,
+  "gpu": {
+    "count": 1,
+    "model": "NVIDIA GeForce RTX 3090",
+    "physical_index": 1,
+    "uuid_prefix": "GPU-ab0020f2",
+    "cuda_visible_devices": "1",
+    "note": "GPU 0 belonged to another project and was never touched"
+  },
+  "units_completed": 60,
+  "gpu_hours": {
+    "total": 106.9,
+    "per_system": {
+      "B0": 0.5,
+      "B1": 28.2,
+      "B2": 53.1,
+      "B3": 25.2
+    }
+  },
+  "wall_clock": {
+    "first_start": "2026-12-13T17:57:17+08:00",
+    "last_line": "2026-12-19T10:42:27+08:00"
+  },
+  "gpu_hours_note": "sum of per-unit elapsed_s from the ledger; excludes idle gaps between restarts and the disk-full incident",
+  "environment": {
+    "python": "3.9.25",
+    "torch": "2.8.0+cu128",
+    "transformers": "4.57.6",
+    "peft": "0.17.1",
+    "librosa": "0.11.0"
+  },
+  "precision": {
+    "train": "bf16 autocast",
+    "eval": "fp32 (unchanged by the dedup patch)"
+  },
+  "checkpoint_location": "outside the repository; snapshot target moved to a separate filesystem after the shared root filesystem filled up"
+}

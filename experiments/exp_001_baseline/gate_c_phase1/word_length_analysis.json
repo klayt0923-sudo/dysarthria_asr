@@ -1,0 +1,174 @@
+{
+  "schema_version": "1.0",
+  "authorization_id": "DSR-EXP001-GATEC-P1-B602D80-GPU1-SEED42",
+  "protocol_id": "loso_15fold_v1_1",
+  "phase": "phase1",
+  "seed": 42,
+  "dimension": "word_length_chars of the normalised reference",
+  "n_definition": "n = number of distinct test speakers in the bucket; n_utterances = scored utterances in the bucket",
+  "note": "Lengths grouped to keep every bucket above 4,000 scored utterances.",
+  "systems": [
+    "B0",
+    "B1",
+    "B2",
+    "B3"
+  ],
+  "buckets": {
+    "1-3": {
+      "n": 15,
+      "n_speakers": 15,
+      "n_utterances": 2722,
+      "systems": {
+        "B0": {
+          "n_speakers": 15,
+          "n_utterances": 2722,
+          "macro_speaker_wer": 0.783832,
+          "macro_speaker_cer": 0.821365,
+          "pooled_wer": 0.783248,
+          "pooled_cer": 0.820091
+        },
+        "B1": {
+          "n_speakers": 15,
+          "n_utterances": 2722,
+          "macro_speaker_wer": 0.529165,
+          "macro_speaker_cer": 0.542218,
+          "pooled_wer": 0.528288,
+          "pooled_cer": 0.541012
+        },
+        "B2": {
+          "n_speakers": 15,
+          "n_utterances": 2722,
+          "macro_speaker_wer": 0.424883,
+          "macro_speaker_cer": 0.406677,
+          "pooled_wer": 0.423953,
+          "pooled_cer": 0.405544
+        },
+        "B3": {
+          "n_speakers": 15,
+          "n_utterances": 2722,
+          "macro_speaker_wer": 0.370334,
+          "macro_speaker_cer": 0.387977,
+          "pooled_wer": 0.369581,
+          "pooled_cer": 0.387111
+        }
+      }
+    },
+    "4-6": {
+      "n": 15,
+      "n_speakers": 15,
+      "n_utterances": 5349,
+      "systems": {
+        "B0": {
+          "n_speakers": 15,
+          "n_utterances": 5349,
+          "macro_speaker_wer": 1.02308,
+          "macro_speaker_cer": 0.68915,
+          "pooled_wer": 1.023295,
+          "pooled_cer": 0.688799
+        },
+        "B1": {
+          "n_speakers": 15,
+          "n_utterances": 5349,
+          "macro_speaker_wer": 0.723522,
+          "macro_speaker_cer": 0.504716,
+          "pooled_wer": 0.723424,
+          "pooled_cer": 0.504514
+        },
+        "B2": {
+          "n_speakers": 15,
+          "n_utterances": 5349,
+          "macro_speaker_wer": 0.544244,
+          "macro_speaker_cer": 0.40973,
+          "pooled_wer": 0.543908,
+          "pooled_cer": 0.409297
+        },
+        "B3": {
+          "n_speakers": 15,
+          "n_utterances": 5349,
+          "macro_speaker_wer": 0.393142,
+          "macro_speaker_cer": 0.34646,
+          "pooled_wer": 0.392679,
+          "pooled_cer": 0.346016
+        }
+      }
+    },
+    "7-9": {
+      "n": 15,
+      "n_speakers": 15,
+      "n_utterances": 2225,
+      "systems": {
+        "B0": {
+          "n_speakers": 15,
+          "n_utterances": 2225,
+          "macro_speaker_wer": 1.552045,
+          "macro_speaker_cer": 0.628884,
+          "pooled_wer": 1.55122,
+          "pooled_cer": 0.627948
+        },
+        "B1": {
+          "n_speakers": 15,
+          "n_utterances": 2225,
+          "macro_speaker_wer": 0.974716,
+          "macro_speaker_cer": 0.500005,
+          "pooled_wer": 0.974279,
+          "pooled_cer": 0.499283
+        },
+        "B2": {
+          "n_speakers": 15,
+          "n_utterances": 2225,
+          "macro_speaker_wer": 0.674959,
+          "macro_speaker_cer": 0.436818,
+          "pooled_wer": 0.674058,
+          "pooled_cer": 0.435811
+        },
+        "B3": {
+          "n_speakers": 15,
+          "n_utterances": 2225,
+          "macro_speaker_wer": 0.394257,
+          "macro_speaker_cer": 0.332476,
+          "pooled_wer": 0.392905,
+          "pooled_cer": 0.331191
+        }
+      }
+    },
+    "10+": {
+      "n": 15,
+      "n_speakers": 15,
+      "n_utterances": 1140,
+      "systems": {
+        "B0": {
+          "n_speakers": 15,
+          "n_utterances": 1140,
+          "macro_speaker_wer": 2.078632,
+          "macro_speaker_cer": 0.608175,
+          "pooled_wer": 2.078632,
+          "pooled_cer": 0.608175
+        },
+        "B1": {
+          "n_speakers": 15,
+          "n_utterances": 1140,
+          "macro_speaker_wer": 1.305983,
+          "macro_speaker_cer": 0.495397,
+          "pooled_wer": 1.305983,
+          "pooled_cer": 0.495397
+        },
+        "B2": {
+          "n_speakers": 15,
+          "n_utterances": 1140,
+          "macro_speaker_wer": 0.776068,
+          "macro_speaker_cer": 0.463889,
+          "pooled_wer": 0.776068,
+          "pooled_cer": 0.463889
+        },
+        "B3": {
+          "n_speakers": 15,
+          "n_utterances": 1140,
+          "macro_speaker_wer": 0.418803,
+          "macro_speaker_cer": 0.32246,
+          "pooled_wer": 0.418803,
+          "pooled_cer": 0.32246
+        }
+      }
+    }
+  }
+}

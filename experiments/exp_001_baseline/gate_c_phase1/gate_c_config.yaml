@@ -1,0 +1,77 @@
+# EXP001 Gate C — frozen configuration (machine-readable mirror of SPEC v1.3)
+# Changing any value here requires a new spec version and a fresh authorization.
+protocol_id: loso_15fold_v1_1
+seed: 42
+systems: [B0, B1, B2, B3]
+
+optimizer: AdamW
+weight_decay: 0.01
+betas: [0.9, 0.999]
+lr_lora: 1.0e-4
+lr_full_ft: 1.0e-5
+
+per_device_batch_size: 4
+grad_accum: 4
+effective_batch: 16
+precision: bf16
+scheduler: cosine
+warmup_fraction: 0.10
+max_grad_norm: 1.0
+max_epochs: 10
+eval_every_epochs: 0.5
+early_stopping_patience: 4
+
+lora:
+  r: 16
+  lora_alpha: 32
+  lora_dropout: 0.05
+  target_modules: [q_proj, v_proj]
+  bias: none
+
+decoding:
+  open: greedy_open_v1
+  closed: prefix_tree_closed_v1
+  num_beams: 1
+  do_sample: false
+  max_new_tokens: 64
+  condition_on_prev_tokens: false
+  language_task_passed: false
+
+data:
+  mic: 5
+  eval_mic: 5
+  rms_normalization: false
+  augmentation: false
+  lexicon_id: uaspeech_full_449
+  normalizer: dsr-norm-v1.1
+
+statistics:
+  primary: macro_speaker_wer
+  secondary: macro_speaker_cer
+  diagnostic: closed_lexicon_word_accuracy
+  supplementary: [pooled_wer, pooled_cer]
+  family: [H1 (B2 vs B1), H2 (B3 vs B2), H3 (B2 vs B0)]
+  difference_direction: candidate_minus_reference
+  bootstrap_draws: 10000
+  bootstrap_seed: 2000
+  permutation: exact_sign_flip_2_pow_15
+  correction: holm_bonferroni
+  alpha: 0.05
+  caveat: >-
+    LOSO folds share 22 of 23 training speakers, so fold-level exchangeability
+    does not strictly hold; treat the permutation p-value as a test of effect
+    consistency across the 15 patients, not as an inference about a wider
+    population. Report CIs and effect sizes as primary.
+
+checkpointing:
+  interval: 0.5 epoch
+  contents: [model, optimizer, scheduler, scaler, counters, rng, batch_offset]
+  atomic: os.replace
+  external_only: true
+
+budget:
+  phase1_estimate_gpu_hours: [56, 138]
+  note: >-
+    Frozen hyper-parameters imply 10 epochs with validation every 0.5 epoch on
+    3060 utterances. Authorization DSR-EXP001-GATEC-P1-B602D80-GPU1-SEED42 chose
+    to keep them unchanged and rely on early stopping.
