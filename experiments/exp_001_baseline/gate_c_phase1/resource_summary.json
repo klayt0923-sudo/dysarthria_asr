@@ -48,7 +48,25 @@
     },
     "other_58_units": "completed in a single segment; ledger elapsed_s is the true cost",
     "previous_total_h": 106.9,
-    "corrected_total_h": 110.39
+    "corrected_total_h": 110.39,
+    "log_evidence": {
+      "fold_01|B1|42": {
+        "log": "train_stdout.session2_stopped.log",
+        "sha256": "4e72db18a287287b2d829d6cac712aa8ac2aa65a3c8d76dec396a4894bfd01cf",
+        "bytes": 7335,
+        "session_start": "2026-12-14T12:48:01+08:00",
+        "session_end_mtime": "2026-12-14T15:55:10+08:00",
+        "log_text_committed": false
+      },
+      "fold_08|B1|42": {
+        "log": "train_stdout.diskfull_crash.log",
+        "sha256": "1f92a785faacf56a789ddf63835c7823e83085f84a0ac358e60d5f119ceb4f8e",
+        "bytes": 101745,
+        "session_start": "2026-12-14T16:06:10+08:00",
+        "session_end_mtime": "2026-12-16T21:15:45+08:00",
+        "log_text_committed": false
+      }
+    }
   },
   "environment": {
     "python": "3.9.25",

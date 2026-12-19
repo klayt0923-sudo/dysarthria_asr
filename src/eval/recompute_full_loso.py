@@ -185,7 +185,7 @@ def _recheck_row(row, lexicon_norm):
 def recompute_full(pred_paths, folds_csv, manifest_csv, vocab_path,
                    expect_total=None, only_fold=None, systems=None,
                    verify_lexicon_fingerprint: bool = True,
-                   schema_path=None) -> dict:
+                   schema_path=None, expect_seed=None) -> dict:
     """Recompute everything from text and fail closed on any inconsistency.
 
     ``verify_lexicon_fingerprint`` exists only so synthetic unit tests can use a
@@ -228,6 +228,10 @@ def recompute_full(pred_paths, folds_csv, manifest_csv, vocab_path,
                 raise RecomputeError(
                     f"row {row['utt_id']!r} declares protocol_id "
                     f"{row['protocol_id']!r}; this run is {PROTOCOL_ID!r}")
+            if expect_seed is not None and int(row["seed"]) != int(expect_seed):
+                raise RecomputeError(
+                    f"row {row['utt_id']!r} has seed {row['seed']!r}; this run "
+                    f"expects seed {expect_seed}")
             if only_fold and row["fold_id"] != only_fold:
                 continue
             key = (row["system"], row["seed"], row["fold_id"], row["utt_id"])
@@ -348,13 +352,16 @@ def main(argv=None) -> int:
     ap.add_argument("--fold", default=None, help="preview mode: single fold only")
     ap.add_argument("--systems", nargs="+", default=SYSTEMS)
     ap.add_argument("--expect-total", type=int, default=None)
+    ap.add_argument("--expect-seed", type=int, default=None,
+                    help="v1.5: reject any row whose seed differs (Phase 1 = 42)")
     ap.add_argument("--out", default=None)
     args = ap.parse_args(argv)
 
     try:
         res = recompute_full(args.preds, args.folds, args.manifest, args.vocab,
                              expect_total=args.expect_total, only_fold=args.fold,
-                             systems=tuple(args.systems), schema_path=args.schema)
+                             systems=tuple(args.systems), schema_path=args.schema,
+                             expect_seed=args.expect_seed)
     except RecomputeError as exc:
         print(json.dumps({"status": "FAIL", "error": str(exc)}, indent=2))
         return 2

@@ -1,16 +1,17 @@
-# EXP003 v0.1 — pre-registered adapter configuration (mirror of EXP003_SPEC_v0.1.md)
-# Changing any value here requires a new spec version.
+# EXP003 v0.2 — frozen D1 internal development-screening configuration
+# (single source of truth for src/train/run_exp003_d1.py, sha256 pinned there)
 experiment: EXP003
-version: v0.1
-protocol: loso_15fold_v1_1          # inherited EXP001 splits, M5, dsr-norm-v1.1
+version: v0.2
+protocol: loso_15fold_v1_1
 seed: 42
 base_model: openai/whisper-small.en
-base_params: 241734144              # as instantiated by transformers for whisper-small.en
+base_params: 241734144
 base_frozen: true
 
 budget:
-  max_trainable_params_V4: 4870000  # <= 4.87M (<= 2.0% of the ~243.5M named budget)
+  max_trainable_params_V4: 4870000
   max_trainable_percent: 2.0
+  d1_gpu_hours_cap: 45.0
 
 variants:
   V0:  {module: "B2 parity LoRA",       lora: {r: 16, alpha: 32, dropout: 0.05, targets: [q_proj, v_proj]}}
@@ -19,6 +20,7 @@ variants:
   V3:  {module: "Module B only"}
   V4:  {module: "Module A + Module B"}
   V5:  {module: "Module A + Module B, dense router"}
+  V6:  {module: "V0 B2 LoRA + Module A"}
   REF: {module: "B3 full fine-tuning (reference, not budget-capped)"}
 
 module_a:                            # PathologicalTFResidualAdapter
@@ -28,22 +30,65 @@ module_a:                            # PathologicalTFResidualAdapter
   n_time_bands: 4
   kernel: 5
   init: "residual conv2 weights + biases zero; band gains zero"
-  loudness: "preserved; multiplicative band gains and additive residual only, no RMS"
+  loudness: "no utterance-level RMS normalisation is introduced; learned per-band gains may modulate amplitude"
 
 module_b:                            # AcousticStateSparseExpertAdapter
-  state_dim: 17                     # 2*8 band statistics + 1 high/low spectral ratio
+  state_dim: 17
   n_bands: 8
+  router_hidden: 64
   n_experts: 4
   top_k: 2
-  router_hidden: 64
+  activation: "top-2 sparse activation / sparse gating (4 experts, choose 2)"
+  compute_note: "every expert matmul is evaluated and masked; no FLOPs or computation sparsity claim"
   expert_r: 8
   expert_alpha: 16
   targets: [q_proj, v_proj]
+  router_input: "normalised log-Mel acoustic state only (no severity label)"
   uses_severity_label_at_inference: false
-  router_input: "acoustic state from the log-mel front end only"
-  balance_loss: "switch-style: E * sum_e f_e * P_e"
+  balance_loss: "switch-style E * sum f_e P_e; top-2 balanced = 1.0, two-expert concentration = 2.0 (upper bound)"
 
-evaluation:                          # D1 internal development screening
-  outer_test_contact: none           # Block-2 canonical_155 and any held-out test stay untouched
-  splits_allowed: [train, val]
-  disclosure: "EXP001 Phase 1 (exploratory) informed the hypothesis; no new data were used"
+loss:
+  total: "L_ce + lambda_bal * L_bal"
+  lambda_bal: 0.01
+  balance_variants: [V3, V4]
+  selection_metric: val_ce_loss
+
+training:
+  optimizer: AdamW
+  weight_decay: 0.01
+  betas: [0.9, 0.999]
+  lr: 1.0e-4
+  precision: "bf16 autocast with fp32 master weights"
+  micro_batch: 4
+  grad_accum: 4
+  effective_batch: 16
+  scheduler: cosine
+  warmup_fraction: 0.10
+  max_grad_norm: 1.0
+  max_epochs: 10
+  eval_every_epochs: 0.5
+  early_stopping_patience: 4
+  max_new_tokens: 64
+  validation_precision: fp32
+  checkpoint_interval: "0.5 epoch"
+  best_pt_restore: true
+
+d1:
+  seed: 42
+  dev_folds: [fold_05, fold_08]
+  dev_fold_rule: "max severity coverage among val dysarthric speakers (2 folds -> 4 patients, 4 bands); seed=42 tie-break"
+  variants: [V0, V1, V2, V3, V4, V5, V6]
+  roles_allowed: [train, val]
+  forbidden_roles: [test]
+  forbidden_protocols: [block2_ctest_pbdsr2024]
+  budget_gpu_hours: 45.0
+  abort:
+    on_nan_loss: true
+    on_oom: true
+    on_router_collapse: true
+    collapse_max_expert_load: 0.85
+    on_budget_exceeded: true
+  selection:
+    primary: ["val_patient_macro_wer", "val_ce_loss"]
+    secondary: ["val_control_macro_wer", "router_entropy", "max_expert_load"]
+  disclosure: "EXP001 Phase 1 (exploratory) informed the hypothesis; no test or Block-2 data used"

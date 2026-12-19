@@ -9,15 +9,19 @@ Design
 Module A — ``PathologicalTFResidualAdapter``
     Front-end module on the log-mel tensor (B, 80, T). It multiplies each
     (frequency band, time band) strip by ``1 + g`` (g starts at 0) and adds a
-    zero-initialised conv residual. No normalisation, so absolute loudness is
-    preserved — the adapter may re-weight bands, it cannot rescale the utterance.
+    zero-initialised conv residual. It does **not** add an utterance-level RMS
+    normalisation; it does allow learned time-frequency amplitude modulation.
 
 Module B — ``AcousticStateSparseExpertAdapter``
-    Computes an acoustic-state vector from the same log-mel tensor (band energies
-    and spectral shape — **never a severity label**), a small MLP produces expert
-    logits, top-k experts gate low-rank updates on every attention ``q_proj`` /
-    ``v_proj`` of the frozen base. ``load_balance_loss`` is the Switch-style
-    auxiliary term that keeps experts from collapsing onto one of them.
+    Computes an acoustic-state vector directly from Whisper's normalised log-mel
+    tensor (band statistics and a high/low mean difference — no extra log, no
+    clamp; **never a severity label**). A small MLP produces expert logits and
+    **Top-2 sparse activation / sparse gating (4 experts, choose 2)** gates
+    low-rank updates on every attention ``q_proj`` / ``v_proj`` of the frozen
+    base. This is activation gating only: every expert matmul is evaluated and
+    masked, so it does **not** claim computational sparsity or a FLOPs reduction.
+    ``load_balance_loss`` is the Switch-style auxiliary term that keeps experts
+    from collapsing.
 
 Variants (``experiments/exp_003_innovation/exp003_config.yaml``)
     V0  EXP001 B2 parity: LoRA r16 / alpha 32 / dropout 0.05 on q_proj, v_proj
@@ -26,6 +30,7 @@ Variants (``experiments/exp_003_innovation/exp003_config.yaml``)
     V3  Module B only
     V4  Module A + Module B
     V5  Module A + Module B with a **dense** router (every expert active)
+    V6  V0 B2 LoRA + Module A
     REF EXP001 B3: full fine-tuning reference (not budget-capped)
 """
 
@@ -83,7 +88,11 @@ class LoRALinear(nn.Module):
 # Module A — pathological time-frequency residual adapter
 # ---------------------------------------------------------------------------
 class PathologicalTFResidualAdapter(nn.Module):
-    """Log-mel (B, 80, T) -> (B, 80, T); zero-init residual; loudness preserved."""
+    """Log-mel (B, 80, T) -> (B, 80, T); zero-init residual.
+
+    No utterance-level RMS normalisation is introduced; the learned per-band
+    gains and the residual branch may modulate time-frequency amplitudes.
+    """
 
     def __init__(self, n_mels: int = 80, hidden: int = 32, n_freq_bands: int = 8,
                  n_time_bands: int = 4, kernel: int = 5):
@@ -122,23 +131,24 @@ class PathologicalTFResidualAdapter(nn.Module):
 # Module B — acoustic-state sparse LoRA experts
 # ---------------------------------------------------------------------------
 def acoustic_state_from_mel(mel: torch.Tensor, n_bands: int = 8) -> torch.Tensor:
-    """Per-utterance acoustic state (B, 17) from the log-mel front end.
+    """Per-utterance acoustic state (B, 17) from Whisper's normalised log-Mel.
 
-    Only audio-derived statistics: band log-energies, their spread, and a
-    high/low spectral ratio. Detached: the router is trained, the front end is
-    not differentiated through. No label, no cross-example statistics.
+    ``mel`` is already a log-magnitude input (the WhisperFeatureExtractor output,
+    roughly in [-1, 1] and negative for quiet bands), so no further ``log`` or
+    ``clamp`` is applied: band means, band stds and the high-low mean difference
+    are computed directly on it. Detached: the router is trained, the front end
+    is not differentiated through. No label, no cross-example statistics.
     """
     if mel.dim() != 3:
         raise ValueError(f"mel must be (B, 80, T), got {tuple(mel.shape)}")
-    b, f, _t = mel.shape
-    x = torch.log(mel.clamp_min(1e-6))
+    b, f, t = mel.shape
     width = f // n_bands
-    band = x[:, :width * n_bands].reshape(b, n_bands, width, mel.shape[-1])
+    band = mel[:, :width * n_bands].reshape(b, n_bands, width, t)
     band_mean = band.mean(dim=(2, 3))
-    band_std = band.std(dim=(2, 3)).clamp_min(1e-6)
+    band_std = band.std(dim=(2, 3))
     half = f // 2
-    hi = torch.log(mel[:, half:].mean(dim=(1, 2)).clamp_min(1e-6))
-    lo = torch.log(mel[:, :half].mean(dim=(1, 2)).clamp_min(1e-6))
+    hi = mel[:, half:].mean(dim=(1, 2))
+    lo = mel[:, :half].mean(dim=(1, 2))
     return torch.cat([band_mean, band_std, (hi - lo).unsqueeze(1)], dim=1).detach()
 
 
@@ -146,7 +156,7 @@ ACOUSTIC_STATE_DIM = 17  # 2 * 8 bands + 1 spectral ratio
 
 
 class AcousticStateRouter(nn.Module):
-    """State -> expert logits; top-k (or dense) gates."""
+    """State -> expert logits; Top-2 sparse activation (or dense) gating."""
 
     def __init__(self, state_dim: int, n_experts: int, hidden: int = 64,
                  top_k: int = 2, dense: bool = False):
@@ -171,11 +181,16 @@ class AcousticStateRouter(nn.Module):
 
 
 def load_balance_loss(probs: torch.Tensor, mask: torch.Tensor) -> torch.Tensor:
-    """Switch-style auxiliary loss: E * sum_e f_e * P_e.
+    """Switch-style auxiliary loss: E * sum_e f_e * P_e (top-2 aware).
 
-    ``f_e`` = normalised fraction of the batch routed to expert e, ``P_e`` = mean
-    gate probability of e. Perfectly balanced top-1 routing gives 1.0; routing
-    everything to one expert gives E.
+    ``f_e`` = routing fraction of expert e, normalised so that sum_e f_e = 1
+    (for Top-2 / 4 experts, f_e = fraction of tokens whose top-2 set contains e,
+    divided by the 2 selected slots), ``P_e`` = mean gate probability of e.
+
+    With Top-2 over E=4: perfectly balanced routing gives 1.0; routing everything
+    to the same two experts gives 2.0, which is the top-2 upper bound (Top-2 can
+    never put a token on a single expert, so the top-1 collapse value E is
+    unreachable). The loss is used only on V3/V4 (lambda_bal = 0.01).
     """
     n_experts = probs.shape[-1]
     f = mask.mean(dim=0)
@@ -305,22 +320,22 @@ def inject_variant(model, variant: str, *, lora_r=None, n_experts: int = 4,
         p.requires_grad_(False)
     handles: Dict[str, object] = {}
 
-    if variant == "V0":
+    if variant == "V0" or variant == "V6":
         r = 16 if lora_r is None else int(lora_r)
         for name, mod in _named_linears(model, VARIANT_TARGETS["V0"]):
             _replace(model, name, LoRALinear(mod, r=r, alpha=32.0, dropout=0.05))
         handles["kind"] = "lora"
-    elif variant == "V1":
+    if variant == "V1":
         r = 8 if lora_r is None else int(lora_r)
         for name, mod in _named_linears(model, V1_TARGETS):
             _replace(model, name, LoRALinear(mod, r=r, alpha=16.0, dropout=0.0))
         handles["kind"] = "wide_lora"
-    elif variant in ("V2", "V3", "V4", "V5"):
-        tf_adapter = pre_populated = None
-        if variant in ("V2", "V4", "V5"):
+    if variant in ("V2", "V3", "V4", "V5", "V6"):
+        tf_adapter = None
+        sparse = None
+        if variant in ("V2", "V4", "V5", "V6"):
             tf_adapter = PathologicalTFResidualAdapter()
             handles["module_a"] = tf_adapter
-        sparse = None
         if variant in ("V3", "V4", "V5"):
             sparse = AcousticStateSparseExpertAdapter(
                 n_experts=n_experts, top_k=top_k,
@@ -335,7 +350,7 @@ def inject_variant(model, variant: str, *, lora_r=None, n_experts: int = 4,
         model.model.encoder.conv1 = _MelTap(conv1, tf_adapter=tf_adapter,
                                             sparse_adapter=sparse)
         handles["kind"] = variant
-    else:
+    if variant not in ("V0", "V1", "V2", "V3", "V4", "V5", "V6"):
         raise ValueError(f"unknown variant {variant!r}")
     handles["variant"] = variant
     return handles
@@ -356,4 +371,4 @@ def variant_report(model, variant: str) -> dict:
             "trainable_fraction": (trainable / total) if total else 0.0}
 
 
-VARIANTS = ("V0", "V1", "V2", "V3", "V4", "V5", "REF")
+VARIANTS = ("V0", "V1", "V2", "V3", "V4", "V5", "V6", "REF")

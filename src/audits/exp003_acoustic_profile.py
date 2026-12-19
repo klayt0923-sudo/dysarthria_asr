@@ -51,27 +51,34 @@ FMIN, FMAX = 0.0, 8000.0
 BANDS = ["control", "mild", "moderate", "severe", "profound", "unrated"]
 
 
-def _hz_to_mel(f):
-    return 2595.0 * math.log10(1.0 + f / 700.0)
-
-
-def _mel_to_hz(m):
-    return 700.0 * (10.0 ** (m / 2595.0) - 1.0)
-
-
 def mel_filterbank():
-    """Triangle mel filterbank (n_mels x (N_FFT//2+1)), classic HTK mel scale."""
-    n_freq = N_FFT // 2 + 1
-    freqs = np.linspace(0, SR / 2.0, n_freq)
-    pts = np.linspace(_hz_to_mel(FMIN), _hz_to_mel(FMAX), N_MELS + 2)
-    hz = _mel_to_hz(pts)
-    fb = np.zeros((N_MELS, n_freq), dtype=np.float32)
-    for m in range(N_MELS):
-        lo, mid, hi = hz[m], hz[m + 1], hz[m + 2]
-        up = (freqs - lo) / max(mid - lo, 1e-9)
-        down = (hi - freqs) / max(hi - mid, 1e-9)
-        fb[m] = np.clip(np.minimum(up, down), 0.0, None)
-    return fb
+    """Whisper's 80-bin Mel filterbank (slaney, 0-8 kHz) -> (n_mels, n_freq).
+
+    v0.2: use the same filterbank the Whisper front end uses, so the 4 kHz
+    split can be taken from the real filter centre frequencies instead of
+    assuming the 40th mel bin sits at 4 kHz.
+    """
+    from transformers.audio_utils import mel_filter_bank
+
+    fb = mel_filter_bank(num_frequency_bins=N_FFT // 2 + 1, num_mel_filters=N_MELS,
+                         min_frequency=FMIN, max_frequency=FMAX, sampling_rate=SR,
+                         norm="slaney", mel_scale="slaney")
+    return np.asarray(fb, dtype=np.float32).T       # (n_mels, n_freq)
+
+
+def mel_centres_hz(fb):
+    """Weighted centre frequency of each mel filter, in Hz."""
+    freqs = np.linspace(0.0, SR / 2.0, N_FFT // 2 + 1)
+    w = np.clip(fb.astype(np.float64), 0.0, None)
+    return (w * freqs[None, :]).sum(axis=1) / np.clip(w.sum(axis=1), 1e-9, None)
+
+
+def split_at_4khz(fb, boundary_hz=4000.0):
+    """Index of the first mel filter whose centre is at or above ``boundary_hz``."""
+    centres = mel_centres_hz(fb)
+    first_high = int(np.sum(centres < boundary_hz))
+    first_high = max(1, min(N_MELS - 1, first_high))
+    return first_high, centres
 
 
 def _frame_mel(x, fb):
@@ -83,7 +90,7 @@ def _frame_mel(x, fb):
     return spec.astype(np.float32) @ fb.T          # (T, N_MELS)
 
 
-def features_from_audio(path, fb):
+def features_from_audio(path, fb, first_high_bin):
     import soundfile as sf
 
     x, sr = sf.read(str(path), dtype="float32")
@@ -93,10 +100,9 @@ def features_from_audio(path, fb):
         raise ValueError(f"{path}: sample rate {sr} != {SR}")
     dur = len(x) / SR
     mel = _frame_mel(x, fb)                          # (T, 80)
-    # hi/lo split at 4 kHz: mel filter centres are monotone, so the half-split
-    # is a close approximation of the 4 kHz boundary for the 0-8 kHz band.
-    lo = mel[:, : N_MELS // 2].sum(axis=1).mean() + 1e-12
-    hi = mel[:, N_MELS // 2:].sum(axis=1).mean() + 1e-12
+    # hi/lo split at the first Whisper mel filter whose centre is >= 4 kHz
+    lo = mel[:, :first_high_bin].sum(axis=1).mean() + 1e-12
+    hi = mel[:, first_high_bin:].sum(axis=1).mean() + 1e-12
     hi_lo_db = 10.0 * math.log10(hi / lo)
     # spectral tilt: log power vs frequency, 80 Hz .. 7.8 kHz, per kHz
     freqs = np.fft.rfftfreq(N_FFT, 1.0 / SR)
@@ -123,8 +129,8 @@ def spec_mean_power(x):
 
 
 def _worker(args):
-    path, fb = args
-    return features_from_audio(path, fb)
+    path, fb, first_high_bin = args
+    return features_from_audio(path, fb, first_high_bin)
 
 
 def load_manifest(path):
@@ -181,6 +187,16 @@ def main(argv=None) -> int:
         raise SystemExit("leakage guard: a speaker is both train and non-train")
     index = build_index(args.audio_root)
     fb = mel_filterbank()
+    first_high_bin, centres = split_at_4khz(fb)
+    hi_lo_split = {
+        "boundary_hz": 4000.0,
+        "n_low_bins": first_high_bin,
+        "n_high_bins": N_MELS - first_high_bin,
+        "first_high_bin_index": first_high_bin,
+        "last_low_bin_index": first_high_bin - 1,
+        "centre_hz_last_low_bin": round(float(centres[first_high_bin - 1]), 2),
+        "centre_hz_first_high_bin": round(float(centres[first_high_bin]), 2),
+    }
 
     # bucket utterances by the severity band of their *train* speaker
     utts_by_band, spk_by_band = defaultdict(list), defaultdict(set)
@@ -198,7 +214,8 @@ def main(argv=None) -> int:
         utts_by_band[band].append((u, str(p)))
         spk_by_band[band].add(r["spk_anon"])
 
-    jobs = [(str(p), fb) for band in BANDS for _u, p in utts_by_band.get(band, [])]
+    jobs = [(str(p), fb, first_high_bin) for band in BANDS
+            for _u, p in utts_by_band.get(band, [])]
     if not jobs:
         raise SystemExit("no train-split utterances resolved")
     with ProcessPoolExecutor(max_workers=args.workers) as ex:
@@ -212,12 +229,15 @@ def main(argv=None) -> int:
                              "val_or_test_speaker_used": False},
            "feature_definitions": {
                "duration_s": "utterance length in seconds",
-               "hi_lo_mel_db": "10*log10(mean mel energy of mel bins 40-79 / bins 0-39)",
+               "hi_lo_mel_db": (f"10*log10(mean mel energy of bins "
+                                f"{first_high_bin}-79 / bins 0-{first_high_bin - 1}); "
+                                f"split at the first Whisper mel filter centre >= 4 kHz"),
                "spectral_tilt_db_khz": "slope of log power spectrum vs frequency, "
                                        "80 Hz..7.8 kHz, in dB per kHz",
                "silence_ratio": "fraction of 25 ms frames more than 20 dB below the "
                                 "95th-percentile frame energy",
            },
+           "hi_lo_split": hi_lo_split,
            "note": "descriptive only; it does NOT license Module A to assume noise "
                    "suppression, and it never touches validation/test speakers",
            "buckets": {}}

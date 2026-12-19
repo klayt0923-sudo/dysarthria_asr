@@ -15,6 +15,7 @@ import inspect
 import sys
 from pathlib import Path
 
+import numpy as np
 import pytest
 import torch
 from torch import nn
@@ -47,10 +48,12 @@ EXPECTED_TRAINABLE = {
     "V0": 1_769_472,   # 72 q/v projections x r16
     "V1": 3_244_032,   # 144 proj + 48 FFN, r8
     "V2": 25_752,      # Module A
-    "V3": 3_540_356,   # 72 x 4 experts r8 + router
+    "V3": 3_540_356,   # 72 x 4 experts r8 + router (+ 4-selection Top-2 gating)
     "V4": 3_566_108,   # Module A + Module B
     "V5": 3_566_108,   # same as V4, dense router
+    "V6": 1_795_224,   # V0 B2 LoRA + Module A
 }
+VARIANTS = ["V0", "V1", "V2", "V3", "V4", "V5", "V6"]
 BUDGET = 4_870_000
 
 
@@ -64,7 +67,7 @@ def test_whisper_small_base_size_sane():
     assert frozen > 0.99 * n
 
 
-@pytest.mark.parametrize("variant", ["V0", "V1", "V2", "V3", "V4", "V5"])
+@pytest.mark.parametrize("variant", VARIANTS)
 def test_variant_trainable_param_counts(variant):
     model = _build()
     base_total = total_params(model)
@@ -85,7 +88,7 @@ def test_ref_full_finetune():
     assert trainable_params(model) == base_total
 
 
-@pytest.mark.parametrize("variant", ["V0", "V1", "V2", "V3", "V4", "V5"])
+@pytest.mark.parametrize("variant", VARIANTS)
 def test_step0_logits_equal_the_frozen_base(variant):
     model = _build()
     feats = torch.randn(1, 80, 3000) * 0.1
@@ -101,17 +104,18 @@ def test_step0_logits_equal_the_frozen_base(variant):
     assert torch.equal(new, base)
 
 
-def test_module_a_is_identity_at_init_and_preserves_loudness():
+def test_module_a_is_identity_at_init_and_has_no_rms_module():
     torch.manual_seed(0)
     adapter = PathologicalTFResidualAdapter()
     mel = torch.rand(2, 80, 300) * 0.5
     out = adapter(mel)
     assert out.shape == mel.shape
     assert torch.equal(out, mel)
-    # scaling the input scales the output exactly at init
+    # at init all gains are zero -> identity, so scaling the input scales the output
     out2 = adapter(mel * 0.25)
     assert torch.equal(out2, mel * 0.25)
-    # no normalisation sub-module anywhere
+    # v0.2 wording: no utterance-level RMS normalisation is introduced, but the
+    # learned per-band gains MAY modulate amplitude (not a "preserves loudness" claim)
     names = [n for n, _ in adapter.named_modules()]
     assert not any("norm" in n.lower() or "rms" in n.lower() for n in names)
 
@@ -123,12 +127,42 @@ def test_module_a_forward_has_no_label_argument():
 
 def test_module_b_state_is_audio_only_and_detached():
     torch.manual_seed(0)
-    mel = torch.rand(3, 80, 200) * 0.5
+    mel = torch.randn(3, 80, 200) * 2.0     # includes negative log-Mel values
     state = acoustic_state_from_mel(mel)
     assert state.shape == (3, ACOUSTIC_STATE_DIM)
     assert not state.requires_grad
     params = set(inspect.signature(AcousticStateSparseExpertAdapter.set_from_mel).parameters)
     assert params == {"self", "mel"}
+
+
+def test_acoustic_state_no_log_or_clamp_and_negative_values():
+    """Blocker 1: the state is computed directly on the normalised log-Mel."""
+    torch.manual_seed(0)
+    mel = torch.randn(2, 80, 40) * 3.0
+    assert float(mel.min()) < 0.0
+    state = acoustic_state_from_mel(mel)
+    assert torch.isfinite(state).all()
+    # direct band mean, no log/clamp applied
+    band = mel.reshape(2, 8, 10, 40)
+    assert torch.allclose(state[:, :8], band.mean(dim=(2, 3)), atol=1e-6)
+    # band std and the high-low mean difference
+    assert torch.allclose(state[:, 8:16], band.std(dim=(2, 3)), atol=1e-5)
+    expected_diff = mel[:, 40:].mean(dim=(1, 2)) - mel[:, :40].mean(dim=(1, 2))
+    assert torch.allclose(state[:, 16], expected_diff, atol=1e-6)
+
+
+def test_acoustic_state_on_real_whisper_feature_extractor():
+    from transformers import WhisperFeatureExtractor
+    fe = WhisperFeatureExtractor()
+    rng = np.random.RandomState(0)
+    audio = np.concatenate([np.zeros(16000, dtype=np.float32),
+                            (rng.randn(16000) * 0.1).astype(np.float32)])
+    feats = fe(audio, sampling_rate=16000, return_tensors="pt").input_features
+    assert feats.shape == (1, 80, 3000)
+    assert float(feats.min()) < 0.0          # normalised log-Mel is allowed to be negative
+    state = acoustic_state_from_mel(feats)
+    assert state.shape == (1, ACOUSTIC_STATE_DIM)
+    assert torch.isfinite(state).all()
 
 
 def test_router_gradients_and_topk_sparsity():
@@ -154,15 +188,37 @@ def test_dense_router_activates_every_expert():
     assert torch.allclose(gates, probs, atol=1e-6)
 
 
-def test_balance_loss_separates_balanced_from_collapsed():
-    balanced_probs = torch.full((4, 4), 0.25)
-    balanced_mask = torch.eye(4)
-    assert float(load_balance_loss(balanced_probs, balanced_mask)) == pytest.approx(1.0, abs=1e-6)
-    collapsed_probs = torch.zeros(4, 4)
-    collapsed_probs[:, 0] = 1.0
-    collapsed_mask = torch.zeros(4, 4)
-    collapsed_mask[:, 0] = 1.0
-    assert float(load_balance_loss(collapsed_probs, collapsed_mask)) == pytest.approx(4.0, abs=1e-6)
+def test_top2_balance_loss_balanced_vs_concentrated():
+    """Blocker 4: balance is measured on the real Top-2 (4 choose 2) distribution."""
+    probs = torch.full((4, 4), 0.25)
+    balanced_mask = torch.tensor([[1., 1, 0, 0],
+                                  [0, 0, 1, 1],
+                                  [1, 1, 0, 0],
+                                  [0, 0, 1, 1]])
+    assert float(load_balance_loss(probs, balanced_mask)) == pytest.approx(1.0, abs=1e-6)
+    # concentration onto the same two experts = Top-2 upper bound of 2.0
+    probs_c = torch.zeros(4, 4)
+    probs_c[:, 0] = 0.5
+    probs_c[:, 1] = 0.5
+    mask_c = torch.zeros(4, 4)
+    mask_c[:, 0] = 1.0
+    mask_c[:, 1] = 1.0
+    assert float(load_balance_loss(probs_c, mask_c)) == pytest.approx(2.0, abs=1e-6)
+
+
+def test_router_top2_distribution_and_max_load_bound():
+    torch.manual_seed(0)
+    router = AcousticStateRouter(17, 4, hidden=16, top_k=2)
+    _, probs, gates, mask = router(torch.randn(16, 17))
+    assert (mask.sum(dim=1) == 2).all()               # 4 experts, choose 2
+    assert (gates > 0).sum(dim=1).eq(2).all()
+    loads = mask.mean(dim=0)
+    assert float(loads.sum()) == pytest.approx(2.0)
+    # Top-2: every expert can cover at most all tokens (1.0) and the mean load is
+    # k/E = 0.5, so the max/mean load ratio is bounded by 2.
+    assert float(loads.max() / loads.mean()) <= 2.0 + 1e-6
+    loss = float(load_balance_loss(probs.detach(), mask))
+    assert 1.0 - 1e-6 <= loss <= 2.0 + 1e-6
 
 
 def test_sparse_expert_linear_needs_gates_and_is_identity_at_init():

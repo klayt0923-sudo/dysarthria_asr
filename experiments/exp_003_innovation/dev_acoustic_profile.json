@@ -14,9 +14,18 @@
   },
   "feature_definitions": {
     "duration_s": "utterance length in seconds",
-    "hi_lo_mel_db": "10*log10(mean mel energy of mel bins 40-79 / bins 0-39)",
+    "hi_lo_mel_db": "10*log10(mean mel energy of bins 62-79 / bins 0-61); split at the first Whisper mel filter centre >= 4 kHz",
     "spectral_tilt_db_khz": "slope of log power spectrum vs frequency, 80 Hz..7.8 kHz, in dB per kHz",
     "silence_ratio": "fraction of 25 ms frames more than 20 dB below the 95th-percentile frame energy"
+  },
+  "hi_lo_split": {
+    "boundary_hz": 4000.0,
+    "n_low_bins": 62,
+    "n_high_bins": 18,
+    "first_high_bin_index": 62,
+    "last_low_bin_index": 61,
+    "centre_hz_last_low_bin": 3858.29,
+    "centre_hz_first_high_bin": 4008.7
   },
   "note": "descriptive only; it does NOT license Module A to assume noise suppression, and it never touches validation/test speakers",
   "buckets": {
@@ -30,9 +39,9 @@
           "median": 1.680625
         },
         "hi_lo_mel_db": {
-          "mean": -11.637906,
-          "sd": 6.984666,
-          "median": -11.479477
+          "mean": -29.93448,
+          "sd": 9.203436,
+          "median": -31.406773
         },
         "spectral_tilt_db_khz": {
           "mean": -5.217633,
@@ -40,9 +49,9 @@
           "median": -5.439631
         },
         "silence_ratio": {
-          "mean": 0.703487,
-          "sd": 0.081038,
-          "median": 0.710938
+          "mean": 0.708219,
+          "sd": 0.083687,
+          "median": 0.716418
         }
       }
     },
@@ -56,9 +65,9 @@
           "median": 2.30475
         },
         "hi_lo_mel_db": {
-          "mean": -15.263284,
-          "sd": 8.268293,
-          "median": -14.474742
+          "mean": -34.133927,
+          "sd": 8.527127,
+          "median": -33.995172
         },
         "spectral_tilt_db_khz": {
           "mean": -6.300744,
@@ -66,9 +75,9 @@
           "median": -6.497302
         },
         "silence_ratio": {
-          "mean": 0.790528,
-          "sd": 0.055715,
-          "median": 0.79602
+          "mean": 0.795755,
+          "sd": 0.054936,
+          "median": 0.8017
         }
       }
     },
@@ -82,9 +91,9 @@
           "median": 3.663625
         },
         "hi_lo_mel_db": {
-          "mean": -19.405439,
-          "sd": 6.49526,
-          "median": -19.088856
+          "mean": -45.415221,
+          "sd": 6.566459,
+          "median": -45.714768
         },
         "spectral_tilt_db_khz": {
           "mean": -6.650287,
@@ -92,9 +101,9 @@
           "median": -6.644683
         },
         "silence_ratio": {
-          "mean": 0.804347,
-          "sd": 0.058728,
-          "median": 0.812734
+          "mean": 0.807224,
+          "sd": 0.059254,
+          "median": 0.815152
         }
       }
     },
@@ -108,9 +117,9 @@
           "median": 2.767125
         },
         "hi_lo_mel_db": {
-          "mean": -16.681466,
-          "sd": 6.848302,
-          "median": -16.780764
+          "mean": -32.206548,
+          "sd": 8.384197,
+          "median": -31.544088
         },
         "spectral_tilt_db_khz": {
           "mean": -4.727417,
@@ -118,9 +127,9 @@
           "median": -4.835472
         },
         "silence_ratio": {
-          "mean": 0.705984,
-          "sd": 0.085846,
-          "median": 0.713636
+          "mean": 0.71424,
+          "sd": 0.084658,
+          "median": 0.721739
         }
       }
     },
@@ -134,9 +143,9 @@
           "median": 3.90925
         },
         "hi_lo_mel_db": {
-          "mean": -20.313106,
-          "sd": 5.201348,
-          "median": -20.186631
+          "mean": -33.954556,
+          "sd": 5.986749,
+          "median": -33.834641
         },
         "spectral_tilt_db_khz": {
           "mean": -4.801669,
@@ -144,9 +153,9 @@
           "median": -4.724682
         },
         "silence_ratio": {
-          "mean": 0.732022,
-          "sd": 0.08284,
-          "median": 0.738197
+          "mean": 0.736472,
+          "sd": 0.082731,
+          "median": 0.744
         }
       }
     }

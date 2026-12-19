@@ -51,7 +51,13 @@ def load_manifest(path):
     rows = {}
     with gzip.open(path, "rt", encoding="utf-8") as fh:
         for r in csv.DictReader(fh):
-            rows[r["utt_id"]] = r
+            key = r["utt_id"]
+            if key in rows:
+                raise CoverageError(
+                    f"manifest declares utt_id {key!r} more than once; a dict "
+                    f"silently keeps only the last row, which is exactly the "
+                    f"kind of coverage gap this audit must not hide")
+            rows[key] = r
     if not rows:
         raise CoverageError("manifest is empty")
     return rows
@@ -59,8 +65,15 @@ def load_manifest(path):
 
 def load_fold_roles(path):
     roles = defaultdict(dict)
+    seen = set()
     with open(path, encoding="utf-8") as fh:
         for r in csv.DictReader(fh):
+            key = (r["fold_id"], r["spk_anon"])
+            if key in seen:
+                raise CoverageError(
+                    f"fold table has two role records for {key}; the second would "
+                    f"overwrite the first silently")
+            seen.add(key)
             roles[r["fold_id"]][r["spk_anon"]] = r["role"]
     return dict(roles)
 
@@ -197,6 +210,8 @@ def audit(manifest_csv, folds_csv, audio_roots, expected_total=EXPECTED_M5_TOTAL
         "system_training_sets": sys_report,
         "checks": [
             "manifest M5 total equals 21,381",
+            "manifest utt_id is unique (no silent dict overwrite)",
+            "fold table has exactly one role record per (fold, speaker)",
             "every M5 utterance resolves to an audio file (zero silent skips)",
             "same (speaker, block, prompt_id) key never maps to two different sha256",
             "train+val+test covers the M5 total in every fold",

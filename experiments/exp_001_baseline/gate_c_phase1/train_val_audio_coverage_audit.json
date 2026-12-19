@@ -589,6 +589,8 @@
   },
   "checks": [
     "manifest M5 total equals 21,381",
+    "manifest utt_id is unique (no silent dict overwrite)",
+    "fold table has exactly one role record per (fold, speaker)",
     "every M5 utterance resolves to an audio file (zero silent skips)",
     "same (speaker, block, prompt_id) key never maps to two different sha256",
     "train+val+test covers the M5 total in every fold",

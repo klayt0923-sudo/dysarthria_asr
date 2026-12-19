@@ -221,10 +221,10 @@ def _write_preds(tmp_path, rows, name="preds.jsonl.gz"):
     return p
 
 
-def _run(fixture, rows):
+def _run(fixture, rows, **kw):
     pred = _write_preds(fixture["tmp"], rows)
     return recompute_full([str(pred)], str(fixture["folds"]), str(fixture["manifest"]),
-                          str(fixture["vocab"]), verify_lexicon_fingerprint=False)
+                          str(fixture["vocab"]), verify_lexicon_fingerprint=False, **kw)
 
 
 def test_recompute_positive_fixture_passes(fixture):
@@ -274,3 +274,20 @@ def test_recompute_closed_hyp_outside_lexicon_fails(fixture):
     rows[0]["hyp_closed_norm"] = "notaword"
     with pytest.raises(RecomputeError):
         _run(fixture, rows)
+
+
+def test_recompute_expect_seed_pass(fixture):
+    res = _run(fixture, fixture["rows"], expect_seed=42)
+    assert res["status"] == "PASS"
+
+
+def test_recompute_expect_seed_mismatch_fails(fixture):
+    with pytest.raises(RecomputeError):
+        _run(fixture, fixture["rows"], expect_seed=43)
+
+
+def test_recompute_row_with_wrong_seed_fails(fixture):
+    rows = [dict(r) for r in fixture["rows"]]
+    rows[0]["seed"] = 43
+    with pytest.raises(RecomputeError):
+        _run(fixture, rows, expect_seed=42)
