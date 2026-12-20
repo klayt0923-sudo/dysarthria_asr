@@ -1,13 +1,14 @@
-"""CPU tests for the EXP003 v0.3 D1 runner (tiny Whisper, no audio, no GPU).
+"""CPU tests for the EXP003 v0.3.1 D1 entry (tiny Whisper, no audio, no GPU).
 
-Hard assertions requested by the v0.3 audit:
-  (1) default budget == 162,000 s
-  (2) a 10 s budget with 6 s consumed leaves 4 s after a restart
-  (3) a normal V5 (dense) router is not flagged as collapsed
-  (4) a simulated training exception returns a non-zero exit code
-  (5) a Block-2 reserved recording entering train/val raises immediately
-  (6) a finished unit is not retrained after a restart
-  (7) the simulated flow completes all 14 dev units (fold_05/08 x V0-V6)
+Covers the v0.3 hard assertions (updated for the isolated layout) plus the
+v0.3.1 negative assertions:
+  (1) smoke only allows fold_05, 7 units
+  (2) smoke per variant <= 4 optimizer steps (exactly 4, evals at 2 and 4)
+  (3) last unit over budget returns exit code 3
+  (4) router-collapse failed unit is not written to done
+  (5) after smoke the formal D1 still has 14 pending units
+  (6) smoke time accurately deducts the shared 162,000 s D1 budget
+  (7) Block-2 reserved recording injection still returns exit code 4
 """
 
 from __future__ import annotations
@@ -55,15 +56,12 @@ def _tiny_model():
     return model
 
 
-_WORDS = ["zulu", "up", "use", "vile"]
-
-
 def _sim_manifest():
     m = {}
     for i in range(8):
         spk = "SPK_901" if i < 4 else "SPK_902"
         m[f"u{i + 1}"] = {"spk_anon": spk, "cohort": "control",
-                          "word": _WORDS[i % 4], "mics": "5", "block": "B1"}
+                          "word": "zulu", "mics": "5", "block": "B1"}
     return m
 
 
@@ -72,6 +70,21 @@ SIM_ROLES = {"fold_05": {"SPK_901": "train", "SPK_902": "val", "SPK_903": "test"
              "fold_08": {"SPK_901": "train", "SPK_902": "val", "SPK_903": "test"}}
 SIM_TRAIN = ["u1", "u2", "u3", "u4"]
 SIM_VAL = ["u5", "u6", "u7", "u8"]
+
+
+def _smoke_manifest():
+    m = {}
+    for i in range(64):
+        m[f"s{i + 1}"] = {"spk_anon": "SPK_901", "cohort": "control",
+                          "word": "zulu", "mics": "5", "block": "B1"}
+    for i in range(32):
+        m[f"s{65 + i}"] = {"spk_anon": "SPK_902", "cohort": "control",
+                           "word": "zulu", "mics": "5", "block": "B1"}
+    return m
+
+
+SMOKE_MANIFEST = _smoke_manifest()
+SMOKE_ROLES = {"fold_05": {"SPK_901": "train", "SPK_902": "val", "SPK_903": "test"}}
 
 _FEATS = {}
 
@@ -90,6 +103,10 @@ def _labels(ids):
 
 def _stub_decode(ids):
     return [SIM_MANIFEST[u]["word"] for u in ids]
+
+
+def _smoke_decode(ids):
+    return [SMOKE_MANIFEST[u]["word"] for u in ids]
 
 
 def _cfg(max_epochs=2):
@@ -125,8 +142,34 @@ def _deps(**over):
     return d
 
 
-def _run_main(deps, out_dir, out_file=None, budget=None):
-    argv = ["--out-dir", str(out_dir)]
+def _smoke_deps(**over):
+    calls = {"model": 0}
+
+    def model_factory(variant):
+        calls["model"] += 1
+        return _tiny_model()
+
+    d = {
+        "manifest": SMOKE_MANIFEST,
+        "fold_roles": SMOKE_ROLES,
+        "dev_folds": ["fold_05"],
+        "block2_reserved": set(),
+        "model_factory": model_factory,
+        "feats_fn": _feats,
+        "labels_fn": _labels,
+        "decode_factory": lambda model: (lambda ids: _smoke_decode(ids)),
+        "device": "cpu",
+        "expected_base_params": None,
+        "model_sha": "simulated",
+        "cfg_overrides": {},
+        "_calls": calls,
+    }
+    d.update(over)
+    return d
+
+
+def _run_main(deps, out_dir, out_file=None, mode="d1", budget=None):
+    argv = ["--mode", mode, "--out-dir", str(out_dir)]
     if out_file is not None:
         argv += ["--out", str(out_file)]
     if budget is not None:
@@ -141,7 +184,7 @@ def _report(path):
 # ---------------------------------------------------------------------------
 # config / selection / guards
 # ---------------------------------------------------------------------------
-def test_config_is_pinned_and_locks_d1():
+def test_config_is_pinned_and_locks_d1_and_smoke():
     cfg, digest = D1.load_pinned_config()
     assert digest == D1.PINNED_CONFIG_SHA256
     assert cfg["protocol"] == "loso_15fold_v1_1"
@@ -152,6 +195,17 @@ def test_config_is_pinned_and_locks_d1():
     assert cfg["d1"]["variants"] == VARIANTS
     assert cfg["d1"]["budget_gpu_hours"] == 45.0
     assert cfg["d1"]["budget_seconds"] == 162000
+    # Sparse collapse rule in the YAML matches the code (load AND probability)
+    assert cfg["d1"]["collapse_rules"]["sparse"] == \
+        "max_expert_load >= 0.85 AND max_mean_prob >= 0.85"
+    sm = cfg["smoke"]
+    assert sm["fold"] == "fold_05" and sm["seed"] == 42
+    assert sm["variants"] == VARIANTS
+    assert sm["n_train_utterances"] == 64 and sm["n_val_utterances"] == 32
+    assert sm["optimizer_steps"] == 4 and sm["eval_steps"] == [2, 4]
+    assert sm["interrupt_resume_variant"] == "V4"
+    assert sm["hard_budget_seconds"] == 3600 == D1.SMOKE_BUDGET_SECONDS
+    assert sm["stop_after_smoke"] is True
 
 
 def test_select_dev_folds_seed42_and_26_candidates():
@@ -190,7 +244,7 @@ def test_block2_reserved_helpers():
 
 
 # ---------------------------------------------------------------------------
-# (1) default budget == 162,000 s
+# v0.3 hard assertions (isolated layout)
 # ---------------------------------------------------------------------------
 def test_hard_assertion_1_default_budget_162000(tmp_path):
     assert D1.D1_BUDGET_SECONDS == 162000.0
@@ -201,15 +255,11 @@ def test_hard_assertion_1_default_budget_162000(tmp_path):
     assert ledger.remaining() == 162000.0
 
 
-# ---------------------------------------------------------------------------
-# (2) 10 s budget, 6 s consumed, restart leaves 4 s
-# ---------------------------------------------------------------------------
 def test_hard_assertion_2_budget_persists_across_restart(tmp_path):
     path = tmp_path / "d1_budget.json"
     first = D1.BudgetLedger(path, total_seconds=10)
     assert first.remaining() == pytest.approx(10.0)
     first.charge(6.0)
-    # simulated restart: a fresh ledger object reads the persisted usage
     second = D1.BudgetLedger(path, total_seconds=10)
     assert second.used_seconds == pytest.approx(6.0)
     assert second.remaining() == pytest.approx(4.0)
@@ -223,13 +273,10 @@ def test_budget_exhausted_entry_returns_nonzero(tmp_path):
                           "total_seconds": 162000.0})
     code = _run_main(_deps(), out, tmp_path / "r.json")
     assert code == 3
-    fail = json.loads((out / "d1_failure.json").read_text(encoding="utf-8"))
+    fail = json.loads((out / "d1" / "d1_failure.json").read_text(encoding="utf-8"))
     assert fail["error_type"] == "BudgetExceeded"
 
 
-# ---------------------------------------------------------------------------
-# (3) normal V5 dense router is not collapsed
-# ---------------------------------------------------------------------------
 def test_hard_assertion_3_v5_dense_router_not_collapsed(tmp_path):
     deps = _deps(cfg_overrides={"training": {"max_epochs": 2},
                                 "d1": {"variants": ["V5"]}})
@@ -248,9 +295,6 @@ def test_hard_assertion_3_v5_dense_router_not_collapsed(tmp_path):
         assert stats["max_expert_load"] == pytest.approx(1.0)
 
 
-# ---------------------------------------------------------------------------
-# (4) simulated training exception -> non-zero exit code
-# ---------------------------------------------------------------------------
 def test_hard_assertion_4_training_exception_nonzero(tmp_path):
     def boom(_variant):
         raise RuntimeError("simulated training failure")
@@ -259,15 +303,12 @@ def test_hard_assertion_4_training_exception_nonzero(tmp_path):
     out = tmp_path / "out"
     code = _run_main(deps, out, tmp_path / "r.json")
     assert code != 0
-    fail = json.loads((out / "d1_failure.json").read_text(encoding="utf-8"))
+    fail = json.loads((out / "d1" / "d1_failure.json").read_text(encoding="utf-8"))
     assert fail["status"] == "FAILED"
     assert fail["error_type"] == "RuntimeError"
     assert "simulated training failure" in fail["error"]
 
 
-# ---------------------------------------------------------------------------
-# (5) Block-2 reserved recording entering train/val raises immediately
-# ---------------------------------------------------------------------------
 def test_hard_assertion_5_block2_recording_in_train_val_raises(tmp_path):
     manifest = dict(SIM_MANIFEST)
     manifest["u9"] = {"spk_anon": "SPK_902", "cohort": "control",
@@ -281,14 +322,11 @@ def test_hard_assertion_5_block2_recording_in_train_val_raises(tmp_path):
     out = tmp_path / "out"
     code = _run_main(deps, out, tmp_path / "r.json")
     assert code == 4
-    fail = json.loads((out / "d1_failure.json").read_text(encoding="utf-8"))
+    fail = json.loads((out / "d1" / "d1_failure.json").read_text(encoding="utf-8"))
     assert fail["error_type"] == "TestAccessError"
     assert "Block-2" in fail["error"]
 
 
-# ---------------------------------------------------------------------------
-# (6) finished units are not retrained after a restart
-# ---------------------------------------------------------------------------
 def test_hard_assertion_6_completed_units_skipped_after_restart(tmp_path):
     deps = _deps()
     out = tmp_path / "out"
@@ -301,12 +339,9 @@ def test_hard_assertion_6_completed_units_skipped_after_restart(tmp_path):
     rep2 = _report(tmp_path / "r2.json")
     assert len(rep2["runs"]) == 0
     assert len(rep2["skipped"]) == 14
-    assert deps["_calls"]["model"] == models_after_first   # no new model / no retraining
+    assert deps["_calls"]["model"] == models_after_first
 
 
-# ---------------------------------------------------------------------------
-# (7) simulated flow completes all 14 dev units (fold_05/08 x V0-V6)
-# ---------------------------------------------------------------------------
 def test_hard_assertion_7_full_simulated_flow_14_units(tmp_path):
     deps = _deps()
     out_file = tmp_path / "r.json"
@@ -323,8 +358,222 @@ def test_hard_assertion_7_full_simulated_flow_14_units(tmp_path):
         assert run["val_ce_loss"] == run["val_ce_loss"]
         assert run["router_collapsed"] in (False, None)
     assert rep["budget"]["used_seconds"] > 0
-    done = json.loads((tmp_path / "out" / "d1_done.json").read_text(encoding="utf-8"))
+    done = json.loads((tmp_path / "out" / "d1" / "d1_done.json").read_text(encoding="utf-8"))
     assert len(done["units"]) == 14
+
+
+# ---------------------------------------------------------------------------
+# v0.3.1 D1-S0 smoke: 7 units, strict steps, then stop
+# ---------------------------------------------------------------------------
+@pytest.fixture(scope="module")
+def smoke_flow(tmp_path_factory):
+    base = tmp_path_factory.mktemp("smoke_flow")
+    deps = _smoke_deps()
+    code = _run_main(deps, base, base / "smoke_report.json", mode="smoke")
+    report = json.loads((base / "smoke_report.json").read_text(encoding="utf-8"))
+    return {
+        "base": base, "deps": deps, "code": code, "report": report,
+        "shared": json.loads((base / "d1_budget.json").read_text(encoding="utf-8")),
+        "local": json.loads((base / "smoke" / "d1_s0_budget.json").read_text(encoding="utf-8")),
+        "done": json.loads((base / "smoke" / "d1_s0_done.json").read_text(encoding="utf-8")),
+    }
+
+
+def test_negative_1_smoke_only_fold05_seven_units(smoke_flow):
+    rep = smoke_flow["report"]
+    assert smoke_flow["code"] == 0
+    assert rep["mode"] == "smoke" and rep["stage"] == "d1_s0_smoke"
+    assert rep["fold"] == "fold_05"
+    assert len(rep["runs"]) == 7
+    assert [r["variant"] for r in rep["runs"]] == VARIANTS
+    assert all(r["fold_id"] == "fold_05" for r in rep["runs"])
+    assert rep["stops_after_smoke"] is True
+    assert len(smoke_flow["done"]["units"]) == 7
+
+
+def test_negative_1b_smoke_rejects_other_fold(tmp_path):
+    deps = _smoke_deps(dev_folds=["fold_08"])
+    code = _run_main(deps, tmp_path / "out", tmp_path / "r.json", mode="smoke")
+    assert code == 4
+    fail = json.loads((tmp_path / "out" / "smoke" / "d1_s0_failure.json").read_text(encoding="utf-8"))
+    assert fail["error_type"] == "ProtocolViolation"
+
+
+def test_negative_2_smoke_at_most_four_steps_per_variant(smoke_flow):
+    rep = smoke_flow["report"]
+    for run in rep["runs"]:
+        assert run["optimizer_steps"] == 4
+        assert run["optimizer_steps"] <= 4
+        assert run["evaluations"] == 2
+        assert run["eval_steps"] == [2, 4]
+        assert run["n_train"] == 64 and run["n_val"] == 32
+        assert run["loaded_best_step"] == run["best_step"]
+    v4 = next(r for r in rep["runs"] if r["variant"] == "V4")
+    assert v4["interrupt_resume"]["interrupted"] is True
+    assert v4["interrupt_resume"]["resumed"] is True
+    assert v4["interrupt_resume"]["interrupted_at_step"] == 2
+    assert v4["interrupt_resume"]["resumed_steps"] == 2
+
+
+def test_negative_5_after_smoke_formal_d1_has_14_pending(smoke_flow):
+    base = smoke_flow["base"]
+    cfg, _sha = D1.load_pinned_config()
+    assert smoke_flow["report"]["pending_formal_units"] == 14
+    assert D1.pending_formal_units(base, cfg) == 14
+    d1_done = base / "d1" / "d1_done.json"
+    assert (not d1_done.exists()) or len(
+        json.loads(d1_done.read_text(encoding="utf-8")).get("units", {})) == 0
+
+
+def test_negative_6_smoke_deducts_shared_budget_exactly(smoke_flow):
+    shared = smoke_flow["shared"]
+    local = smoke_flow["local"]
+    rep = smoke_flow["report"]
+    assert shared["total_seconds"] == 162000.0
+    assert local["total_seconds"] == 3600.0
+    charged = rep["budget"]["charged_seconds"]
+    assert charged > 0
+    assert shared["used_seconds"] == pytest.approx(charged, abs=1e-3)
+    assert local["used_seconds"] == pytest.approx(charged, abs=1e-3)
+    assert shared["remaining_seconds"] == pytest.approx(162000.0 - charged, abs=1e-3)
+    assert rep["budget"]["used_seconds"] == pytest.approx(charged, abs=1e-3)
+
+
+# ---------------------------------------------------------------------------
+# v0.3.1 negative tests with a patched trainer / clock (deterministic)
+# ---------------------------------------------------------------------------
+class FakeClock:
+    def __init__(self):
+        self.t = 0.0
+
+    def __call__(self):
+        return self.t
+
+    def advance(self, seconds):
+        self.t += float(seconds)
+
+
+def _fake_meta(variant, collapse=False, cost_clock=None, cost=0.0, ckpt_dir=None):
+    if cost_clock is not None:
+        cost_clock.advance(cost)
+    if ckpt_dir is not None:
+        Path(ckpt_dir).mkdir(parents=True, exist_ok=True)
+        (Path(ckpt_dir) / "best.pt").write_bytes(b"fake-best")
+    return {
+        "variant": variant, "best_step": 2, "final_step": 4,
+        "loaded_best_step": 2, "ckpt_sha256": "a" * 64, "best_sha256": "b" * 64,
+        "inference_model": "best.pt@step2", "best_eval": 0.5,
+        "epochs_run": 1, "evaluations": 2, "val_ce_loss": 0.5, "val_ce_tokens": 10,
+        "val_patient_macro_wer": 0.5, "val_control_macro_wer": 0.5,
+        "router_stats": None, "router_collapsed": collapse, "base_params": 1,
+        "peak_gpu_mem_mb": None, "steps_this_run": 4, "elapsed_s": 0.1,
+        "steps_per_s": None, "utts_per_s": None, "identity": None,
+    }
+
+
+def test_negative_3_last_unit_over_budget_returns_3(tmp_path, monkeypatch):
+    """13 units done, the 14th (last pending) overshoots -> exit 3, not done."""
+    clock = FakeClock()
+    monkeypatch.setattr(D1, "_now", clock)
+
+    def fake_train(variant, *, ckpt_dir, **kw):
+        return _fake_meta(variant, cost_clock=clock, cost=100.0, ckpt_dir=ckpt_dir)
+
+    monkeypatch.setattr(D1, "train_variant", fake_train)
+
+    cfg, cfg_sha = D1.load_pinned_config()
+    out = tmp_path / "out"
+    paths = D1.stage_paths(out, "d1")
+    paths["root"].mkdir(parents=True, exist_ok=True)
+    units = {}
+    first13 = [(f, v) for f in DEV_FOLDS for v in VARIANTS][:13]
+    for f, v in first13:
+        uid = f"{f}|{v}"
+        units[uid] = {"identity": D1.unit_identity(f, v, cfg_sha, "simulated", 42,
+                                                    stage="d1")}
+    D1.atomic_write_json(paths["done"], {"units": units})
+    D1.BudgetLedger(out / "d1_budget.json", total_seconds=1000.0).charge(950.0)
+
+    deps = _deps(budget_total=1000.0)
+    code = _run_main(deps, out, tmp_path / "r.json")
+    assert code == 3
+    fail = json.loads((out / "d1" / "d1_failure.json").read_text(encoding="utf-8"))
+    assert fail["error_type"] == "BudgetExceeded"
+    assert fail["unit"] == {"fold_id": "fold_08", "variant": "V6"}
+    done = json.loads((out / "d1" / "d1_done.json").read_text(encoding="utf-8"))
+    assert len(done["units"]) == 13          # last unit not written
+    assert "fold_08|V6" not in done["units"]
+
+
+def test_negative_4_router_collapse_unit_not_in_done(tmp_path, monkeypatch):
+    def fake_train(variant, *, ckpt_dir, **kw):
+        if variant == "V3":
+            return _fake_meta(variant, collapse=True, ckpt_dir=ckpt_dir)
+        return _fake_meta(variant, ckpt_dir=ckpt_dir)
+
+    monkeypatch.setattr(D1, "train_variant", fake_train)
+    deps = _smoke_deps()
+    out = tmp_path / "out"
+    code = _run_main(deps, out, tmp_path / "r.json", mode="smoke")
+    assert code == 7
+    fail = json.loads((out / "smoke" / "d1_s0_failure.json").read_text(encoding="utf-8"))
+    assert fail["error_type"] == "RouterCollapseError"
+    done = json.loads((out / "smoke" / "d1_s0_done.json").read_text(encoding="utf-8"))
+    assert sorted(done["units"]) == ["fold_05|V0", "fold_05|V1", "fold_05|V2"]
+    assert "fold_05|V3" not in done["units"]
+
+
+def test_negative_7_blocked_recording_still_exit_4(tmp_path):
+    manifest = dict(SIM_MANIFEST)
+    manifest["u9"] = {"spk_anon": "SPK_902", "cohort": "control",
+                      "word": "zulu", "mics": "5", "block": "B2"}
+
+    def bad_role_ids(fold, role):
+        return ["u1", "u9"] if role == "train" else ["u5"]
+
+    deps = _deps(manifest=manifest, role_ids_fn=bad_role_ids,
+                 block2_reserved={("SPK_902", "B2")})
+    out = tmp_path / "out"
+    code = _run_main(deps, out, tmp_path / "r.json")
+    assert code == 4
+    fail = json.loads((out / "d1" / "d1_failure.json").read_text(encoding="utf-8"))
+    assert fail["error_type"] == "TestAccessError"
+    assert "Block-2" in fail["error"]
+
+
+# ---------------------------------------------------------------------------
+# budget gate / stage checks / helpers
+# ---------------------------------------------------------------------------
+def test_budget_gate_checks_elapsed_time(tmp_path):
+    ledger = D1.BudgetLedger(tmp_path / "b.json", total_seconds=10)
+    ledger.charge(6.0)
+    fake = {"now": 100.0}
+    gate = D1.BudgetGate([ledger], now_fn=lambda: fake["now"])
+    gate.check("train")                      # 6 + 0 <= 10
+    fake["now"] = 105.0                      # 6 + 5 = 11 > 10
+    with pytest.raises(D1.BudgetExceeded):
+        gate.check("val")
+
+
+def test_budget_checked_at_all_stages(tmp_path):
+    stages = []
+    D1.train_variant(
+        "V3", model_factory=lambda: _tiny_model(), train_ids=SIM_TRAIN,
+        val_ids=SIM_VAL, manifest=SIM_MANIFEST, feats_fn=_feats, labels_fn=_labels,
+        decode_fn=_stub_decode, cfg=_cfg(), ckpt_dir=tmp_path / "v3", device="cpu",
+        budget_check=lambda stage: stages.append(stage))
+    assert {"train", "val", "generate", "router", "unit_end"} <= set(stages)
+
+
+def test_smoke_and_d1_directories_are_isolated(smoke_flow):
+    base = smoke_flow["base"]
+    assert (base / "smoke" / "d1_s0_done.json").exists()
+    assert (base / "smoke" / "d1_s0_budget.json").exists()
+    assert (base / "smoke" / "stage_identity.json").exists()
+    assert not (base / "d1" / "d1_done.json").exists()
+    assert (base / "d1_budget.json").exists()          # only the shared ledger
+    ident = json.loads((base / "smoke" / "stage_identity.json").read_text(encoding="utf-8"))
+    assert ident["stage"] == "smoke"
 
 
 # ---------------------------------------------------------------------------
@@ -339,7 +588,7 @@ def test_variant_cpu_e2e_best_pt(tmp_path, variant):
     assert meta["loaded_best_step"] == meta["best_step"]
     assert meta["val_ce_loss"] == meta["val_ce_loss"]
     assert (tmp_path / variant / "best.pt").exists()
-    assert meta["peak_gpu_mem_mb"] is None          # CPU run
+    assert meta["peak_gpu_mem_mb"] is None
 
 
 def test_resume_after_interruption(tmp_path):
@@ -393,7 +642,6 @@ def test_real_generate_on_restored_best(tmp_path):
     assert len(hyps) == len(SIM_VAL)
     assert all(isinstance(h, str) and h for h in hyps)
 
-    # real Whisper generate returns token ids in range
     with torch.no_grad():
         seq = model.generate(torch.stack([_feats(u) for u in SIM_VAL[:2]]),
                              max_new_tokens=64, num_beams=1, do_sample=False)
@@ -401,16 +649,13 @@ def test_real_generate_on_restored_best(tmp_path):
 
 
 def test_sparse_collapse_rule_uses_load_and_dense_uses_probability():
-    # uniform-probability router with a degenerate top-2 tie-break: not a probability collapse
     stats = {"max_expert_load": 1.0, "max_mean_prob": 0.25}
     assert D1.router_is_collapsed("V3", stats, 0.85) is False
     assert D1.router_is_collapsed("V4", stats, 0.85) is False
-    # sparse collapse needs BOTH load and probability concentration
     assert D1.router_is_collapsed(
         "V3", {"max_expert_load": 0.95, "max_mean_prob": 0.95}, 0.85) is True
     assert D1.router_is_collapsed(
         "V3", {"max_expert_load": 0.5, "max_mean_prob": 0.95}, 0.85) is False
-    # dense: load is always 1.0, so only the probability mass may trigger it
     assert D1.router_is_collapsed(
         "V5", {"max_expert_load": 1.0, "max_mean_prob": 0.25}, 0.85) is False
     assert D1.router_is_collapsed(
