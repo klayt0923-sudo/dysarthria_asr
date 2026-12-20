@@ -23,7 +23,7 @@
 | B4 | **Top-2 负载均衡**：用 Top-2 Router 实际分布测均衡；Top-2 均衡值 = 1.0，双专家集中上限 ≈ **2.0**（Top-2 不可能塌缩到单一专家），移除 Top-1 假设 | §4.2、`load_balance_loss()`、单测 |
 | B5 | **声学画像 4 kHz 分界**：按 Whisper 80-bin Mel filterbank 真实中心频率计算精确 4 kHz 分界 bin（**首个 ≥4 kHz 的 bin = 62**；末低 bin 中心 3858.29 Hz，首高 bin 中心 4008.70 Hz），在 `fold_00` train 重算更新 `dev_acoustic_profile.json` | `src/audits/exp003_acoustic_profile.py`、画像 JSON |
 | B6 | **完整 D1 入口与冻结配置**：新增 `run_exp003_d1.py`（唯一配置源 + SHA256；0.5-epoch 断点；`best.pt` 强制恢复；`max_new_tokens=64`；非空梯度累积；fp32 验证；C0-4 诊断；NaN/OOM/塌缩/超预算中止；test 与 Block-2 零接触硬门禁） | `src/train/run_exp003_d1.py` |
-| V6 | **新增 V6 消融**：`V0 B2 LoRA + Module A`，可训练参数 **1,795,224（0.742%）**；保留 V2（Mod A only，25,752） | §2、`exp003_adapters.py`、单测 |
+| V6 | **新增 V6 消融**：`V0 B2 LoRA + Module A`，可训练参数 **1,795,224（0.743%）**；保留 V2（Mod A only，25,752） | §2、`exp003_adapters.py`、单测 |
 
 ---
 
@@ -37,7 +37,7 @@
 | `V3` | 仅 Module B（4 专家 Top-2 稀疏激活） | 3,540,356 | 1.465% |
 | `V4` | Module A + Module B | **3,566,108** | **1.475%**（≤ 4.87M ✅） |
 | `V5` | Module A + Module B，**dense router**（4 专家全激活） | 3,566,108 | 1.475% |
-| `V6` | `V0 B2 LoRA + Module A` | **1,795,224** | **0.742%** |
+| `V6` | `V0 B2 LoRA + Module A` | **1,795,224** | **0.743%** |
 | `REF` | EXP001 `B3` 全参微调参照 | 241,734,144 | 100% |
 
 所有变体第 0 步与冻结基座逐位等价（`max|Δlogit| == 0.0`）。

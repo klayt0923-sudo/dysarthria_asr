@@ -1,7 +1,7 @@
 # EXP003 v0.2 — frozen D1 internal development-screening configuration
 # (single source of truth for src/train/run_exp003_d1.py, sha256 pinned there)
 experiment: EXP003
-version: v0.2
+version: v0.3
 protocol: loso_15fold_v1_1
 seed: 42
 base_model: openai/whisper-small.en
@@ -82,6 +82,17 @@ d1:
   forbidden_roles: [test]
   forbidden_protocols: [block2_ctest_pbdsr2024]
   budget_gpu_hours: 45.0
+  budget_seconds: 162000
+  ledgers:
+    budget_file: d1_budget.json
+    done_file: d1_done.json
+    failure_file: d1_failure.json
+  block2_reserved_files:
+    - experiments/exp_001_baseline/block2_split.csv
+    - experiments/exp_001_baseline/block2_ctest_pbdsr2024.csv
+  collapse_rules:
+    sparse: "max_expert_load >= 0.85"
+    dense: "max_mean_gate_probability >= 0.85"
   abort:
     on_nan_loss: true
     on_oom: true
