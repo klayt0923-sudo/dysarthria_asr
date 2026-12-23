@@ -216,7 +216,13 @@ class Engine:
             if not np.isfinite(float(loss)):
                 raise FloatingPointError(f"non-finite training loss at step "
                                          f"{self.state.global_step}: {loss}")
-            self.optimizer.step()
+            if self.scaler is not None:
+                # v0.3.2 fp16: train_step did scale()->backward()->unscale_() and
+                # clipped the unscaled grads; the scaler owns the optimizer step.
+                self.scaler.step(self.optimizer)
+                self.scaler.update()
+            else:
+                self.optimizer.step()
             self.scheduler.step()
             self.optimizer.zero_grad(set_to_none=True)
 

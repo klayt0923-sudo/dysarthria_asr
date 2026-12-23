@@ -53,7 +53,11 @@ ALLOWED_ROLES = ("train", "val")
 FORBIDDEN_ROLES = ("test",)
 FORBIDDEN_PROTOCOLS = ("block2_ctest_pbdsr2024",)
 D1_GPU_HOURS_CAP = 45.0
-D1_BUDGET_SECONDS = 45.0 * 3600.0          # 162,000 s
+D1_BUDGET_SECONDS = 45.0 * 3600.0          # 162,000 s (legacy lab-3090 budget)
+D1_T4_SHARD_BUDGET_SECONDS = 144000.0      # 40 T4 GPU-h per shard
+D1_T4_TOTAL_BUDGET_SECONDS = 504000.0      # 140 T4 GPU-h across the 4 shards
+DEFAULT_MAX_SESSION_SECONDS = 39600.0      # 11 h Kaggle soft-stop (12 h hard cap)
+PRECISIONS = ("bf16", "fp16", "fp32")
 SMOKE_BUDGET_SECONDS = 3600.0              # 1 GPU-h hard cap for D1-S0
 SMOKE_FOLD = "fold_05"
 SMOKE_N_TRAIN = 64
@@ -85,6 +89,10 @@ class IdentityMismatch(ProtocolViolation):
 
 class RouterCollapseError(RuntimeError):
     """The router collapsed (variant-specific criterion)."""
+
+
+class SoftStopRequested(RuntimeError):
+    """v0.3.2: session time budget reached — stop cleanly with exit code 0."""
 
 
 # ---------------------------------------------------------------------------
@@ -129,9 +137,9 @@ def params_digest(model) -> str:
     return h.hexdigest()
 
 
-def unit_identity(fold_id, variant, cfg_sha, model_sha, seed, stage="d1") -> str:
+def unit_identity(fold_id, variant, cfg_sha, model_sha, seed, stage="d1", precision="bf16") -> str:
     raw = (f"{stage}|{fold_id}|{variant}|cfg={cfg_sha[:16]}|"
-           f"model={model_sha[:16]}|seed={int(seed)}")
+           f"model={model_sha[:16]}|seed={int(seed)}|prec={precision}")
     return hashlib.sha256(raw.encode()).hexdigest()[:32]
 
 
@@ -266,9 +274,9 @@ def stage_paths(out_dir, stage):
     raise ValueError(f"unknown stage {stage!r}")
 
 
-def write_stage_identity(paths, cfg_sha, model_sha, seed) -> dict:
+def write_stage_identity(paths, cfg_sha, model_sha, seed, precision="bf16") -> dict:
     payload = {"stage": paths["stage"], "config_sha256": cfg_sha,
-               "model_sha256": model_sha, "seed": int(seed)}
+               "model_sha256": model_sha, "seed": int(seed), "precision": precision}
     prev = _load_json(paths["identity"], None)
     if prev is not None and prev != payload:
         raise IdentityMismatch(
@@ -277,10 +285,26 @@ def write_stage_identity(paths, cfg_sha, model_sha, seed) -> dict:
     return payload
 
 
-def pending_formal_units(out_dir, cfg) -> int:
+def pending_formal_units(out_dir, cfg, dev_folds=None, variants=None) -> int:
     done = _load_json(stage_paths(out_dir, "d1")["done"], {"units": {}})
-    total = len(cfg["d1"]["dev_folds"]) * len(cfg["d1"]["variants"])
+    folds = list(dev_folds) if dev_folds is not None else list(cfg["d1"]["dev_folds"])
+    varis = list(variants) if variants is not None else list(cfg["d1"]["variants"])
+    total = len(folds) * len(varis)
     return total - len(done.get("units", {}))
+
+
+def code_commit() -> str:
+    """git commit of the running code (or 'unknown' when unavailable)."""
+    import subprocess
+
+    try:
+        out = subprocess.run(["git", "-C", str(REPO), "rev-parse", "HEAD"],
+                             capture_output=True, text=True, timeout=10)
+        if out.returncode == 0:
+            return out.stdout.strip()
+    except Exception:  # noqa: BLE001
+        pass
+    return "unknown"
 
 
 def verify_unit_done(meta, ckpt_dir, ledgers, unit_id) -> bool:
@@ -520,8 +544,14 @@ def full_val_router_stats(model, val_ids, feats_fn, labels_fn, device, module_b,
 def train_variant(variant, *, model_factory, train_ids, val_ids, manifest, feats_fn,
                   labels_fn, decode_fn, cfg, ckpt_dir, device="cpu",
                   interrupt_after_eval=None, budget_seconds=None, log=None,
-                  expected_base_params=None, identity=None, budget_check=None):
-    """Train one variant on one dev fold and infer from its restored best.pt."""
+                  expected_base_params=None, identity=None, budget_check=None,
+                  precision="bf16", soft_stop_at=None):
+    """Train one variant on one dev fold and infer from its restored best.pt.
+
+    ``precision`` in {"bf16","fp16","fp32"}: fp16 runs GradScaler with the
+    scale -> unscale_ -> clip -> step -> update sequence and its state is part of
+    ckpt.pt; validation and generate always stay fp32.
+    """
     import torch
     from src.eval import dsr_metrics as M
     from src.models.exp003_adapters import inject_variant
@@ -584,6 +614,19 @@ def train_variant(variant, *, model_factory, train_ids, val_ids, manifest, feats
     lambda_bal = float(cfg["loss"]["lambda_bal"]) if variant in balance_variants else 0.0
     module_b = handles.get("module_b") if isinstance(handles, dict) else None
 
+    # v0.3.2 precision: bf16 / fp16 (GradScaler) / fp32; validation+generate are fp32
+    if precision not in PRECISIONS:
+        raise ProtocolViolation(f"unknown precision {precision!r}")
+    use_cuda = (device == "cuda" and torch.cuda.is_available())
+    if use_cuda and precision == "fp16":
+        autocast_dtype = torch.float16
+    elif use_cuda and precision == "bf16":
+        autocast_dtype = torch.bfloat16
+    else:
+        autocast_dtype = None              # fp32 or CPU fallback
+    scaler = (torch.amp.GradScaler("cuda" if use_cuda else "cpu")
+              if precision == "fp16" else None)
+
     def _labels(ids):
         # G3: labels always on the same device as the inputs
         return labels_fn(ids).to(device)
@@ -606,8 +649,8 @@ def train_variant(variant, *, model_factory, train_ids, val_ids, manifest, feats
         micro = accum_micro_batches(batch, accum)
         total = 0.0
         for sub in micro:
-            ctx = (torch.autocast("cuda", dtype=torch.bfloat16)
-                   if device == "cuda" else contextlib.nullcontext())
+            ctx = (torch.autocast("cuda", dtype=autocast_dtype)
+                   if autocast_dtype is not None else contextlib.nullcontext())
             with ctx:
                 out = model(input_features=torch.stack([feats_fn(u) for u in sub]).to(device),
                             labels=_labels(sub))
@@ -615,8 +658,13 @@ def train_variant(variant, *, model_factory, train_ids, val_ids, manifest, feats
             total_loss = loss
             if lambda_bal > 0.0 and module_b is not None:
                 total_loss = loss + lambda_bal * module_b.balance_loss()
-            (total_loss / len(micro)).backward()
+            if scaler is not None:
+                scaler.scale(total_loss / len(micro)).backward()
+            else:
+                (total_loss / len(micro)).backward()
             total += float(total_loss.detach().item()) / len(micro)
+        if scaler is not None:
+            scaler.unscale_(opt)
         torch.nn.utils.clip_grad_norm_(params, float(train_cfg["max_grad_norm"]))
         if not math.isfinite(total):
             raise FloatingPointError(f"{variant}: non-finite training loss {total}")
@@ -651,16 +699,19 @@ def train_variant(variant, *, model_factory, train_ids, val_ids, manifest, feats
                      "steps_per_eval": steps_per_eval,
                      "max_epochs": max_epochs,
                      "early_stopping_patience": int(train_cfg["early_stopping_patience"])},
-                    device=device)
+                    device=device, scaler=scaler)
     if (ckpt_dir / "ckpt.pt").exists():
         engine.load(ckpt_dir)
     start_step = int(engine.state.global_step)
     order = list(train_ids)
     random.Random(seed).shuffle(order)
-    if interrupt_after_eval is not None:
+    if interrupt_after_eval is not None or soft_stop_at is not None:
         def _hook(i, _e):
-            if i == interrupt_after_eval:
+            if interrupt_after_eval is not None and i == interrupt_after_eval:
                 raise Interrupted("simulated interruption")
+            if soft_stop_at is not None and _now() >= soft_stop_at:
+                raise SoftStopRequested(
+                    f"{variant}: session soft stop at eval {i}")
         engine.eval_hook = _hook
 
     if device == "cuda" and torch.cuda.is_available():
@@ -729,6 +780,8 @@ def train_variant(variant, *, model_factory, train_ids, val_ids, manifest, feats
         "steps_per_s": round(steps_done / elapsed, 4) if elapsed > 0 else None,
         "utts_per_s": round(steps_done * eff / elapsed, 3) if elapsed > 0 else None,
         "identity": identity,
+        "precision": precision,
+        "scaler_state": (scaler.state_dict() if scaler is not None else None),
     }
 
 
@@ -766,29 +819,61 @@ def _failure_payload(exc, out_dir, cfg_sha, failed_unit, budget_total, used):
     }
 
 
+def hardware_info(device) -> dict:
+    """Actual hardware the run is executing on (recorded in the report)."""
+    import torch
+
+    info = {"device": str(device), "torch": torch.__version__,
+            "cuda_version": torch.version.cuda}
+    if device == "cuda" and torch.cuda.is_available():
+        info["device_name"] = torch.cuda.get_device_name(0)
+        info["cuda_available"] = True
+    else:
+        info["device_name"] = "cpu"
+        info["cuda_available"] = False
+    return info
+
+
+def effective_precision(precision, device) -> str:
+    """Precision that actually takes effect (CPU has no autocast, so fp32)."""
+    import torch
+
+    if device == "cuda" and torch.cuda.is_available():
+        return precision
+    return "fp32" if precision == "fp32" else "fp32(cpu_fallback)"
+
+
 # ---------------------------------------------------------------------------
 # Formal D1 orchestrator: 2 folds x 7 variants
 # ---------------------------------------------------------------------------
 def run_d1(cfg, cfg_sha, *, dev_folds, manifest, role_ids_fn, model_factory,
            feats_fn, labels_fn, decode_factory, out_dir, device="cpu",
            expected_base_params=None, model_sha="unknown",
-           budget_total=D1_BUDGET_SECONDS, reserved=None, test_guard=None, log=None):
-    """Run the 2-fold x 7-variant D1 screen; returns (report, exit_code)."""
+           budget_total=D1_T4_SHARD_BUDGET_SECONDS, reserved=None, test_guard=None,
+           precision="bf16", soft_stop_at=None, variants=None, log=None):
+    """Run the D1 shard (dev folds x selected variants); returns (report, code)."""
     log = log or (lambda *a, **k: None)
     paths = stage_paths(out_dir, "d1")
     paths["root"].mkdir(parents=True, exist_ok=True)
     shared = BudgetLedger(paths["shared_budget"], total_seconds=budget_total)
     used_before = shared.used_seconds
-    write_stage_identity(paths, cfg_sha, model_sha, int(cfg["seed"]))
+    write_stage_identity(paths, cfg_sha, model_sha, int(cfg["seed"]),
+                         precision=precision)
     done = _load_json(paths["done"], {"units": {}})
     done.setdefault("units", {})
 
     seed = int(cfg["seed"])
+    variants = list(variants) if variants is not None else list(cfg["d1"]["variants"])
     report = {
         "schema_version": "1.0", "experiment": "EXP003", "phase": "D1", "mode": "d1",
-        "stage": "d1", "version": "v0.3.1", "config_sha256": cfg_sha,
+        "stage": "d1", "version": "v0.3.2", "config_sha256": cfg_sha,
         "protocol": cfg["protocol"], "dev_folds": list(dev_folds),
-        "variants": list(cfg["d1"]["variants"]), "model_sha256": model_sha,
+        "variants": variants, "model_sha256": model_sha,
+        "git_commit": code_commit(),
+        "precision": {"requested": precision,
+                      "effective": effective_precision(precision, device)},
+        "hardware": hardware_info(device),
+        "best_pt_policy": "retain_all",
         "stage_paths": {k: str(paths[k]) for k in
                         ("root", "shared_budget", "done", "failure", "ckpt")},
         "budget": {"total_seconds": budget_total,
@@ -798,13 +883,14 @@ def run_d1(cfg, cfg_sha, *, dev_folds, manifest, role_ids_fn, model_factory,
     }
 
     failed_exc = None
+    soft_stop = None
     failed_unit = None
     try:
         for fold_id in dev_folds:
-            for variant in cfg["d1"]["variants"]:
+            for variant in variants:
                 unit_id = f"{fold_id}|{variant}"
                 identity = unit_identity(fold_id, variant, cfg_sha, model_sha, seed,
-                                         stage="d1")
+                                         stage="d1", precision=precision)
                 prev = done["units"].get(unit_id)
                 if prev is not None:
                     if prev.get("identity") != identity:
@@ -844,7 +930,8 @@ def run_d1(cfg, cfg_sha, *, dev_folds, manifest, role_ids_fn, model_factory,
                         labels_fn=labels_fn, decode_fn=decode, cfg=cfg,
                         ckpt_dir=ckpt_dir, device=device,
                         expected_base_params=expected_base_params,
-                        identity=identity, budget_check=gate.check)
+                        identity=identity, budget_check=gate.check,
+                        precision=precision, soft_stop_at=soft_stop_at)
                 finally:
                     shared.charge(_now() - t0)
 
@@ -861,27 +948,44 @@ def run_d1(cfg, cfg_sha, *, dev_folds, manifest, role_ids_fn, model_factory,
                     "router_collapsed": meta["router_collapsed"],
                     "ckpt_sha256": meta["ckpt_sha256"],
                     "elapsed_s": meta["elapsed_s"],
+                    "precision": precision,
                 }
                 atomic_write_json(paths["done"], done)
                 log(f"[run] {unit_id} best_step={meta['best_step']} "
                     f"val_ce={meta['val_ce_loss']:.4f}")
+                if soft_stop_at is not None and _now() >= soft_stop_at:
+                    raise SoftStopRequested(f"{unit_id}: session soft stop at unit end")
                 failed_unit = None
     except Exception as exc:  # noqa: BLE001 - every failure is reported
-        failed_exc = exc
-        failure = _failure_payload(exc, out_dir, cfg_sha, failed_unit,
-                                   budget_total, shared.used_seconds)
-        atomic_write_json(paths["failure"], failure)
-        report["failure"] = failure
+        if isinstance(exc, SoftStopRequested):
+            soft_stop = {"reason": str(exc), "unit": failed_unit}
+            report["soft_stop"] = soft_stop
+            atomic_write_json(paths["done"], done)      # done ledger stays atomic/consistent
+        else:
+            failed_exc = exc
+            failure = _failure_payload(exc, out_dir, cfg_sha, failed_unit,
+                                       budget_total, shared.used_seconds)
+            atomic_write_json(paths["failure"], failure)
+            report["failure"] = failure
 
-    report["status"] = "FAILED" if failed_exc is not None else "PASS"
+    if failed_exc is not None:
+        report["status"] = "FAILED"
+    elif soft_stop is not None:
+        report["status"] = "PARTIAL_SESSION_STOP"
+    else:
+        report["status"] = "PASS"
     report["budget"].update({
         "used_seconds": round(shared.used_seconds, 4),
         "remaining_seconds": round(shared.remaining(), 4),
         "charged_seconds": round(shared.used_seconds - used_before, 4),
         "attempts": shared.attempts,
     })
-    report["pending_formal_units"] = pending_formal_units(out_dir, cfg)
-    return report, exit_code_for(failed_exc)
+    report["pending_formal_units"] = pending_formal_units(
+        out_dir, cfg, dev_folds=dev_folds, variants=variants)
+    code = exit_code_for(failed_exc)
+    if failed_exc is None and soft_stop is not None:
+        code = 0
+    return report, code
 
 
 # ---------------------------------------------------------------------------
@@ -891,7 +995,7 @@ def run_smoke(cfg, cfg_sha, *, manifest, role_ids_fn, model_factory, feats_fn,
               labels_fn, decode_factory, out_dir, device="cpu",
               expected_base_params=None, model_sha="unknown",
               budget_total=D1_BUDGET_SECONDS, reserved=None, test_guard=None,
-              log=None):
+              precision="bf16", log=None):
     """Frozen D1-S0 smoke: 7 units, hard cap 3600 s, deducts shared D1 budget.
 
     Stops after V6. Never looks at fold_08 or the formal D1 ledgers.
@@ -919,7 +1023,7 @@ def run_smoke(cfg, cfg_sha, *, manifest, role_ids_fn, model_factory, feats_fn,
     shared = BudgetLedger(paths["shared_budget"], total_seconds=budget_total)
     local = BudgetLedger(paths["budget"], total_seconds=smoke_cap)
     used_before = shared.used_seconds
-    write_stage_identity(paths, cfg_sha, model_sha, seed)
+    write_stage_identity(paths, cfg_sha, model_sha, seed, precision=precision)
     done = _load_json(paths["done"], {"units": {}})
     done.setdefault("units", {})
 
@@ -928,9 +1032,12 @@ def run_smoke(cfg, cfg_sha, *, manifest, role_ids_fn, model_factory, feats_fn,
 
     report = {
         "schema_version": "1.0", "experiment": "EXP003", "phase": "D1",
-        "mode": "smoke", "stage": "d1_s0_smoke", "version": "v0.3.1",
+        "mode": "smoke", "stage": "d1_s0_smoke", "version": "v0.3.2",
         "config_sha256": cfg_sha, "protocol": cfg["protocol"], "fold": fold,
         "seed": seed, "variants": list(VARIANTS), "model_sha256": model_sha,
+        "precision": {"requested": precision,
+                      "effective": effective_precision(precision, device)},
+        "hardware": hardware_info(device),
         "stage_paths": {k: str(paths[k]) for k in
                         ("root", "shared_budget", "budget", "done", "failure", "ckpt")},
         "limits": {"n_train_utterances": n_train, "n_val_utterances": n_val,
@@ -949,7 +1056,7 @@ def run_smoke(cfg, cfg_sha, *, manifest, role_ids_fn, model_factory, feats_fn,
         for variant in VARIANTS:
             unit_id = f"{fold}|{variant}"
             identity = unit_identity(fold, variant, cfg_sha, model_sha, seed,
-                                     stage="smoke")
+                                     stage="smoke", precision=precision)
             prev = done["units"].get(unit_id)
             if prev is not None:
                 if prev.get("identity") != identity:
@@ -997,7 +1104,7 @@ def run_smoke(cfg, cfg_sha, *, manifest, role_ids_fn, model_factory, feats_fn,
                             ckpt_dir=ckpt_dir, device=device, interrupt_after_eval=1,
                             budget_check=gate.check,
                             expected_base_params=expected_base_params,
-                            identity=identity)
+                            identity=identity, precision=precision)
                     except Interrupted:
                         interrupted = True
                     if not interrupted:
@@ -1012,7 +1119,7 @@ def run_smoke(cfg, cfg_sha, *, manifest, role_ids_fn, model_factory, feats_fn,
                         labels_fn=labels_fn, decode_fn=decode, cfg=smoke_cfg,
                         ckpt_dir=ckpt_dir, device=device, budget_check=gate.check,
                         expected_base_params=expected_base_params,
-                        identity=identity)
+                        identity=identity, precision=precision)
                     resume_info["resumed"] = True
                     resume_info["resumed_steps"] = int(meta["steps_this_run"])
                 else:
@@ -1022,7 +1129,7 @@ def run_smoke(cfg, cfg_sha, *, manifest, role_ids_fn, model_factory, feats_fn,
                         labels_fn=labels_fn, decode_fn=decode, cfg=smoke_cfg,
                         ckpt_dir=ckpt_dir, device=device, budget_check=gate.check,
                         expected_base_params=expected_base_params,
-                        identity=identity)
+                        identity=identity, precision=precision)
             finally:
                 dt = _now() - t0
                 shared.charge(dt)
@@ -1138,22 +1245,39 @@ def _resolve_inputs(args, deps, cfg, mode):
             raise ProtocolViolation(
                 f"smoke mode is frozen to [{SMOKE_FOLD}] (got {folds})")
         dev_folds = folds
+        variants = list(VARIANTS)
     else:
-        dev_folds = deps.get("dev_folds")
-        if dev_folds is None:
-            dev_folds = select_dev_folds(args.folds, seed=int(cfg["d1"]["seed"]))[0]
+        dev_folds = None
+        if args.folds:
+            dev_folds = list(args.folds)
+        elif deps.get("dev_folds") is not None:
+            dev_folds = list(deps["dev_folds"])
+        else:
+            dev_folds = select_dev_folds(args.fold_csv, seed=int(cfg["d1"]["seed"]))[0]
         dev_folds = list(dev_folds)
-        if dev_folds != list(cfg["d1"]["dev_folds"]):
+        allowed = list(cfg["d1"]["dev_folds"])
+        if not dev_folds or any(f not in allowed for f in dev_folds):
             raise ProtocolViolation(
-                f"dev folds {dev_folds} != config {cfg['d1']['dev_folds']}")
+                f"dev folds {dev_folds} must be a non-empty subset of {allowed}")
+        variants = deps.get("variants")
+        if variants is None and getattr(args, "variants", None):
+            variants = [v.strip() for v in str(args.variants).split(",") if v.strip()]
+        if variants is None:
+            variants = list(cfg["d1"]["variants"])
+        variants = list(variants)
+        allowed_v = list(cfg["d1"]["variants"])
+        if not variants or any(v not in allowed_v for v in variants):
+            raise ProtocolViolation(
+                f"variants {variants} must be a non-empty subset of {allowed_v}")
 
     budget_total = float(deps.get("budget_total")
                          if deps.get("budget_total") is not None
                          else (args.budget_seconds if args.budget_seconds is not None
-                               else D1_BUDGET_SECONDS))
-    if budget_total > D1_BUDGET_SECONDS:
+                               else D1_T4_SHARD_BUDGET_SECONDS))
+    if budget_total > D1_T4_SHARD_BUDGET_SECONDS:
         raise BudgetExceeded(
-            f"budget {budget_total}s exceeds the 45 GPU-h cap {D1_BUDGET_SECONDS}s")
+            f"budget {budget_total}s exceeds the single-shard T4 cap "
+            f"{D1_T4_SHARD_BUDGET_SECONDS}s")
 
     if "manifest" in deps:
         manifest = deps["manifest"]
@@ -1164,7 +1288,8 @@ def _resolve_inputs(args, deps, cfg, mode):
             role_ids_fn = (lambda fold, role:
                            role_ids(manifest, roles, fold, role, reserved=reserved))
         return dict(
-            dev_folds=dev_folds, budget_total=budget_total, manifest=manifest,
+            dev_folds=dev_folds, variants=variants, budget_total=budget_total,
+            manifest=manifest,
             roles=roles, reserved=reserved, role_ids_fn=role_ids_fn,
             device=deps.get("device", "cpu"),
             expected_base_params=deps.get("expected_base_params"),
@@ -1179,7 +1304,7 @@ def _resolve_inputs(args, deps, cfg, mode):
     from .run_loso_exp001 import build_labels
 
     manifest = load_manifest(args.manifest)
-    roles = load_fold_roles(args.folds)
+    roles = load_fold_roles(args.fold_csv)
     reserved = load_block2_reserved(cfg)
     role_ids_fn = (lambda fold, role:
                    role_ids(manifest, roles, fold, role, reserved=reserved))
@@ -1215,7 +1340,8 @@ def _resolve_inputs(args, deps, cfg, mode):
         return decode
 
     return dict(
-        dev_folds=dev_folds, budget_total=budget_total, manifest=manifest,
+        dev_folds=dev_folds, variants=variants, budget_total=budget_total,
+        manifest=manifest,
         roles=roles, reserved=reserved, role_ids_fn=role_ids_fn,
         device="cuda" if torch.cuda.is_available() else "cpu",
         expected_base_params=int(cfg["base_params"]),
@@ -1225,13 +1351,18 @@ def _resolve_inputs(args, deps, cfg, mode):
 
 
 def main(argv=None, deps=None) -> int:
-    ap = argparse.ArgumentParser(description="EXP003 v0.3.1 D1 entry")
+    ap = argparse.ArgumentParser(description="EXP003 v0.3.2 D1 entry")
     ap.add_argument("--mode", choices=["d1", "smoke"], default="d1")
     ap.add_argument("--config", default=None)
     ap.add_argument("--manifest", default=str(
         REPO / "experiments/exp_000_data_audit/dsr_manifest.csv.gz"))
-    ap.add_argument("--folds", default=str(
-        REPO / "experiments/exp_001_baseline/loso_15fold.csv"))
+    ap.add_argument("--fold-csv", default=str(
+        REPO / "experiments/exp_001_baseline/loso_15fold.csv"),
+        help="LOSO fold/role table (CSV)")
+    ap.add_argument("--folds", nargs="+", default=None,
+                    help="D1 shard selection, e.g. --folds fold_05 (subset of fold_05, fold_08)")
+    ap.add_argument("--variants", default=None,
+                    help="comma separated variant subset, e.g. --variants V0,V1,V2,V6")
     ap.add_argument("--vocab", default=str(
         REPO / "experiments/exp_000_data_audit/dsr_vocab_freq.csv.gz"))
     ap.add_argument("--model-dir", default=None)
@@ -1239,7 +1370,12 @@ def main(argv=None, deps=None) -> int:
     ap.add_argument("--out-dir", default=None)
     ap.add_argument("--out", default=None)
     ap.add_argument("--budget-seconds", type=float, default=None,
-                    help="override the D1 budget (must not exceed 162,000 s)")
+                    help="override the budget (single-fold T4 cap 252,000 s)")
+    ap.add_argument("--precision", choices=list(PRECISIONS), default="bf16",
+                    help="training precision: bf16 (lab 3090) / fp16 (T4, GradScaler) / fp32")
+    ap.add_argument("--max-session-seconds", type=float,
+                    default=DEFAULT_MAX_SESSION_SECONDS,
+                    help="soft session stop (Kaggle default 39600 = 11 h); exit code 0")
     args = ap.parse_args(argv)
     deps = deps or {}
     out_dir = Path(args.out_dir or deps.get("out_dir")
@@ -1255,6 +1391,9 @@ def main(argv=None, deps=None) -> int:
         inp = _resolve_inputs(args, deps, cfg, args.mode)
         guard = (lambda fold_id, ids: assert_no_test_leak(
             ids, inp["manifest"], inp["roles"], fold_id))
+        precision = deps.get("precision", args.precision)
+        max_session = deps.get("max_session_seconds", args.max_session_seconds)
+        soft_stop_at = None if max_session is None else _now() + float(max_session)
         if args.mode == "smoke":
             if list(inp["dev_folds"]) != [SMOKE_FOLD]:
                 raise ProtocolViolation("smoke mode is frozen to fold_05")
@@ -1265,7 +1404,7 @@ def main(argv=None, deps=None) -> int:
                 decode_factory=inp["decode_factory"], out_dir=out_dir,
                 device=inp["device"], expected_base_params=inp["expected_base_params"],
                 model_sha=inp["model_sha"], budget_total=inp["budget_total"],
-                reserved=inp["reserved"], test_guard=guard)
+                reserved=inp["reserved"], test_guard=guard, precision=precision)
         else:
             report, code = run_d1(
                 cfg, cfg_sha, dev_folds=inp["dev_folds"], manifest=inp["manifest"],
@@ -1274,7 +1413,9 @@ def main(argv=None, deps=None) -> int:
                 decode_factory=inp["decode_factory"], out_dir=out_dir,
                 device=inp["device"], expected_base_params=inp["expected_base_params"],
                 model_sha=inp["model_sha"], budget_total=inp["budget_total"],
-                reserved=inp["reserved"], test_guard=guard)
+                reserved=inp["reserved"], test_guard=guard,
+                precision=precision, soft_stop_at=soft_stop_at,
+                variants=inp["variants"])
         if args.out:
             atomic_write_json(Path(args.out), report)
         print(json.dumps({"mode": args.mode, "status": report["status"],

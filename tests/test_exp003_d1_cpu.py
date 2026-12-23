@@ -168,12 +168,14 @@ def _smoke_deps(**over):
     return d
 
 
-def _run_main(deps, out_dir, out_file=None, mode="d1", budget=None):
+def _run_main(deps, out_dir, out_file=None, mode="d1", budget=None, extra=None):
     argv = ["--mode", mode, "--out-dir", str(out_dir)]
     if out_file is not None:
         argv += ["--out", str(out_file)]
     if budget is not None:
         argv += ["--budget-seconds", str(budget)]
+    if extra:
+        argv += list(extra)
     return D1.main(argv, deps=deps)
 
 
@@ -360,6 +362,12 @@ def test_hard_assertion_7_full_simulated_flow_14_units(tmp_path):
     assert rep["budget"]["used_seconds"] > 0
     done = json.loads((tmp_path / "out" / "d1" / "d1_done.json").read_text(encoding="utf-8"))
     assert len(done["units"]) == 14
+    # v0.3.2: every variant keeps its best.pt (no automatic cleanup)
+    for fold in DEV_FOLDS:
+        for variant in VARIANTS:
+            ck = tmp_path / "out" / "d1" / "checkpoints" / f"{fold}_{variant}"
+            assert (ck / "best.pt").exists()
+            assert (ck / "ckpt.pt").exists()
 
 
 # ---------------------------------------------------------------------------
@@ -429,13 +437,13 @@ def test_negative_6_smoke_deducts_shared_budget_exactly(smoke_flow):
     shared = smoke_flow["shared"]
     local = smoke_flow["local"]
     rep = smoke_flow["report"]
-    assert shared["total_seconds"] == 162000.0
+    assert shared["total_seconds"] == 144000.0          # v0.3.2 per-shard default budget
     assert local["total_seconds"] == 3600.0
     charged = rep["budget"]["charged_seconds"]
     assert charged > 0
     assert shared["used_seconds"] == pytest.approx(charged, abs=1e-3)
     assert local["used_seconds"] == pytest.approx(charged, abs=1e-3)
-    assert shared["remaining_seconds"] == pytest.approx(162000.0 - charged, abs=1e-3)
+    assert shared["remaining_seconds"] == pytest.approx(144000.0 - charged, abs=1e-3)
     assert rep["budget"]["used_seconds"] == pytest.approx(charged, abs=1e-3)
 
 
@@ -661,3 +669,302 @@ def test_sparse_collapse_rule_uses_load_and_dense_uses_probability():
     assert D1.router_is_collapsed(
         "V5", {"max_expert_load": 1.0, "max_mean_prob": 0.95}, 0.85) is True
     assert D1.router_is_collapsed("V2", stats, 0.85) is None
+
+
+# ---------------------------------------------------------------------------
+# v0.3.2: fp16 + GradScaler, 11h soft session stop, shards/merge, kaggle glue
+# ---------------------------------------------------------------------------
+@pytest.mark.parametrize("variant", VARIANTS)
+def test_fp16_step0_logits_equal_base(variant):
+    from src.models.exp003_adapters import inject_variant
+
+    x = torch.randn(2, 80, 3000, generator=torch.Generator().manual_seed(123)).half()
+    ids = torch.tensor([[1], [1]])
+    base = _tiny_model().half().eval()
+    with torch.no_grad():
+        base_logits = base(input_features=x, decoder_input_ids=ids).logits
+    var = _tiny_model()
+    inject_variant(var, variant)
+    var = var.half().eval()
+    with torch.no_grad():
+        var_logits = var(input_features=x, decoder_input_ids=ids).logits
+    assert torch.isfinite(var_logits).all()
+    assert float((var_logits.float() - base_logits.float()).abs().max()) == 0.0
+
+
+def test_fp16_training_and_scaler_checkpoint_restore(tmp_path):
+    cfg = _cfg(max_epochs=2)
+    ckpt = tmp_path / "v0_fp16"
+    with pytest.raises(Interrupted):
+        D1.train_variant(
+            "V0", model_factory=lambda: _tiny_model(), train_ids=SIM_TRAIN,
+            val_ids=SIM_VAL, manifest=SIM_MANIFEST, feats_fn=_feats,
+            labels_fn=_labels, decode_fn=_stub_decode, cfg=cfg, ckpt_dir=ckpt,
+            device="cpu", interrupt_after_eval=1, precision="fp16")
+    st = json.loads((ckpt / "state.json").read_text(encoding="utf-8"))
+    assert st["global_step"] == 1
+    meta = D1.train_variant(
+        "V0", model_factory=lambda: _tiny_model(), train_ids=SIM_TRAIN,
+        val_ids=SIM_VAL, manifest=SIM_MANIFEST, feats_fn=_feats,
+        labels_fn=_labels, decode_fn=_stub_decode, cfg=cfg, ckpt_dir=ckpt,
+        device="cpu", precision="fp16")
+    assert meta["steps_this_run"] == 1
+    assert meta["precision"] == "fp16"
+    assert meta["scaler_state"]["scale"] > 0
+    # scaler was saved after step 1 (tracker 1), restored, then updated at step 2
+    assert meta["scaler_state"]["_growth_tracker"] == 2
+    assert meta["val_ce_loss"] == meta["val_ce_loss"]
+
+
+def test_fp16_cli_precision_recorded_and_scaler_state(tmp_path):
+    deps = _deps(cfg_overrides={"training": {"max_epochs": 2}, "d1": {"variants": ["V0"]}})
+    out, r = tmp_path / "out", tmp_path / "r.json"
+    code = _run_main(deps, out, r, extra=["--folds", "fold_05", "--precision", "fp16"])
+    assert code == 0
+    rep = _report(r)
+    assert rep["precision"]["requested"] == "fp16"
+    assert rep["hardware"]["device_name"]
+    assert "torch" in rep["hardware"]
+    assert len(rep["runs"]) == 1
+    run = rep["runs"][0]
+    assert run["precision"] == "fp16"
+    assert isinstance(run["scaler_state"], dict)
+    assert run["scaler_state"].get("scale", 0) > 0
+
+
+def test_precision_mixing_in_same_out_dir_rejected(tmp_path):
+    deps = _deps(cfg_overrides={"training": {"max_epochs": 2}, "d1": {"variants": ["V0"]}})
+    out = tmp_path / "out"
+    assert _run_main(deps, out, tmp_path / "r1.json",
+                     extra=["--folds", "fold_05"]) == 0
+    code = _run_main(deps, out, tmp_path / "r2.json",
+                     extra=["--folds", "fold_05", "--precision", "fp16"])
+    assert code == 4
+    fail = json.loads((out / "d1" / "d1_failure.json").read_text(encoding="utf-8"))
+    assert fail["error_type"] == "IdentityMismatch"
+
+
+def test_soft_session_stop_exit_0_and_resume(tmp_path):
+    deps = _deps(cfg_overrides={"training": {"max_epochs": 2}, "d1": {"variants": ["V0"]}})
+    out, r1 = tmp_path / "out", tmp_path / "r1.json"
+    code = _run_main(deps, out, r1,
+                     extra=["--folds", "fold_05", "--max-session-seconds", "0.000001"])
+    assert code == 0
+    rep = _report(r1)
+    assert rep["status"] == "PARTIAL_SESSION_STOP"
+    assert len(rep["runs"]) == 0
+    assert not (out / "d1" / "d1_failure.json").exists()
+    ckpt = out / "d1" / "checkpoints" / "fold_05_V0"
+    assert (ckpt / "ckpt.pt").exists() and (ckpt / "state.json").exists()
+    st = json.loads((ckpt / "state.json").read_text(encoding="utf-8"))
+    assert st["global_step"] == 1
+    done = json.loads((out / "d1" / "d1_done.json").read_text(encoding="utf-8"))
+    assert done["units"] == {}
+    # resume from the same out dir: continues from step 1 and finishes the unit
+    r2 = tmp_path / "r2.json"
+    code2 = _run_main(deps, out, r2, extra=["--folds", "fold_05"])
+    assert code2 == 0
+    rep2 = _report(r2)
+    assert rep2["status"] == "PASS"
+    assert len(rep2["runs"]) == 1
+    run = rep2["runs"][0]
+    assert run["steps_this_run"] == 1 and run["final_step"] == 2
+    assert run["loaded_best_step"] == run["best_step"]
+
+
+def test_soft_session_stop_at_unit_end_exit_0(tmp_path, monkeypatch):
+    clock = FakeClock()
+    monkeypatch.setattr(D1, "_now", clock)
+
+    def fake_train(variant, **kw):
+        return _fake_meta(variant, cost_clock=clock, cost=150.0, ckpt_dir=kw["ckpt_dir"])
+
+    monkeypatch.setattr(D1, "train_variant", fake_train)
+    deps = _deps(cfg_overrides={"training": {"max_epochs": 2}, "d1": {"variants": ["V0"]}},
+                 max_session_seconds=100.0)
+    out, r = tmp_path / "out", tmp_path / "r.json"
+    code = _run_main(deps, out, r, extra=["--folds", "fold_05"])
+    assert code == 0
+    rep = _report(r)
+    assert rep["status"] == "PARTIAL_SESSION_STOP"
+    assert len(rep["runs"]) == 1
+    assert rep["soft_stop"]["unit"] == {"fold_id": "fold_05", "variant": "V0"}
+    done = json.loads((out / "d1" / "d1_done.json").read_text(encoding="utf-8"))
+    assert len(done["units"]) == 1
+
+
+def _merge_module():
+    import importlib.util
+    path = REPO / "scripts" / "merge_d1_shards.py"
+    spec = importlib.util.spec_from_file_location("merge_d1_shards_t", path)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+SHARD_LAYOUT = (
+    ("fold_05", "V0,V1,V2,V6"),
+    ("fold_05", "V3,V4,V5"),
+    ("fold_08", "V0,V1,V2,V6"),
+    ("fold_08", "V3,V4,V5"),
+)
+
+
+def test_variants_subset_cli_filter(tmp_path):
+    deps = _deps(cfg_overrides={"training": {"max_epochs": 2}})
+    out, rf = tmp_path / "out", tmp_path / "r.json"
+    assert _run_main(deps, out, rf, extra=["--folds", "fold_05",
+                                           "--variants", "V0,V6",
+                                           "--precision", "fp16"]) == 0
+    rep = _report(rf)
+    assert rep["variants"] == ["V0", "V6"]
+    assert [r["variant"] for r in rep["runs"]] == ["V0", "V6"]
+    bad = _run_main(_deps(), tmp_path / "bad", tmp_path / "b.json",
+                    extra=["--folds", "fold_05", "--variants", "V9"])
+    assert bad == 4
+
+
+def test_four_shards_and_merge_14_units(tmp_path):
+    deps = _deps()
+    dirs = []
+    for i, (fold, variants) in enumerate(SHARD_LAYOUT):
+        out = tmp_path / f"shard_{i}"
+        rf = out / "d1_report.json"
+        assert _run_main(deps, out, rf, budget=144000,
+                         extra=["--folds", fold, "--variants", variants,
+                                "--precision", "fp16"]) == 0
+        rep = _report(rf)
+        assert rep["dev_folds"] == [fold]
+        assert rep["variants"] == variants.split(",")
+        assert len(rep["runs"]) == len(variants.split(","))
+        assert rep["precision"]["requested"] == "fp16"
+        assert rep["git_commit"]
+        dirs.append(out)
+    mod = _merge_module()
+    merged = mod.merge([str(d) for d in dirs], out_path=tmp_path / "merged.json")
+    assert merged["status"] == "PASS"
+    assert merged["unit_count"] == 14
+    assert merged["pending_units"] == []
+    assert merged["duplicate_units"] == []
+    assert merged["errors"] == []
+    assert merged["precision"] == "fp16"
+    assert merged["git_commit"]
+    assert merged["elapsed_seconds_total"] > 0
+    assert merged["budget"]["per_shard_cap_seconds"] == 144000.0
+    assert merged["budget"]["aggregate_cap_seconds"] == 504000.0
+    assert merged["budget"]["used_seconds"] > 0
+    assert (tmp_path / "merged.json").exists()
+
+    # duplicate shard must be rejected as INVALID
+    dup = mod.merge([str(d) for d in dirs] + [str(dirs[0])])
+    assert dup["status"] == "INVALID"
+    assert any("duplicate" in e for e in dup["errors"])
+
+
+def test_merge_incomplete_lists_pending(tmp_path):
+    deps = _deps(cfg_overrides={"training": {"max_epochs": 2}, "d1": {"variants": ["V0"]}})
+    out = tmp_path / "shard_fold_05"
+    assert _run_main(deps, out, out / "d1_report.json",
+                     extra=["--folds", "fold_05", "--precision", "fp16"]) == 0
+    mod = _merge_module()
+    merged = mod.merge([str(out)], out_path=tmp_path / "m.json")
+    assert merged["status"] == "INCOMPLETE"
+    assert merged["unit_count"] == 1
+    assert len(merged["pending_units"]) == 13
+
+
+def test_budget_cap_allows_144000_and_rejects_above(tmp_path):
+    deps = _deps(cfg_overrides={"training": {"max_epochs": 2}, "d1": {"variants": ["V0"]}})
+    assert _run_main(deps, tmp_path / "ok", tmp_path / "r.json", budget=144000,
+                     extra=["--folds", "fold_05"]) == 0
+    code = _run_main(deps, tmp_path / "over", tmp_path / "r2.json", budget=144001,
+                     extra=["--folds", "fold_05"])
+    assert code == 3
+
+
+def test_kaggle_scaffold_metadata_and_scripts():
+    kdir = REPO / "scripts" / "kaggle"
+    templates = sorted(kdir.glob("kernel-metadata.*.template.json"))
+    assert len(templates) == 2
+    for t in templates:
+        meta = json.loads(t.read_text(encoding="utf-8"))
+        assert meta["is_private"] is True
+        assert meta["enable_gpu"] is True
+        assert meta["enable_internet"] is True
+    upload = (kdir / "upload_private_dataset.sh").read_text(encoding="utf-8")
+    cmd_lines = [ln for ln in upload.splitlines() if not ln.lstrip().startswith("#")]
+    assert not any("--public" in ln or " -u " in ln for ln in cmd_lines)
+    assert any("datasets create -p" in ln for ln in cmd_lines)
+    assert "KAGGLE_CONFIG_DIR" in upload
+    import re
+    for f in list(kdir.iterdir()) + [REPO / "scripts" / "merge_d1_shards.py"]:
+        if f.is_file():
+            text = f.read_text(encoding="utf-8", errors="ignore")
+            assert not re.search(r"KGAT_[0-9a-fA-F]{32}", text), f.name
+
+
+def test_kaggle_runner_builds_two_device_commands(tmp_path):
+    import importlib.util
+    path = REPO / "scripts" / "kaggle" / "kaggle_d1_runner.py"
+    spec = importlib.util.spec_from_file_location("kaggle_d1_runner_t", path)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    assert mod.SHARD_SPECS["fold_05"] == (("f05_s0", "0", "V0,V1,V2,V6"),
+                                          ("f05_s1", "1", "V3,V4,V5"))
+    assert mod.SHARD_SPECS["fold_08"] == (("f08_s0", "0", "V0,V1,V2,V6"),
+                                          ("f08_s1", "1", "V3,V4,V5"))
+    cmd0, env0 = mod.build_shard_command(
+        "fold_05", "0", shard_name="f05_s0", out_dir=tmp_path / "a",
+        model_dir="/m", audio_root="/a", variants="V0,V1,V2,V6")
+    assert env0["CUDA_VISIBLE_DEVICES"] == "0"
+    assert "fold_05" in cmd0 and "V0,V1,V2,V6" in cmd0 and "fp16" in cmd0
+    assert "--variants" in cmd0 and "--max-session-seconds" in cmd0
+    assert "144000.0" in cmd0
+    cmd1, env1 = mod.build_shard_command(
+        "fold_08", "1", shard_name="f08_s1", out_dir=tmp_path / "b",
+        model_dir="/m", audio_root="/a", variants="V3,V4,V5")
+    assert env1["CUDA_VISIBLE_DEVICES"] == "1"
+    assert "fold_08" in cmd1 and "V3,V4,V5" in cmd1
+
+
+def test_kaggle_runner_verifies_sha_and_extracts(tmp_path):
+    import importlib.util
+    import tarfile
+    path = REPO / "scripts" / "kaggle" / "kaggle_d1_runner.py"
+    spec = importlib.util.spec_from_file_location("kaggle_d1_runner_t2", path)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+
+    inp = tmp_path / "input"
+    inp.mkdir()
+    (inp / "audio").mkdir()
+    (inp / "audio" / "SPK_001").mkdir()
+    (inp / "audio" / "SPK_001" / "x_M5.wav").write_bytes(b"RIFF")
+    (inp / "model").mkdir()
+    (inp / "model" / "whisper-small.en").mkdir()
+    (inp / "model" / "whisper-small.en" / "config.json").write_text("{}")
+    audio_tar = inp / "uaspeech_m5.tar.bin"
+    model_tar = inp / "whisper_small_en.tar.bin"
+    with tarfile.open(audio_tar, "w") as tf:
+        tf.add(str(inp / "audio" / "SPK_001" / "x_M5.wav"), arcname="audio/SPK_001/x_M5.wav")
+    with tarfile.open(model_tar, "w") as tf:
+        tf.add(str(inp / "model" / "whisper-small.en" / "config.json"),
+               arcname="whisper-small.en/config.json")
+    (inp / "anon_salt.txt").write_text("salty")
+    import hashlib
+    bundle = {"schema_version": "1.0", "dataset": "dsr-uaspeech-m5-private",
+              "n_audio_files": 1, "n_model_files": 1,
+              "tar_bin": {
+                  "uaspeech_m5.tar.bin": {"sha256": hashlib.sha256(audio_tar.read_bytes()).hexdigest()},
+                  "whisper_small_en.tar.bin": {"sha256": hashlib.sha256(model_tar.read_bytes()).hexdigest()},
+              }}
+    (inp / "bundle_manifest.json").write_text(json.dumps(bundle))
+    tmp_root = tmp_path / "tmp"
+    info = mod.verify_and_extract(str(inp), str(tmp_root))
+    assert (tmp_root / "audio" / "SPK_001" / "x_M5.wav").exists()
+    assert (tmp_root / "whisper-small.en" / "config.json").exists()
+    assert info["salt_file"] is not None
+    # tampering with the archive must fail the sha256 check
+    audio_tar.write_bytes(audio_tar.read_bytes() + b"tamper")
+    with pytest.raises(RuntimeError):
+        mod.verify_and_extract(str(inp), str(tmp_path / "tmp2"))
