@@ -1,0 +1,130 @@
+﻿# EXP003 v2.0 — frozen revised configuration (single source of truth for v2.0).
+# Changing any value here requires a new spec version AND a new pinned sha256 in
+# src/train/run_exp003_v2.py and EXP003_SPEC_v2.0.md.
+experiment: EXP003
+version: v2.0
+authorization: DSR-EXP003-V2-IMPLEMENTATION-CPU-T4-S0-REV1
+head_baseline: 3f6b764
+protocol: loso_15fold_v1_1
+seed: 42
+base_model: openai/whisper-small.en
+base_params: 241734144
+base_frozen: true
+base_model_safetensors_sha256: 6014ac49b506df900f66f4aca6b0801eed7245594ace97bcaf73e0ae5b863066
+
+architecture:
+  module_a: "removed_in_v2"
+  lora_alpha_over_r: 2.0
+  lora_dropout: 0.0
+  lora_B_init: zero
+  lora_A_init: uniform(-1/sqrt(fan_in), +1/sqrt(fan_in))
+  attn_lora: {scope: [encoder_self, decoder_self, decoder_cross], targets: [q_proj, k_proj, v_proj, out_proj], r: 8}
+  decoder_ffn_lora: {targets: [fc1, fc2], r: 8}
+  encoder_ffn_shallow_lora: {layers: [0, 1, 2, 3, 4, 5, 6, 7], targets: [fc1, fc2], r: 8}
+  encoder_ffn_deep_lora:
+    layers: [8, 9, 10, 11]
+    fc1: {shared_r: 4}
+    fc2: {shared_r: 4, n_experts: 4, expert_r: 2}
+  router: {layers: [8, 9, 10, 11], linear: {in: 768, out: 4, bias: true}, init_std: 0.01, top_k_required: 2}
+  gate: {variants: [M3, M4], layers: [8, 9, 10, 11], linear: {in: 768, out: 1, bias: true}, init: zero, g_range: [0.05, 0.95]}
+  dynamic_bias: {variants: [M2, M3], kind: "fp32_persistent_buffer", gamma: 0.001, target_share: 0.25, update: "b_k += 0.001 * (sign(0.25 - q_k) - mean_j sign(0.25 - q_j))", auxiliary_loss: false}
+  h_detach: "h = LN_ffn(x).detach()"
+  fp32_forced: [router, gate, top2, softmax, sigmoid, dynamic_bias, statistics]
+variants:
+  V1: {router: false, gate: "none", dynamic_bias: "fixed_zero", experts: "present_params_unused"}
+  M1: {router: true, gate: "fixed_0.5", dynamic_bias: "fixed_zero", experts: "top2"}
+  M2: {router: true, gate: "fixed_0.5", dynamic_bias: "updated", experts: "top2"}
+  M3: {router: true, gate: "learned", dynamic_bias: "updated", experts: "top2"}
+  M4: {router: true, gate: "learned", dynamic_bias: "unused_zero", experts: "dense4"}
+expected_trainable_params:
+  V1: 3244032
+  M1: 3256336
+  M2: 3256336
+  M3: 3259412
+  M4: 3259412
+
+data:
+  dev_folds: [fold_05, fold_08]
+  whitelist_counts:
+    fold_05: {train: 11695, val: 2040, test: 0, block2: 0}
+    fold_08: {train: 11695, val: 2040, test: 0, block2: 0}
+  eval_mic: 5
+  forbidden_roles: [test]
+  forbidden_protocols: [block2_ctest_pbdsr2024]
+  whitelist_fields: [utt_id, spk_anon, block, prompt_id, role, severity_band, cohort]
+  forbidden_fields: [salt, anon_salt, identity, spk_real, speaker_dir]
+
+training:
+  optimizer: AdamW
+  weight_decay: 0.01
+  betas: [0.9, 0.999]
+  lr: 1.0e-4
+  precision: fp16
+  micro_batch: 4
+  grad_accum: 4
+  effective_batch: 16
+  scheduler: cosine
+  warmup_fraction: 0.10
+  max_grad_norm: 1.0
+  max_epochs: 10
+  eval_every_epochs: 0.5
+  early_stopping_patience: 4
+  max_new_tokens: 64
+  seed: 42
+  validation_precision: fp32
+  generation: {max_new_tokens: 64, num_beams: 1, do_sample: false}
+  p0_1:
+    hop_length: 160
+    encoder_frames: 1500
+    formula: "mel = ceil(samples/160); enc_valid = ceil(mel/2) (conv1 stride1 + conv2 stride2, pad1 k3)"
+    rule: "tail zero-padding excluded; real in-sentence silence stays valid"
+  p0_2:
+    counters: [attempted_steps, successful_steps, overflow_skips, scaler_scale]
+    only_on_real_update: [scheduler, successful_steps, validation_clock, dynamic_bias]
+    overflow_retry_same_batch: true
+    max_consecutive_overflows: 3
+    abort_error: ScalerOverflowAbort
+  p0_3:
+    packager: scripts/package_dataset_v2.py
+    bundle_schema: exp003_v2_whitelist_bundle_v1
+
+d2_gates:
+  D2-1: "Architecture & exact trainable parameters: frozen whisper-small.en; Module A removed; M1=3,256,336 / M2=3,256,336 / M3=3,259,412 / M4=3,259,412, V1=3,244,032, one-param deviation is a hard error."
+  D2-2: "Step-0 equivalence: with zero-initialised LoRA-B and zero gate, max|Δlogit| == 0.0 vs frozen base; shared init bitwise identical across M1–M4 at same fold/seed."
+  D2-3: "Routing semantics: h detached; router/gate/top2/softmax/sigmoid/dynamic bias/statistics in FP32; dynamic bias only M2/M3, no auxiliary loss, sum(C_k)==2N; mixing weights p never contain dynamic bias; best.pt & ckpt.pt save/restore dynamic_bias."
+  D2-4: "P0-1/P0-2/P0-3 engineering gates: tail-padding invariant valid mask; FP16 overflow skip advances nothing (attempted/successful/overflow_skips/scaler_scale persisted, 3 consecutive overflows abort); per-fold whitelist package has 0 test, 0 Block-2, 0 salt, 0 identity map, 0 full manifest, exact 11,695 train / 2,040 val."
+  D2-5: "Conditional single-T4 engineering smoke: M1–M4 each 4 real successful steps, eval at step 2 and 4, M3 real subprocess resume from ckpt.pt after step 2, best.pt restore + 64-token generate, M3 gate interventions A/B/C/D, complete report fields, 0 NaN/Inf, best==loaded, <=3,600 GPU-seconds."
+  D2-6: "D1-v2 primary endpoint (8 units, fold_05 & fold_08 × M1–M4, only after explicit authorization): patient macro WER (per-speaker macro over val patients) with severity-band breakdown; exploratory: null-output rate monotonicity with severity is REMOVED from gates (report-only)."
+  D2-7: "Gate-intervention specificity on M3 best.pt: (A) original dynamic gate, (B) g forced 0.5, (C) expert residual forced 0, (D) half-length cyclic shift of gate within each sentence's valid frames; report all four metrics; C must differ from A when residual is active; D preserves gate marginal distribution and padding stays 0."
+  D2-8: "Data hygiene: D1-v2 uses only roles train/val from the per-fold whitelist (0 test, 0 Block-2 reserved), no secret salt/identity in bundles or reports, no patient raw text in any report."
+  D2-9: "Compliance & release: no formal D1-v2/L40S 15-fold/outer test/Block-2/Phase 2 without a new authorization; frozen config sha pinned; commit locked; UASpeech LICENSE (redistribution explicitly withheld) respected — no audio redistribution, private whitelist bundles only."
+
+smoke:
+  variant_list: [M1, M2, M3, M4]
+  steps: 4
+  eval_steps: [2, 4]
+  interrupt_resume_variant: M3
+  resume_after_step: 2
+  device_count: 1
+  gpu: NvidiaTeslaT4
+  precision: fp16
+  hard_budget_seconds: 3600
+  stop_after_smoke: true
+  synthetic:
+    train_utterances: 16
+    val_utterances: 10
+    speakers: [SPK_901, SPK_902, SPK_903, SPK_904, SPK_905]
+    duration_quantiles_s: {min: 1.032, mean: 2.606, median: 2.084, p90: 4.104, p95: 5.484}
+    target_len_hist: {"2": 173, "3": 158, "4": 92, "5": 24, "6": 2}
+    sample_rate: 16000
+    max_new_tokens: 64
+    micro_batch: 4
+    grad_accum: 4
+budget:
+  smoke_gpu_seconds: 3600
+  d1_v2_units: 8
+  d1_v2_budget_gpu_hours: null
+  d1_v2_budget_note: "to be set from the T4 smoke throughput (report item 10)"
+
+archive:
+  v0_3_2_status: "EARLY_STOPPED / INCOMPLETE 12 OF 14 / EXPLORATORY"
