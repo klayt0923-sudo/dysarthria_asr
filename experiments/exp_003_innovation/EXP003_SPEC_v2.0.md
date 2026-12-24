@@ -104,4 +104,6 @@
 ## 8. 版本保留与预算
 
 - 旧版规格 `EXP003_SPEC_v0.1–v0.3.2.md`、旧代码、旧测试（`tests/test_exp001_v14_cpu.py`、`tests/test_exp003_cpu.py`、`tests/test_exp003_d1_cpu.py`）、旧 12/14 结果**全部保留原样**；本轮 **0 diff**。
+- **正式运行环境（核正）**：因 UASpeech `LICENSE.txt` 明确禁止向机构外再分发音频，正式 D1-v2 **改为在机构内网 r10 L40S（`--precision bf16`）上承接 EXP001 完工后的空闲窗口运行**（不再走 Kaggle 平台）；依据 EXP001 战线 A 实测（L40S bf16，micro_batch 4 × grad_accum 4 = 16 utt/step）步时约 **0.52–0.59 s/step**（含 eval 摊销），估算 **8 单元 M1–M4 约 12–18 GPU·h、12 单元 V0/V1/M1–M4 约 18–27 GPU·h**（含 2,040-utt 全量 eval；若训练期 eval 仅 CE 取下限）。
+- **精度与基线入口核查**：`run_exp003_v2.py` / `exp003_v2_smoke.py` 的 `--precision` 支持 `fp16 | bf16 | fp32`；`bf16` 走 CUDA autocast 且不启用 GradScaler，Router/Gate/动态偏置/统计仍强制 FP32。V1 已由 `exp003_v2_adapters.inject_v2` 支持（3,244,032 参数）；V0 未在 v2 新文件中定义（需另接 v0.x 适配器），V1 尚未加入 smoke CLI/driver 的 variant 列表（仅缺极小编排扩展）。
 - Smoke 硬上限 **3,600 GPU·s**；D1-v2 八单元正式预算在 T4 Smoke 实测吞吐后填写（`budget.d1_v2_budget_gpu_hours: null`，见回传第 10 项）。
