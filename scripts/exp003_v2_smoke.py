@@ -236,6 +236,10 @@ def run_unit(args) -> int:
         "peak_gpu_mem_mb": peak_mb,
         "nonfinite_count": V2.count_nonfinite({"val_A": evA, "restore": restore,
                                                "state": state_summary}),
+        "timing": {"train_wall_seconds": round(_total_timing(out, args.variant), 3),
+                   "steps_per_second": round(float(steps_total) / max(1e-6, _total_timing(out, args.variant)), 4)
+                   if _total_timing(out, args.variant) > 0 else None,
+                   "finalize_seconds": round(time.time() - t_fin, 3)},
         "elapsed_seconds": round(_total_timing(out, args.variant) + (time.time() - t_fin), 2),
         "git_commit": subprocess.run(["git", "-C", str(REPO), "rev-parse", "HEAD"],
                                      capture_output=True, text=True).stdout.strip(),

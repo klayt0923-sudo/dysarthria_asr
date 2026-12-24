@@ -26,6 +26,14 @@ import torch
 import torch.nn as nn
 import torch.nn.functional as F
 
+
+def _fp32_eval(fn, x):
+    """Run router/gate strictly in FP32 even inside an autocast region."""
+    if x.is_cuda:
+        with torch.autocast("cuda", enabled=False):
+            return fn(x).float()
+    return fn(x).float()
+
 VARIANTS_V2 = ("V1", "M1", "M2", "M3", "M4")
 EXPECTED_TRAINABLE = {"V1": 3244032, "M1": 3256336, "M2": 3256336,
                       "M3": 3259412, "M4": 3259412}
@@ -202,7 +210,7 @@ class ExpertFC2(nn.Module):
             w = torch.zeros(B, T, self.K, dtype=torch.float32, device=h32.device)
             g = torch.full((B, T), 0.5, dtype=torch.float32, device=h32.device)
             return w, g, None
-        logits = self.router(h32).float()
+        logits = _fp32_eval(self.router, h32)
         if self.variant == "M4":
             weights = torch.softmax(logits, dim=-1)
             top2 = torch.topk(logits, k=TOP_K, dim=-1).indices
@@ -214,7 +222,7 @@ class ExpertFC2(nn.Module):
             weights = torch.zeros_like(logits)
             weights.scatter_(-1, top2, p2)
         if self.has_gate:
-            gl = self.gate(h32).float().squeeze(-1)
+            gl = _fp32_eval(self.gate, h32).squeeze(-1)
             g = 0.05 + 0.90 * torch.sigmoid(gl)
         else:
             g = torch.full((B, T), 0.5, dtype=torch.float32, device=h32.device)
@@ -273,17 +281,13 @@ class ExpertFC2(nn.Module):
             r = routes.setdefault(self._layer_key, {"C": torch.zeros(self.K, dtype=torch.float64),
                                                     "N": 0})
             if top2 is not None:
-                n_valid = int(mask.sum().item()) if mask is not None else int(top2.shape[0] * top2.shape[1])
-                # only the top-2 indices are needed for the counters; gather mask
-                if mask is not None:
-                    sel = top2[mask]  # (Nv, 2)
-                else:
-                    sel = top2.reshape(-1, 2)
+                sel = top2[mask] if mask is not None else top2.reshape(-1, TOP_K)
+                sel_cpu = sel.detach().to("cpu").to(torch.int64)
                 counts = torch.zeros(self.K, dtype=torch.float64)
                 for j in range(TOP_K):
-                    counts += torch.bincount(sel[:, j].to(torch.int64), minlength=self.K).to(torch.float64)
+                    counts += torch.bincount(sel_cpu[:, j], minlength=self.K).to(torch.float64)
                 r["C"] += counts
-                r["N"] += int(sel.shape[0])
+                r["N"] += int(sel_cpu.shape[0])
         if stats is None:
             return
         st = stats.setdefault(self._layer_key or "layer", {})
@@ -292,11 +296,13 @@ class ExpertFC2(nn.Module):
             flat_m = mask.reshape(-1)
             n_valid = int(flat_m.sum().item())
         else:
-            flat_m = torch.ones(weights.shape[0] * weights.shape[1], dtype=torch.bool)
+            flat_m = torch.ones(weights.shape[0] * weights.shape[1], dtype=torch.bool,
+                                device=weights.device)
             n_valid = int(flat_m.numel())
         st["n_frames"] += n_valid
+        flat_cpu = flat_m.to("cpu")
         if top2 is not None:
-            sel = top2.reshape(-1, TOP_K)[flat_m].cpu()
+            sel = top2.detach().reshape(-1, TOP_K).to("cpu")[flat_cpu]
             for j in range(TOP_K):
                 cnt = torch.bincount(sel[:, j], minlength=self.K).tolist()
                 key = f"slot{j}_counts"
@@ -309,10 +315,10 @@ class ExpertFC2(nn.Module):
                 key = f"{i},{j}"
                 if key in combos:
                     combos[key] += 1
-        gv = (g.reshape(-1)[flat_m] if mask is not None else g.reshape(-1)).to(torch.float32).cpu()
+        gv = (g.detach().reshape(-1)[flat_m] if mask is not None else g.detach().reshape(-1)).to(torch.float32).cpu()
         st.setdefault("gate_values", []).append(gv)
         rn = torch.linalg.vector_norm(resid.detach().reshape(-1, self.out_features).float(), dim=-1)
-        rnv = (rn[flat_m] if mask is not None else rn).to(torch.float32)
+        rnv = (rn[flat_m] if mask is not None else rn).to(torch.float32).cpu()
         st["resid_norm_sum"] = st.get("resid_norm_sum", 0.0) + float(rnv.sum().item())
         st["resid_norm_sq_sum"] = st.get("resid_norm_sq_sum", 0.0) + float((rnv * rnv).sum().item())
         st["resid_norm_count"] = st.get("resid_norm_count", 0) + int(rnv.numel())
@@ -558,6 +564,7 @@ def apply_dynamic_bias(model, routes: dict) -> dict:
         q = C / float(2 * N)
         d = torch.sign(0.25 - q)
         d = d - d.mean()
+        d = d.to(device=fc2.dynamic_bias.device)
         with torch.no_grad():
             fc2.dynamic_bias.copy_((fc2.dynamic_bias.to(torch.float64) + fc2.gamma * d).to(torch.float32))
         traj[lk] = [round(float(x), 8) for x in fc2.dynamic_bias.float().cpu()]

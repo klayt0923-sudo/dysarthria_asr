@@ -169,7 +169,7 @@ def make_train_loss_fn(model, tok, device: str, precision: str, routable_engine=
 
 def evaluate_v2(model, val_items, tok, device: str, intervention=None,
                 collect_stats: bool = True, max_new_tokens: int = LOCKED_MAX_NEW_TOKENS,
-                generate_batch: int = 8):
+                generate_batch: int = 4):
     """Real fp32 eval: val CE (teacher-forced), generate(64), WER & router telemetry."""
     from src.eval import dsr_metrics as M
     from src.models.exp003_v2_adapters import (summarize_stats,
