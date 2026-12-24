@@ -1422,3 +1422,24 @@ def test_r2_soft_session_stop_and_exit_code(tmp_path):
     assert s2["status"] == "COMPLETED" and s2["completed_units"] == 12
     assert any(r["unit_id"] == "fold_05|V0" and r["status"] == "skipped_done"
                for r in s2["results"])
+
+
+def test_r2_val_ce_only_selector_restores_train_mode():
+    m = _tiny_v2("V1")
+    g = torch.Generator().manual_seed(9)
+    items = [
+        {"utt_id": "V1", "speaker": "SPK_901", "severity": "mild", "cohort": "dysarthric",
+         "features": torch.randn(80, 3000, generator=g) * 0.3, "labels": [1, 5, 6, 2],
+         "sample_count": 16000, "ref_text": "one"},
+        {"utt_id": "V2", "speaker": "SPK_905", "severity": "control", "cohort": "control",
+         "features": torch.randn(80, 3000, generator=g) * 0.3, "labels": [1, 5, 6, 2],
+         "sample_count": 16000, "ref_text": "one"},
+    ]
+    m.train()
+    ev = V2.evaluate_val_ce(m, items, "cpu", max_batch=2)
+    assert m.training is True
+    assert set(ev.keys()) == {"val_ce_loss", "n_utterances"}
+    assert math.isfinite(ev["val_ce_loss"]) and ev["n_utterances"] == 2
+    m.eval()
+    ev2 = V2.evaluate_val_ce(m, items, "cpu", max_batch=2)
+    assert m.training is False, "eval mode preserved when it was eval before"

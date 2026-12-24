@@ -463,17 +463,12 @@ def execute_unit(fold: str, variant: str, *, out_dir, cfg: dict, cfg_sha: str,
         raise SessionSoftStop(time.time() - t0, engine.state.successful_steps, total_steps)
     loss_fn = V2.make_train_loss_fn(model, tok, device, precision,
                                     routable_engine=engine, micro_batch=4, grad_accum=4)
-    collapse_hits = defaultdict(int)
-    eval_log = []
-
     def eval_fn():
-        ev = V2.evaluate_v2(model, val_items, tok, device, intervention=None,
-                            collect_stats=True, max_new_tokens=MAX_NEW_TOKENS,
-                            generate_batch=8)
-        flags = detect_router_collapse(variant, ev.get("router_stats"))
-        for f in flags:
-            collapse_hits[f.split(":")[0]] += 1
-        eval_log.append({"val_ce_loss": ev["val_ce_loss"], "flags": flags})
+        # 0.5-epoch selection: PURE val CE only (no generate) per R2/GPT plan
+        ev = V2.evaluate_val_ce(model, val_items, device, max_batch=8)
+        if max_session_seconds is not None and (time.time() - t0) >= float(max_session_seconds):
+            soft["stopped"] = True
+            raise Interrupted("soft session stop after val-ce eval")
         return ev
 
     eval_every = float(cfg["eval_every_epochs"])
@@ -484,19 +479,21 @@ def execute_unit(fold: str, variant: str, *, out_dir, cfg: dict, cfg_sha: str,
                ckpt_dir=ckpt_dir)
     if soft["stopped"]:
         raise SessionSoftStop(time.time() - t0, engine.state.successful_steps, total_steps)
+    if max_session_seconds is not None and (time.time() - t0) >= float(max_session_seconds):
+        raise SessionSoftStop(time.time() - t0, engine.state.successful_steps, total_steps)
     restore = engine.load_best(ckpt_dir)
     final_ev = V2.evaluate_v2(model, val_items, tok, device, intervention=None,
                               collect_stats=True, max_new_tokens=MAX_NEW_TOKENS,
                               generate_batch=8)
     final_flags = detect_router_collapse(variant, final_ev.get("router_stats"))
-    persistent_layers = sorted({lk for lk, cnt in collapse_hits.items() if cnt >= 2}
-                               | {f.split(":")[0] for f in final_flags})
-    if variant in ("M1", "M2", "M3", "M4") and (final_flags or persistent_layers):
-        raise CollapseAbort(variant, f"layers={persistent_layers} flags={final_flags}")
+    if variant in ("M1", "M2", "M3", "M4") and final_flags:
+        raise CollapseAbort(variant, f"final_full_val flags={final_flags}")
     interventions = {}
     if variant == "M3":
         interventions["A"] = final_ev
         for mode in ("B", "C", "D"):
+            if max_session_seconds is not None and (time.time() - t0) >= float(max_session_seconds):
+                raise SessionSoftStop(time.time() - t0, engine.state.successful_steps, total_steps)
             interventions[mode] = V2.evaluate_v2(
                 model, val_items, tok, device, intervention=mode, collect_stats=True,
                 max_new_tokens=MAX_NEW_TOKENS, generate_batch=8)

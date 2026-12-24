@@ -200,6 +200,36 @@ def make_train_loss_fn(model, tok, device: str, precision: str, routable_engine=
     return loss_fn
 
 
+def evaluate_val_ce(model, val_items, device: str, max_batch: int = 8) -> dict:
+    """FP32 validation CE only (for 0.5-epoch patience=4 selection; no generate).
+
+    Restores the incoming train/eval mode in finally (protects V0 dropout=0.05).
+    """
+    from src.models.exp003_v2_adapters import (valid_frame_mask_from_samples,
+                                               v2_forward)
+
+    was_training = model.training
+    model.eval()
+    try:
+        tot_loss, tot_tok = 0.0, 0
+        with torch.no_grad():
+            for i in range(0, len(val_items), max_batch):
+                sub = val_items[i:i + max_batch]
+                feats = torch.stack([it["features"] for it in sub]).to(device)
+                labs = _pad_labels([it["labels"] for it in sub]).to(device)
+                mask = valid_frame_mask_from_samples(
+                    [it["sample_count"] for it in sub], ENCODER_FRAMES).to(device)
+                with v2_forward(valid_mask=mask):
+                    out = model(input_features=feats, labels=labs)
+                n = int((labs != -100).sum().item())
+                tot_loss += float(out.loss.item()) * n
+                tot_tok += max(n, 1)
+        return {"val_ce_loss": round(tot_loss / max(tot_tok, 1), 6),
+                "n_utterances": len(val_items)}
+    finally:
+        model.train(was_training)
+
+
 class EvalAlignmentError(RuntimeError):
     """Prediction count / utt_id set mismatch (R6: no silent zip truncation)."""
 
