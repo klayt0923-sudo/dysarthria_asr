@@ -154,16 +154,26 @@ def _pad_labels(label_lists, pad_id=-100):
 
 def make_train_loss_fn(model, tok, device: str, precision: str, routable_engine=None,
                        micro_batch: int = MICRO_BATCH, grad_accum: int = GRAD_ACCUM):
-    """loss_fn(batch) for synthetic batches; micro-batch x grad_accum split."""
-    from src.models.exp003_v2_adapters import valid_frame_mask_from_samples, v2_forward
+    """R2: per non-empty micro-batch scaled loss + IMMEDIATE .backward().
+
+    No 4-micro-batch computation graph is kept alive.  Non-finite loss aborts
+    BEFORE backward (R4.1).  The returned scalar is detached: EngineV2 detects
+    `loss.requires_grad == False` and takes its external-backward path (unscale /
+    clip / finite-gate / optimizer.step).
+    """
+    from src.models.exp003_v2_adapters import (valid_frame_mask_from_samples,
+                                              v2_forward)
+    from src.train.engine_v2 import NonFiniteLossError
 
     def loss_fn(batch):
         micros = [list(batch[g::grad_accum]) for g in range(grad_accum)]
         micros = [m for m in micros if m]
-        total = None
+        n = max(1, len(micros))
+        scaler = getattr(routable_engine, "scaler", None)
         routes = routable_engine.routes if routable_engine is not None else {}
         amp_dtype = amp_dtype_for(precision)
         use_amp = amp_dtype is not None and str(device).startswith("cuda")
+        total = 0.0
         for sub in micros:
             feats = torch.stack([it["features"] for it in sub]).to(device)
             labs = _pad_labels([it["labels"] for it in sub]).to(device)
@@ -176,95 +186,159 @@ def make_train_loss_fn(model, tok, device: str, precision: str, routable_engine=
                 else:
                     out = model(input_features=feats, labels=labs)
             loss = out.loss
-            total = loss if total is None else total + loss
-        return total / float(len(micros))
+            if not bool(torch.isfinite(loss.detach().float())):
+                raise NonFiniteLossError(
+                    f"non-finite training loss ({precision}) before backward")
+            scaled = loss / float(n)
+            if scaler is not None:
+                scaler.scale(scaled).backward()
+            else:
+                scaled.backward()
+            total += float(loss.detach().float().item())
+        return torch.tensor(total / float(n), dtype=torch.float32)
 
     return loss_fn
+
+
+class EvalAlignmentError(RuntimeError):
+    """Prediction count / utt_id set mismatch (R6: no silent zip truncation)."""
+
+
+def assert_prediction_alignment(input_ids, predicted_ids) -> bool:
+    """Strict 1:1 alignment; raises instead of silently truncating."""
+    input_ids = list(input_ids)
+    predicted_ids = list(predicted_ids)
+    if len(predicted_ids) != len(input_ids):
+        raise EvalAlignmentError(
+            f"prediction count {len(predicted_ids)} != input count {len(input_ids)}")
+    if len(set(input_ids)) != len(input_ids):
+        raise EvalAlignmentError("duplicate utt_id in input list")
+    if set(predicted_ids) != set(input_ids):
+        miss = sorted(set(input_ids) - set(predicted_ids))[:3]
+        extra = sorted(set(predicted_ids) - set(input_ids))[:3]
+        raise EvalAlignmentError(f"utt_id set mismatch missing={miss} extra={extra}")
+    if len(set(predicted_ids)) != len(predicted_ids):
+        raise EvalAlignmentError("duplicate utt_id in predictions")
+    return True
 
 
 def evaluate_v2(model, val_items, tok, device: str, intervention=None,
                 collect_stats: bool = True, max_new_tokens: int = LOCKED_MAX_NEW_TOKENS,
                 generate_batch: int = 4):
-    """Real fp32 eval: val CE (teacher-forced), generate(64), WER & router telemetry."""
+    """Real fp32 eval: val CE, generate(64), WER & router telemetry.
+
+    R6 hardening: NO raw hypothesis text is ever returned or written; per-speaker
+    records are exactly {spk_anon, edits, ref_words, wer, utterance_count};
+    prediction/utt_id alignment is asserted (never a silent zip truncation);
+    the incoming train/eval mode is restored in a finally block (protects V0
+    dropout=0.05 after evaluation).
+    """
     from src.eval import dsr_metrics as M
     from src.models.exp003_v2_adapters import (summarize_stats,
                                                valid_frame_mask_from_samples, v2_forward)
 
+    ids = []
+    for it in val_items:
+        uid = it.get("utt_id")
+        if not isinstance(uid, str) or not uid:
+            raise EvalAlignmentError("every val item requires a non-empty utt_id")
+        ids.append(uid)
+    if len(set(ids)) != len(ids):
+        raise EvalAlignmentError("duplicate utt_id in val_items")
+    was_training = model.training
     model.eval()
-    stats = {} if collect_stats else None
-    tot_loss, tot_tok = 0.0, 0
-    with torch.no_grad():
-        for i in range(0, len(val_items), generate_batch):
-            sub = val_items[i:i + generate_batch]
-            feats = torch.stack([it["features"] for it in sub]).to(device)
-            labs = _pad_labels([it["labels"] for it in sub]).to(device)
-            mask = valid_frame_mask_from_samples([it["sample_count"] for it in sub],
-                                                 ENCODER_FRAMES).to(device)
-            with v2_forward(valid_mask=mask, intervention=intervention, stats=stats):
-                out = model(input_features=feats, labels=labs)
-            n = int((labs != -100).sum().item())
-            tot_loss += float(out.loss.item()) * n
-            tot_tok += max(n, 1)
-    val_ce = tot_loss / max(tot_tok, 1)
+    try:
+        stats = {} if collect_stats else None
+        tot_loss, tot_tok = 0.0, 0
+        with torch.no_grad():
+            for i in range(0, len(val_items), generate_batch):
+                sub = val_items[i:i + generate_batch]
+                feats = torch.stack([it["features"] for it in sub]).to(device)
+                labs = _pad_labels([it["labels"] for it in sub]).to(device)
+                mask = valid_frame_mask_from_samples([it["sample_count"] for it in sub],
+                                                     ENCODER_FRAMES).to(device)
+                with v2_forward(valid_mask=mask, intervention=intervention, stats=stats):
+                    out = model(input_features=feats, labels=labs)
+                n = int((labs != -100).sum().item())
+                tot_loss += float(out.loss.item()) * n
+                tot_tok += max(n, 1)
+        val_ce = tot_loss / max(tot_tok, 1)
 
-    hyps = []
-    with torch.no_grad():
-        for i in range(0, len(val_items), generate_batch):
-            sub = val_items[i:i + generate_batch]
-            feats = torch.stack([it["features"] for it in sub]).to(device)
-            mask = valid_frame_mask_from_samples([it["sample_count"] for it in sub],
-                                                 ENCODER_FRAMES).to(device)
-            with v2_forward(valid_mask=mask, intervention=intervention):
-                seq = model.generate(feats, max_new_tokens=int(max_new_tokens),
-                                     num_beams=1, do_sample=False)
-            texts = tok.batch_decode(seq, skip_special_tokens=True)
-            hyps.extend([t.strip() for t in texts])
+        pairs = []
+        with torch.no_grad():
+            for i in range(0, len(val_items), generate_batch):
+                sub = val_items[i:i + generate_batch]
+                feats = torch.stack([it["features"] for it in sub]).to(device)
+                mask = valid_frame_mask_from_samples([it["sample_count"] for it in sub],
+                                                     ENCODER_FRAMES).to(device)
+                with v2_forward(valid_mask=mask, intervention=intervention):
+                    seq = model.generate(feats, max_new_tokens=int(max_new_tokens),
+                                         num_beams=1, do_sample=False)
+                texts = tok.batch_decode(seq, skip_special_tokens=True)
+                if len(texts) != len(sub):
+                    raise EvalAlignmentError(
+                        f"generate returned {len(texts)} texts for {len(sub)} inputs")
+                for it, t in zip(sub, texts):
+                    pairs.append((it["utt_id"], str(t).strip()))
+        if len(pairs) != len(val_items):
+            raise EvalAlignmentError("prediction count mismatch after decode")
+        pred_ids = [uid for uid, _ in pairs]
+        assert_prediction_alignment(ids, pred_ids)
+        hyp_by_id = {uid: hyp for uid, hyp in pairs}
 
-    per_speaker = {}
-    rows = []
-    for it, hyp in zip(val_items, hyps):
-        ref_n = M.dsr_normalize(it["ref_text"])
-        hyp_n = M.dsr_normalize(hyp)
-        e, n = M.wer_counts(ref_n, hyp_n)
-        rows.append({"spk_anon": it["speaker"], "severity": it["severity"],
-                     "cohort": it["cohort"], "edits": int(e), "ref_words": int(n),
-                     "ref_norm": ref_n, "hyp_norm": hyp_n})
-    spk_keys = sorted({r["spk_anon"] for r in rows})
-    for spk in spk_keys:
-        rs = [r for r in rows if r["spk_anon"] == spk]
-        ed = sum(r["edits"] for r in rs)
-        rw = sum(r["ref_words"] for r in rs)
-        per_speaker[spk] = {"wer": round(ed / max(rw, 1), 6), "edits": int(ed),
-                            "ref_words": int(rw),
-                            "severity": rs[0]["severity"], "cohort": rs[0]["cohort"]}
-    sev = {}
-    for s in ("mild", "moderate", "severe", "profound", "control"):
-        spks = [k for k, v in per_speaker.items() if v["severity"] == s]
-        if spks:
-            sev[s] = {"speakers": spks,
-                      "macro_wer": round(sum(per_speaker[k]["wer"] for k in spks) / len(spks), 6),
-                      "edits": int(sum(per_speaker[k]["edits"] for k in spks)),
-                      "ref_words": int(sum(per_speaker[k]["ref_words"] for k in spks))}
-    pat = [k for k, v in per_speaker.items() if v["cohort"] == "dysarthric"]
-    ctl = [k for k, v in per_speaker.items() if v["cohort"] == "control"]
-    patient_macro = (sum(per_speaker[k]["wer"] for k in pat) / len(pat)) if pat else None
-    control_macro = (sum(per_speaker[k]["wer"] for k in ctl) / len(ctl)) if ctl else None
-    out = {
-        "val_ce_loss": round(float(val_ce), 6),
-        "val_patient_macro_wer": round(float(patient_macro), 6) if patient_macro is not None else None,
-        "val_control_macro_wer": round(float(control_macro), 6) if control_macro is not None else None,
-        "per_speaker_wer": per_speaker,
-        "per_severity_wer": sev,
-        "edit_ref_counts": {"edits": int(sum(r["edits"] for r in rows)),
-                            "ref_words": int(sum(r["ref_words"] for r in rows))},
-        "n_utterances": len(rows),
-        "hypotheses": hyps,
-    }
-    if collect_stats:
-        summ = summarize_stats(stats or {})
-        out["router_stats"] = summ
-        out["per_layer_valid_frames"] = {k: v.get("n_valid_frames") for k, v in summ.items()}
-    return out
+        per_speaker_rows = {}
+        rows = []
+        for it in val_items:
+            ref_n = M.dsr_normalize(it["ref_text"])
+            hyp_n = M.dsr_normalize(hyp_by_id[it["utt_id"]])
+            e, n = M.wer_counts(ref_n, hyp_n)
+            spk = it["speaker"]
+            rows.append({"spk_anon": spk, "severity": it["severity"],
+                         "cohort": it["cohort"], "edits": int(e), "ref_words": int(n)})
+            per_speaker_rows.setdefault(spk, []).append(rows[-1])
+        per_speaker = {}
+        speaker_meta = {}
+        for spk in sorted(per_speaker_rows):
+            rs = per_speaker_rows[spk]
+            ed = int(sum(r["edits"] for r in rs))
+            rw = int(sum(r["ref_words"] for r in rs))
+            # R6:匿名 spk_anon、edits、ref_words、wer、utterance_count ONLY
+            per_speaker[spk] = {"spk_anon": spk, "edits": ed, "ref_words": rw,
+                                "wer": round(ed / max(rw, 1), 6),
+                                "utterance_count": len(rs)}
+            speaker_meta[spk] = {"severity": rs[0]["severity"], "cohort": rs[0]["cohort"]}
+        sev = {}
+        for sname in ("mild", "moderate", "severe", "profound", "control"):
+            spks = [k for k, m in speaker_meta.items() if m["severity"] == sname]
+            if spks:
+                sev[sname] = {
+                    "speakers": spks,
+                    "macro_wer": round(sum(per_speaker[k]["wer"] for k in spks) / len(spks), 6),
+                    "edits": int(sum(per_speaker[k]["edits"] for k in spks)),
+                    "ref_words": int(sum(per_speaker[k]["ref_words"] for k in spks)),
+                    "utterance_count": int(sum(per_speaker[k]["utterance_count"] for k in spks))}
+        pat = [k for k, m in speaker_meta.items() if m["cohort"] == "dysarthric"]
+        ctl = [k for k, m in speaker_meta.items() if m["cohort"] == "control"]
+        patient_macro = (sum(per_speaker[k]["wer"] for k in pat) / len(pat)) if pat else None
+        control_macro = (sum(per_speaker[k]["wer"] for k in ctl) / len(ctl)) if ctl else None
+        out = {
+            "val_ce_loss": round(float(val_ce), 6),
+            "val_patient_macro_wer": round(float(patient_macro), 6) if patient_macro is not None else None,
+            "val_control_macro_wer": round(float(control_macro), 6) if control_macro is not None else None,
+            "per_speaker_wer": per_speaker,
+            "speaker_meta": speaker_meta,
+            "per_severity_wer": sev,
+            "edit_ref_counts": {"edits": int(sum(r["edits"] for r in rows)),
+                                "ref_words": int(sum(r["ref_words"] for r in rows))},
+            "n_utterances": len(rows),
+        }
+        if collect_stats:
+            summ = summarize_stats(stats or {})
+            out["router_stats"] = summ
+            out["per_layer_valid_frames"] = {k: v.get("n_valid_frames") for k, v in summ.items()}
+        return out
+    finally:
+        model.train(was_training)
 
 
 def main(argv=None) -> int:

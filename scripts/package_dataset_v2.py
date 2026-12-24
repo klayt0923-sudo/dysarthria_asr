@@ -1,11 +1,15 @@
-"""EXP003 v2.0 P0-3 — per-fold whitelist bundle packager (pure CPU, no audio).
+"""EXP003 v2.0.1 P0-3 / R3 — per-fold whitelist bundle packager (pure CPU, no audio).
 
 Each fold bundle contains ONLY the whitelisted train/val utterance metadata
 (fields: utt_id, spk_anon, block, prompt_id, role, severity_band, cohort).
-Hard fail-closed assertions:
+Fail-closed assertions (R3 hardened):
+  * fold-role table rejects duplicate (fold_id, spk_anon) records;
+  * bundle rows must have unique utt_id, block in {"B1","B3"}, and match the
+    authoritative fold-role table AND the authoritative raw manifest field by
+    field (spk_anon/block/prompt_id/role/severity_band/cohort, M5 recording);
+  * 0 test / 0 Block-2 / 0 salt / 0 real identity / 0 full manifest;
   * exact per-role counts (fold_05/fold_08: 11,695 train / 2,040 val);
-  * 0 test rows, 0 Block-2 reserved rows, 0 salt, 0 real identity mapping,
-    0 full manifest (rows are a strict subset with whitelisted fields only).
+  * formal loader re-verifies the bundle file SHA256 before any audio is opened.
 No audio is copied or uploaded by this script.
 """
 from __future__ import annotations
@@ -23,6 +27,7 @@ REPO = Path(__file__).resolve().parents[1]
 BUNDLE_SCHEMA = "exp003_v2_whitelist_bundle_v1"
 ALLOWED_FIELDS = ("utt_id", "spk_anon", "block", "prompt_id", "role",
                   "severity_band", "cohort")
+ALLOWED_BLOCKS = ("B1", "B3")
 EXPECTED_COUNTS = {"fold_05": {"train": 11695, "val": 2040},
                    "fold_08": {"train": 11695, "val": 2040}}
 FORBIDDEN_KEYS = {"salt", "anon_salt", "identity", "spk_real", "speaker_dir",
@@ -32,6 +37,14 @@ REAL_ID_RE = re.compile(r"(?<![A-Za-z0-9_])(?:C[FM]\d{2}|[FM]\d{2})(?![A-Za-z0-9
 
 class PackError(RuntimeError):
     pass
+
+
+def _sha256_file(path) -> str:
+    h = hashlib.sha256()
+    with open(path, "rb") as fh:
+        for blk in iter(lambda: fh.read(1 << 20), b""):
+            h.update(blk)
+    return h.hexdigest()
 
 
 def load_manifest(path) -> dict:
@@ -48,13 +61,22 @@ def load_manifest(path) -> dict:
 
 
 def load_fold_roles(path):
+    """R3: duplicate (fold_id, spk_anon) records are a hard PackError."""
     roles = defaultdict(dict)
     severity = defaultdict(dict)
     with open(path, encoding="utf-8") as fh:
         for r in csv.DictReader(fh):
-            roles[r["fold_id"]][r["spk_anon"]] = r["role"]
+            fold = r["fold_id"]
+            spk = r["spk_anon"]
+            if spk in roles[fold]:
+                raise PackError(
+                    f"duplicate fold-role record for ({fold}, {spk}): "
+                    f"{roles[fold][spk]!r} vs {r['role']!r}")
+            if r["role"] not in ("train", "val", "test"):
+                raise PackError(f"invalid role {r['role']!r} for ({fold}, {spk})")
+            roles[fold][spk] = r["role"]
             if r.get("severity_band"):
-                severity[r["fold_id"]][r["spk_anon"]] = r["severity_band"]
+                severity[fold][spk] = r["severity_band"]
     return dict(roles), dict(severity)
 
 
@@ -117,13 +139,22 @@ def build_bundle(manifest: dict, roles: dict, reserved: set, fold: str,
         "expected_counts": exp,
         "rows": rows,
     }
-    validate_bundle(bundle, reserved=reserved, expected=exp)
+    validate_bundle(bundle, reserved=reserved, expected=exp,
+                    fold_roles=roles, manifest=manifest)
     return bundle
 
 
 def validate_bundle(bundle: dict, reserved: set | None = None,
-                    expected: dict | None = None) -> dict:
-    """Fail-closed validator (also used for negative isolation tests)."""
+                    expected: dict | None = None,
+                    fold_roles: dict | None = None,
+                    manifest: dict | None = None) -> dict:
+    """Fail-closed validator (also used for negative isolation tests).
+
+    R3: authoritative fold_roles + raw manifest are REQUIRED; every row is
+    cross-checked and utt_id uniqueness is enforced.
+    """
+    if fold_roles is None or manifest is None:
+        raise PackError("authoritative fold_roles and manifest are required (R3)")
     if not isinstance(bundle, dict) or bundle.get("schema_version") != BUNDLE_SCHEMA:
         raise PackError("bad bundle schema")
     fold = bundle.get("fold")
@@ -133,20 +164,53 @@ def validate_bundle(bundle: dict, reserved: set | None = None,
     rows = bundle.get("rows")
     if not isinstance(rows, list) or not rows:
         raise PackError("bundle rows missing/empty")
-    if bundle.get("counts", {}).get("test", 0) != 0 or bundle.get("counts", {}).get("block2_reserved", 0) != 0:
+    if bundle.get("counts", {}).get("test", 0) != 0 or \
+            bundle.get("counts", {}).get("block2_reserved", 0) != 0:
         raise PackError("counts claim test/block2 rows present")
+    fold_role_map = fold_roles.get(fold) or {}
     counts = {"train": 0, "val": 0}
+    seen = set()
     for i, r in enumerate(rows):
         if set(r.keys()) != set(ALLOWED_FIELDS):
             raise PackError(f"row {i} has non-whitelisted fields: {sorted(set(r) ^ set(ALLOWED_FIELDS))}")
+        uid = r.get("utt_id")
+        if not isinstance(uid, str) or not uid:
+            raise PackError(f"row {i} missing utt_id")
+        if uid in seen:
+            raise PackError(f"row {i} duplicate utt_id {uid!r}")
+        seen.add(uid)
         if r.get("role") == "test" or r.get("role") not in ("train", "val"):
             raise PackError(f"row {i} forbidden role {r.get('role')!r}")
+        if r.get("block") not in ALLOWED_BLOCKS:
+            raise PackError(f"row {i} forbidden block {r.get('block')!r}")
         if reserved is not None and (r.get("spk_anon"), r.get("block")) in reserved:
             raise PackError(f"row {i} is a Block-2 reserved recording")
-        if r.get("block") == "B2":
-            raise PackError(f"row {i} has block B2 (Block-2 reserved block)")
         if not re.match(r"^SPK_\d{3}$", str(r.get("spk_anon", ""))):
             raise PackError(f"row {i} speaker is not anonymous SPK_xxx")
+        # authoritative fold-role cross-check (R3)
+        auth_role = fold_role_map.get(r["spk_anon"])
+        if auth_role is None:
+            raise PackError(f"row {i} speaker {r['spk_anon']} absent from fold-role table")
+        if auth_role == "test":
+            raise PackError(f"row {i} speaker {r['spk_anon']} is a test speaker")
+        if auth_role != r["role"]:
+            raise PackError(
+                f"row {i} role {r['role']!r} != authoritative role {auth_role!r} "
+                f"for {r['spk_anon']}")
+        # authoritative raw manifest cross-check (R3)
+        src = manifest.get(uid)
+        if src is None:
+            raise PackError(f"row {i} utt_id {uid!r} absent from raw manifest")
+        if not _is_m5(src):
+            raise PackError(f"row {i} utt_id {uid!r} is not an M5 recording")
+        for fld in ("spk_anon", "block", "prompt_id"):
+            if str(r.get(fld)) != str(src.get(fld)):
+                raise PackError(
+                    f"row {i} field {fld}={r.get(fld)!r} != manifest {src.get(fld)!r}")
+        for fld in ("severity_band", "cohort"):
+            if fld in src and str(src.get(fld, "")) != str(r.get(fld, "")):
+                raise PackError(
+                    f"row {i} field {fld}={r.get(fld)!r} != manifest {src.get(fld)!r}")
         counts[r["role"]] += 1
     if counts["train"] != exp["train"] or counts["val"] != exp["val"]:
         raise PackError(f"{fold}: counts {counts} != expected {exp}")
@@ -165,6 +229,23 @@ def validate_bundle(bundle: dict, reserved: set | None = None,
             "n_rows": len(rows), "test": 0, "block2_reserved": 0}
 
 
+def verify_bundle_file(path, sha256_expected: str, fold_roles: dict,
+                       manifest: dict, reserved: set | None = None,
+                       expected: dict | None = None) -> dict:
+    """Formal loader: verify file SHA256 BEFORE any audio is opened, then validate."""
+    p = Path(path)
+    if not p.exists():
+        raise PackError(f"whitelist bundle missing: {p}")
+    digest = _sha256_file(p)
+    if not sha256_expected or digest != str(sha256_expected):
+        raise PackError(f"whitelist bundle sha256 mismatch: {digest} != {sha256_expected}")
+    bundle = json.loads(p.read_text(encoding="utf-8"))
+    validate_bundle(bundle, reserved=reserved, expected=expected,
+                    fold_roles=fold_roles, manifest=manifest)
+    bundle["_bundle_sha256"] = digest
+    return bundle
+
+
 def package(out_dir, manifest_path, folds_path, reserved_paths, folds=None,
             expected=None) -> dict:
     manifest = load_manifest(manifest_path)
@@ -180,7 +261,7 @@ def package(out_dir, manifest_path, folds_path, reserved_paths, folds=None,
         p = out / f"{fold}_whitelist.json"
         p.write_text(json.dumps(bundle, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
         summary["folds"][fold] = {
-            "file": str(p), "sha256": hashlib.sha256(p.read_bytes()).hexdigest(),
+            "file": str(p), "sha256": _sha256_file(p),
             "counts": bundle["counts"], "excluded": bundle["excluded_counts"]}
     (out / "whitelist_manifest.json").write_text(
         json.dumps(summary, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")

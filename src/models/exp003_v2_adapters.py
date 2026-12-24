@@ -26,16 +26,19 @@ import torch
 import torch.nn as nn
 import torch.nn.functional as F
 
+from src.models.exp003_adapters import inject_variant as _legacy_inject_variant
+
 
 def _fp32_eval(fn, x):
     """Run router/gate strictly in FP32 even inside an autocast region."""
-    if x.is_cuda:
-        with torch.autocast("cuda", enabled=False):
-            return fn(x).float()
-    return fn(x).float()
+    dev = "cuda" if x.is_cuda else "cpu"
+    with torch.autocast(device_type=dev, enabled=False):
+        return fn(x.float()).float()
 
-VARIANTS_V2 = ("V1", "M1", "M2", "M3", "M4")
-EXPECTED_TRAINABLE = {"V1": 3244032, "M1": 3256336, "M2": 3256336,
+VARIANTS_V2 = ("V0", "V1", "M1", "M2", "M3", "M4")
+BASELINE_VARIANTS = ("V0", "V1")
+ROUTED_VARIANTS = ("M1", "M2", "M3", "M4")
+EXPECTED_TRAINABLE = {"V0": 1769472, "V1": 3244032, "M1": 3256336, "M2": 3256336,
                       "M3": 3259412, "M4": 3259412}
 ATTN_TARGETS = ("q_proj", "k_proj", "v_proj", "out_proj")
 DEEP_DEFAULT = (8, 9, 10, 11)
@@ -153,7 +156,7 @@ class ExpertFC2(nn.Module):
                  hidden_dim: int, n_experts: int = N_EXPERTS, r_shared: int = 4,
                  r_expert: int = 2, gamma: float = 1e-3):
         super().__init__()
-        assert variant in VARIANTS_V2, variant
+        assert variant in ("M1", "M2", "M3", "M4"), variant
         for p in base.parameters():
             p.requires_grad_(False)
         self.base = base
@@ -178,7 +181,7 @@ class ExpertFC2(nn.Module):
             _uniform_(self.expert_A[k], 1.0 / math.sqrt(self.in_features), generator)
         self.holder = {}
         self._layer_key = "encoder.L?"
-        self.has_router = variant != "V1"
+        self.has_router = True
         self.has_gate = variant in ("M3", "M4")
         self.register_buffer("dynamic_bias", torch.zeros(self.K, dtype=torch.float32, device=dev))
         if self.has_router:
@@ -239,8 +242,6 @@ class ExpertFC2(nn.Module):
         shared = F.linear(F.linear(z, self.shared_A.to(z.dtype)),
                           self.shared_B.to(z.dtype)) * self.shared_scale
         out = base_out + shared
-        if self.variant == "V1":
-            return out
         h = self.holder.get("h")
         if h is None:
             raise RuntimeError("ExpertFC2.forward called before its fc1: holder missing")
@@ -317,6 +318,14 @@ class ExpertFC2(nn.Module):
                     combos[key] += 1
         gv = (g.detach().reshape(-1)[flat_m] if mask is not None else g.detach().reshape(-1)).to(torch.float32).cpu()
         st.setdefault("gate_values", []).append(gv)
+        wf = weights.detach().to(torch.float32)
+        wv = wf[mask] if mask is not None else wf.reshape(-1, self.K)
+        if wv.numel() > 0:
+            gflat = g.detach().to(torch.float32)
+            gvalid = gflat[mask] if mask is not None else gflat.reshape(-1)
+            st["weight_sum"] = st.get("weight_sum", torch.zeros(self.K)) + wv.sum(dim=0).to("cpu")
+            st["gate_weight_sum"] = (st.get("gate_weight_sum", torch.zeros(self.K))
+                                     + (wv * gvalid.unsqueeze(-1)).sum(dim=0).to("cpu"))
         rn = torch.linalg.vector_norm(resid.detach().reshape(-1, self.out_features).float(), dim=-1)
         rnv = (rn[flat_m] if mask is not None else rn).to(torch.float32).cpu()
         st["resid_norm_sum"] = st.get("resid_norm_sum", 0.0) + float(rnv.sum().item())
@@ -362,21 +371,32 @@ def _cyclic_shift_gate(g: torch.Tensor, mask: Optional[torch.Tensor]) -> torch.T
 
 
 def summarize_stats(stats: dict) -> dict:
-    """Convert raw accumulated stats to the report form."""
+    """Convert raw accumulated stats to the report form (R6 explicit fields)."""
     out = {}
     for key, st in sorted((stats or {}).items()):
         n = int(st.get("n_frames", 0))
-        d = {"n_valid_frames": n, "variant": st.get("variant")}
+        variant = st.get("variant")
+        d = {"n_valid_frames": n, "variant": variant}
         if st.get("slot0_counts") is not None:
             s0 = st.get("slot0_counts", [0] * N_EXPERTS)
             s1 = st.get("slot1_counts", [0] * N_EXPERTS)
-            tot = max(1, sum(s0) + sum(s1))
-            d["top2_selection_rate"] = [round((s0[k] + s1[k]) / tot, 6) for k in range(N_EXPERTS)]
+            c = [int(s0[k]) + int(s1[k]) for k in range(N_EXPERTS)]
+            tot = max(1, sum(c))
+            d["top2_selection_rate"] = [round(c[k] / tot, 6) for k in range(N_EXPERTS)]
             d["slot0_share"] = [round(s0[k] / max(1, sum(s0)), 6) for k in range(N_EXPERTS)]
             d["slot1_share"] = [round(s1[k] / max(1, sum(s1)), 6) for k in range(N_EXPERTS)]
+            # R6 explicit routing fields
+            d["expert_load"] = [round(c[k] / max(1, n), 6) for k in range(N_EXPERTS)]
+            d["expert_slot_share"] = [round(c[k] / max(1, 2 * n), 6) for k in range(N_EXPERTS)]
             combos = st.get("combo_counts", {})
             ct = max(1, sum(combos.values()))
             d["combo_distribution"] = {k: round(v / ct, 6) for k, v in sorted(combos.items())}
+        ws = st.get("weight_sum")
+        if ws is not None and n > 0:
+            ws = ws.float()
+            gws = st.get("gate_weight_sum", torch.zeros_like(ws)).float()
+            d["mean_expert_weight"] = [round(float(x) / n, 6) for x in ws]
+            d["effective_expert_weight"] = [round(float(x) / n, 6) for x in gws]
         if st.get("gate_values"):
             gv = torch.cat([x.reshape(-1).float() for x in st["gate_values"]])
             if gv.numel() > 0:
@@ -397,8 +417,50 @@ def summarize_stats(stats: dict) -> dict:
             d["expert_output_cosine"] = {k: round(cs[k] / max(1, cn.get(k, 1)), 6) for k in sorted(cs)}
         if st.get("dynamic_bias") is not None:
             d["dynamic_bias"] = st["dynamic_bias"]
+        # R6: M4 dense activation rate is always 1; Top-2 counts are logits-rank
+        # diagnostics ONLY and must never be used as a collapse criterion for dense.
+        if variant == "M4":
+            d["dense_activation_rate"] = 1.0
+            d["top2_diagnostic_only"] = True
+            d["collapse_metric_excluded_from_top2"] = True
+            d["collapse_metric"] = "dense_mean_expert_weight"
+        elif variant in ("M1", "M2", "M3"):
+            d["dense_activation_rate"] = None
+            d["top2_diagnostic_only"] = False
+            d["collapse_metric_excluded_from_top2"] = False
+            d["collapse_metric"] = "sparse_expert_load"
         out[key] = d
     return out
+
+
+def detect_router_collapse(variant: str, router_stats: dict) -> list:
+    """D2-8 / R6 collapse detector.  M4 uses dense mean_expert_weight ONLY
+    (Top-2 counts are diagnostic and never a dense collapse criterion)."""
+    flags = []
+    for lk, st in sorted((router_stats or {}).items()):
+        if not isinstance(st, dict):
+            continue
+        if variant == "M4":
+            mw = st.get("mean_expert_weight") or []
+            if mw and max(mw) >= 0.85:
+                flags.append(f"{lk}:dense_collapse max_mean_expert_weight={max(mw):.3f}")
+            if mw and min(mw) <= 0.02:
+                flags.append(f"{lk}:dead_expert min_mean_expert_weight={min(mw):.3f}")
+            if st.get("dense_activation_rate") != 1.0:
+                flags.append(f"{lk}:dense_activation_rate={st.get('dense_activation_rate')}")
+        elif variant in ("M1", "M2", "M3"):
+            load = st.get("expert_load") or []
+            if load and max(load) >= 0.85:
+                flags.append(f"{lk}:sparse_collapse max_expert_load={max(load):.3f}")
+            if load and min(load) <= 0.05:
+                flags.append(f"{lk}:dead_expert min_expert_load={min(load):.3f}")
+        gm = st.get("gate_mean")
+        if gm is not None and (gm <= 0.06 or gm >= 0.94):
+            flags.append(f"{lk}:gate_degradation gate_mean={gm}")
+        gstd = st.get("gate_std")
+        if gstd is not None and variant in ("M3", "M4") and gstd < 1e-6:
+            flags.append(f"{lk}:gate_saturated gate_std={gstd}")
+    return flags
 
 
 # ---------------------------------------------------------------------------
@@ -424,8 +486,19 @@ def _deep_layers(model, deep_layers):
 def inject_v2(model, variant: str, seed: int = 42, generator: Optional[torch.Generator] = None,
               deep_layers=None, gamma: float = 1e-3) -> dict:
     """Attach v2.0 LoRA/expert/router/gate modules in place and freeze the base."""
+    variant = str(variant).upper()
     if variant not in VARIANTS_V2:
         raise ValueError(f"unknown v2 variant {variant!r}")
+    if variant in BASELINE_VARIANTS:
+        # R1: V0/V1 reuse the frozen historical adapter implementation verbatim;
+        # they never pass through ExpertFC2 / router / gate.
+        handles = _legacy_inject_variant(model, variant)
+        n = sum(p.numel() for p in model.parameters() if p.requires_grad)
+        handle = {"variant": variant, "encoder_fc2": {}, "deep_layers": (),
+                  "seed": int(seed), "trainable_params": int(n), "legacy": True,
+                  "legacy_handle": handles}
+        model._v2_handle = handle
+        return handle
     if generator is None:
         generator = torch.Generator()
         generator.manual_seed(int(seed) * 7919 + 13)
@@ -467,7 +540,7 @@ def inject_v2(model, variant: str, seed: int = 42, generator: Optional[torch.Gen
     trainable = sum(p.numel() for p in model.parameters() if p.requires_grad)
     handle = {"variant": variant, "encoder_fc2": fc2_map,
               "deep_layers": tuple(sorted(deep)), "seed": int(seed),
-              "trainable_params": int(trainable)}
+              "trainable_params": int(trainable), "legacy": False}
     model._v2_handle = handle
     return handle
 
@@ -483,12 +556,47 @@ def v2_state_dict(model) -> dict:
     return {k: sd[k].detach().cpu().clone() for k in v2_state_keys(model)}
 
 
-def v2_load_state_dict(model, state: dict) -> list:
-    missing = [k for k in state if k not in model.state_dict()]
-    if missing:
-        raise KeyError(f"unknown v2 state keys: {missing[:3]}")
-    res = model.load_state_dict({k: v for k, v in state.items()}, strict=False)
-    return list(res.missing_keys)
+class CheckpointMismatchError(RuntimeError):
+    """Strict checkpoint / adapter key-set / metadata mismatch (R4.2)."""
+
+
+def v2_load_state_dict(model, state: dict, strict: bool = True,
+                       meta: Optional[dict] = None,
+                       expected_meta: Optional[dict] = None) -> list:
+    """R4.2 strict load: exact expected adapter key set (0 missing / 0 unexpected),
+    tensor shape/dtype/finiteness identical, metadata exactly equal."""
+    if not isinstance(state, dict):
+        raise CheckpointMismatchError("model state is not a dict")
+    expected = list(v2_state_keys(model))
+    got = set(state.keys())
+    missing = sorted(set(expected) - got)
+    unexpected = sorted(got - set(expected))
+    if strict and (missing or unexpected):
+        raise CheckpointMismatchError(
+            f"adapter key mismatch: missing={missing[:4]} ({len(missing)}) "
+            f"unexpected={unexpected[:4]} ({len(unexpected)})")
+    if expected_meta is not None:
+        if meta is None or dict(meta) != dict(expected_meta):
+            raise CheckpointMismatchError(
+                f"metadata mismatch: saved={meta} expected={expected_meta}")
+    sd = model.state_dict()
+    clean = {}
+    for k in expected:
+        if k not in state:
+            continue
+        v = state[k]
+        if not torch.is_tensor(v):
+            raise CheckpointMismatchError(f"{k}: not a tensor")
+        tgt = sd[k]
+        if tuple(v.shape) != tuple(tgt.shape):
+            raise CheckpointMismatchError(f"{k}: shape {tuple(v.shape)} != {tuple(tgt.shape)}")
+        if v.dtype != tgt.dtype:
+            raise CheckpointMismatchError(f"{k}: dtype {v.dtype} != {tgt.dtype}")
+        if v.is_floating_point() and not bool(torch.isfinite(v.float()).all()):
+            raise CheckpointMismatchError(f"{k}: contains NaN/Inf")
+        clean[k] = v.to(device=tgt.device, dtype=tgt.dtype)
+    model.load_state_dict(clean, strict=False)
+    return expected
 
 
 def assert_expected_params(model, variant: str) -> int:

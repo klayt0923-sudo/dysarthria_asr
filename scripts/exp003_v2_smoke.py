@@ -55,7 +55,7 @@ def build_synthetic(tokenizer, seed: int = 42, n_train: int = 16, n_val: int = 1
         ids = torch.randint(100, 3000, (L - 1,), generator=g).tolist() + [int(eot)]
         ref_text = tokenizer.decode(ids, skip_special_tokens=True)
         feats = torch.randn(80, 3000, generator=g) * 0.35 - 0.5
-        return {"id": idx, "speaker": speaker, "severity": severity, "cohort": cohort,
+        return {"id": idx, "utt_id": f"SYN_{int(idx):04d}", "speaker": speaker, "severity": severity, "cohort": cohort,
                 "sample_count": samples, "labels": ids, "ref_text": ref_text,
                 "features": feats}
 

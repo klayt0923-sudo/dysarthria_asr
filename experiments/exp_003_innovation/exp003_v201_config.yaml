@@ -1,0 +1,97 @@
+# EXP003 v2.0.1 — frozen configuration (Scheme A: 12 units on institutional r10 L40S bf16)
+# Old v2.0 files (EXP003_SPEC_v2.0.md / exp003_v2_config.yaml) stay byte-identical.
+experiment: EXP003
+version: v2.0.1
+authorization: DSR-EXP003-V201-CPU-FIX-L40S-S0-R10-REV2
+head_baseline: 18f3777
+design: A_r10_L40S_12units
+
+# ---- scheme A runtime (R5 exact alignment) ----
+device: r10_L40S
+precision: bf16
+master_weights: fp32
+validation_precision: fp32
+seed: 42
+micro_batch: 4
+grad_accum: 4
+effective_batch: 16
+learning_rate: 0.0001
+weight_decay: 0.01
+max_epochs: 10
+warmup_fraction: 0.10
+early_stopping_patience: 4
+eval_every_epochs: 0.5
+max_new_tokens: 64
+selection_metric: val_ce_loss
+keep_best_checkpoint: true
+d1_v2_units: 12
+d1_v2_budget_gpu_hours: 30
+budget_seconds: 108000
+
+# ---- plan / model ----
+d1_v2_folds: [fold_05, fold_08]
+d1_v2_variants: [V0, V1, M1, M2, M3, M4]
+base_model: openai/whisper-small.en
+base_model_safetensors_sha256: 6014ac49b506df900f66f4aca6b0801eed7245594ace97bcaf73e0ae5b863066
+base_params: 241734144
+whitelist_bundle_schema: exp003_v2_whitelist_bundle_v1
+whitelist_counts:
+  fold_05: {train: 11695, val: 2040, test: 0, block2: 0}
+  fold_08: {train: 11695, val: 2040, test: 0, block2: 0}
+expected_trainable_params:
+  V0: 1769472
+  V1: 3244032
+  M1: 3256336
+  M2: 3256336
+  M3: 3259412
+  M4: 3259412
+architecture:
+  V0: "historical inject_variant('V0'): Q/V r=16 alpha=32 dropout=0.05, no FFN"
+  V1: "historical inject_variant('V1'): Q/K/V/O + Enc/Dec all FFN r=8 alpha=16 dropout=0"
+  M1: "v2.0 routed: V1-style shared LoRA + 4xRouter top2, bias=0, g=0.5"
+  M2: "M1 + FP32 dynamic_bias update (gamma=0.001)"
+  M3: "M2 + learned per-layer gate"
+  M4: "M3 with dense 4-expert softmax (top2 counts diagnostic only)"
+  dynamic_bias: "M2/M3 only, FP32 buffer, no aux loss, sum(C_k)==2N"
+  fp32_forced: [router, gate, top2, softmax, sigmoid, dynamic_bias, statistics]
+
+# ---- restored scientific gates D2-1..D2-9 (same-environment r10-retrained V0/V1) ----
+d2_gates:
+  D2-1: "M3 two-fold patient macro WER <= 0.5950 (unrounded comparison)"
+  D2-2: "M3 absolute improvement vs same-environment V1 >= 1.00 pp"
+  D2-3: "any single fold degradation vs V1 <= 0.50 pp"
+  D2-4: "fold_05 degradation vs same-environment V0 <= 0.50 pp"
+  D2-5: "M3 control macro WER <= same-environment V1"
+  D2-6: "M3 patient macro WER strictly lower than M2"
+  D2-7: "M3 absolute improvement vs M4 >= 0.50 pp"
+  D2-8: "no persistent expert collapse, dead experts, or severe gate degradation"
+  D2-9: "all engineering, numerical, restore, budget and isolation gates pass"
+
+# ---- engineering gates renamed E2-1..E2-9 (must never overwrite D2-*) ----
+e2_gates:
+  E2-1: "architecture & exact trainable params: V0=1,769,472 (no expert/router/gate), V1=3,244,032 (all Enc/Dec FFN r=8), M1/M2=3,256,336, M3/M4=3,259,412; frozen base; Module A absent"
+  E2-2: "step-0 logits identical to base (max|delta|==0.0); shared init bitwise identical M1-M4; expected LoRA params receive grad (not None) after first backward"
+  E2-3: "routing semantics: h detached; router/gate/softmax/sigmoid/dynamic_bias/stats FP32 even in real torch.autocast(bfloat16); sum(C_k)==2N; best.pt/ckpt.pt save+restore dynamic_bias"
+  E2-4: "P0-1 padding mask; P0-2 FP16 overflow skip + 3x abort; P0-3 R3 whitelist negative isolation (duplicates/test-as-train/B9/dup-fold-role all REJECT)"
+  E2-5: "BF16 hard gates: non-finite loss abort before backward, non-finite grad/norm abort before step, no state advance + atomic failure.json; strict checkpoint restore (0 missing/unexpected, shape/dtype/finite, metadata equal)"
+  E2-6: "production entry: explicit model.train() each step; evaluate restores train mode (V0 dropout=0.05); per-micro immediate backward; ledgers (complete/failure/budget), idempotent skip, hard budget cap"
+  E2-7: "report hygiene: routing fields expert_load/expert_slot_share/mean_expert_weight/effective_expert_weight; M4 top2 diagnostic-only + dense_activation_rate=1; no raw hypotheses; per-speaker record fields restricted; strict prediction alignment; collapse abort"
+  E2-8: "data isolation: fold_05/fold_08 whitelist = 11,695 train / 2,040 val; 0 test, 0 Block-2, 0 salt, 0 identity, 0 full manifest; bundle SHA256 verified before audio open"
+  E2-9: "compliance & release: no L40S Smoke until EXP001 completes; no formal D1-v2/15-fold/outer test/Block-2/Phase 2 without new authorization; frozen config SHA256 locked; commit locked; UASpeech LICENSE respected"
+
+# ---- smoke (NOT run this round; allowed only after EXP001 completes) ----
+l40s_smoke:
+  allowed_now: false
+  requires: "EXP001 60 units complete + separate authorization"
+  mode_isolation: "run_exp003_v2_d1.py --mode smoke never enters formal D1-v2"
+
+preflight:
+  mode_smoke_never_enters_d1: true
+  unit_plan: "2 folds x 6 variants = 12 units"
+  completion_ledger: completion_ledger.jsonl
+  failure_ledger: failure_ledger.jsonl
+  budget_ledger: budget_ledger.json
+
+archive:
+  v0_3_2_status: "EARLY_STOPPED / INCOMPLETE 12 OF 14 / EXPLORATORY"
+  v2_0_files_preserved: true

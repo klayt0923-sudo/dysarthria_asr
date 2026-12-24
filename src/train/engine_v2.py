@@ -1,14 +1,16 @@
-"""EXP003 v2.0 engine (new file; src/train/engine.py is untouched).
+"""EXP003 v2.0.1 engine (new file; src/train/engine.py is untouched).
 
-P0-2 fixed FP16 GradScaler bookkeeping:
-  * attempt / success / overflow-skip counters persisted in ckpt.pt + state.json;
-  * scheduler, successful_steps, validation clock and dynamic_bias advance ONLY
-    when the optimizer really updated parameters;
-  * a recoverable overflow clears grads and the accumulated route counts, calls
-    scaler.update(), retries the SAME effective batch and accumulates wall time;
-  * 3 consecutive overflows abort with ScalerOverflowAbort.
-  * dynamic_bias lives in the model buffers and is therefore saved in BOTH
-    ckpt.pt and best.pt (model state) and restored by state_dict loads.
+P0-2 fixed FP16 GradScaler bookkeeping (recoverable overflow retries the same
+batch, 3 consecutive overflows abort).
+R2: explicit model.train() at every training-step start; evaluate_v2() must
+restore train mode (asserted after every eval).
+R4.1: BF16 (no GradScaler) hard gates — non-finite loss aborts BEFORE backward,
+non-finite gradients / gradient norm abort BEFORE optimizer.step; nothing
+(scheduler / dynamic_bias / successful_steps) advances and the failure reason
+is written atomically to failure.json.
+R4.2: strict checkpoint restore — exact adapter key set (0 missing / 0
+unexpected), shape/dtype/finiteness equality and metadata
+(variant/fold/seed/precision/config_sha256/base_sha256) equality.
 """
 from __future__ import annotations
 
@@ -23,7 +25,8 @@ from pathlib import Path
 import numpy as np
 import torch
 
-from src.models.exp003_v2_adapters import (apply_dynamic_bias, current_bias,
+from src.models.exp003_v2_adapters import (CheckpointMismatchError,
+                                          apply_dynamic_bias, current_bias,
                                           v2_load_state_dict, v2_state_dict)
 
 
@@ -33,6 +36,14 @@ def file_sha256(path) -> str:
         for blk in iter(lambda: fh.read(1 << 20), b""):
             h.update(blk)
     return h.hexdigest()
+
+
+def _atomic_json(path, payload) -> None:
+    p = Path(path)
+    p.parent.mkdir(parents=True, exist_ok=True)
+    tmp = p.with_suffix(p.suffix + ".tmp")
+    tmp.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    os.replace(tmp, p)
 
 
 def rng_snapshot() -> dict:
@@ -64,6 +75,14 @@ class ScalerOverflowAbort(RuntimeError):
     """Three consecutive scaler overflows: hard stop (P0-2)."""
 
 
+class NonFiniteLossError(RuntimeError):
+    """Non-finite training loss (BF16/FP32 hard gate, before backward)."""
+
+
+class NonFiniteGradError(RuntimeError):
+    """Non-finite gradient or gradient norm before optimizer.step (BF16/FP32)."""
+
+
 @dataclass
 class V2TrainState:
     epoch: float = 0.0
@@ -85,7 +104,8 @@ class V2TrainState:
 
 
 class EngineV2:
-    def __init__(self, model, optimizer, scheduler, cfg, device="cpu", scaler=None):
+    def __init__(self, model, optimizer, scheduler, cfg, device="cpu", scaler=None,
+                 meta=None):
         self.model = model
         self.optimizer = optimizer
         self.scheduler = scheduler
@@ -99,12 +119,29 @@ class EngineV2:
         self.max_consecutive_overflows = int(cfg.get("max_consecutive_overflows", 3))
         self.max_grad_norm = float(cfg.get("max_grad_norm", 1.0))
         self.seed = int(cfg.get("seed", 42))
+        self.meta = {"variant": self.variant, "fold": cfg.get("fold"),
+                     "seed": self.seed, "precision": cfg.get("precision"),
+                     "config_sha256": cfg.get("config_sha256"),
+                     "base_sha256": cfg.get("base_sha256")}
+        if meta:
+            self.meta.update(meta)
         self.eval_hook = None
         self.routes = {}
 
     # ------------------------------------------------------------------ io
     def _trainable(self):
         return [p for p in self.model.parameters() if p.requires_grad]
+
+    def _write_failure(self, ckpt_dir, exc) -> None:
+        if ckpt_dir is None:
+            return
+        payload = {"reason": str(exc), "error_type": type(exc).__name__,
+                   "variant": self.variant, "step_next": int(self.state.successful_steps + 1),
+                   "attempted_steps": int(self.state.attempted_steps),
+                   "successful_steps": int(self.state.successful_steps),
+                   "overflow_skips": int(self.state.overflow_skips),
+                   "meta": dict(self.meta), "time": time.time()}
+        _atomic_json(Path(ckpt_dir) / "failure.json", payload)
 
     def save(self, ckpt_dir, is_best: bool = False) -> Path:
         d = Path(ckpt_dir)
@@ -118,6 +155,7 @@ class EngineV2:
             "rng": rng_snapshot(),
             "seed": self.seed,
             "variant": self.variant,
+            "meta": dict(self.meta),
         }
         tmp = d / "ckpt.pt.tmp"
         torch.save(payload, tmp)
@@ -126,18 +164,30 @@ class EngineV2:
             best = d / "best.pt.tmp"
             torch.save({"model": v2_state_dict(self.model),
                         "state": self.state.as_dict(),
-                        "variant": self.variant}, best)
+                        "variant": self.variant,
+                        "meta": dict(self.meta)}, best)
             os.replace(best, d / "best.pt")
-        (d / "state.json").write_text(
-            json.dumps(self.state.as_dict(), ensure_ascii=False, indent=2), encoding="utf-8")
+        _atomic_json(d / "state.json", self.state.as_dict())
         return d / "ckpt.pt"
 
-    def load(self, ckpt_dir):
+    def _check_meta(self, payload, expected_meta=None):
+        saved = payload.get("meta")
+        expected = dict(self.meta if expected_meta is None else expected_meta)
+        if saved is None:
+            raise CheckpointMismatchError("checkpoint missing metadata (R4.2)")
+        if dict(saved) != expected:
+            raise CheckpointMismatchError(
+                f"checkpoint metadata mismatch: saved={saved} expected={expected}")
+        return saved, expected
+
+    def load(self, ckpt_dir, expected_meta=None):
         p = Path(ckpt_dir) / "ckpt.pt"
         if not p.exists():
             return False
         ck = torch.load(p, map_location="cpu", weights_only=False)
-        v2_load_state_dict(self.model, ck["model"])
+        saved, expected = self._check_meta(ck, expected_meta)
+        v2_load_state_dict(self.model, ck["model"], strict=True, meta=saved,
+                           expected_meta=expected)
         self.optimizer.load_state_dict(ck["optimizer"])
         if self.scheduler is not None and ck.get("scheduler") is not None:
             self.scheduler.load_state_dict(ck["scheduler"])
@@ -148,7 +198,7 @@ class EngineV2:
             rng_restore(ck["rng"])
         return True
 
-    def load_best(self, ckpt_dir) -> dict:
+    def load_best(self, ckpt_dir, expected_meta=None) -> dict:
         d = Path(ckpt_dir)
         best_path = d / "best.pt"
         ckpt_path = d / "ckpt.pt"
@@ -157,12 +207,16 @@ class EngineV2:
         if not best_path.exists():
             raise FileNotFoundError(f"{best_path}: best.pt missing")
         payload = torch.load(best_path, map_location="cpu", weights_only=False)
+        saved, expected = self._check_meta(payload, expected_meta)
         st = payload.get("state") or {}
         loaded = int(st.get("best_step", -1))
         if loaded != int(self.state.best_step):
-            raise ValueError(f"best.pt step {loaded} != recorded best_step {self.state.best_step}")
-        v2_load_state_dict(self.model, payload["model"])
-        return {"best_step": int(self.state.best_step), "final_step": int(self.state.successful_steps),
+            raise CheckpointMismatchError(
+                f"best.pt step {loaded} != recorded best_step {self.state.best_step}")
+        v2_load_state_dict(self.model, payload["model"], strict=True, meta=saved,
+                           expected_meta=expected)
+        return {"best_step": int(self.state.best_step),
+                "final_step": int(self.state.successful_steps),
                 "loaded_best_step": loaded,
                 "ckpt_sha256": file_sha256(ckpt_path) if ckpt_path.exists() else None,
                 "best_sha256": file_sha256(best_path),
@@ -179,7 +233,9 @@ class EngineV2:
         ev = evaluate_fn() if evaluate_fn is not None else {}
         val = float(ev.get("val_ce_loss", float("nan")))
         if not (val == val) or val in (float("inf"), float("-inf")):
-            raise FloatingPointError(f"non-finite validation loss at step {step_idx}")
+            exc = NonFiniteLossError(f"non-finite validation loss at step {step_idx}")
+            self._write_failure(ckpt_dir, exc)
+            raise exc
         improved = val < self.state.best_val_loss
         if improved:
             self.state.best_val_loss = val
@@ -204,9 +260,9 @@ class EngineV2:
             eval_steps=None, ckpt_dir=None, wall_clock=None):
         """Train until state.successful_steps == target_successful_steps.
 
-        batch_provider(step_idx) -> batch for the 1-based successful step idx.
-        loss_fn(batch) -> scalar loss tensor (the caller opens v2_forward(routes=eng.routes)).
-        eval_steps: iterable of absolute successful step numbers where eval runs.
+        loss_fn(batch) may either return a differentiable loss (engine backward)
+        or a detached scalar after doing per-micro-batch immediate backward
+        (R2 external-backward path, signalled by loss.requires_grad == False).
         """
         eval_steps = set(int(x) for x in (eval_steps or []))
         t_start = time.time()
@@ -216,16 +272,25 @@ class EngineV2:
                 step_idx = self.state.successful_steps + 1
                 batch = batch_provider(step_idx)
                 while True:
+                    self.model.train()  # R2: explicit train mode every step
                     self.state.attempted_steps += 1
                     self.routes = {}
                     self.optimizer.zero_grad(set_to_none=True)
-                    loss = loss_fn(batch)
+                    try:
+                        loss = loss_fn(batch)
+                    except NonFiniteLossError as exc:
+                        self._write_failure(ckpt_dir, exc)
+                        raise
+                    external = not bool(loss.requires_grad)
                     if self.scaler is not None:
-                        self.scaler.scale(loss).backward()
+                        if not external:
+                            self.scaler.scale(loss).backward()
                         self.scaler.unscale_(self.optimizer)
-                        torch.nn.utils.clip_grad_norm_(self._trainable(), self.max_grad_norm)
-                        if self._grads_nonfinite():
-                            # recoverable overflow: discard grads + route counts
+                        clip_norm = torch.nn.utils.clip_grad_norm_(
+                            self._trainable(), self.max_grad_norm)
+                        norm_bad = not bool(torch.isfinite(
+                            torch.as_tensor(clip_norm, dtype=torch.float32)))
+                        if self._grads_nonfinite() or norm_bad:
                             self.optimizer.zero_grad(set_to_none=True)
                             self.routes = {}
                             self.scaler.update()
@@ -241,8 +306,25 @@ class EngineV2:
                         self.scaler.update()
                         self.state.scaler_scale = float(self.scaler.get_scale())
                     else:
-                        loss.backward()
-                        torch.nn.utils.clip_grad_norm_(self._trainable(), self.max_grad_norm)
+                        if not bool(torch.isfinite(loss.detach().float())):
+                            exc = NonFiniteLossError(
+                                f"{self.variant}: non-finite loss before backward at step {step_idx}")
+                            self._write_failure(ckpt_dir, exc)
+                            raise exc
+                        if not external:
+                            loss.backward()
+                        clip_norm = torch.nn.utils.clip_grad_norm_(
+                            self._trainable(), self.max_grad_norm)
+                        norm_bad = not bool(torch.isfinite(
+                            torch.as_tensor(clip_norm, dtype=torch.float32)))
+                        if norm_bad or self._grads_nonfinite():
+                            self.optimizer.zero_grad(set_to_none=True)
+                            self.routes = {}
+                            exc = NonFiniteGradError(
+                                f"{self.variant}: non-finite grad/norm before optimizer.step "
+                                f"at step {step_idx} (norm={clip_norm})")
+                            self._write_failure(ckpt_dir, exc)
+                            raise exc
                         self.optimizer.step()
                     self.optimizer.zero_grad(set_to_none=True)
                     if self.scheduler is not None:
@@ -253,12 +335,16 @@ class EngineV2:
                     if self.steps_per_epoch > 0:
                         self.state.epoch = round(self.state.successful_steps / self.steps_per_epoch, 6)
                     self.state.history.append(float(loss.detach().float().item()))
-                    traj = apply_dynamic_bias(self.model, self.routes)
+                    apply_dynamic_bias(self.model, self.routes)
                     self.state.bias_trajectory.append(
                         {"step": int(self.state.successful_steps), "bias": current_bias(self.model)})
                     self.routes = {}
                     if step_idx in eval_steps:
                         self._do_eval(step_idx, evaluate_fn, ckpt_dir)
+                        # R2: evaluate_v2() must restore the previous train mode
+                        if not self.model.training:
+                            raise AssertionError(
+                                "evaluate_v2() must restore training mode after evaluation")
                     break
                 if self.patience_limit > 0 and self.state.patience >= self.patience_limit:
                     break
