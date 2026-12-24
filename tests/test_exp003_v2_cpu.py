@@ -750,3 +750,25 @@ def test_engine_fp32_no_scaler_success_path():
     assert st.best_step == 1 and st.best_val_loss == 0.5
     assert res["steps_this_run"] == 2
     assert len(st.bias_trajectory) == 2
+
+
+def test_precision_bf16_branch_and_fp32_router_gate():
+    assert "bf16" in V2.PRECISIONS_V2
+    assert V2.amp_dtype_for("bf16") is torch.bfloat16
+    assert V2.amp_dtype_for("fp16") is torch.float16
+    assert V2.amp_dtype_for("fp32") is None
+    with pytest.raises(ValueError):
+        V2.amp_dtype_for("int8")
+    # bf16 uses autocast without GradScaler; fp16 keeps the scaler; fp32 neither
+    assert V2.make_scaler("bf16", "cuda") is None
+    assert V2.make_scaler("fp32", "cuda") is None
+    assert isinstance(V2.make_scaler("fp16", "cpu"), torch.amp.GradScaler)
+    smoke_src = (REPO / "scripts/exp003_v2_smoke.py").read_text(encoding="utf-8")
+    assert "list(V2.PRECISIONS_V2)" in smoke_src
+    # router/gate weighting remains FP32 even when the model runs bf16 autocast
+    m = _tiny_v2("M3")
+    fc2 = m._v2_handle["encoder_fc2"]["encoder.L0"]
+    h32 = torch.randn(1, 5, m.config.d_model, dtype=torch.float32)
+    w, g, top2 = fc2._weights(h32, None, {"intervention": None})
+    assert w.dtype == torch.float32 and g.dtype == torch.float32
+    assert fc2.dynamic_bias.dtype == torch.float32

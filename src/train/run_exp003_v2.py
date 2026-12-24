@@ -18,6 +18,7 @@ REPO = Path(__file__).resolve().parents[2]
 CONFIG_PATH = REPO / "experiments/exp_003_innovation/exp003_v2_config.yaml"
 PINNED_CONFIG_SHA256 = "8f5256a23134eba57c8dcce2a2bf47013525a24afc8e73388620ed7d155c5f28"  # updated below
 LOCKED_MAX_NEW_TOKENS = 64
+PRECISIONS_V2 = ("fp16", "bf16", "fp32")
 LOCKED_SEED = 42
 GRAD_ACCUM = 4
 MICRO_BATCH = 4
@@ -103,9 +104,22 @@ def make_scheduler(opt, total_steps: int, warmup_fraction: float = 0.10):
         opt, lambda s: lr_scale(s, total_steps, warmup_fraction))
 
 
+def amp_dtype_for(precision: str):
+    """CUDA autocast dtype for the training forward; eval stays FP32."""
+    if precision == "fp16":
+        return torch.float16
+    if precision == "bf16":
+        return torch.bfloat16
+    if precision == "fp32":
+        return None
+    raise ValueError(f"unknown precision {precision!r}")
+
+
 def make_scaler(precision: str, device: str):
     if precision == "fp16":
         return torch.amp.GradScaler("cuda" if str(device).startswith("cuda") else "cpu")
+    if precision == "bf16":
+        return None  # bf16 has fp32 exponent range; no GradScaler needed
     return None
 
 
@@ -148,7 +162,8 @@ def make_train_loss_fn(model, tok, device: str, precision: str, routable_engine=
         micros = [m for m in micros if m]
         total = None
         routes = routable_engine.routes if routable_engine is not None else {}
-        use_amp = precision == "fp16" and str(device).startswith("cuda")
+        amp_dtype = amp_dtype_for(precision)
+        use_amp = amp_dtype is not None and str(device).startswith("cuda")
         for sub in micros:
             feats = torch.stack([it["features"] for it in sub]).to(device)
             labs = _pad_labels([it["labels"] for it in sub]).to(device)
@@ -156,7 +171,7 @@ def make_train_loss_fn(model, tok, device: str, precision: str, routable_engine=
                                                  ENCODER_FRAMES).to(device)
             with v2_forward(valid_mask=mask, routes=routes):
                 if use_amp:
-                    with torch.autocast("cuda", dtype=torch.float16):
+                    with torch.autocast("cuda", dtype=amp_dtype):
                         out = model(input_features=feats, labels=labs)
                 else:
                     out = model(input_features=feats, labels=labs)

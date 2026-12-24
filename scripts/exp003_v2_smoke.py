@@ -369,7 +369,7 @@ def main(argv=None) -> int:
     ap.add_argument("--out-dir", required=True)
     ap.add_argument("--model-dir", default="")
     ap.add_argument("--device", default="cuda")
-    ap.add_argument("--precision", choices=["fp16", "fp32"], default="fp16")
+    ap.add_argument("--precision", choices=list(V2.PRECISIONS_V2), default="fp16")
     ap.add_argument("--seed", type=int, default=42)
     ap.add_argument("--stages", default="train,finalize")
     ap.add_argument("--stop-after-eval", type=int, default=None)
