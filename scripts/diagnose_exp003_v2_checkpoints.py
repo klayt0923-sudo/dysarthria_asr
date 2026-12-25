@@ -102,14 +102,14 @@ def align_counts(ref, hyp):
 
 
 def load_manifest(path):
+    """Keep the FULL manifest row fields (mics/block/prompt_id/word/... are
+    required by the whitelist validator and AuditedAudioView); dur_s -> float."""
     man = {}
     with gzip.open(path, "rt", encoding="utf-8") as fh:
         for r in __import__("csv").DictReader(fh):
-            man[r["utt_id"]] = {
-                "word": r.get("word", ""), "dur_s": float(r["dur_s"]) if r.get("dur_s") not in (None, "") else None,
-                "prompt_kind": r.get("prompt_kind", ""), "spk_anon": r.get("spk_anon", ""),
-                "severity_band": r.get("severity_band", ""), "cohort": r.get("cohort", ""),
-            }
+            row = dict(r)
+            row["dur_s"] = float(row["dur_s"]) if row.get("dur_s") not in (None, "") else None
+            man[row["utt_id"]] = row
     return man
 
 

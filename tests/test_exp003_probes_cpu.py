@@ -306,3 +306,18 @@ def test_eos_bias_logits_processor_only_touches_eos_column():
     for v in ("F1", "F3", "X1"):
         assert v in D1.SUPPORTED_VARIANTS
         assert D1.PROBE_EXPECTED_TRAINABLE[v] == PR.EXPECTED_TRAINABLE_PROBE[v]
+
+
+def test_diagnosis_script_contract():
+    import importlib.util
+    spec = importlib.util.spec_from_file_location(
+        "diag_checkpoints", REPO / "scripts" / "diagnose_exp003_v2_checkpoints.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    assert tuple(mod.EOS_DELTAS) == (0.0, 0.5, 1.0, 1.5, 2.0, 3.0)
+    assert [b[0] for b in mod.DURATION_BUCKETS] == ["1-2s", "2-3.5s", ">=3.5s"]
+    assert [k for k, _ in mod.PROMPT_CLASS] == [
+        "digit", "command_word", "letter", "common_word", "uncommon_word"]
+    assert mod._real_id_re().search("SPK_001") is None
+    assert mod._real_id_re().search("sample text") is None
+    assert mod.align_counts(["a", "b"], ["a", "c", "d"]) == (1, 0, 1)
