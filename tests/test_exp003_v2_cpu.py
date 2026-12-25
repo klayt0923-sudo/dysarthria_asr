@@ -1506,3 +1506,30 @@ def test_r2_collapse_keeps_full_report_and_interventions(tmp_path):
                        clock=lambda: clock[0])
     assert s["status"] == "COMPLETED" and s["completed_units"] == 12
     assert s["collapsed_units"] == ["fold_05|V1", "fold_08|V1"]
+
+
+def test_r2_deterministic_epoch_shuffle_and_resume_reproducible():
+    ids = [f"SPK_{i // 16:03d}_B1_C{i % 16}" for i in range(64)]
+    o0a = D1.epoch_order(ids, 42, 0)
+    o0b = D1.epoch_order(ids, 42, 0)
+    assert o0a == o0b, "same (seed, epoch) must give identical order"
+    assert sorted(o0a) == sorted(ids), "shuffle must preserve the id multiset"
+    assert o0a != ids, "shuffle must not equal the speaker-clustered sorted order"
+    o1 = D1.epoch_order(ids, 42, 1)
+    assert o1 != o0a and sorted(o1) == sorted(ids), "each epoch gets an independent order"
+    assert D1.epoch_order(ids, 43, 0) != o0a, "seed changes the order"
+    # removed speaker clustering: sorted ids are 4 pure speaker blocks; shuffle mixes them
+    first_batch = D1.train_batch_ids(ids, 42, 1, 4, 16)
+    assert len({u.split("_")[0] + "_" + u.split("_")[1] for u in first_batch}) > 1
+    assert first_batch == list(o0a[:16]), "step 1 = epoch 0 batch 0"
+    # epoch boundary uses the new epoch's independent order
+    assert D1.train_batch_ids(ids, 42, 5, 4, 16) == list(o1[:16])
+    # deterministic across repeated calls (resume reproducibility at any step)
+    assert D1.train_batch_ids(ids, 42, 7, 4, 16) == D1.train_batch_ids(ids, 42, 7, 4, 16)
+    # full coverage of every id exactly once across an epoch's batches
+    seen = []
+    for step in range(1, 5):
+        seen.extend(D1.train_batch_ids(ids, 42, step, 4, 16))
+    assert sorted(seen) == sorted(ids)
+    # epoch 0 vs epoch 1 differ at the same within-epoch offset (step 2 vs step 6)
+    assert D1.train_batch_ids(ids, 42, 2, 4, 16) != D1.train_batch_ids(ids, 42, 6, 4, 16)

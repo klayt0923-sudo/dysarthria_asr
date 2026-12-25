@@ -19,6 +19,7 @@ import random
 import sys
 import time
 from collections import defaultdict
+from functools import lru_cache
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
@@ -378,6 +379,41 @@ def finalize_and_write_report(model, variant: str, val_items, tok, device: str,
 
 
 # ---------------------------------------------------------------------------
+# deterministic per-(seed, epoch) training shuffle (fixes speaker-clustered order)
+# ---------------------------------------------------------------------------
+@lru_cache(maxsize=4)
+def _epoch_order_cached(ids_tuple, seed: int, epoch: int):
+    ids = list(ids_tuple)
+    random.Random(int(seed) * 1000003 + int(epoch) * 7919 + 17).shuffle(ids)
+    return tuple(ids)
+
+
+def epoch_order(train_ids, seed: int = SEED, epoch: int = 0) -> list:
+    """Deterministic, independent shuffle for each (seed, epoch).
+
+    Depends only on (sorted train_ids, seed, epoch) — never on global RNG state,
+    so a resumed run reproduces the exact current-epoch order.
+    """
+    return list(_epoch_order_cached(tuple(train_ids), int(seed), int(epoch)))
+
+
+def train_batch_ids(train_ids, seed: int, step_idx: int, steps_per_epoch: int,
+                    effective_batch: int = EFFECTIVE_BATCH) -> list:
+    """Effective-batch utterance ids for 1-based successful step index.
+
+    epoch = (step_idx-1)//steps_per_epoch ; epoch order is freshly shuffled by
+    (seed, epoch); offset within the epoch indexes the epoch order.
+    """
+    n = len(train_ids)
+    spe = max(1, int(steps_per_epoch))
+    epoch = (int(step_idx) - 1) // spe
+    offset = (int(step_idx) - 1) % spe
+    order = epoch_order(train_ids, seed, epoch)
+    start = (offset * int(effective_batch)) % n
+    return [order[(start + i) % n] for i in range(int(effective_batch))]
+
+
+# ---------------------------------------------------------------------------
 # formal unit executor (real audio path; only used under --mode d1)
 # ---------------------------------------------------------------------------
 def execute_unit(fold: str, variant: str, *, out_dir, cfg: dict, cfg_sha: str,
@@ -461,11 +497,12 @@ def execute_unit(fold: str, variant: str, *, out_dir, cfg: dict, cfg_sha: str,
             "sample_count": view.sample_count(uid),
             "ref_text": manifest[uid].get("word") or ""})
 
+    _spe = int(math.ceil(len(train_ids) / float(EFFECTIVE_BATCH)))
+
     def batch_provider(step_idx):
-        start = ((int(step_idx) - 1) * EFFECTIVE_BATCH) % len(train_ids)
+        ids = train_batch_ids(train_ids, SEED, step_idx, _spe, EFFECTIVE_BATCH)
         batch = []
-        for i in range(EFFECTIVE_BATCH):
-            uid = train_ids[(start + i) % len(train_ids)]
+        for uid in ids:
             row = rows_by_id[uid]
             batch.append({
                 "utt_id": uid, "speaker": row["spk_anon"],
