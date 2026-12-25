@@ -1443,3 +1443,66 @@ def test_r2_val_ce_only_selector_restores_train_mode():
     m.eval()
     ev2 = V2.evaluate_val_ce(m, items, "cpu", max_batch=2)
     assert m.training is False, "eval mode preserved when it was eval before"
+
+
+def test_r2_collapse_keeps_full_report_and_interventions(tmp_path):
+    m = _tiny_v2("M3")
+    # force gate degradation (g -> ~0.95) so detect_router_collapse flags it
+    for fc2 in m._v2_handle["encoder_fc2"].values():
+        with torch.no_grad():
+            fc2.gate.bias.fill_(10.0)
+    g = torch.Generator().manual_seed(13)
+    val_items = [
+        {"utt_id": "V1", "speaker": "SPK_901", "severity": "mild", "cohort": "dysarthric",
+         "features": torch.randn(80, 3000, generator=g) * 0.3, "labels": [1, 5, 6, 2],
+         "sample_count": 16000, "ref_text": "one two"},
+        {"utt_id": "V2", "speaker": "SPK_905", "severity": "control", "cohort": "control",
+         "features": torch.randn(80, 3000, generator=g) * 0.3, "labels": [1, 5, 6, 2],
+         "sample_count": 16000, "ref_text": "one two"},
+    ]
+    udir = tmp_path / "unit"
+    udir.mkdir()
+    report, rpath = D1.finalize_and_write_report(
+        m, "M3", val_items, _StubTok(), "cpu", udir,
+        {"unit_id": "fold_05|M3", "fold": "fold_05", "variant": "M3",
+         "steps": {"total_steps": 4, "successful_steps": 4}})
+    assert rpath.exists() and rpath.name == "d1_report.json"
+    assert report["collapsed"] is True
+    assert any("gate_degradation" in f for f in report["collapse_flags"])
+    assert set(report["interventions"].keys()) == {"A", "B", "C", "D"}
+    for mode, ev in report["interventions"].items():
+        assert "val_ce_loss" in ev and "per_speaker_wer" in ev and "per_severity_wer" in ev
+    assert report["val"]["val_patient_macro_wer"] is not None
+    assert report["val"]["val_control_macro_wer"] is not None
+    assert "hypotheses" not in json.dumps(report)
+    saved = json.loads(rpath.read_text(encoding="utf-8"))
+    assert saved["collapsed"] is True and saved["collapse_flags"]
+    # M1-style sparse collapse also does NOT throw before report
+    m1 = _tiny_v2("M1")
+    rep1, path1 = D1.finalize_and_write_report(
+        m1, "M1", val_items, _StubTok(), "cpu", tmp_path / "unit_m1",
+        {"unit_id": "fold_05|M1", "fold": "fold_05", "variant": "M1",
+         "steps": {"successful_steps": 4, "total_steps": 4}})
+    assert path1.exists() and "collapsed" in rep1
+    # orchestrator summary records collapsed units without failing the plan
+    clock = [0.0]
+
+    def ex(fold, variant, *, out_dir, ledgers, **kw):
+        clock[0] += 5.0
+        ud = Path(out_dir) / "units" / f"{fold}__{variant}"
+        ud.mkdir(parents=True, exist_ok=True)
+        rp = ud / "d1_report.json"
+        rp.write_text("{}", encoding="utf-8")
+        return {"fold": fold, "variant": variant, "elapsed_s": 5.0,
+                "report_path": str(rp), "report_sha256": "r" * 64,
+                "ckpt_sha256": "c" * 64, "best_sha256": "b" * 64,
+                "config_sha256": D1.PINNED_CONFIG_SHA256, "base_sha256": D1.BASE_MODEL_SHA,
+                "data_slice_sha256": "d" * 64, "code_sha256": "e" * 64,
+                "best_step": 1, "final_step": 2,
+                "collapsed": (variant == "V1"),
+                "collapse_flags": ["encoder.L8:sparse_collapse"] if variant == "V1" else []}
+
+    s = D1.run_d1_plan(tmp_path / "plan", execute_unit_fn=ex, budget_cap_seconds=1000.0,
+                       clock=lambda: clock[0])
+    assert s["status"] == "COMPLETED" and s["completed_units"] == 12
+    assert s["collapsed_units"] == ["fold_05|V1", "fold_08|V1"]

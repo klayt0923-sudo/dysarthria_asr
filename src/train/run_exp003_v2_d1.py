@@ -330,6 +330,54 @@ class AuditedAudioView:
 
 
 # ---------------------------------------------------------------------------
+# final validation + report writer (never throws away training on collapse)
+# ---------------------------------------------------------------------------
+def finalize_and_write_report(model, variant: str, val_items, tok, device: str,
+                              unit_dir, base_report: dict,
+                              max_session_seconds: float | None = None,
+                              t0: float | None = None):
+    """Full FP32 validation (generate 64) + M3 A/B/C/D interventions, detect
+    collapse, then ALWAYS write d1_report.json (collapsed flag only; no raise).
+
+    R6/R2 fix: a collapsed/gate-degraded unit keeps its 6h training result:
+    complete WER, per-speaker/per-severity metrics, routing/gate telemetry and
+    collapse_flags are persisted before anything is reported.
+    """
+    report = dict(base_report)
+    final_ev = V2.evaluate_v2(model, val_items, tok, device, intervention=None,
+                              collect_stats=True, max_new_tokens=MAX_NEW_TOKENS,
+                              generate_batch=8)
+    routed = variant in ("M1", "M2", "M3", "M4")
+    final_flags = detect_router_collapse(variant, final_ev.get("router_stats")) \
+        if routed else []
+    interventions = {}
+    if variant == "M3":
+        interventions["A"] = final_ev
+        for mode in ("B", "C", "D"):
+            if (max_session_seconds is not None and t0 is not None
+                    and (time.time() - t0) >= float(max_session_seconds)):
+                steps = report.get("steps", {})
+                raise SessionSoftStop(time.time() - t0,
+                                      int(steps.get("successful_steps", 0)),
+                                      int(steps.get("total_steps", 0)))
+            interventions[mode] = V2.evaluate_v2(
+                model, val_items, tok, device, intervention=mode, collect_stats=True,
+                max_new_tokens=MAX_NEW_TOKENS, generate_batch=8)
+    report["val"] = final_ev
+    report["interventions"] = interventions
+    report["router_telemetry"] = final_ev.get("router_stats")
+    report["per_layer_valid_frames"] = final_ev.get("per_layer_valid_frames")
+    report["collapse_flags"] = list(final_flags)
+    report["collapsed"] = bool(final_flags)
+    report["nonfinite_count"] = V2.count_nonfinite(
+        {"val": final_ev, "interventions": interventions,
+         "steps": report.get("steps", {})})
+    report_path = Path(unit_dir) / "d1_report.json"
+    _atomic_json(report_path, report)
+    return report, report_path
+
+
+# ---------------------------------------------------------------------------
 # formal unit executor (real audio path; only used under --mode d1)
 # ---------------------------------------------------------------------------
 def execute_unit(fold: str, variant: str, *, out_dir, cfg: dict, cfg_sha: str,
@@ -482,24 +530,9 @@ def execute_unit(fold: str, variant: str, *, out_dir, cfg: dict, cfg_sha: str,
     if max_session_seconds is not None and (time.time() - t0) >= float(max_session_seconds):
         raise SessionSoftStop(time.time() - t0, engine.state.successful_steps, total_steps)
     restore = engine.load_best(ckpt_dir)
-    final_ev = V2.evaluate_v2(model, val_items, tok, device, intervention=None,
-                              collect_stats=True, max_new_tokens=MAX_NEW_TOKENS,
-                              generate_batch=8)
-    final_flags = detect_router_collapse(variant, final_ev.get("router_stats"))
-    if variant in ("M1", "M2", "M3", "M4") and final_flags:
-        raise CollapseAbort(variant, f"final_full_val flags={final_flags}")
-    interventions = {}
-    if variant == "M3":
-        interventions["A"] = final_ev
-        for mode in ("B", "C", "D"):
-            if max_session_seconds is not None and (time.time() - t0) >= float(max_session_seconds):
-                raise SessionSoftStop(time.time() - t0, engine.state.successful_steps, total_steps)
-            interventions[mode] = V2.evaluate_v2(
-                model, val_items, tok, device, intervention=mode, collect_stats=True,
-                max_new_tokens=MAX_NEW_TOKENS, generate_batch=8)
     peak_mb = round(torch.cuda.max_memory_allocated() / (1024.0 ** 2), 2) \
         if str(device).startswith("cuda") and torch.cuda.is_available() else None
-    report = {
+    base_report = {
         "experiment": "EXP003", "version": "v2.0.1", "mode": "d1",
         "unit_id": unit_id, "fold": fold, "variant": variant, "seed": SEED,
         "precision": precision, "validation_precision": "fp32",
@@ -520,27 +553,30 @@ def execute_unit(fold: str, variant: str, *, out_dir, cfg: dict, cfg_sha: str,
                     "ckpt_sha256": restore["ckpt_sha256"],
                     "best_sha256": restore["best_sha256"],
                     "best_equals_loaded": restore["best_step"] == restore["loaded_best_step"]},
-        "val": final_ev,
-        "interventions": interventions,
-        "router_telemetry": final_ev.get("router_stats"),
-        "per_layer_valid_frames": final_ev.get("per_layer_valid_frames"),
         "dynamic_bias_trajectory": engine.state.bias_trajectory,
         "eval_history": engine.state.eval_history,
-        "collapse_flags": final_flags,
         "whitelist_checks": checks,
-        "nonfinite_count": V2.count_nonfinite({"val": final_ev, "steps": engine.state.as_dict()}),
         "peak_gpu_mem_mb": peak_mb,
         "elapsed_seconds": round(time.time() - t0, 2),
         "stop_after_unit": True,
     }
-    report_path = udir / "d1_report.json"
-    _atomic_json(report_path, report)
+    # R6/R2 fix: complete full validation + M3 A/B/C/D + write report BEFORE any
+    # collapse handling.  Collapse is recorded as collapsed=true + collapse_flags,
+    # never an exception that discards the training result.
+    report, report_path = finalize_and_write_report(
+        model, variant, val_items, tok, device, udir, base_report,
+        max_session_seconds=max_session_seconds, t0=t0)
+    final_flags = report.get("collapse_flags", [])
+    collapsed = bool(report.get("collapsed", False))
+    if max_session_seconds is not None and (time.time() - t0) >= float(max_session_seconds):
+        raise SessionSoftStop(time.time() - t0, engine.state.successful_steps, total_steps)
     rec = {"fold": fold, "variant": variant, "elapsed_s": round(time.time() - t0, 3),
            "report_path": str(report_path), "report_sha256": sha256_file(report_path),
            "ckpt_sha256": restore["ckpt_sha256"], "best_sha256": restore["best_sha256"],
            "config_sha256": cfg_sha, "base_sha256": BASE_MODEL_SHA,
            "data_slice_sha256": bundle.get("_bundle_sha256"), "code_sha256": code_sha,
-           "best_step": restore["best_step"], "final_step": restore["final_step"]}
+           "best_step": restore["best_step"], "final_step": restore["final_step"],
+           "collapsed": collapsed, "collapse_flags": final_flags}
     return rec
 
 
@@ -650,7 +686,8 @@ def run_d1_plan(out_dir, *, execute_unit_fn, unit_kwargs=None,
             keep = {k: rec.get(k) for k in
                     ("fold", "variant", "elapsed_s", "report_path", "report_sha256",
                      "ckpt_sha256", "best_sha256", "config_sha256", "base_sha256",
-                     "data_slice_sha256", "code_sha256", "best_step", "final_step")}
+                     "data_slice_sha256", "code_sha256", "best_step", "final_step",
+                     "collapsed", "collapse_flags")}
             ledgers.record_completion(unit_id, keep)
             results.append({"unit_id": unit_id, "status": "completed",
                             "elapsed_s": round(elapsed, 3)})
@@ -665,6 +702,8 @@ def run_d1_plan(out_dir, *, execute_unit_fn, unit_kwargs=None,
         "charged_seconds": round(float(ledgers.budget["charged_seconds"]), 3),
         "cap_seconds": float(ledgers.budget["cap_seconds"]),
         "budget_overrun": bool(ledgers.budget.get("overrun", False)),
+        "collapsed_units": sorted(uid for uid, rec in ledgers.completed.items()
+                                  if rec.get("collapsed")),
         "results": results,
         "recent_failures": ledgers.failures[-12:],
         "config_sha256": PINNED_CONFIG_SHA256,
