@@ -343,3 +343,35 @@ def test_p1_report_interventions_and_telemetry(tmp_path):
     assert "hypotheses" not in json.dumps(report)
     saved = json.loads(rpath.read_text(encoding="utf-8"))
     assert saved["collapsed"] is False
+
+
+def test_pfga_hardening_mask_shape_prefix_and_holder_missing():
+    m = _tiny_p1(seed=0)
+    pfga = m._v2_handle["pfga_layers"]["L0"]
+    h = torch.randn(2, 8, m.config.d_model)
+    # 1) wrong mask shape must raise (no silent full-frame fallback)
+    bad_shape = torch.ones(2, 7, dtype=torch.bool)
+    with v2_forward(valid_mask=bad_shape):
+        with pytest.raises(RuntimeError):
+            pfga(h)
+    # 2) non-contiguous prefix mask (1 after 0) must raise
+    bad_mask = torch.zeros(2, 8, dtype=torch.bool)
+    bad_mask[0, 0] = True
+    bad_mask[0, 2] = True
+    bad_mask[1, :4] = True
+    with v2_forward(valid_mask=bad_mask):
+        with pytest.raises(RuntimeError):
+            pfga(h)
+    # 3) valid prefix mask still works
+    ok_mask = torch.zeros(2, 8, dtype=torch.bool)
+    ok_mask[0, :5] = True
+    ok_mask[1, :3] = True
+    with v2_forward(valid_mask=ok_mask):
+        resid, alpha, _ = pfga(h)
+    assert float(resid[~ok_mask].abs().sum()) == 0.0
+    # 4) missing holder h must raise (PFGA never silently degrades to plain LoRA)
+    fc2 = m.model.encoder.layers[0].fc2
+    fc2.holder.clear()
+    z = torch.randn(1, 4, m.config.encoder_ffn_dim)
+    with pytest.raises(RuntimeError):
+        fc2(z)

@@ -140,9 +140,13 @@ class PFGA1D(nn.Module):
         mask = ctx.get("valid_mask")
         if mask is not None:
             mask = mask.to(device=h.device, dtype=torch.bool)
-        if mask is not None and (mask.shape[0] != B or mask.shape[1] != T):
-            mask = None
-        if mask is not None:
+            if mask.shape[0] != B or mask.shape[1] != T:
+                raise RuntimeError(
+                    f"PFGA valid_mask shape {tuple(mask.shape)} != {(B, T)}")
+            # valid frames must be a contiguous prefix (no 1 after a 0)
+            if bool((mask[:, 1:] & (~mask[:, :-1])).any()):
+                raise RuntimeError(
+                    "PFGA valid_mask must be a contiguous prefix per utterance")
             valid_lens = mask.sum(dim=1).to(torch.long)
         else:
             valid_lens = torch.full((B,), T, dtype=torch.long, device=h.device)
@@ -265,7 +269,8 @@ class PFGAEncFC2(nn.Module):
         out = self.lora(z)
         h = self.holder.get("h")
         if h is None:
-            return out
+            raise RuntimeError(
+                "PFGAEncFC2.forward called before its fc1: holder h missing")
         resid, _alpha, _vl = self.pfga(h)
         if resid.shape[:2] != out.shape[:2]:
             raise RuntimeError(f"PFGA shape {tuple(resid.shape)} vs fc2 {tuple(out.shape)}")

@@ -267,8 +267,18 @@ class EngineV2:
         eval_steps = set(int(x) for x in (eval_steps or []))
         t_start = time.time()
         steps_this_run = 0
+        # Resuming an already early-stopped checkpoint must not run one extra step
+        if self.patience_limit > 0 and self.state.patience >= self.patience_limit:
+            return {"steps_this_run": 0,
+                    "successful_steps": self.state.successful_steps,
+                    "attempted_steps": self.state.attempted_steps,
+                    "overflow_skips": self.state.overflow_skips,
+                    "wall_seconds": round(time.time() - t_start, 3),
+                    "state": self.state.as_dict()}
         try:
             while self.state.successful_steps < int(target_successful_steps):
+                if self.patience_limit > 0 and self.state.patience >= self.patience_limit:
+                    break
                 step_idx = self.state.successful_steps + 1
                 batch = batch_provider(step_idx)
                 while True:

@@ -1533,3 +1533,69 @@ def test_r2_deterministic_epoch_shuffle_and_resume_reproducible():
     assert sorted(seen) == sorted(ids)
     # epoch 0 vs epoch 1 differ at the same within-epoch offset (step 2 vs step 6)
     assert D1.train_batch_ids(ids, 42, 2, 4, 16) != D1.train_batch_ids(ids, 42, 6, 4, 16)
+
+
+def test_r2_last_batch_no_wrap_and_code_meta_binding(tmp_path):
+    ids = [f"SPK_{i // 16:03d}_B1_C{i}" for i in range(40)]
+    batches = [D1.train_batch_ids(ids, 42, st, 3, 16) for st in (1, 2, 3)]
+    assert [len(b) for b in batches] == [16, 16, 8]
+    assert batches[2] == D1.epoch_order(ids, 42, 0)[32:40], "last batch keeps real remainder"
+    flat = batches[0] + batches[1] + batches[2]
+    assert sorted(flat) == sorted(ids) and len(set(flat)) == len(ids)
+    assert "src/models/exp003_pfga.py" in D1.CODE_FILES
+    assert D1.SHUFFLE_POLICY == "deterministic_per_seed_epoch_v1"
+    src = Path(D1.__file__).read_text(encoding="utf-8")
+    assert "soft session stop after val-ce eval" not in src
+    # metadata binding: code_sha256 / data_slice_sha256 / shuffle_policy strict check
+    m = _tiny_v2("M1")
+    opt = torch.optim.AdamW([p for p in m.parameters() if p.requires_grad], lr=1e-3)
+    meta = {"variant": "M1", "fold": "fold_05", "seed": 42, "precision": "bf16",
+            "config_sha256": "cfg", "base_sha256": "base",
+            "code_sha256": "code1", "data_slice_sha256": "slice1",
+            "shuffle_policy": "deterministic_per_seed_epoch_v1"}
+    cfg = {"steps_per_epoch": 2, "early_stopping_patience": 9, "max_grad_norm": 1.0,
+           "seed": 42, "fold": "fold_05", "precision": "bf16",
+           "config_sha256": "cfg", "base_sha256": "base"}
+    E.EngineV2(m, opt, None, dict(cfg), device="cpu", meta=dict(meta)).save(tmp_path / "c")
+    m2 = _tiny_v2("M1")
+    opt2 = torch.optim.AdamW([p for p in m2.parameters() if p.requires_grad], lr=1e-3)
+    assert E.EngineV2(m2, opt2, None, dict(cfg), device="cpu", meta=dict(meta)).load(tmp_path / "c") is True
+    for key in ("code_sha256", "data_slice_sha256", "shuffle_policy"):
+        bad = dict(meta)
+        bad[key] = "CHANGED"
+        m3 = _tiny_v2("M1")
+        opt3 = torch.optim.AdamW([p for p in m3.parameters() if p.requires_grad], lr=1e-3)
+        eng3 = E.EngineV2(m3, opt3, None, dict(cfg), device="cpu", meta=bad)
+        with pytest.raises(A.CheckpointMismatchError):
+            eng3.load(tmp_path / "c")
+
+
+def test_engine_resume_already_early_stopped_runs_zero_steps(tmp_path):
+    m = _tiny_v2("M1")
+    feats, labels, mask = _tiny_batch()
+    opt = torch.optim.AdamW([p for p in m.parameters() if p.requires_grad], lr=1e-3)
+    cfg = {"steps_per_epoch": 2, "early_stopping_patience": 1, "max_grad_norm": 1.0,
+           "seed": 42}
+    eng = E.EngineV2(m, opt, None, dict(cfg), device="cpu")
+
+    def bp(step):
+        return {"id": step}
+
+    def lf(batch):
+        with v2_forward(valid_mask=mask, routes=eng.routes):
+            return m(input_features=feats, labels=labels).loss
+
+    res = eng.run(2, bp, lf, lambda: {"val_ce_loss": 1.0}, eval_steps=[1, 2],
+                  ckpt_dir=tmp_path / "es")
+    assert res["successful_steps"] == 2
+    assert eng.state.patience >= 1 and eng.patience_limit >= 1
+    # fresh engine resumes the already early-stopped checkpoint: must run 0 new steps
+    m2 = _tiny_v2("M1")
+    opt2 = torch.optim.AdamW([p for p in m2.parameters() if p.requires_grad], lr=1e-3)
+    eng2 = E.EngineV2(m2, opt2, None, dict(cfg), device="cpu")
+    assert eng2.load(tmp_path / "es") is True
+    assert eng2.state.patience >= 1
+    res2 = eng2.run(5, bp, lf, lambda: {"val_ce_loss": 1.0}, eval_steps=[],
+                    ckpt_dir=tmp_path / "es")
+    assert res2["steps_this_run"] == 0
+    assert eng2.state.successful_steps == 2 and eng2.state.attempted_steps == 2

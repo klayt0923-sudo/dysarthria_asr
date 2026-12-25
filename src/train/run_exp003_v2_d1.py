@@ -50,8 +50,10 @@ BASE_MODEL_SHA = "6014ac49b506df900f66f4aca6b0801eed7245594ace97bcaf73e0ae5b8630
 EFFECTIVE_BATCH = 16
 WHITELIST_EXPECTED = {"fold_05": {"train": 11695, "val": 2040},
                       "fold_08": {"train": 11695, "val": 2040}}
+SHUFFLE_POLICY = "deterministic_per_seed_epoch_v1"
 CODE_FILES = (
-    "src/models/exp003_v2_adapters.py", "src/train/engine_v2.py",
+    "src/models/exp003_pfga.py", "src/models/exp003_v2_adapters.py",
+    "src/train/engine_v2.py",
     "src/train/run_exp003_v2.py", "src/train/run_exp003_v2_d1.py",
     "scripts/package_dataset_v2.py",
     "experiments/exp_003_innovation/exp003_v201_config.yaml",
@@ -439,8 +441,9 @@ def train_batch_ids(train_ids, seed: int, step_idx: int, steps_per_epoch: int,
     epoch = (int(step_idx) - 1) // spe
     offset = (int(step_idx) - 1) % spe
     order = epoch_order(train_ids, seed, epoch)
-    start = (offset * int(effective_batch)) % n
-    return [order[(start + i) % n] for i in range(int(effective_batch))]
+    start = offset * int(effective_batch)
+    # last batch keeps the real remainder (e.g. 15 of 16) — no wrap-around duplicate
+    return list(order[start:start + int(effective_batch)])
 
 
 # ---------------------------------------------------------------------------
@@ -557,12 +560,16 @@ def execute_unit(fold: str, variant: str, *, out_dir, cfg: dict, cfg_sha: str,
         raise EntryError(f"unsupported precision {precision!r}")
     scaler = V2.make_scaler(precision, device)  # bf16 -> None, fp16 -> GradScaler
     meta = {"variant": variant, "fold": fold, "seed": SEED, "precision": precision,
-            "config_sha256": cfg_sha, "base_sha256": BASE_MODEL_SHA}
+            "config_sha256": cfg_sha, "base_sha256": BASE_MODEL_SHA,
+            "code_sha256": code_sha, "data_slice_sha256": bundle.get("_bundle_sha256"),
+            "shuffle_policy": SHUFFLE_POLICY}
     eng_cfg = {"steps_per_epoch": steps_per_epoch,
                "early_stopping_patience": int(cfg["early_stopping_patience"]),
                "max_grad_norm": 1.0, "seed": SEED, "max_consecutive_overflows": 3,
                "fold": fold, "precision": precision, "config_sha256": cfg_sha,
-               "base_sha256": BASE_MODEL_SHA}
+               "base_sha256": BASE_MODEL_SHA, "code_sha256": code_sha,
+               "data_slice_sha256": bundle.get("_bundle_sha256"),
+               "shuffle_policy": SHUFFLE_POLICY}
     engine = EngineV2(model, opt, sched, eng_cfg, device=device, scaler=scaler, meta=meta)
     if resume and (ckpt_dir / "ckpt.pt").exists():
         loaded = engine.load(ckpt_dir)  # strict R4.2 restore (meta/keys/shape/dtype/finite)
@@ -580,12 +587,10 @@ def execute_unit(fold: str, variant: str, *, out_dir, cfg: dict, cfg_sha: str,
     loss_fn = V2.make_train_loss_fn(model, tok, device, precision,
                                     routable_engine=engine, micro_batch=4, grad_accum=4)
     def eval_fn():
-        # 0.5-epoch selection: PURE val CE only (no generate) per R2/GPT plan
-        ev = V2.evaluate_val_ce(model, val_items, device, max_batch=8)
-        if max_session_seconds is not None and (time.time() - t0) >= float(max_session_seconds):
-            soft["stopped"] = True
-            raise Interrupted("soft session stop after val-ce eval")
-        return ev
+        # 0.5-epoch selection: PURE val CE only (no generate) per R2/GPT plan.
+        # Soft-stop interruption ONLY happens in engine.eval_hook AFTER the
+        # checkpoint is written (_soft_hook), never between eval and save.
+        return V2.evaluate_val_ce(model, val_items, device, max_batch=8)
 
     eval_every = float(cfg["eval_every_epochs"])
     step_stride = max(1, int(round(steps_per_epoch * eval_every)))
