@@ -41,6 +41,8 @@ CONFIG_PATH = REPO / "experiments/exp_003_innovation/exp003_v201_config.yaml"
 PINNED_CONFIG_SHA256 = "1a09b5e4121cdb1813845a1c75d0f103080b3aea52b7c1afc4011cc432edb411"
 PLAN_FOLDS = ("fold_05", "fold_08")
 PLAN_VARIANTS = ("V0", "V1", "M1", "M2", "M3", "M4")
+SUPPORTED_VARIANTS = PLAN_VARIANTS + ("P1",)
+PFGA_EXPECTED_TRAINABLE = 3186852
 BUDGET_CAP_SECONDS = 108000.0
 MAX_NEW_TOKENS = 64
 SEED = 42
@@ -185,6 +187,21 @@ def init_rng(seed: int) -> None:
     torch.manual_seed(int(seed))
     if torch.cuda.is_available():
         torch.cuda.manual_seed_all(int(seed))
+
+
+def build_unit_model(model_dir, variant: str, seed: int = SEED, device: str = "cpu"):
+    """Model builder dispatch: P1 (1D-PFGA) or frozen V0/V1/M1-M4 paths."""
+    variant = str(variant).upper()
+    if variant == "P1":
+        from transformers import WhisperForConditionalGeneration
+        from src.models import exp003_pfga as PFGA
+        base = WhisperForConditionalGeneration.from_pretrained(
+            str(model_dir), local_files_only=True, dtype=torch.float32)
+        PFGA.inject_pfga(base, seed=seed)
+        PFGA.assert_expected_pfga_params(base)
+        base.to(device)
+        return base
+    return V2.build_v2_model(model_dir, variant, seed=seed, device=device)
 
 
 # ---------------------------------------------------------------------------
@@ -337,22 +354,25 @@ def finalize_and_write_report(model, variant: str, val_items, tok, device: str,
                               unit_dir, base_report: dict,
                               max_session_seconds: float | None = None,
                               t0: float | None = None):
-    """Full FP32 validation (generate 64) + M3 A/B/C/D interventions, detect
-    collapse, then ALWAYS write d1_report.json (collapsed flag only; no raise).
+    """Full FP32 validation (generate 64) + interventions, detect collapse, then
+    ALWAYS write d1_report.json (collapsed flag only; no raise).
 
-    R6/R2 fix: a collapsed/gate-degraded unit keeps its 6h training result:
-    complete WER, per-speaker/per-severity metrics, routing/gate telemetry and
-    collapse_flags are persisted before anything is reported.
+    * M3: A/B/C/D gate interventions (dynamic gate / g=0.5 / zero expert / shift).
+    * P1: A/B/C/D 1D-PFGA interventions (dynamic alpha / uniform 1/3 / zero
+      residual / cyclic half-length alpha shift) + per-layer P1 telemetry
+      (alpha_mean/alpha_std/tanh_beta_mean/pfga_residual_norm on valid frames);
+      P1 never triggers MoE collapse (collapsed=false, collapse_flags=[]).
     """
     report = dict(base_report)
     final_ev = V2.evaluate_v2(model, val_items, tok, device, intervention=None,
                               collect_stats=True, max_new_tokens=MAX_NEW_TOKENS,
                               generate_batch=8)
     routed = variant in ("M1", "M2", "M3", "M4")
+    is_p1 = variant == "P1"
     final_flags = detect_router_collapse(variant, final_ev.get("router_stats")) \
         if routed else []
     interventions = {}
-    if variant == "M3":
+    if variant in ("M3", "P1"):
         interventions["A"] = final_ev
         for mode in ("B", "C", "D"):
             if (max_session_seconds is not None and t0 is not None
@@ -366,10 +386,20 @@ def finalize_and_write_report(model, variant: str, val_items, tok, device: str,
                 max_new_tokens=MAX_NEW_TOKENS, generate_batch=8)
     report["val"] = final_ev
     report["interventions"] = interventions
-    report["router_telemetry"] = final_ev.get("router_stats")
-    report["per_layer_valid_frames"] = final_ev.get("per_layer_valid_frames")
-    report["collapse_flags"] = list(final_flags)
-    report["collapsed"] = bool(final_flags)
+    if is_p1:
+        from src.models import exp003_pfga as PFGA
+        tel = PFGA.telemetry_pass(model, val_items, device, max_batch=8)
+        report["router_telemetry"] = tel
+        report["pfga_telemetry"] = tel
+        report["per_layer_valid_frames"] = {k: v.get("n_valid_frames")
+                                            for k, v in tel.items()}
+        report["collapse_flags"] = []
+        report["collapsed"] = False
+    else:
+        report["router_telemetry"] = final_ev.get("router_stats")
+        report["per_layer_valid_frames"] = final_ev.get("per_layer_valid_frames")
+        report["collapse_flags"] = list(final_flags)
+        report["collapsed"] = bool(final_flags)
     report["nonfinite_count"] = V2.count_nonfinite(
         {"val": final_ev, "interventions": interventions,
          "steps": report.get("steps", {})})
@@ -511,8 +541,9 @@ def execute_unit(fold: str, variant: str, *, out_dir, cfg: dict, cfg_sha: str,
         return batch
 
     init_rng(SEED)
-    model = V2.build_v2_model(model_dir, variant, seed=SEED, device=device)
-    expected_n = int(cfg["expected_trainable_params"][variant])
+    model = build_unit_model(model_dir, variant, seed=SEED, device=device)
+    expected_n = (PFGA_EXPECTED_TRAINABLE if variant == "P1"
+                  else int(cfg["expected_trainable_params"][variant]))
     got_n = sum(p.numel() for p in model.parameters() if p.requires_grad)
     if got_n != expected_n:
         raise EntryError(f"{variant}: trainable params {got_n} != {expected_n}")
@@ -800,8 +831,8 @@ def main(argv=None) -> int:
         if f not in PLAN_FOLDS:
             raise EntryError(f"fold {f} not in frozen plan")
     for v in variants:
-        if v not in PLAN_VARIANTS:
-            raise EntryError(f"variant {v} not in frozen plan")
+        if v not in SUPPORTED_VARIANTS:
+            raise EntryError(f"variant {v} not in supported variants {SUPPORTED_VARIANTS}")
 
     def _exec(fold, variant, **kw):
         info = bundles["folds"][fold]

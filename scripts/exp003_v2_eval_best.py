@@ -120,7 +120,8 @@ def main(argv=None) -> int:
             "ref_text": manifest[uid].get("word") or ""})
 
     D1.init_rng(D1.SEED)
-    model = V2.build_v2_model(args.model_dir, args.variant, seed=D1.SEED, device=args.device)
+    model = D1.build_unit_model(args.model_dir, args.variant, seed=D1.SEED,
+                                device=args.device)
     payload = torch.load(args.best_pt, map_location="cpu", weights_only=False)
     saved_meta = payload.get("meta")
     if not isinstance(saved_meta, dict):
