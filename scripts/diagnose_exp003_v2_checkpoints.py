@@ -168,6 +168,23 @@ def build_val_items(fold, args, manifest, tok=None):
     if len(val_ids) != D1.WHITELIST_EXPECTED[fold]["val"]:
         raise SystemExit("val whitelist count drift")
     eot = getattr(tok, "eot_token_id", None) or tok.convert_tokens_to_ids("<|endoftext|>")
+    cache_path = None
+    if args.feature_cache_dir:
+        cache_path = Path(args.feature_cache_dir) / f"{fold}_val_features.pt"
+        if cache_path.exists():
+            c = torch.load(cache_path, map_location="cpu", weights_only=False)
+            if c.get("utt_ids") != val_ids:
+                raise SystemExit("feature cache utt_ids mismatch")
+            feats = c["features"]
+            items = []
+            for i, uid in enumerate(val_ids):
+                it = dict(c["meta"][i])
+                it["features"] = feats[i]
+                it["labels"] = c["labels"][i]
+                it["sample_count"] = int(c["sample_counts"][i])
+                items.append(it)
+            return items, tok, {"prechecked": 0, "rejected": 0,
+                                "cache_loaded": str(cache_path)}
 
     def labels_fn(u):
         return list(build_labels(tok, meta[u].get("word") or "", eot))
@@ -183,6 +200,17 @@ def build_val_items(fold, args, manifest, tok=None):
             "word_text": meta[uid].get("word") or "",
             "features": view.features(uid), "labels": labels_fn(uid),
             "sample_count": view.sample_count(uid)})
+    if cache_path is not None:
+        cache_path.parent.mkdir(parents=True, exist_ok=True)
+        torch.save({
+            "utt_ids": val_ids,
+            "features": torch.stack([it["features"] for it in items]),
+            "labels": [it["labels"] for it in items],
+            "sample_counts": [int(it["sample_count"]) for it in items],
+            "meta": [{k: it[k] for k in ("utt_id", "speaker", "severity", "cohort",
+                                          "prompt_kind", "dur_s", "word_text")}
+                     for it in items],
+        }, cache_path)
     return items, tok, checks
 
 
@@ -347,6 +375,8 @@ def main(argv=None):
     ap.add_argument("--gen-batch", type=int, default=16)
     ap.add_argument("--reuse-json", default=None,
                     help="reuse baseline/detailed anatomy + existing delta rows from prior JSON")
+    ap.add_argument("--feature-cache-dir", default=None)
+    ap.add_argument("--prepare-features-only", action="store_true")
     args = ap.parse_args(argv)
     from src.eval import dsr_metrics as M
 
@@ -372,6 +402,10 @@ def main(argv=None):
     device = args.device or ("cuda" if torch.cuda.is_available() else "cpu")
     manifest = load_manifest(args.manifest)
     val_items, tok, checks_audio = build_val_items(fold, args, manifest)
+    if args.prepare_features_only:
+        print(json.dumps({"status": "CACHE_READY", "fold": fold, "n_val": len(val_items),
+                          "checks": checks_audio}, ensure_ascii=False))
+        return 0
     cfg_sha = D1.PINNED_CONFIG_SHA256
     payload = torch.load(best_pt, map_location="cpu", weights_only=False)
     saved_meta = payload.get("meta")
