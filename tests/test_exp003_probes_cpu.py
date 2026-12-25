@@ -71,7 +71,8 @@ def _tiny_batch(n=1, seed=3, valid=60):
 # 1) exact params + X1==V1 + step-0 equality
 # ---------------------------------------------------------------------------
 def test_probe_exact_params_and_step0():
-    expected = {"F1": 3282432, "F3": 3467520, "X1": 3244032}
+    expected = {"F1": 3282432, "F3": 3467520, "X1": 3244032,
+                "X1_F1": 3282432, "X2_F1": 3282432, "X1_F3": 3467520}
     for v, want in expected.items():
         m = _meta_whisper_small()
         PR.inject_probe(m, v, seed=42)
@@ -126,11 +127,67 @@ def test_probe_exact_params_and_step0():
     base = _tiny_model(seed=0).eval()
     with torch.no_grad():
         bl = base(input_features=x, decoder_input_ids=ids).logits
-    for v in ("F1", "F3", "X1"):
+    for v in ("F1", "F3", "X1", "X1_F1", "X2_F1", "X1_F3"):
         m = _tiny_probe(v).eval()
         with torch.no_grad():
             lg = m(input_features=x, decoder_input_ids=ids).logits
         assert float((lg - bl).abs().max()) == 0.0, v
+
+
+def test_combo_variants_structure_and_optimizer_groups():
+    # X1_F1 / X1_F3 share X1 rank layout; X2_F1 reassigns all 4 projections/layer
+    for v, conv_r in (("X1_F1", 4), ("X1_F3", 4), ("X2_F1", None)):
+        m = _tiny_probe(v).eval()
+        for layer in m.model.decoder.layers:
+            for nm in ("q_proj", "k_proj", "v_proj", "out_proj"):
+                assert getattr(layer.self_attn, nm).r == (4 if v == "X2_F1" else (4 if nm in ("k_proj", "v_proj") else 8))
+                assert getattr(layer.encoder_attn, nm).r == (12 if v == "X2_F1" else (12 if nm in ("k_proj", "v_proj") else 8))
+                assert abs(getattr(layer.self_attn, nm).scaling - 2.0) < 1e-9
+                assert abs(getattr(layer.encoder_attn, nm).scaling - 2.0) < 1e-9
+        # encoder attention / FFN stay V1
+        for layer in m.model.encoder.layers:
+            for nm in ("q_proj", "k_proj", "v_proj", "out_proj"):
+                assert getattr(layer.self_attn, nm).r == 8
+            assert layer.fc1.r == 8 and layer.fc2.r == 8
+        # LN unfrozen for all combos; conv1 only for X1_F3
+        for mod in m.model.encoder.modules():
+            if isinstance(mod, nn.LayerNorm):
+                assert all(p.requires_grad for p in mod.parameters())
+        conv_trainable = all(p.requires_grad for p in m.model.encoder.conv1.parameters())
+        assert conv_trainable is (v == "X1_F3")
+        assert not any("decoder" in n and "layer_norm" in n and p.requires_grad
+                       for n, p in m.named_parameters())
+        # optimizer groups
+        opt = PR.make_optimizer(m, v, lr=1e-4, weight_decay=0.01,
+                                pretrained_lr=1e-5, pretrained_wd=0.0)
+        assert len(opt.param_groups) == 2
+        pre_ids, lora_ids = set(), set()
+        for grp in opt.param_groups:
+            if grp["lr"] == pytest.approx(1e-5):
+                assert grp["weight_decay"] == 0.0
+                pre_ids |= {id(p) for p in grp["params"]}
+            else:
+                assert grp["lr"] == pytest.approx(1e-4)
+                assert grp["weight_decay"] == pytest.approx(0.01)
+                lora_ids |= {id(p) for p in grp["params"]}
+        assert pre_ids and lora_ids and pre_ids.isdisjoint(lora_ids)
+        for n, p in m.named_parameters():
+            if not p.requires_grad:
+                continue
+            assert id(p) in (lora_ids if "lora_" in n else pre_ids), n
+        # 2-step backward: every trainable param gets non-zero grad
+        feats, labels, mask = _tiny_batch()
+        m.train()
+        for step in range(2):
+            opt.zero_grad(set_to_none=True)
+            with v2_forward(valid_mask=mask):
+                loss = m(input_features=feats, labels=labels).loss
+            loss.backward()
+            if step == 0:
+                opt.step()
+        zeros = [n for n, p in m.named_parameters()
+                 if p.requires_grad and (p.grad is None or float(p.grad.detach().abs().sum()) == 0.0)]
+        assert not zeros, f"{v}: zero/missing grads: {zeros[:5]}"
 
 
 # ---------------------------------------------------------------------------
@@ -303,7 +360,7 @@ def test_eos_bias_logits_processor_only_touches_eos_column():
 
     # integration sanity: probes registered in D1 dispatch + code digest
     assert "src/models/exp003_probes.py" in D1.CODE_FILES
-    for v in ("F1", "F3", "X1"):
+    for v in PR.PROBE_VARIANTS:
         assert v in D1.SUPPORTED_VARIANTS
         assert D1.PROBE_EXPECTED_TRAINABLE[v] == PR.EXPECTED_TRAINABLE_PROBE[v]
 
@@ -314,7 +371,7 @@ def test_diagnosis_script_contract():
         "diag_checkpoints", REPO / "scripts" / "diagnose_exp003_v2_checkpoints.py")
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
-    assert tuple(mod.EOS_DELTAS) == (0.0, 0.5, 1.0, 1.5, 2.0, 3.0)
+    assert tuple(mod.EOS_DELTAS) == (0.0, 2.0, 3.0, 4.0, 5.0, 6.0)
     assert [b[0] for b in mod.DURATION_BUCKETS] == ["1-2s", "2-3.5s", ">=3.5s"]
     assert [k for k, _ in mod.PROMPT_CLASS] == [
         "digit", "command_word", "letter", "common_word", "uncommon_word"]

@@ -9,7 +9,7 @@ speaker ids, or audio.
   1. Fine-grained error anatomy (Table-1 style): S/D/I counts + pp, exact_acc,
      multi_ins% (I>=2), 5 prompt-kind classes (Digits / Commands / Radio /
      Common / UW) and duration buckets (1-2s / 2-3.5s / >=3.5s) WER, S/I.
-  2. EOS logit-bias sweep (delta in 0.0,0.5,1.0,1.5,2.0,3.0) via a custom
+  2. EOS logit-bias sweep (delta in 0.0,2.0,3.0,4.0,5.0,6.0) via a custom
      LogitsProcessor that adds delta to ONLY eos_token_id at each decode step;
      reports patient/control macro WER, S/D/I pp, exact_acc, multi_ins%.
      Use --skip-eos-sweep to run only the baseline (delta=0) diagnostics.
@@ -53,7 +53,7 @@ PROMPT_CLASS = [
 ]
 DURATION_BUCKETS = [("1-2s", 1.0, 2.0), ("2-3.5s", 2.0, 3.5),
                     (">=3.5s", 3.5, float("inf"))]
-EOS_DELTAS = (0.0, 0.5, 1.0, 1.5, 2.0, 3.0)
+EOS_DELTAS = (0.0, 2.0, 3.0, 4.0, 5.0, 6.0)
 MAX_NEW_TOKENS = 64
 # real-speaker-id detector built from pieces so this source never contains an id
 REAL_ID_RE = None
@@ -344,6 +344,9 @@ def main(argv=None):
     ap.add_argument("--out-md", required=True)
     ap.add_argument("--device", default=None)
     ap.add_argument("--skip-eos-sweep", action="store_true")
+    ap.add_argument("--gen-batch", type=int, default=16)
+    ap.add_argument("--reuse-json", default=None,
+                    help="reuse baseline/detailed anatomy + existing delta rows from prior JSON")
     args = ap.parse_args(argv)
     from src.eval import dsr_metrics as M
 
@@ -384,35 +387,54 @@ def main(argv=None):
     model = D1.build_unit_model(args.model_dir, variant, seed=D1.SEED, device=device)
     v2_load_state_dict(model, payload["model"], strict=True, meta=saved_meta,
                        expected_meta=saved_meta)
-    val_ce = V2.evaluate_val_ce(model, val_items, device, max_batch=8)["val_ce_loss"]
+    if not args.reuse_json:
+        val_ce = V2.evaluate_val_ce(model, val_items, device, max_batch=8)["val_ce_loss"]
     eos_id = getattr(tok, "eos_token_id", None)
     if eos_id is None:
         eos_id = getattr(model.config, "eos_token_id", 50257)
 
-    # baseline delta=0 (detailed)
-    hyps0 = generate_texts(model, val_items, tok, device, eos_id, 0.0)
-    rows0 = score_rows(hyps0, val_items, M.dsr_normalize)
-    baseline = {
-        "delta": 0.0, "overall": agg(rows0),
-        "word_class": {}, "duration_buckets": {},
-    }
-    for pk, _label in PROMPT_CLASS:
-        baseline["word_class"][pk] = agg([r for r in rows0 if r["prompt_kind"] == pk])
-    skipped_lt1 = 0
-    for label, lo, hi in DURATION_BUCKETS:
-        baseline["duration_buckets"][label] = agg(
-            [r for r in rows0 if r["dur_s"] is not None and lo <= r["dur_s"] < hi])
-    skipped_lt1 = sum(1 for r in rows0 if r["dur_s"] is not None and r["dur_s"] < 1.0)
-    baseline["n_duration_lt_1s_skipped"] = skipped_lt1
+    old = None
+    if args.reuse_json:
+        old = json.loads(Path(args.reuse_json).read_text(encoding="utf-8"))
+        ou = old.get("unit") or {}
+        if (str(ou.get("fold")) != fold or str(ou.get("variant")).upper() != variant
+                or str(ou.get("best_sha256")) != best_sha
+                or int(ou.get("n_val", -1)) != len(val_items)):
+            raise SystemExit("reuse-json does not match this unit/best.pt")
+        val_ce = float(ou["val_ce"])
+        baseline = old["baseline"]
+        old_sweep = {float(x["delta"]): x for x in (old.get("eos_sweep") or [])}
+        rows0 = None
+    else:
+        # baseline delta=0 (detailed)
+        hyps0 = generate_texts(model, val_items, tok, device, eos_id, 0.0,
+                               batch=args.gen_batch)
+        rows0 = score_rows(hyps0, val_items, M.dsr_normalize)
+        baseline = {
+            "delta": 0.0, "overall": agg(rows0),
+            "word_class": {}, "duration_buckets": {},
+        }
+        for pk, _label in PROMPT_CLASS:
+            baseline["word_class"][pk] = agg([r for r in rows0 if r["prompt_kind"] == pk])
+        for label, lo, hi in DURATION_BUCKETS:
+            baseline["duration_buckets"][label] = agg(
+                [r for r in rows0 if r["dur_s"] is not None and lo <= r["dur_s"] < hi])
+        baseline["n_duration_lt_1s_skipped"] = sum(
+            1 for r in rows0 if r["dur_s"] is not None and r["dur_s"] < 1.0)
+        old_sweep = {}
 
     eos_sweep = None
     if not args.skip_eos_sweep:
         eos_sweep = []
         for delta in EOS_DELTAS:
-            if float(delta) == 0.0:
+            if float(delta) in old_sweep:
+                eos_sweep.append(old_sweep[float(delta)])
+                continue
+            if float(delta) == 0.0 and rows0 is not None:
                 rows = rows0
             else:
-                hyps = generate_texts(model, val_items, tok, device, eos_id, delta)
+                hyps = generate_texts(model, val_items, tok, device, eos_id, delta,
+                                      batch=args.gen_batch)
                 rows = score_rows(hyps, val_items, M.dsr_normalize)
             a = agg(rows)
             eos_sweep.append({

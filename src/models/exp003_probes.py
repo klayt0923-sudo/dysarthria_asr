@@ -9,6 +9,11 @@ strict checkpoint-restore path.
   F3 = F1 + unfreeze Encoder Conv1 weight/bias (+185,088 -> 3,467,520)
   X1 = V1 with decoder self_attn.{k_proj,v_proj} LoRA r=8->4 and
        decoder encoder_attn.{k_proj,v_proj} LoRA r=8->12 (strictly 3,244,032)
+  X1_F1 = X1 + Encoder LayerNorm unfreeze           (3,282,432)
+  X2_F1 = X2 (all 4 self_attn projections r=4, all 4 encoder_attn
+          projections r=12, strictly 3,244,032) + Encoder LN unfreeze
+          (3,282,432)
+  X1_F3 = X1 + Encoder Conv1 + Encoder LayerNorm    (3,467,520)
 
 F1/F3 optimizers must put the unfrozen pretrained parameters (Encoder LN,
 Conv1) in a separate param group with lr=1e-5, weight_decay=0.0; LoRA stays at
@@ -26,8 +31,13 @@ from transformers import LogitsProcessor
 from src.models.exp003_adapters import LoRALinear as _LegacyLoRALinear
 from src.models.exp003_adapters import inject_variant as _legacy_inject_variant
 
-PROBE_VARIANTS = ("F1", "F3", "X1")
-EXPECTED_TRAINABLE_PROBE = {"F1": 3282432, "F3": 3467520, "X1": 3244032}
+PROBE_VARIANTS = ("F1", "F3", "X1", "X1_F1", "X2_F1", "X1_F3")
+EXPECTED_TRAINABLE_PROBE = {"F1": 3282432, "F3": 3467520, "X1": 3244032,
+                            "X1_F1": 3282432, "X2_F1": 3282432,
+                            "X1_F3": 3467520}
+LORA_ONLY_VARIANTS = ("X1",)
+LN_VARIANTS = ("F1", "F3", "X1_F1", "X2_F1", "X1_F3")
+CONV1_VARIANTS = ("F3", "X1_F3")
 V1_TRAINABLE = 3244032
 ENCODER_LN_PARAMS = 38400
 CONV1_PARAMS = 185088
@@ -76,7 +86,13 @@ def inject_probe(model, variant: str, seed: int = 42,
     base = model.model if hasattr(model, "model") else model
     enc = base.encoder
     dec = base.decoder
-    if variant == "X1":
+    _cfg = getattr(model, "config", None)
+    _is_small = (_cfg is not None and getattr(_cfg, "d_model", None) == 768
+                 and getattr(_cfg, "encoder_layers", None) == 12
+                 and getattr(_cfg, "decoder_layers", None) == 12
+                 and getattr(_cfg, "encoder_ffn_dim", None) == 3072
+                 and getattr(_cfg, "decoder_ffn_dim", None) == 3072)
+    if variant in ("X1", "X1_F1", "X1_F3"):
         for i, layer in enumerate(dec.layers):
             for attn_name, r_new, alpha_new in (("self_attn", 4, 8.0),
                                                 ("encoder_attn", 12, 24.0)):
@@ -89,13 +105,21 @@ def inject_probe(model, variant: str, seed: int = 42,
                     new = _LegacyLoRALinear(base_lin, r=r_new, alpha=alpha_new,
                                             dropout=0.0)
                     setattr(attn, nm, new)
-    else:
-        _cfg = getattr(model, "config", None)
-        _is_small = (_cfg is not None and getattr(_cfg, "d_model", None) == 768
-                     and getattr(_cfg, "encoder_layers", None) == 12
-                     and getattr(_cfg, "decoder_layers", None) == 12
-                     and getattr(_cfg, "encoder_ffn_dim", None) == 3072
-                     and getattr(_cfg, "decoder_ffn_dim", None) == 3072)
+    elif variant == "X2_F1":
+        for i, layer in enumerate(dec.layers):
+            for attn_name, projections, r_new, alpha_new in (
+                    ("self_attn", ("q_proj", "k_proj", "v_proj", "out_proj"), 4, 8.0),
+                    ("encoder_attn", ("q_proj", "k_proj", "v_proj", "out_proj"), 12, 24.0)):
+                attn = getattr(layer, attn_name)
+                for nm in projections:
+                    old = getattr(attn, nm)
+                    base_lin = getattr(old, "base", None)
+                    if base_lin is None:
+                        raise RuntimeError(f"X2: {attn_name}.{nm} has no base linear")
+                    new = _LegacyLoRALinear(base_lin, r=r_new, alpha=alpha_new,
+                                            dropout=0.0)
+                    setattr(attn, nm, new)
+    if variant in LN_VARIANTS:
         unfrozen = 0
         for _name, mod in enc.named_modules():
             if isinstance(mod, nn.LayerNorm):
@@ -103,19 +127,18 @@ def inject_probe(model, variant: str, seed: int = 42,
                     if not p.requires_grad:
                         p.requires_grad_(True)
                         unfrozen += p.numel()
-        if variant == "F1":
-            if _is_small and unfrozen != ENCODER_LN_PARAMS:
-                raise AssertionError(
-                    f"F1: unfrozen encoder LN params {unfrozen} != {ENCODER_LN_PARAMS}")
-        if variant == "F3":
+        if variant in CONV1_VARIANTS:
             for p in enc.conv1.parameters():
                 if not p.requires_grad:
                     p.requires_grad_(True)
                     unfrozen += p.numel()
-            if _is_small and unfrozen != ENCODER_LN_PARAMS + CONV1_PARAMS:
+        if _is_small:
+            want = ENCODER_LN_PARAMS
+            if variant in CONV1_VARIANTS:
+                want += CONV1_PARAMS
+            if unfrozen != want:
                 raise AssertionError(
-                    f"F3: unfrozen encoder LN+conv1 params {unfrozen} != "
-                    f"{ENCODER_LN_PARAMS + CONV1_PARAMS}")
+                    f"{variant}: unfrozen encoder params {unfrozen} != {want}")
     n = sum(p.numel() for p in model.parameters() if p.requires_grad)
     handle = {"variant": variant, "encoder_fc2": {}, "deep_layers": (),
               "seed": int(seed), "trainable_params": int(n), "legacy": False,
@@ -152,18 +175,17 @@ def probe_param_groups(model, variant: str, lora_lr: float = 1e-4,
         (lora if "lora_" in n else pre).append(p)
     if not lora:
         raise RuntimeError(f"{variant}: no trainable LoRA parameters")
-    if variant in ("F1", "F3"):
-        if not pre:
-            raise RuntimeError(f"{variant}: no unfrozen pretrained parameters")
-        return [
-            {"params": lora, "lr": float(lora_lr), "weight_decay": float(lora_wd)},
-            {"params": pre, "lr": float(pretrained_lr),
-             "weight_decay": float(pretrained_wd)},
-        ]
-    # X1: strictly LoRA-only (V1-equivalent count)
-    if pre:
-        raise RuntimeError(f"X1: unexpected unfrozen pretrained params {len(pre)}")
-    return [{"params": lora, "lr": float(lora_lr), "weight_decay": float(lora_wd)}]
+    if variant in LORA_ONLY_VARIANTS:
+        if pre:
+            raise RuntimeError(f"{variant}: unexpected unfrozen pretrained params {len(pre)}")
+        return [{"params": lora, "lr": float(lora_lr), "weight_decay": float(lora_wd)}]
+    if not pre:
+        raise RuntimeError(f"{variant}: no unfrozen pretrained parameters")
+    return [
+        {"params": lora, "lr": float(lora_lr), "weight_decay": float(lora_wd)},
+        {"params": pre, "lr": float(pretrained_lr),
+         "weight_decay": float(pretrained_wd)},
+    ]
 
 
 def make_optimizer(model, variant: str, lr: float = 1e-4, weight_decay: float = 0.01,

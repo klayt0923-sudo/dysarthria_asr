@@ -41,10 +41,13 @@ CONFIG_PATH = REPO / "experiments/exp_003_innovation/exp003_v201_config.yaml"
 PINNED_CONFIG_SHA256 = "1a09b5e4121cdb1813845a1c75d0f103080b3aea52b7c1afc4011cc432edb411"
 PLAN_FOLDS = ("fold_05", "fold_08")
 PLAN_VARIANTS = ("V0", "V1", "M1", "M2", "M3", "M4")
-SUPPORTED_VARIANTS = PLAN_VARIANTS + ("P1", "F1", "F3", "X1")
+SUPPORTED_VARIANTS = PLAN_VARIANTS + ("P1", "F1", "F3", "X1",
+                                     "X1_F1", "X2_F1", "X1_F3")
 PFGA_EXPECTED_TRAINABLE = 3186852
-PROBE_EXPECTED_TRAINABLE = {"F1": 3282432, "F3": 3467520, "X1": 3244032}
-PROBE_VARIANTS = ("F1", "F3", "X1")
+PROBE_EXPECTED_TRAINABLE = {"F1": 3282432, "F3": 3467520, "X1": 3244032,
+                            "X1_F1": 3282432, "X2_F1": 3282432,
+                            "X1_F3": 3467520}
+PROBE_VARIANTS = ("F1", "F3", "X1", "X1_F1", "X2_F1", "X1_F3")
 BUDGET_CAP_SECONDS = 108000.0
 MAX_NEW_TOKENS = 64
 SEED = 42
