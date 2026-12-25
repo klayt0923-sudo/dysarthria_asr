@@ -1,0 +1,1880 @@
+{
+  "schema_version": "1.0",
+  "report": "EXP003 v2 threeway (V1 vs M2 vs P1) 6-unit zero-retrain diagnosis + EOS logit-bias sweep (de-identified aggregates)",
+  "code_commit": "94eed69095b4e0b1a0a736b7e70b24bed6951e49",
+  "folds": [
+    "fold_05",
+    "fold_08"
+  ],
+  "variants": [
+    "V1",
+    "M2",
+    "P1"
+  ],
+  "definitions": {
+    "S/D/I": "word-level Levenshtein backtrace on normalized text; pp = 100*count/ref_words",
+    "exact_acc": "fraction utts with zero word edits",
+    "multi_ins": "fraction utts with I>=2",
+    "wer": "macro speaker WER within the stratum (pooled also in JSON)",
+    "duration": "manifest dur_s buckets; <1.0s count reported separately (all 0)",
+    "word_class": "digit=Digits, command_word=Commands, letter=Radio, common_word=Common, uncommon_word=UW",
+    "eos_sweep": "EOS logit bias delta in {0.0,0.5,1.0,1.5,2.0,3.0} added only to eos_token_id during generate(64); baseline delta=0.0"
+  },
+  "final_six_unit_table": [
+    {
+      "fold": "fold_05",
+      "variant": "V1",
+      "best_step": 2928,
+      "final_step": 4392,
+      "val_ce": 0.496042,
+      "pat": 0.636628,
+      "ctl": 0.049419,
+      "elapsed_s": 2669,
+      "sev": {
+        "mild": 0.106589,
+        "profound": 1.166667,
+        "control": 0.049419
+      },
+      "collapsed": false,
+      "collapse_flags": []
+    },
+    {
+      "fold": "fold_05",
+      "variant": "M2",
+      "best_step": 2928,
+      "final_step": 4392,
+      "val_ce": 0.498774,
+      "pat": 0.559109,
+      "ctl": 0.04845,
+      "elapsed_s": 2822,
+      "sev": {
+        "mild": 0.114341,
+        "profound": 1.003876,
+        "control": 0.04845
+      },
+      "collapsed": false,
+      "collapse_flags": []
+    },
+    {
+      "fold": "fold_05",
+      "variant": "P1",
+      "best_step": 1464,
+      "final_step": 2928,
+      "val_ce": 0.518081,
+      "pat": 0.639535,
+      "ctl": 0.062016,
+      "elapsed_s": 2736,
+      "sev": {
+        "mild": 0.133721,
+        "profound": 1.145349,
+        "control": 0.062016
+      },
+      "collapsed": false,
+      "collapse_flags": [],
+      "interventions": {
+        "A": {
+          "val_ce": 0.518081,
+          "pat": 0.639535,
+          "ctl": 0.062016
+        },
+        "B": {
+          "val_ce": 0.517385,
+          "pat": 0.612403,
+          "ctl": 0.062016
+        },
+        "C": {
+          "val_ce": 0.535167,
+          "pat": 0.556202,
+          "ctl": 0.065892
+        },
+        "D": {
+          "val_ce": 0.517941,
+          "pat": 0.640504,
+          "ctl": 0.062016
+        }
+      }
+    },
+    {
+      "fold": "fold_08",
+      "variant": "V1",
+      "best_step": 1830,
+      "final_step": 3294,
+      "val_ce": 0.555095,
+      "pat": 0.636628,
+      "ctl": 0.064922,
+      "elapsed_s": 2138,
+      "sev": {
+        "moderate": 0.472868,
+        "severe": 0.800388,
+        "control": 0.064922
+      },
+      "collapsed": false,
+      "collapse_flags": []
+    },
+    {
+      "fold": "fold_08",
+      "variant": "M2",
+      "best_step": 3660,
+      "final_step": 5124,
+      "val_ce": 0.53131,
+      "pat": 0.619186,
+      "ctl": 0.047481,
+      "elapsed_s": 3227,
+      "sev": {
+        "moderate": 0.46124,
+        "severe": 0.777132,
+        "control": 0.047481
+      },
+      "collapsed": false,
+      "collapse_flags": []
+    },
+    {
+      "fold": "fold_08",
+      "variant": "P1",
+      "best_step": 3660,
+      "final_step": 5124,
+      "val_ce": 0.502597,
+      "pat": 0.625,
+      "ctl": 0.045543,
+      "elapsed_s": 4027,
+      "sev": {
+        "moderate": 0.486434,
+        "severe": 0.763566,
+        "control": 0.045543
+      },
+      "collapsed": false,
+      "collapse_flags": [],
+      "interventions": {
+        "A": {
+          "val_ce": 0.502597,
+          "pat": 0.625,
+          "ctl": 0.045543
+        },
+        "B": {
+          "val_ce": 0.501214,
+          "pat": 0.627907,
+          "ctl": 0.046512
+        },
+        "C": {
+          "val_ce": 0.495143,
+          "pat": 0.686047,
+          "ctl": 0.052326
+        },
+        "D": {
+          "val_ce": 0.502327,
+          "pat": 0.624031,
+          "ctl": 0.045543
+        }
+      }
+    }
+  ],
+  "final_two_fold_means": {
+    "V1": {
+      "val_ce_mean": 0.525568,
+      "patient_macro_wer_mean": 0.636628,
+      "control_macro_wer_mean": 0.05717,
+      "elapsed_s_mean": 2403.5,
+      "collapsed_any": false
+    },
+    "M2": {
+      "val_ce_mean": 0.515042,
+      "patient_macro_wer_mean": 0.589147,
+      "control_macro_wer_mean": 0.047966,
+      "elapsed_s_mean": 3024.5,
+      "collapsed_any": false
+    },
+    "P1": {
+      "val_ce_mean": 0.510339,
+      "patient_macro_wer_mean": 0.632267,
+      "control_macro_wer_mean": 0.05378,
+      "elapsed_s_mean": 3381.5,
+      "collapsed_any": false
+    }
+  },
+  "p1_interventions": {
+    "fold_05": {
+      "A": {
+        "val_ce": 0.518081,
+        "pat": 0.639535,
+        "ctl": 0.062016
+      },
+      "B": {
+        "val_ce": 0.517385,
+        "pat": 0.612403,
+        "ctl": 0.062016
+      },
+      "C": {
+        "val_ce": 0.535167,
+        "pat": 0.556202,
+        "ctl": 0.065892
+      },
+      "D": {
+        "val_ce": 0.517941,
+        "pat": 0.640504,
+        "ctl": 0.062016
+      }
+    },
+    "fold_08": {
+      "A": {
+        "val_ce": 0.502597,
+        "pat": 0.625,
+        "ctl": 0.045543
+      },
+      "B": {
+        "val_ce": 0.501214,
+        "pat": 0.627907,
+        "ctl": 0.046512
+      },
+      "C": {
+        "val_ce": 0.495143,
+        "pat": 0.686047,
+        "ctl": 0.052326
+      },
+      "D": {
+        "val_ce": 0.502327,
+        "pat": 0.624031,
+        "ctl": 0.045543
+      }
+    }
+  },
+  "p1_interventions_two_fold_means": {
+    "A": {
+      "val_ce_mean": 0.510339,
+      "pat_mean": 0.632267,
+      "ctl_mean": 0.05378
+    },
+    "B": {
+      "val_ce_mean": 0.5093,
+      "pat_mean": 0.620155,
+      "ctl_mean": 0.054264
+    },
+    "C": {
+      "val_ce_mean": 0.515155,
+      "pat_mean": 0.621124,
+      "ctl_mean": 0.059109
+    },
+    "D": {
+      "val_ce_mean": 0.510134,
+      "pat_mean": 0.632267,
+      "ctl_mean": 0.05378
+    }
+  },
+  "units": {
+    "fold_05|V1": {
+      "fold": "fold_05",
+      "variant": "V1",
+      "val_ce": 0.496042,
+      "n_val": 2040,
+      "best_sha256": "7247a45cdcb6a04926662bdcbc1617f65d8dee6ecd470b6394c6bb6ae705a0ee",
+      "baseline": {
+        "n_utterances": 2040,
+        "S": 486,
+        "D": 25,
+        "I": 197,
+        "S_pp": 23.5465,
+        "D_pp": 1.2112,
+        "I_pp": 9.5446,
+        "patient_macro_wer": 0.636628,
+        "control_macro_wer": 0.049419,
+        "exact_acc": 0.752941,
+        "multi_ins_rate": 0.003431,
+        "empty_rate": 0.007353,
+        "n_duration_lt_1s_skipped": 0,
+        "word_class": {
+          "digit": {
+            "label": "Digits",
+            "n_utterances": 80,
+            "wer_macro": 0.2875,
+            "wer_pooled": 0.2875,
+            "S": 23,
+            "D": 0,
+            "I": 0,
+            "S_pp": 28.75,
+            "D_pp": 0.0,
+            "I_pp": 0.0,
+            "exact_acc": 0.7125,
+            "multi_ins_rate": 0.0
+          },
+          "command_word": {
+            "label": "Commands",
+            "n_utterances": 152,
+            "wer_macro": 0.230263,
+            "wer_pooled": 0.230263,
+            "S": 35,
+            "D": 0,
+            "I": 0,
+            "S_pp": 23.0263,
+            "D_pp": 0.0,
+            "I_pp": 0.0,
+            "exact_acc": 0.769737,
+            "multi_ins_rate": 0.0
+          },
+          "letter": {
+            "label": "Radio",
+            "n_utterances": 208,
+            "wer_macro": 0.203704,
+            "wer_pooled": 0.203704,
+            "S": 41,
+            "D": 3,
+            "I": 0,
+            "S_pp": 18.9815,
+            "D_pp": 1.3889,
+            "I_pp": 0.0,
+            "exact_acc": 0.798077,
+            "multi_ins_rate": 0.0
+          },
+          "common_word": {
+            "label": "Common",
+            "n_utterances": 800,
+            "wer_macro": 0.23125,
+            "wer_pooled": 0.23125,
+            "S": 170,
+            "D": 5,
+            "I": 10,
+            "S_pp": 21.25,
+            "D_pp": 0.625,
+            "I_pp": 1.25,
+            "exact_acc": 0.78,
+            "multi_ins_rate": 0.0
+          },
+          "uncommon_word": {
+            "label": "UW",
+            "n_utterances": 800,
+            "wer_macro": 0.515931,
+            "wer_pooled": 0.515931,
+            "S": 217,
+            "D": 17,
+            "I": 187,
+            "S_pp": 26.5931,
+            "D_pp": 2.0833,
+            "I_pp": 22.9167,
+            "exact_acc": 0.715,
+            "multi_ins_rate": 0.00875
+          }
+        },
+        "duration_buckets": {
+          "1-2s": {
+            "n_utterances": 1084,
+            "wer_macro": 0.289263,
+            "wer_pooled": 0.051376,
+            "S": 49,
+            "D": 0,
+            "I": 7,
+            "S_pp": 4.4954,
+            "D_pp": 0.0,
+            "I_pp": 0.6422,
+            "exact_acc": 0.954797,
+            "multi_ins_rate": 0.0
+          },
+          "2-3.5s": {
+            "n_utterances": 476,
+            "wer_macro": 0.236792,
+            "wer_pooled": 0.172131,
+            "S": 78,
+            "D": 4,
+            "I": 2,
+            "S_pp": 15.9836,
+            "D_pp": 0.8197,
+            "I_pp": 0.4098,
+            "exact_acc": 0.836134,
+            "multi_ins_rate": 0.0
+          },
+          ">=3.5s": {
+            "n_utterances": 480,
+            "wer_macro": 0.582357,
+            "wer_pooled": 1.168724,
+            "S": 359,
+            "D": 21,
+            "I": 188,
+            "S_pp": 73.8683,
+            "D_pp": 4.321,
+            "I_pp": 38.6831,
+            "exact_acc": 0.214583,
+            "multi_ins_rate": 0.014583
+          }
+        }
+      },
+      "eos_sweep": {
+        "deltas": [
+          0.0,
+          0.5,
+          1.0,
+          1.5,
+          2.0,
+          3.0
+        ],
+        "patient_macro_wer": [
+          0.636628,
+          0.556202,
+          0.550388,
+          0.543605,
+          0.478682,
+          0.473837
+        ],
+        "control_macro_wer": [
+          0.049419,
+          0.049419,
+          0.049419,
+          0.04845,
+          0.04845,
+          0.046512
+        ],
+        "exact_acc": [
+          0.752941,
+          0.752941,
+          0.752941,
+          0.752941,
+          0.753431,
+          0.753431
+        ],
+        "multi_ins_rate": [
+          0.003431,
+          0.003431,
+          0.003431,
+          0.003431,
+          0.003431,
+          0.002451
+        ],
+        "S_pp": [
+          23.5465,
+          23.5465,
+          23.5465,
+          23.5465,
+          23.4012,
+          23.4496
+        ],
+        "D_pp": [
+          1.2112,
+          1.2112,
+          1.2597,
+          1.2597,
+          1.3566,
+          1.3566
+        ],
+        "I_pp": [
+          9.5446,
+          5.5233,
+          5.1841,
+          4.7965,
+          1.5988,
+          1.2112
+        ],
+        "best": {
+          "best_delta": 3.0,
+          "patient_gain_pp": 16.2791,
+          "control_change_pp": -0.2907,
+          "exact_change_pp": 0.049,
+          "multi_ins_change_pp": -0.098
+        }
+      }
+    },
+    "fold_05|M2": {
+      "fold": "fold_05",
+      "variant": "M2",
+      "val_ce": 0.498774,
+      "n_val": 2040,
+      "best_sha256": "fb9296a918d9a2891df37e92610aa952d4794c6662ad6939a5e1eca1a7051c90",
+      "baseline": {
+        "n_utterances": 2040,
+        "S": 463,
+        "D": 44,
+        "I": 120,
+        "S_pp": 22.4322,
+        "D_pp": 2.1318,
+        "I_pp": 5.814,
+        "patient_macro_wer": 0.559109,
+        "control_macro_wer": 0.04845,
+        "exact_acc": 0.753922,
+        "multi_ins_rate": 0.005392,
+        "empty_rate": 0.016667,
+        "n_duration_lt_1s_skipped": 0,
+        "word_class": {
+          "digit": {
+            "label": "Digits",
+            "n_utterances": 80,
+            "wer_macro": 0.2125,
+            "wer_pooled": 0.2125,
+            "S": 17,
+            "D": 0,
+            "I": 0,
+            "S_pp": 21.25,
+            "D_pp": 0.0,
+            "I_pp": 0.0,
+            "exact_acc": 0.7875,
+            "multi_ins_rate": 0.0
+          },
+          "command_word": {
+            "label": "Commands",
+            "n_utterances": 152,
+            "wer_macro": 0.256579,
+            "wer_pooled": 0.256579,
+            "S": 34,
+            "D": 2,
+            "I": 3,
+            "S_pp": 22.3684,
+            "D_pp": 1.3158,
+            "I_pp": 1.9737,
+            "exact_acc": 0.763158,
+            "multi_ins_rate": 0.006579
+          },
+          "letter": {
+            "label": "Radio",
+            "n_utterances": 208,
+            "wer_macro": 0.203704,
+            "wer_pooled": 0.203704,
+            "S": 39,
+            "D": 5,
+            "I": 0,
+            "S_pp": 18.0556,
+            "D_pp": 2.3148,
+            "I_pp": 0.0,
+            "exact_acc": 0.798077,
+            "multi_ins_rate": 0.0
+          },
+          "common_word": {
+            "label": "Common",
+            "n_utterances": 800,
+            "wer_macro": 0.25625,
+            "wer_pooled": 0.25625,
+            "S": 177,
+            "D": 11,
+            "I": 17,
+            "S_pp": 22.125,
+            "D_pp": 1.375,
+            "I_pp": 2.125,
+            "exact_acc": 0.7625,
+            "multi_ins_rate": 0.00125
+          },
+          "uncommon_word": {
+            "label": "UW",
+            "n_utterances": 800,
+            "wer_macro": 0.394608,
+            "wer_pooled": 0.394608,
+            "S": 196,
+            "D": 26,
+            "I": 100,
+            "S_pp": 24.0196,
+            "D_pp": 3.1863,
+            "I_pp": 12.2549,
+            "exact_acc": 0.72875,
+            "multi_ins_rate": 0.01125
+          }
+        },
+        "duration_buckets": {
+          "1-2s": {
+            "n_utterances": 1084,
+            "wer_macro": 0.292698,
+            "wer_pooled": 0.055963,
+            "S": 54,
+            "D": 0,
+            "I": 7,
+            "S_pp": 4.9541,
+            "D_pp": 0.0,
+            "I_pp": 0.6422,
+            "exact_acc": 0.950185,
+            "multi_ins_rate": 0.0
+          },
+          "2-3.5s": {
+            "n_utterances": 476,
+            "wer_macro": 0.255567,
+            "wer_pooled": 0.180328,
+            "S": 79,
+            "D": 5,
+            "I": 4,
+            "S_pp": 16.1885,
+            "D_pp": 1.0246,
+            "I_pp": 0.8197,
+            "exact_acc": 0.831933,
+            "multi_ins_rate": 0.0
+          },
+          ">=3.5s": {
+            "n_utterances": 480,
+            "wer_macro": 0.406044,
+            "wer_pooled": 0.983539,
+            "S": 330,
+            "D": 39,
+            "I": 109,
+            "S_pp": 67.9012,
+            "D_pp": 8.0247,
+            "I_pp": 22.428,
+            "exact_acc": 0.233333,
+            "multi_ins_rate": 0.022917
+          }
+        }
+      },
+      "eos_sweep": {
+        "deltas": [
+          0.0,
+          0.5,
+          1.0,
+          1.5,
+          2.0,
+          3.0
+        ],
+        "patient_macro_wer": [
+          0.559109,
+          0.513566,
+          0.499031,
+          0.486434,
+          0.482558,
+          0.472868
+        ],
+        "control_macro_wer": [
+          0.04845,
+          0.04845,
+          0.04845,
+          0.04845,
+          0.04845,
+          0.045543
+        ],
+        "exact_acc": [
+          0.753922,
+          0.753431,
+          0.753922,
+          0.753922,
+          0.753922,
+          0.753922
+        ],
+        "multi_ins_rate": [
+          0.005392,
+          0.004412,
+          0.003431,
+          0.003431,
+          0.002451,
+          0.001471
+        ],
+        "S_pp": [
+          22.4322,
+          22.4806,
+          22.4322,
+          22.4322,
+          22.3837,
+          22.1899
+        ],
+        "D_pp": [
+          2.1318,
+          2.1802,
+          2.2287,
+          2.2771,
+          2.3256,
+          2.5678
+        ],
+        "I_pp": [
+          5.814,
+          3.4399,
+          2.7132,
+          2.0349,
+          1.8411,
+          1.1628
+        ],
+        "best": {
+          "best_delta": 3.0,
+          "patient_gain_pp": 8.6241,
+          "control_change_pp": -0.2907,
+          "exact_change_pp": 0.0,
+          "multi_ins_change_pp": -0.3921
+        }
+      }
+    },
+    "fold_05|P1": {
+      "fold": "fold_05",
+      "variant": "P1",
+      "val_ce": 0.518081,
+      "n_val": 2040,
+      "best_sha256": "1fc2ed0a96a576dad2e7a5d6ada8819ced98e07e838b16fa1607458a89a472b7",
+      "baseline": {
+        "n_utterances": 2040,
+        "S": 503,
+        "D": 19,
+        "I": 202,
+        "S_pp": 24.3702,
+        "D_pp": 0.9205,
+        "I_pp": 9.7868,
+        "patient_macro_wer": 0.639535,
+        "control_macro_wer": 0.062016,
+        "exact_acc": 0.746569,
+        "multi_ins_rate": 0.008824,
+        "empty_rate": 0.004412,
+        "n_duration_lt_1s_skipped": 0,
+        "word_class": {
+          "digit": {
+            "label": "Digits",
+            "n_utterances": 80,
+            "wer_macro": 0.175,
+            "wer_pooled": 0.175,
+            "S": 13,
+            "D": 0,
+            "I": 1,
+            "S_pp": 16.25,
+            "D_pp": 0.0,
+            "I_pp": 1.25,
+            "exact_acc": 0.8375,
+            "multi_ins_rate": 0.0
+          },
+          "command_word": {
+            "label": "Commands",
+            "n_utterances": 152,
+            "wer_macro": 0.394737,
+            "wer_pooled": 0.394737,
+            "S": 34,
+            "D": 0,
+            "I": 26,
+            "S_pp": 22.3684,
+            "D_pp": 0.0,
+            "I_pp": 17.1053,
+            "exact_acc": 0.776316,
+            "multi_ins_rate": 0.019737
+          },
+          "letter": {
+            "label": "Radio",
+            "n_utterances": 208,
+            "wer_macro": 0.212963,
+            "wer_pooled": 0.212963,
+            "S": 43,
+            "D": 1,
+            "I": 2,
+            "S_pp": 19.9074,
+            "D_pp": 0.463,
+            "I_pp": 0.9259,
+            "exact_acc": 0.793269,
+            "multi_ins_rate": 0.0
+          },
+          "common_word": {
+            "label": "Common",
+            "n_utterances": 800,
+            "wer_macro": 0.345,
+            "wer_pooled": 0.345,
+            "S": 182,
+            "D": 2,
+            "I": 92,
+            "S_pp": 22.75,
+            "D_pp": 0.25,
+            "I_pp": 11.5,
+            "exact_acc": 0.76625,
+            "multi_ins_rate": 0.0075
+          },
+          "uncommon_word": {
+            "label": "UW",
+            "n_utterances": 800,
+            "wer_macro": 0.401961,
+            "wer_pooled": 0.401961,
+            "S": 231,
+            "D": 16,
+            "I": 81,
+            "S_pp": 28.3088,
+            "D_pp": 1.9608,
+            "I_pp": 9.9265,
+            "exact_acc": 0.7,
+            "multi_ins_rate": 0.01125
+          }
+        },
+        "duration_buckets": {
+          "1-2s": {
+            "n_utterances": 1084,
+            "wer_macro": 0.046446,
+            "wer_pooled": 0.058716,
+            "S": 59,
+            "D": 0,
+            "I": 5,
+            "S_pp": 5.4128,
+            "D_pp": 0.0,
+            "I_pp": 0.4587,
+            "exact_acc": 0.945572,
+            "multi_ins_rate": 0.0
+          },
+          "2-3.5s": {
+            "n_utterances": 476,
+            "wer_macro": 0.271249,
+            "wer_pooled": 0.209016,
+            "S": 91,
+            "D": 6,
+            "I": 5,
+            "S_pp": 18.6475,
+            "D_pp": 1.2295,
+            "I_pp": 1.0246,
+            "exact_acc": 0.808824,
+            "multi_ins_rate": 0.0
+          },
+          ">=3.5s": {
+            "n_utterances": 480,
+            "wer_macro": 0.486996,
+            "wer_pooled": 1.148148,
+            "S": 353,
+            "D": 13,
+            "I": 192,
+            "S_pp": 72.6337,
+            "D_pp": 2.6749,
+            "I_pp": 39.5062,
+            "exact_acc": 0.235417,
+            "multi_ins_rate": 0.0375
+          }
+        }
+      },
+      "eos_sweep": {
+        "deltas": [
+          0.0,
+          0.5,
+          1.0,
+          1.5,
+          2.0,
+          3.0
+        ],
+        "patient_macro_wer": [
+          0.639535,
+          0.614341,
+          0.596899,
+          0.531977,
+          0.49031,
+          0.478682
+        ],
+        "control_macro_wer": [
+          0.062016,
+          0.062016,
+          0.062016,
+          0.062016,
+          0.061047,
+          0.060078
+        ],
+        "exact_acc": [
+          0.746569,
+          0.747059,
+          0.747059,
+          0.747059,
+          0.747549,
+          0.747059
+        ],
+        "multi_ins_rate": [
+          0.008824,
+          0.008333,
+          0.006863,
+          0.005392,
+          0.004412,
+          0.001961
+        ],
+        "S_pp": [
+          24.3702,
+          24.4186,
+          24.4186,
+          24.4186,
+          24.4186,
+          24.4671
+        ],
+        "D_pp": [
+          0.9205,
+          0.9205,
+          0.9205,
+          0.9205,
+          0.9205,
+          0.969
+        ],
+        "I_pp": [
+          9.7868,
+          8.4787,
+          7.6066,
+          4.3605,
+          2.2287,
+          1.5019
+        ],
+        "best": {
+          "best_delta": 3.0,
+          "patient_gain_pp": 16.0853,
+          "control_change_pp": -0.1938,
+          "exact_change_pp": 0.049,
+          "multi_ins_change_pp": -0.6863
+        }
+      }
+    },
+    "fold_08|V1": {
+      "fold": "fold_08",
+      "variant": "V1",
+      "val_ce": 0.555095,
+      "n_val": 2040,
+      "best_sha256": "4a7a5ded3f558ec2251e1053b661c09a17fc06247a73e1ab208feb7e69d5643a",
+      "baseline": {
+        "n_utterances": 2040,
+        "S": 633,
+        "D": 11,
+        "I": 80,
+        "S_pp": 30.6686,
+        "D_pp": 0.5329,
+        "I_pp": 3.876,
+        "patient_macro_wer": 0.636628,
+        "control_macro_wer": 0.064922,
+        "exact_acc": 0.689216,
+        "multi_ins_rate": 0.005392,
+        "empty_rate": 0.00049,
+        "n_duration_lt_1s_skipped": 0,
+        "word_class": {
+          "digit": {
+            "label": "Digits",
+            "n_utterances": 80,
+            "wer_macro": 0.3125,
+            "wer_pooled": 0.3125,
+            "S": 24,
+            "D": 0,
+            "I": 1,
+            "S_pp": 30.0,
+            "D_pp": 0.0,
+            "I_pp": 1.25,
+            "exact_acc": 0.7,
+            "multi_ins_rate": 0.0
+          },
+          "command_word": {
+            "label": "Commands",
+            "n_utterances": 152,
+            "wer_macro": 0.276316,
+            "wer_pooled": 0.276316,
+            "S": 40,
+            "D": 0,
+            "I": 2,
+            "S_pp": 26.3158,
+            "D_pp": 0.0,
+            "I_pp": 1.3158,
+            "exact_acc": 0.736842,
+            "multi_ins_rate": 0.0
+          },
+          "letter": {
+            "label": "Radio",
+            "n_utterances": 208,
+            "wer_macro": 0.412037,
+            "wer_pooled": 0.412037,
+            "S": 75,
+            "D": 2,
+            "I": 12,
+            "S_pp": 34.7222,
+            "D_pp": 0.9259,
+            "I_pp": 5.5556,
+            "exact_acc": 0.639423,
+            "multi_ins_rate": 0.009615
+          },
+          "common_word": {
+            "label": "Common",
+            "n_utterances": 800,
+            "wer_macro": 0.25625,
+            "wer_pooled": 0.25625,
+            "S": 192,
+            "D": 0,
+            "I": 13,
+            "S_pp": 24.0,
+            "D_pp": 0.0,
+            "I_pp": 1.625,
+            "exact_acc": 0.75875,
+            "multi_ins_rate": 0.0025
+          },
+          "uncommon_word": {
+            "label": "UW",
+            "n_utterances": 800,
+            "wer_macro": 0.444853,
+            "wer_pooled": 0.444853,
+            "S": 302,
+            "D": 9,
+            "I": 52,
+            "S_pp": 37.0098,
+            "D_pp": 1.1029,
+            "I_pp": 6.3725,
+            "exact_acc": 0.6225,
+            "multi_ins_rate": 0.00875
+          }
+        },
+        "duration_buckets": {
+          "1-2s": {
+            "n_utterances": 864,
+            "wer_macro": 0.354538,
+            "wer_pooled": 0.085253,
+            "S": 71,
+            "D": 1,
+            "I": 2,
+            "S_pp": 8.1797,
+            "D_pp": 0.1152,
+            "I_pp": 0.2304,
+            "exact_acc": 0.917824,
+            "multi_ins_rate": 0.0
+          },
+          "2-3.5s": {
+            "n_utterances": 680,
+            "wer_macro": 0.300192,
+            "wer_pooled": 0.33237,
+            "S": 207,
+            "D": 4,
+            "I": 19,
+            "S_pp": 29.9133,
+            "D_pp": 0.578,
+            "I_pp": 2.7457,
+            "exact_acc": 0.695588,
+            "multi_ins_rate": 0.001471
+          },
+          ">=3.5s": {
+            "n_utterances": 496,
+            "wer_macro": 0.515771,
+            "wer_pooled": 0.833333,
+            "S": 355,
+            "D": 6,
+            "I": 59,
+            "S_pp": 70.4365,
+            "D_pp": 1.1905,
+            "I_pp": 11.7063,
+            "exact_acc": 0.282258,
+            "multi_ins_rate": 0.020161
+          }
+        }
+      },
+      "eos_sweep": {
+        "deltas": [
+          0.0,
+          0.5,
+          1.0,
+          1.5,
+          2.0,
+          3.0
+        ],
+        "patient_macro_wer": [
+          0.636628,
+          0.628876,
+          0.609496,
+          0.604651,
+          0.596899,
+          0.58624
+        ],
+        "control_macro_wer": [
+          0.064922,
+          0.064922,
+          0.064922,
+          0.064922,
+          0.064922,
+          0.064922
+        ],
+        "exact_acc": [
+          0.689216,
+          0.689216,
+          0.689216,
+          0.688725,
+          0.688725,
+          0.687745
+        ],
+        "multi_ins_rate": [
+          0.005392,
+          0.004902,
+          0.002451,
+          0.001471,
+          0.00098,
+          0.00049
+        ],
+        "S_pp": [
+          30.6686,
+          30.6686,
+          30.5717,
+          30.4748,
+          30.5233,
+          30.5233
+        ],
+        "D_pp": [
+          0.5329,
+          0.5329,
+          0.6298,
+          0.7752,
+          0.7752,
+          0.8721
+        ],
+        "I_pp": [
+          3.876,
+          3.4884,
+          2.5194,
+          2.2287,
+          1.7926,
+          1.1628
+        ],
+        "best": {
+          "best_delta": 3.0,
+          "patient_gain_pp": 5.0388,
+          "control_change_pp": 0.0,
+          "exact_change_pp": -0.1471,
+          "multi_ins_change_pp": -0.4902
+        }
+      }
+    },
+    "fold_08|M2": {
+      "fold": "fold_08",
+      "variant": "M2",
+      "val_ce": 0.53131,
+      "n_val": 2040,
+      "best_sha256": "1d60b76b5499c827f40997f73d0d549c36895a969f94ad57d8ec3d21d3545162",
+      "baseline": {
+        "n_utterances": 2040,
+        "S": 606,
+        "D": 9,
+        "I": 73,
+        "S_pp": 29.3605,
+        "D_pp": 0.436,
+        "I_pp": 3.5368,
+        "patient_macro_wer": 0.619186,
+        "control_macro_wer": 0.047481,
+        "exact_acc": 0.703431,
+        "multi_ins_rate": 0.001961,
+        "empty_rate": 0.00098,
+        "n_duration_lt_1s_skipped": 0,
+        "word_class": {
+          "digit": {
+            "label": "Digits",
+            "n_utterances": 80,
+            "wer_macro": 0.2875,
+            "wer_pooled": 0.2875,
+            "S": 22,
+            "D": 0,
+            "I": 1,
+            "S_pp": 27.5,
+            "D_pp": 0.0,
+            "I_pp": 1.25,
+            "exact_acc": 0.725,
+            "multi_ins_rate": 0.0
+          },
+          "command_word": {
+            "label": "Commands",
+            "n_utterances": 152,
+            "wer_macro": 0.276316,
+            "wer_pooled": 0.276316,
+            "S": 39,
+            "D": 0,
+            "I": 3,
+            "S_pp": 25.6579,
+            "D_pp": 0.0,
+            "I_pp": 1.9737,
+            "exact_acc": 0.743421,
+            "multi_ins_rate": 0.0
+          },
+          "letter": {
+            "label": "Radio",
+            "n_utterances": 208,
+            "wer_macro": 0.314815,
+            "wer_pooled": 0.314815,
+            "S": 56,
+            "D": 2,
+            "I": 10,
+            "S_pp": 25.9259,
+            "D_pp": 0.9259,
+            "I_pp": 4.6296,
+            "exact_acc": 0.730769,
+            "multi_ins_rate": 0.0
+          },
+          "common_word": {
+            "label": "Common",
+            "n_utterances": 800,
+            "wer_macro": 0.26875,
+            "wer_pooled": 0.26875,
+            "S": 203,
+            "D": 0,
+            "I": 12,
+            "S_pp": 25.375,
+            "D_pp": 0.0,
+            "I_pp": 1.5,
+            "exact_acc": 0.74625,
+            "multi_ins_rate": 0.00125
+          },
+          "uncommon_word": {
+            "label": "UW",
+            "n_utterances": 800,
+            "wer_macro": 0.416667,
+            "wer_pooled": 0.416667,
+            "S": 286,
+            "D": 7,
+            "I": 47,
+            "S_pp": 35.049,
+            "D_pp": 0.8578,
+            "I_pp": 5.7598,
+            "exact_acc": 0.64375,
+            "multi_ins_rate": 0.00375
+          }
+        },
+        "duration_buckets": {
+          "1-2s": {
+            "n_utterances": 864,
+            "wer_macro": 0.376061,
+            "wer_pooled": 0.08871,
+            "S": 72,
+            "D": 0,
+            "I": 5,
+            "S_pp": 8.2949,
+            "D_pp": 0.0,
+            "I_pp": 0.576,
+            "exact_acc": 0.916667,
+            "multi_ins_rate": 0.0
+          },
+          "2-3.5s": {
+            "n_utterances": 680,
+            "wer_macro": 0.284712,
+            "wer_pooled": 0.317919,
+            "S": 202,
+            "D": 3,
+            "I": 15,
+            "S_pp": 29.1908,
+            "D_pp": 0.4335,
+            "I_pp": 2.1676,
+            "exact_acc": 0.704412,
+            "multi_ins_rate": 0.001471
+          },
+          ">=3.5s": {
+            "n_utterances": 496,
+            "wer_macro": 0.354903,
+            "wer_pooled": 0.775794,
+            "S": 332,
+            "D": 6,
+            "I": 53,
+            "S_pp": 65.873,
+            "D_pp": 1.1905,
+            "I_pp": 10.5159,
+            "exact_acc": 0.330645,
+            "multi_ins_rate": 0.006048
+          }
+        }
+      },
+      "eos_sweep": {
+        "deltas": [
+          0.0,
+          0.5,
+          1.0,
+          1.5,
+          2.0,
+          3.0
+        ],
+        "patient_macro_wer": [
+          0.619186,
+          0.612403,
+          0.596899,
+          0.594961,
+          0.592054,
+          0.581395
+        ],
+        "control_macro_wer": [
+          0.047481,
+          0.047481,
+          0.047481,
+          0.047481,
+          0.04845,
+          0.04845
+        ],
+        "exact_acc": [
+          0.703431,
+          0.703431,
+          0.703431,
+          0.702451,
+          0.701471,
+          0.70049
+        ],
+        "multi_ins_rate": [
+          0.001961,
+          0.001961,
+          0.00098,
+          0.00049,
+          0.00049,
+          0.0
+        ],
+        "S_pp": [
+          29.3605,
+          29.312,
+          29.2151,
+          29.2151,
+          29.2636,
+          29.312
+        ],
+        "D_pp": [
+          0.436,
+          0.4845,
+          0.5814,
+          0.6783,
+          0.7267,
+          0.7752
+        ],
+        "I_pp": [
+          3.5368,
+          3.1977,
+          2.4225,
+          2.2287,
+          2.0349,
+          1.405
+        ],
+        "best": {
+          "best_delta": 3.0,
+          "patient_gain_pp": 3.7791,
+          "control_change_pp": 0.0969,
+          "exact_change_pp": -0.2941,
+          "multi_ins_change_pp": -0.1961
+        }
+      }
+    },
+    "fold_08|P1": {
+      "fold": "fold_08",
+      "variant": "P1",
+      "val_ce": 0.502597,
+      "n_val": 2040,
+      "best_sha256": "c902c745f63bd726f58d04e0fdc72a881f8ff68ea0b19a6faed97664d59877c0",
+      "baseline": {
+        "n_utterances": 2040,
+        "S": 585,
+        "D": 13,
+        "I": 94,
+        "S_pp": 28.343,
+        "D_pp": 0.6298,
+        "I_pp": 4.5543,
+        "patient_macro_wer": 0.625,
+        "control_macro_wer": 0.045543,
+        "exact_acc": 0.710784,
+        "multi_ins_rate": 0.005392,
+        "empty_rate": 0.003431,
+        "n_duration_lt_1s_skipped": 0,
+        "word_class": {
+          "digit": {
+            "label": "Digits",
+            "n_utterances": 80,
+            "wer_macro": 0.275,
+            "wer_pooled": 0.275,
+            "S": 20,
+            "D": 0,
+            "I": 2,
+            "S_pp": 25.0,
+            "D_pp": 0.0,
+            "I_pp": 2.5,
+            "exact_acc": 0.75,
+            "multi_ins_rate": 0.0
+          },
+          "command_word": {
+            "label": "Commands",
+            "n_utterances": 152,
+            "wer_macro": 0.263158,
+            "wer_pooled": 0.263158,
+            "S": 37,
+            "D": 0,
+            "I": 3,
+            "S_pp": 24.3421,
+            "D_pp": 0.0,
+            "I_pp": 1.9737,
+            "exact_acc": 0.756579,
+            "multi_ins_rate": 0.006579
+          },
+          "letter": {
+            "label": "Radio",
+            "n_utterances": 208,
+            "wer_macro": 0.462963,
+            "wer_pooled": 0.462963,
+            "S": 58,
+            "D": 4,
+            "I": 38,
+            "S_pp": 26.8519,
+            "D_pp": 1.8519,
+            "I_pp": 17.5926,
+            "exact_acc": 0.711538,
+            "multi_ins_rate": 0.009615
+          },
+          "common_word": {
+            "label": "Common",
+            "n_utterances": 800,
+            "wer_macro": 0.26375,
+            "wer_pooled": 0.26375,
+            "S": 199,
+            "D": 0,
+            "I": 12,
+            "S_pp": 24.875,
+            "D_pp": 0.0,
+            "I_pp": 1.5,
+            "exact_acc": 0.75,
+            "multi_ins_rate": 0.0
+          },
+          "uncommon_word": {
+            "label": "UW",
+            "n_utterances": 800,
+            "wer_macro": 0.390931,
+            "wer_pooled": 0.390931,
+            "S": 271,
+            "D": 9,
+            "I": 39,
+            "S_pp": 33.2108,
+            "D_pp": 1.1029,
+            "I_pp": 4.7794,
+            "exact_acc": 0.65875,
+            "multi_ins_rate": 0.01
+          }
+        },
+        "duration_buckets": {
+          "1-2s": {
+            "n_utterances": 864,
+            "wer_macro": 0.358517,
+            "wer_pooled": 0.076037,
+            "S": 65,
+            "D": 0,
+            "I": 1,
+            "S_pp": 7.4885,
+            "D_pp": 0.0,
+            "I_pp": 0.1152,
+            "exact_acc": 0.924769,
+            "multi_ins_rate": 0.0
+          },
+          "2-3.5s": {
+            "n_utterances": 680,
+            "wer_macro": 0.277873,
+            "wer_pooled": 0.306358,
+            "S": 198,
+            "D": 3,
+            "I": 11,
+            "S_pp": 28.6127,
+            "D_pp": 0.4335,
+            "I_pp": 1.5896,
+            "exact_acc": 0.708824,
+            "multi_ins_rate": 0.001471
+          },
+          ">=3.5s": {
+            "n_utterances": 496,
+            "wer_macro": 0.406564,
+            "wer_pooled": 0.821429,
+            "S": 322,
+            "D": 10,
+            "I": 82,
+            "S_pp": 63.8889,
+            "D_pp": 1.9841,
+            "I_pp": 16.2698,
+            "exact_acc": 0.340726,
+            "multi_ins_rate": 0.020161
+          }
+        }
+      },
+      "eos_sweep": {
+        "deltas": [
+          0.0,
+          0.5,
+          1.0,
+          1.5,
+          2.0,
+          3.0
+        ],
+        "patient_macro_wer": [
+          0.625,
+          0.61531,
+          0.608527,
+          0.60562,
+          0.575581,
+          0.564922
+        ],
+        "control_macro_wer": [
+          0.045543,
+          0.045543,
+          0.045543,
+          0.045543,
+          0.045543,
+          0.045543
+        ],
+        "exact_acc": [
+          0.710784,
+          0.710784,
+          0.710294,
+          0.709314,
+          0.709314,
+          0.708333
+        ],
+        "multi_ins_rate": [
+          0.005392,
+          0.005392,
+          0.004412,
+          0.003922,
+          0.001961,
+          0.001471
+        ],
+        "S_pp": [
+          28.343,
+          28.1977,
+          28.2461,
+          28.2946,
+          28.2461,
+          28.1977
+        ],
+        "D_pp": [
+          0.6298,
+          0.7752,
+          0.7752,
+          0.8236,
+          0.8721,
+          1.0174
+        ],
+        "I_pp": [
+          4.5543,
+          4.0698,
+          3.6822,
+          3.4399,
+          1.938,
+          1.3081
+        ],
+        "best": {
+          "best_delta": 3.0,
+          "patient_gain_pp": 6.0078,
+          "control_change_pp": 0.0,
+          "exact_change_pp": -0.2451,
+          "multi_ins_change_pp": -0.3921
+        }
+      }
+    }
+  },
+  "two_fold_means": {
+    "V1": {
+      "val_ce_mean": 0.525568,
+      "patient_macro_wer_mean": 0.636628,
+      "control_macro_wer_mean": 0.05717,
+      "exact_acc_mean": 0.721078,
+      "multi_ins_rate_mean": 0.004412,
+      "S_pp_mean": 27.10755,
+      "D_pp_mean": 0.87205,
+      "I_pp_mean": 6.7103,
+      "eos_best_delta": [
+        3.0
+      ],
+      "eos_patient_gain_pp_mean": 10.65895,
+      "eos_control_change_pp_mean": -0.14535,
+      "eos_exact_change_pp_mean": -0.04905,
+      "eos_multi_ins_change_pp_mean": -0.2941,
+      "word_class": {
+        "digit": {
+          "label": "Digits",
+          "n_utterances_per_fold": [
+            80,
+            80
+          ],
+          "wer_macro_mean": 0.3,
+          "wer_pooled_mean": 0.3,
+          "S_pp_mean": 29.375,
+          "I_pp_mean": 0.625,
+          "exact_acc_mean": 0.70625,
+          "multi_ins_rate_mean": 0.0
+        },
+        "command_word": {
+          "label": "Commands",
+          "n_utterances_per_fold": [
+            152,
+            152
+          ],
+          "wer_macro_mean": 0.25329,
+          "wer_pooled_mean": 0.25329,
+          "S_pp_mean": 24.67105,
+          "I_pp_mean": 0.6579,
+          "exact_acc_mean": 0.753289,
+          "multi_ins_rate_mean": 0.0
+        },
+        "letter": {
+          "label": "Radio",
+          "n_utterances_per_fold": [
+            208,
+            208
+          ],
+          "wer_macro_mean": 0.30787,
+          "wer_pooled_mean": 0.30787,
+          "S_pp_mean": 26.85185,
+          "I_pp_mean": 2.7778,
+          "exact_acc_mean": 0.71875,
+          "multi_ins_rate_mean": 0.004808
+        },
+        "common_word": {
+          "label": "Common",
+          "n_utterances_per_fold": [
+            800,
+            800
+          ],
+          "wer_macro_mean": 0.24375,
+          "wer_pooled_mean": 0.24375,
+          "S_pp_mean": 22.625,
+          "I_pp_mean": 1.4375,
+          "exact_acc_mean": 0.769375,
+          "multi_ins_rate_mean": 0.00125
+        },
+        "uncommon_word": {
+          "label": "UW",
+          "n_utterances_per_fold": [
+            800,
+            800
+          ],
+          "wer_macro_mean": 0.480392,
+          "wer_pooled_mean": 0.480392,
+          "S_pp_mean": 31.80145,
+          "I_pp_mean": 14.6446,
+          "exact_acc_mean": 0.66875,
+          "multi_ins_rate_mean": 0.00875
+        }
+      },
+      "duration_buckets": {
+        "1-2s": {
+          "n_utterances_per_fold": [
+            1084,
+            864
+          ],
+          "wer_macro_mean": 0.321901,
+          "wer_pooled_mean": 0.068315,
+          "S_pp_mean": 6.33755,
+          "I_pp_mean": 0.4363,
+          "exact_acc_mean": 0.936311,
+          "multi_ins_rate_mean": 0.0
+        },
+        "2-3.5s": {
+          "n_utterances_per_fold": [
+            476,
+            680
+          ],
+          "wer_macro_mean": 0.268492,
+          "wer_pooled_mean": 0.25225,
+          "S_pp_mean": 22.94845,
+          "I_pp_mean": 1.57775,
+          "exact_acc_mean": 0.765861,
+          "multi_ins_rate_mean": 0.000736
+        },
+        ">=3.5s": {
+          "n_utterances_per_fold": [
+            480,
+            496
+          ],
+          "wer_macro_mean": 0.549064,
+          "wer_pooled_mean": 1.001029,
+          "S_pp_mean": 72.1524,
+          "I_pp_mean": 25.1947,
+          "exact_acc_mean": 0.24842,
+          "multi_ins_rate_mean": 0.017372
+        }
+      }
+    },
+    "M2": {
+      "val_ce_mean": 0.515042,
+      "patient_macro_wer_mean": 0.589147,
+      "control_macro_wer_mean": 0.047966,
+      "exact_acc_mean": 0.728676,
+      "multi_ins_rate_mean": 0.003677,
+      "S_pp_mean": 25.89635,
+      "D_pp_mean": 1.2839,
+      "I_pp_mean": 4.6754,
+      "eos_best_delta": [
+        3.0
+      ],
+      "eos_patient_gain_pp_mean": 6.2016,
+      "eos_control_change_pp_mean": -0.0969,
+      "eos_exact_change_pp_mean": -0.14705,
+      "eos_multi_ins_change_pp_mean": -0.2941,
+      "word_class": {
+        "digit": {
+          "label": "Digits",
+          "n_utterances_per_fold": [
+            80,
+            80
+          ],
+          "wer_macro_mean": 0.25,
+          "wer_pooled_mean": 0.25,
+          "S_pp_mean": 24.375,
+          "I_pp_mean": 0.625,
+          "exact_acc_mean": 0.75625,
+          "multi_ins_rate_mean": 0.0
+        },
+        "command_word": {
+          "label": "Commands",
+          "n_utterances_per_fold": [
+            152,
+            152
+          ],
+          "wer_macro_mean": 0.266448,
+          "wer_pooled_mean": 0.266448,
+          "S_pp_mean": 24.01315,
+          "I_pp_mean": 1.9737,
+          "exact_acc_mean": 0.753289,
+          "multi_ins_rate_mean": 0.003289
+        },
+        "letter": {
+          "label": "Radio",
+          "n_utterances_per_fold": [
+            208,
+            208
+          ],
+          "wer_macro_mean": 0.259259,
+          "wer_pooled_mean": 0.259259,
+          "S_pp_mean": 21.99075,
+          "I_pp_mean": 2.3148,
+          "exact_acc_mean": 0.764423,
+          "multi_ins_rate_mean": 0.0
+        },
+        "common_word": {
+          "label": "Common",
+          "n_utterances_per_fold": [
+            800,
+            800
+          ],
+          "wer_macro_mean": 0.2625,
+          "wer_pooled_mean": 0.2625,
+          "S_pp_mean": 23.75,
+          "I_pp_mean": 1.8125,
+          "exact_acc_mean": 0.754375,
+          "multi_ins_rate_mean": 0.00125
+        },
+        "uncommon_word": {
+          "label": "UW",
+          "n_utterances_per_fold": [
+            800,
+            800
+          ],
+          "wer_macro_mean": 0.405637,
+          "wer_pooled_mean": 0.405637,
+          "S_pp_mean": 29.5343,
+          "I_pp_mean": 9.00735,
+          "exact_acc_mean": 0.68625,
+          "multi_ins_rate_mean": 0.0075
+        }
+      },
+      "duration_buckets": {
+        "1-2s": {
+          "n_utterances_per_fold": [
+            1084,
+            864
+          ],
+          "wer_macro_mean": 0.334379,
+          "wer_pooled_mean": 0.072336,
+          "S_pp_mean": 6.6245,
+          "I_pp_mean": 0.6091,
+          "exact_acc_mean": 0.933426,
+          "multi_ins_rate_mean": 0.0
+        },
+        "2-3.5s": {
+          "n_utterances_per_fold": [
+            476,
+            680
+          ],
+          "wer_macro_mean": 0.270139,
+          "wer_pooled_mean": 0.249123,
+          "S_pp_mean": 22.68965,
+          "I_pp_mean": 1.49365,
+          "exact_acc_mean": 0.768173,
+          "multi_ins_rate_mean": 0.000736
+        },
+        ">=3.5s": {
+          "n_utterances_per_fold": [
+            480,
+            496
+          ],
+          "wer_macro_mean": 0.380474,
+          "wer_pooled_mean": 0.879667,
+          "S_pp_mean": 66.8871,
+          "I_pp_mean": 16.47195,
+          "exact_acc_mean": 0.281989,
+          "multi_ins_rate_mean": 0.014483
+        }
+      }
+    },
+    "P1": {
+      "val_ce_mean": 0.510339,
+      "patient_macro_wer_mean": 0.632267,
+      "control_macro_wer_mean": 0.05378,
+      "exact_acc_mean": 0.728676,
+      "multi_ins_rate_mean": 0.007108,
+      "S_pp_mean": 26.3566,
+      "D_pp_mean": 0.77515,
+      "I_pp_mean": 7.17055,
+      "eos_best_delta": [
+        3.0
+      ],
+      "eos_patient_gain_pp_mean": 11.04655,
+      "eos_control_change_pp_mean": -0.0969,
+      "eos_exact_change_pp_mean": -0.09805,
+      "eos_multi_ins_change_pp_mean": -0.5392,
+      "word_class": {
+        "digit": {
+          "label": "Digits",
+          "n_utterances_per_fold": [
+            80,
+            80
+          ],
+          "wer_macro_mean": 0.225,
+          "wer_pooled_mean": 0.225,
+          "S_pp_mean": 20.625,
+          "I_pp_mean": 1.875,
+          "exact_acc_mean": 0.79375,
+          "multi_ins_rate_mean": 0.0
+        },
+        "command_word": {
+          "label": "Commands",
+          "n_utterances_per_fold": [
+            152,
+            152
+          ],
+          "wer_macro_mean": 0.328948,
+          "wer_pooled_mean": 0.328948,
+          "S_pp_mean": 23.35525,
+          "I_pp_mean": 9.5395,
+          "exact_acc_mean": 0.766447,
+          "multi_ins_rate_mean": 0.013158
+        },
+        "letter": {
+          "label": "Radio",
+          "n_utterances_per_fold": [
+            208,
+            208
+          ],
+          "wer_macro_mean": 0.337963,
+          "wer_pooled_mean": 0.337963,
+          "S_pp_mean": 23.37965,
+          "I_pp_mean": 9.25925,
+          "exact_acc_mean": 0.752404,
+          "multi_ins_rate_mean": 0.004808
+        },
+        "common_word": {
+          "label": "Common",
+          "n_utterances_per_fold": [
+            800,
+            800
+          ],
+          "wer_macro_mean": 0.304375,
+          "wer_pooled_mean": 0.304375,
+          "S_pp_mean": 23.8125,
+          "I_pp_mean": 6.5,
+          "exact_acc_mean": 0.758125,
+          "multi_ins_rate_mean": 0.00375
+        },
+        "uncommon_word": {
+          "label": "UW",
+          "n_utterances_per_fold": [
+            800,
+            800
+          ],
+          "wer_macro_mean": 0.396446,
+          "wer_pooled_mean": 0.396446,
+          "S_pp_mean": 30.7598,
+          "I_pp_mean": 7.35295,
+          "exact_acc_mean": 0.679375,
+          "multi_ins_rate_mean": 0.010625
+        }
+      },
+      "duration_buckets": {
+        "1-2s": {
+          "n_utterances_per_fold": [
+            1084,
+            864
+          ],
+          "wer_macro_mean": 0.202481,
+          "wer_pooled_mean": 0.067376,
+          "S_pp_mean": 6.45065,
+          "I_pp_mean": 0.28695,
+          "exact_acc_mean": 0.93517,
+          "multi_ins_rate_mean": 0.0
+        },
+        "2-3.5s": {
+          "n_utterances_per_fold": [
+            476,
+            680
+          ],
+          "wer_macro_mean": 0.274561,
+          "wer_pooled_mean": 0.257687,
+          "S_pp_mean": 23.6301,
+          "I_pp_mean": 1.3071,
+          "exact_acc_mean": 0.758824,
+          "multi_ins_rate_mean": 0.000736
+        },
+        ">=3.5s": {
+          "n_utterances_per_fold": [
+            480,
+            496
+          ],
+          "wer_macro_mean": 0.44678,
+          "wer_pooled_mean": 0.984788,
+          "S_pp_mean": 68.2613,
+          "I_pp_mean": 27.888,
+          "exact_acc_mean": 0.288071,
+          "multi_ins_rate_mean": 0.02883
+        }
+      }
+    }
+  }
+}
