@@ -14,6 +14,13 @@ strict checkpoint-restore path.
           projections r=12, strictly 3,244,032) + Encoder LN unfreeze
           (3,282,432)
   X1_F3 = X1 + Encoder Conv1 + Encoder LayerNorm    (3,467,520)
+  S4_C8  = V1 with decoder self_attn.{k,v} r=4 (cross stays r=8)
+           strictly 3,096,576
+  S8_C12 = V1 with decoder encoder_attn.{k,v} r=12 (self stays r=8)
+           strictly 3,391,488
+  S12_C4 = V1 with decoder self_attn.{k,v} r=12 and
+           decoder encoder_attn.{k,v} r=4 (reverse equal-param control,
+           strictly 3,244,032)
 
 F1/F3 optimizers must put the unfrozen pretrained parameters (Encoder LN,
 Conv1) in a separate param group with lr=1e-5, weight_decay=0.0; LoRA stays at
@@ -31,11 +38,14 @@ from transformers import LogitsProcessor
 from src.models.exp003_adapters import LoRALinear as _LegacyLoRALinear
 from src.models.exp003_adapters import inject_variant as _legacy_inject_variant
 
-PROBE_VARIANTS = ("F1", "F3", "X1", "X1_F1", "X2_F1", "X1_F3")
+PROBE_VARIANTS = ("F1", "F3", "X1", "X1_F1", "X2_F1", "X1_F3",
+                  "S4_C8", "S8_C12", "S12_C4")
 EXPECTED_TRAINABLE_PROBE = {"F1": 3282432, "F3": 3467520, "X1": 3244032,
                             "X1_F1": 3282432, "X2_F1": 3282432,
-                            "X1_F3": 3467520}
-LORA_ONLY_VARIANTS = ("X1",)
+                            "X1_F3": 3467520,
+                            "S4_C8": 3096576, "S8_C12": 3391488,
+                            "S12_C4": 3244032}
+LORA_ONLY_VARIANTS = ("X1", "S4_C8", "S8_C12", "S12_C4")
 LN_VARIANTS = ("F1", "F3", "X1_F1", "X2_F1", "X1_F3")
 CONV1_VARIANTS = ("F3", "X1_F3")
 V1_TRAINABLE = 3244032
@@ -92,6 +102,18 @@ def inject_probe(model, variant: str, seed: int = 42,
                  and getattr(_cfg, "decoder_layers", None) == 12
                  and getattr(_cfg, "encoder_ffn_dim", None) == 3072
                  and getattr(_cfg, "decoder_ffn_dim", None) == 3072)
+    def _replace_kv(attn_name, r_new, alpha_new, tag):
+        for layer in dec.layers:
+            attn = getattr(layer, attn_name)
+            for nm in ("k_proj", "v_proj"):
+                old = getattr(attn, nm)
+                base_lin = getattr(old, "base", None)
+                if base_lin is None:
+                    raise RuntimeError(f"{tag}: {attn_name}.{nm} has no base linear")
+                new = _LegacyLoRALinear(base_lin, r=r_new, alpha=alpha_new,
+                                        dropout=0.0)
+                setattr(attn, nm, new)
+
     if variant in ("X1", "X1_F1", "X1_F3"):
         for i, layer in enumerate(dec.layers):
             for attn_name, r_new, alpha_new in (("self_attn", 4, 8.0),
@@ -105,6 +127,13 @@ def inject_probe(model, variant: str, seed: int = 42,
                     new = _LegacyLoRALinear(base_lin, r=r_new, alpha=alpha_new,
                                             dropout=0.0)
                     setattr(attn, nm, new)
+    elif variant == "S4_C8":
+        _replace_kv("self_attn", 4, 8.0, "S4_C8")
+    elif variant == "S8_C12":
+        _replace_kv("encoder_attn", 12, 24.0, "S8_C12")
+    elif variant == "S12_C4":
+        _replace_kv("self_attn", 12, 24.0, "S12_C4")
+        _replace_kv("encoder_attn", 4, 8.0, "S12_C4")
     elif variant == "X2_F1":
         for i, layer in enumerate(dec.layers):
             for attn_name, projections, r_new, alpha_new in (
@@ -140,6 +169,9 @@ def inject_probe(model, variant: str, seed: int = 42,
                 raise AssertionError(
                     f"{variant}: unfrozen encoder params {unfrozen} != {want}")
     n = sum(p.numel() for p in model.parameters() if p.requires_grad)
+    if _is_small and int(n) != EXPECTED_TRAINABLE_PROBE[variant]:
+        raise AssertionError(
+            f"{variant}: trainable params {n} != {EXPECTED_TRAINABLE_PROBE[variant]}")
     handle = {"variant": variant, "encoder_fc2": {}, "deep_layers": (),
               "seed": int(seed), "trainable_params": int(n), "legacy": False,
               "probe": True, "base_variant": "V1", "legacy_handle": handles}

@@ -72,7 +72,8 @@ def _tiny_batch(n=1, seed=3, valid=60):
 # ---------------------------------------------------------------------------
 def test_probe_exact_params_and_step0():
     expected = {"F1": 3282432, "F3": 3467520, "X1": 3244032,
-                "X1_F1": 3282432, "X2_F1": 3282432, "X1_F3": 3467520}
+                "X1_F1": 3282432, "X2_F1": 3282432, "X1_F3": 3467520,
+                "S4_C8": 3096576, "S8_C12": 3391488, "S12_C4": 3244032}
     for v, want in expected.items():
         m = _meta_whisper_small()
         PR.inject_probe(m, v, seed=42)
@@ -127,7 +128,8 @@ def test_probe_exact_params_and_step0():
     base = _tiny_model(seed=0).eval()
     with torch.no_grad():
         bl = base(input_features=x, decoder_input_ids=ids).logits
-    for v in ("F1", "F3", "X1", "X1_F1", "X2_F1", "X1_F3"):
+    for v in ("F1", "F3", "X1", "X1_F1", "X2_F1", "X1_F3",
+              "S4_C8", "S8_C12", "S12_C4"):
         m = _tiny_probe(v).eval()
         with torch.no_grad():
             lg = m(input_features=x, decoder_input_ids=ids).logits
@@ -365,6 +367,113 @@ def test_eos_bias_logits_processor_only_touches_eos_column():
         assert D1.PROBE_EXPECTED_TRAINABLE[v] == PR.EXPECTED_TRAINABLE_PROBE[v]
 
 
+def test_stagec_probes_structure_init_groups_and_strict_restore(tmp_path):
+    from src.models.exp003_adapters import inject_variant as legacy_inject
+    # rank layouts + frozen encoder/LN + optimizer single group
+    expect = {
+        "S4_C8": {"self_kv": 4, "cross_kv": 8},
+        "S8_C12": {"self_kv": 8, "cross_kv": 12},
+        "S12_C4": {"self_kv": 12, "cross_kv": 4},
+    }
+    for v, rk in expect.items():
+        m = _tiny_probe(v)
+        for layer in m.model.decoder.layers:
+            assert layer.self_attn.k_proj.r == rk["self_kv"]
+            assert layer.self_attn.v_proj.r == rk["self_kv"]
+            assert layer.encoder_attn.k_proj.r == rk["cross_kv"]
+            assert layer.encoder_attn.v_proj.r == rk["cross_kv"]
+            # untouched projections remain V1 r=8
+            assert layer.self_attn.q_proj.r == 8 and layer.self_attn.out_proj.r == 8
+            assert layer.encoder_attn.q_proj.r == 8 and layer.encoder_attn.out_proj.r == 8
+            assert layer.fc1.r == 8 and layer.fc2.r == 8
+            # scaling alpha/r = 2 for all modified projections
+            for attn, names in ((layer.self_attn, ("k_proj", "v_proj")),
+                                (layer.encoder_attn, ("k_proj", "v_proj"))):
+                for nm in names:
+                    assert abs(getattr(attn, nm).scaling - 2.0) < 1e-9
+        for layer in m.model.encoder.layers:
+            for nm in ("q_proj", "k_proj", "v_proj", "out_proj"):
+                assert getattr(layer.self_attn, nm).r == 8
+            assert layer.fc1.r == 8 and layer.fc2.r == 8
+        # no pretrained params unfrozen
+        assert all("lora_" in n for n, p in m.named_parameters() if p.requires_grad)
+        assert not any("conv1" in n and p.requires_grad for n, p in m.named_parameters())
+        assert not any("layer_norm" in n and p.requires_grad for n, p in m.named_parameters())
+        opt = PR.make_optimizer(m, v, lr=1e-4, weight_decay=0.01)
+        assert len(opt.param_groups) == 1
+        assert opt.param_groups[0]["lr"] == pytest.approx(1e-4)
+        assert opt.param_groups[0]["weight_decay"] == pytest.approx(0.01)
+        # one backward: all trainable params grad not None
+        feats, labels, mask = _tiny_batch()
+        opt.zero_grad(set_to_none=True)
+        with v2_forward(valid_mask=mask):
+            loss = m(input_features=feats, labels=labels).loss
+        loss.backward()
+        for n, p in m.named_parameters():
+            if p.requires_grad:
+                assert p.grad is not None, f"{v}: {n} grad is None"
+        # strict checkpoint restore: deleting a key from ckpt or best must fail
+        meta = {"variant": v, "fold": "fold_05", "seed": 42, "precision": "bf16",
+                "config_sha256": "cfg-x", "base_sha256": "base-x"}
+        cfg = {"steps_per_epoch": 2, "early_stopping_patience": 9, "max_grad_norm": 1.0,
+               "seed": 42, "fold": "fold_05", "precision": "bf16",
+               "config_sha256": "cfg-x", "base_sha256": "base-x"}
+        m_eng = _tiny_probe(v)
+        o_eng = PR.make_optimizer(m_eng, v, lr=1e-4, weight_decay=0.01)
+        eng = E.EngineV2(m_eng, o_eng, None, dict(cfg), device="cpu", meta=dict(meta))
+
+        def bp(step):
+            return {"id": step}
+
+        def lf(batch):
+            with v2_forward(valid_mask=mask, routes=eng.routes):
+                return m_eng(input_features=feats, labels=labels).loss
+
+        eng.run(1, bp, lf, lambda: {"val_ce_loss": 1.0}, eval_steps=[1],
+                ckpt_dir=tmp_path / v)
+        ck = torch.load(tmp_path / v / "ckpt.pt", map_location="cpu", weights_only=False)
+        best = torch.load(tmp_path / v / "best.pt", map_location="cpu", weights_only=False)
+        kdel = next(iter(ck["model"]))
+        bad = dict(ck); bad["model"] = {k: x for k, x in ck["model"].items() if k != kdel}
+        torch.save(bad, tmp_path / v / "ckpt.pt")
+        mm = _tiny_probe(v)
+        ee = E.EngineV2(mm, PR.make_optimizer(mm, v), None, dict(cfg), device="cpu",
+                        meta=dict(meta))
+        with pytest.raises(CheckpointMismatchError):
+            ee.load(tmp_path / v)
+        torch.save(ck, tmp_path / v / "ckpt.pt")
+        kdel2 = next(iter(best["model"]))
+        badb = dict(best); badb["model"] = {k: x for k, x in best["model"].items() if k != kdel2}
+        torch.save(badb, tmp_path / v / "best.pt")
+        mm2 = _tiny_probe(v)
+        ee2 = E.EngineV2(mm2, PR.make_optimizer(mm2, v), None, dict(cfg), device="cpu",
+                         meta=dict(meta))
+        assert ee2.load(tmp_path / v) is True
+        with pytest.raises(CheckpointMismatchError):
+            ee2.load_best(tmp_path / v)
+
+    # Unchanged projections keep bitwise V1 init; changed ones use same init scheme
+    torch.manual_seed(0)
+    base1 = _tiny_model(0)
+    legacy_inject(base1, "V1")
+    torch.manual_seed(0)
+    base2 = _tiny_model(0)
+    PR.inject_probe(base2, "S4_C8")
+    sd1 = base1.state_dict(); sd2 = base2.state_dict()
+    # self q_proj/out_proj & cross all projections & encoder attn unchanged
+    for layer_i, (l1, l2) in enumerate(zip(base1.model.decoder.layers,
+                                           base2.model.decoder.layers)):
+        for nm in ("q_proj", "out_proj"):
+            for suf in ("lora_A", "lora_B"):
+                assert torch.equal(getattr(getattr(l1.self_attn, nm), suf),
+                                   getattr(getattr(l2.self_attn, nm), suf))
+        for nm in ("q_proj", "k_proj", "v_proj", "out_proj"):
+            for suf in ("lora_A", "lora_B"):
+                assert torch.equal(getattr(getattr(l1.encoder_attn, nm), suf),
+                                   getattr(getattr(l2.encoder_attn, nm), suf))
+        assert l2.self_attn.k_proj.r == 4 and l2.self_attn.v_proj.r == 4
+
+
 def test_diagnosis_script_contract():
     import importlib.util
     spec = importlib.util.spec_from_file_location(
@@ -378,3 +487,39 @@ def test_diagnosis_script_contract():
     assert mod._real_id_re().search("SPK_001") is None
     assert mod._real_id_re().search("sample text") is None
     assert mod.align_counts(["a", "b"], ["a", "c", "d"]) == (1, 0, 1)
+
+
+def test_diagnosis_rich_cohort_stats_and_sweep_schema():
+    import importlib.util
+    spec = importlib.util.spec_from_file_location(
+        "diag_rich", REPO / "scripts" / "diagnose_exp003_v2_checkpoints.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    rows = [
+        {"spk": "SPK_001", "severity": "mild", "cohort": "dysarthric",
+         "prompt_kind": "digit", "dur_s": 1.5, "ref_words": 2, "hyp_words": 3,
+         "ref_chars": 5, "char_edits": 1, "S": 1, "D": 0, "I": 1,
+         "word_edits": 2, "exact": False, "ins_any": True, "multi_ins": False,
+         "empty": False, "len1": False, "len2": False, "len_ge3": True,
+         "len_ge5": False, "repeat3": False},
+        {"spk": "SPK_002", "severity": "control", "cohort": "control",
+         "prompt_kind": "common_word", "dur_s": 2.5, "ref_words": 1,
+         "hyp_words": 1, "ref_chars": 3, "char_edits": 0, "S": 0, "D": 0,
+         "I": 0, "word_edits": 0, "exact": True, "ins_any": False,
+         "multi_ins": False, "empty": False, "len1": True, "len2": False,
+         "len_ge3": False, "len_ge5": False, "repeat3": False},
+    ]
+    a = mod.agg_full(rows)
+    assert a["patient_macro_wer"] == 1.0 and a["control_macro_wer"] == 0.0
+    assert set(a["cohorts"].keys()) == {"dysarthric", "control"}
+    assert len(a["per_speaker"]) == 2 and "profound" in a["per_severity"]
+    assert a["length_dist"]["len_ge3"] == 0.5
+    ent = mod._sweep_entry(3.0, rows)
+    for k in ("delta", "patient_macro_wer", "control_macro_wer", "patient_macro_cer",
+              "control_macro_cer", "wer_pooled", "cer_pooled", "S", "D", "I",
+              "exact_acc", "empty_rate", "ins_any_rate", "multi_ins_rate",
+              "repeat_loop_rate", "length_dist", "cohorts"):
+        assert k in ent, k
+    assert ent["D_pp"] == 0.0 and ent["S_pp"] == 33.3333
+    assert mod.char_edits("abc", "axc") == 1
+    assert mod.has_repeat3(["a", "a", "a"]) and not mod.has_repeat3(["a", "a"])

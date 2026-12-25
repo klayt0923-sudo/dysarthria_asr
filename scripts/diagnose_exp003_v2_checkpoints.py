@@ -241,55 +241,186 @@ def generate_texts(model, val_items, tok, device, eos_id, delta, batch=8):
         model.train(was_training)
 
 
+def char_edits(a, b):
+    a = a.replace(" ", "")
+    b = b.replace(" ", "")
+    n, m = len(a), len(b)
+    if n == 0:
+        return m
+    if m == 0:
+        return n
+    prev = list(range(m + 1))
+    for i in range(1, n + 1):
+        cur = [i] + [0] * m
+        ai = a[i - 1]
+        for j in range(1, m + 1):
+            cur[j] = min(prev[j] + 1, cur[j - 1] + 1,
+                         prev[j - 1] + (0 if ai == b[j - 1] else 1))
+        prev = cur
+    return prev[m]
+
+
+def has_repeat3(words):
+    run = 1
+    for i in range(1, len(words)):
+        if words[i] == words[i - 1]:
+            run += 1
+            if run >= 3:
+                return True
+        else:
+            run = 1
+    return False
+
+
 def score_rows(hyps, val_items, normalizer):
     rows = []
     for it in val_items:
-        ref = normalizer(it["word_text"]).split()
-        hyp = normalizer(hyps.get(it["utt_id"], "")).split()
+        ref_str = normalizer(it["word_text"])
+        hyp_str = normalizer(hyps.get(it["utt_id"], ""))
+        ref = ref_str.split()
+        hyp = hyp_str.split()
         S, D, I = align_counts(ref, hyp)
         rows.append({
             "spk": it["speaker"], "severity": it["severity"], "cohort": it["cohort"],
             "prompt_kind": it["prompt_kind"], "dur_s": it["dur_s"],
             "ref_words": len(ref), "hyp_words": len(hyp),
+            "ref_chars": len(ref_str.replace(" ", "")),
+            "char_edits": char_edits(ref_str, hyp_str),
             "S": S, "D": D, "I": I, "word_edits": S + D + I,
-            "exact": (S + D + I) == 0, "multi_ins": I >= 2,
-            "empty": len(hyp) == 0,
+            "exact": (S + D + I) == 0, "ins_any": I >= 1, "multi_ins": I >= 2,
+            "empty": len(hyp) == 0, "len1": len(hyp) == 1, "len2": len(hyp) == 2,
+            "len_ge3": len(hyp) >= 3, "len_ge5": len(hyp) >= 5,
+            "repeat3": has_repeat3(hyp),
         })
     return rows
 
 
-def agg(rows):
+def _basic(rows):
     if not rows:
-        return {"n_utterances": 0}
+        return {"n_utterances": 0, "n_speakers": 0, "ref_words": 0, "ref_chars": 0,
+                "S": 0, "D": 0, "I": 0, "S_pp": 0.0, "D_pp": 0.0, "I_pp": 0.0,
+                "wer_pooled": 0.0, "cer_pooled": 0.0,
+                "macro_speaker_wer": None, "macro_speaker_cer": None,
+                "patient_macro_wer": None, "control_macro_wer": None,
+                "patient_macro_cer": None, "control_macro_cer": None,
+                "exact_acc": 0.0, "empty_rate": 0.0, "ins_any_rate": 0.0,
+                "multi_ins_rate": 0.0, "repeat_loop_rate": 0.0,
+                "length_dist": {"empty": 0.0, "len1": 0.0, "len2": 0.0,
+                                "len_ge3": 0.0, "len_ge5": 0.0}}
     n = len(rows)
     rw = sum(r["ref_words"] for r in rows)
+    rc = sum(r["ref_chars"] for r in rows)
     S = sum(r["S"] for r in rows)
     D = sum(r["D"] for r in rows)
     I = sum(r["I"] for r in rows)
-    by_spk = defaultdict(lambda: [0, 0])
+    ce = sum(r["char_edits"] for r in rows)
+    by_spk = defaultdict(lambda: [0, 0, 0, 0])
     for r in rows:
-        by_spk[r["spk"]][0] += r["word_edits"]
-        by_spk[r["spk"]][1] += r["ref_words"]
+        b = by_spk[r["spk"]]
+        b[0] += r["word_edits"]; b[1] += r["ref_words"]
+        b[2] += r["char_edits"]; b[3] += r["ref_chars"]
     spk_wer = {k: v[0] / max(1, v[1]) for k, v in by_spk.items()}
+    spk_cer = {k: v[2] / max(1, v[3]) for k, v in by_spk.items()}
     spk_cohort = {}
     for r in rows:
         spk_cohort[r["spk"]] = r["cohort"]
     pat = [spk_wer[k] for k in by_spk if spk_cohort.get(k) == "dysarthric"]
     ctl = [spk_wer[k] for k in by_spk if spk_cohort.get(k) == "control"]
+    patc = [spk_cer[k] for k in by_spk if spk_cohort.get(k) == "dysarthric"]
+    ctlc = [spk_cer[k] for k in by_spk if spk_cohort.get(k) == "control"]
     exact = sum(1 for r in rows if r["exact"]) / n
     return {
         "n_utterances": n, "n_speakers": len(by_spk), "ref_words": rw,
-        "S": S, "D": D, "I": I,
+        "ref_chars": rc, "S": S, "D": D, "I": I,
         "S_pp": round(100.0 * S / max(1, rw), 4),
         "D_pp": round(100.0 * D / max(1, rw), 4),
         "I_pp": round(100.0 * I / max(1, rw), 4),
         "wer_pooled": round((S + D + I) / max(1, rw), 6),
-        "macro_speaker_wer": round(statistics.mean(spk_wer.values()), 6),
+        "cer_pooled": round(ce / max(1, rc), 6),
+        "macro_speaker_wer": round(statistics.mean(spk_wer.values()), 6) if spk_wer else None,
+        "macro_speaker_cer": round(statistics.mean(spk_cer.values()), 6) if spk_cer else None,
         "patient_macro_wer": round(statistics.mean(pat), 6) if pat else None,
         "control_macro_wer": round(statistics.mean(ctl), 6) if ctl else None,
+        "patient_macro_cer": round(statistics.mean(patc), 6) if patc else None,
+        "control_macro_cer": round(statistics.mean(ctlc), 6) if ctlc else None,
         "exact_acc": round(exact, 6),
-        "multi_ins_rate": round(sum(1 for r in rows if r["multi_ins"]) / n, 6),
         "empty_rate": round(sum(1 for r in rows if r["empty"]) / n, 6),
+        "ins_any_rate": round(sum(1 for r in rows if r["ins_any"]) / n, 6),
+        "multi_ins_rate": round(sum(1 for r in rows if r["multi_ins"]) / n, 6),
+        "repeat_loop_rate": round(sum(1 for r in rows if r["repeat3"]) / n, 6),
+        "length_dist": {
+            "empty": round(sum(1 for r in rows if r["empty"]) / n, 6),
+            "len1": round(sum(1 for r in rows if r["len1"]) / n, 6),
+            "len2": round(sum(1 for r in rows if r["len2"]) / n, 6),
+            "len_ge3": round(sum(1 for r in rows if r["len_ge3"]) / n, 6),
+            "len_ge5": round(sum(1 for r in rows if r["len_ge5"]) / n, 6),
+        },
+    }
+
+
+def _cohort_split(rows):
+    out = {}
+    for coh in ("dysarthric", "control"):
+        sub = [r for r in rows if r["cohort"] == coh]
+        out[coh] = _basic(sub)
+    return out
+
+
+def agg(rows):
+    out = _basic(rows)
+    out["cohorts"] = _cohort_split(rows)
+    return out
+
+
+def _speaker_rows(rows):
+    by = defaultdict(list)
+    for r in rows:
+        by[r["spk"]].append(r)
+    out = []
+    for spk in sorted(by):
+        rs = by[spk]
+        b = _basic(rs)
+        out.append({
+            "spk_anon": spk, "severity": rs[0]["severity"], "cohort": rs[0]["cohort"],
+            "n_utterances": b["n_utterances"], "wer": b["wer_pooled"],
+            "cer": b["cer_pooled"], "S": b["S"], "D": b["D"], "I": b["I"],
+            "S_pp": b["S_pp"], "D_pp": b["D_pp"], "I_pp": b["I_pp"],
+            "exact_acc": b["exact_acc"], "empty_rate": b["empty_rate"],
+            "ins_any_rate": b["ins_any_rate"], "multi_ins_rate": b["multi_ins_rate"],
+            "repeat_loop_rate": b["repeat_loop_rate"], "length_dist": b["length_dist"],
+        })
+    return out
+
+
+def agg_full(rows):
+    out = agg(rows)
+    out["per_severity"] = {
+        sev: _basic([r for r in rows if r["severity"] == sev])
+        for sev in ("mild", "moderate", "severe", "profound", "control")
+    }
+    out["per_speaker"] = _speaker_rows(rows)
+    return out
+
+
+def _sweep_entry(delta, rows):
+    a = _basic(rows)
+    return {
+        "delta": float(delta),
+        "n_utterances": a["n_utterances"], "ref_words": a["ref_words"],
+        "ref_chars": a["ref_chars"],
+        "patient_macro_wer": a["patient_macro_wer"],
+        "control_macro_wer": a["control_macro_wer"],
+        "patient_macro_cer": a["patient_macro_cer"],
+        "control_macro_cer": a["control_macro_cer"],
+        "macro_speaker_wer": a["macro_speaker_wer"],
+        "macro_speaker_cer": a["macro_speaker_cer"],
+        "wer_pooled": a["wer_pooled"], "cer_pooled": a["cer_pooled"],
+        "S": a["S"], "D": a["D"], "I": a["I"],
+        "S_pp": a["S_pp"], "D_pp": a["D_pp"], "I_pp": a["I_pp"],
+        "exact_acc": a["exact_acc"], "empty_rate": a["empty_rate"],
+        "ins_any_rate": a["ins_any_rate"], "multi_ins_rate": a["multi_ins_rate"],
+        "repeat_loop_rate": a["repeat_loop_rate"], "length_dist": a["length_dist"],
+        "cohorts": _cohort_split(rows),
     }
 
 
@@ -377,8 +508,12 @@ def main(argv=None):
                     help="reuse baseline/detailed anatomy + existing delta rows from prior JSON")
     ap.add_argument("--feature-cache-dir", default=None)
     ap.add_argument("--prepare-features-only", action="store_true")
+    ap.add_argument("--eos-deltas", default="0,2,3,4,5,6")
+    ap.add_argument("--detail-deltas", default="0,3")
     args = ap.parse_args(argv)
     from src.eval import dsr_metrics as M
+    eos_deltas = tuple(float(x) for x in args.eos_deltas.split(",") if x.strip() != "")
+    detail_deltas = {float(x) for x in args.detail_deltas.split(",") if x.strip() != ""}
 
     unit_dir = Path(args.unit_dir)
     report_paths = [unit_dir / "d1_report.json"] + sorted(unit_dir.rglob("d1_report.json"))
@@ -427,7 +562,9 @@ def main(argv=None):
     if eos_id is None:
         eos_id = getattr(model.config, "eos_token_id", 50257)
 
-    old = None
+    rows_by_delta = {}
+    baseline = None
+    old_sweep = {}
     if args.reuse_json:
         old = json.loads(Path(args.reuse_json).read_text(encoding="utf-8"))
         ou = old.get("unit") or {}
@@ -438,14 +575,55 @@ def main(argv=None):
         val_ce = float(ou["val_ce"])
         baseline = old["baseline"]
         old_sweep = {float(x["delta"]): x for x in (old.get("eos_sweep") or [])}
-        rows0 = None
-    else:
-        # baseline delta=0 (detailed)
+
+    detailed = {}
+    eos_sweep = None
+    if not args.skip_eos_sweep:
+        eos_sweep = []
+    deltas_to_run = list(eos_deltas) if not args.skip_eos_sweep else []
+    if 0.0 not in deltas_to_run and baseline is None:
+        deltas_to_run = [0.0] + deltas_to_run
+    for delta in deltas_to_run:
+        if float(delta) in old_sweep:
+            ent = old_sweep[float(delta)]
+            if eos_sweep is not None:
+                eos_sweep.append(ent)
+            continue
+        hyps = generate_texts(model, val_items, tok, device, eos_id, delta,
+                              batch=args.gen_batch)
+        rows = score_rows(hyps, val_items, M.dsr_normalize)
+        rows_by_delta[float(delta)] = rows
+        if baseline is None and float(delta) == 0.0:
+            baseline = {
+                "delta": 0.0, "overall": agg_full(rows),
+                "word_class": {}, "duration_buckets": {},
+            }
+            for pk, _label in PROMPT_CLASS:
+                baseline["word_class"][pk] = agg([r for r in rows if r["prompt_kind"] == pk])
+            for label, lo, hi in DURATION_BUCKETS:
+                baseline["duration_buckets"][label] = agg(
+                    [r for r in rows if r["dur_s"] is not None and lo <= r["dur_s"] < hi])
+            baseline["n_duration_lt_1s_skipped"] = sum(
+                1 for r in rows if r["dur_s"] is not None and r["dur_s"] < 1.0)
+        if eos_sweep is not None:
+            eos_sweep.append(_sweep_entry(delta, rows))
+        if float(delta) in detail_deltas:
+            detailed[str(float(delta))] = {
+                "overall": agg_full(rows),
+                "word_class": {pk: agg([r for r in rows if r["prompt_kind"] == pk])
+                               for pk, _ in PROMPT_CLASS},
+                "duration_buckets": {
+                    label: agg([r for r in rows if r["dur_s"] is not None
+                                and lo <= r["dur_s"] < hi])
+                    for label, lo, hi in DURATION_BUCKETS},
+            }
+    if baseline is None:
+        # e.g. --skip-eos-sweep without delta 0 in list: force baseline delta=0
         hyps0 = generate_texts(model, val_items, tok, device, eos_id, 0.0,
                                batch=args.gen_batch)
         rows0 = score_rows(hyps0, val_items, M.dsr_normalize)
         baseline = {
-            "delta": 0.0, "overall": agg(rows0),
+            "delta": 0.0, "overall": agg_full(rows0),
             "word_class": {}, "duration_buckets": {},
         }
         for pk, _label in PROMPT_CLASS:
@@ -455,33 +633,11 @@ def main(argv=None):
                 [r for r in rows0 if r["dur_s"] is not None and lo <= r["dur_s"] < hi])
         baseline["n_duration_lt_1s_skipped"] = sum(
             1 for r in rows0 if r["dur_s"] is not None and r["dur_s"] < 1.0)
-        old_sweep = {}
-
-    eos_sweep = None
-    if not args.skip_eos_sweep:
-        eos_sweep = []
-        for delta in EOS_DELTAS:
-            if float(delta) in old_sweep:
-                eos_sweep.append(old_sweep[float(delta)])
-                continue
-            if float(delta) == 0.0 and rows0 is not None:
-                rows = rows0
-            else:
-                hyps = generate_texts(model, val_items, tok, device, eos_id, delta,
-                                      batch=args.gen_batch)
-                rows = score_rows(hyps, val_items, M.dsr_normalize)
-            a = agg(rows)
-            eos_sweep.append({
-                "delta": float(delta),
-                "n_utterances": a["n_utterances"],
-                "patient_macro_wer": a["patient_macro_wer"],
-                "control_macro_wer": a["control_macro_wer"],
-                "S": a["S"], "D": a["D"], "I": a["I"],
-                "S_pp": a["S_pp"], "D_pp": a["D_pp"], "I_pp": a["I_pp"],
-                "exact_acc": a["exact_acc"],
-                "multi_ins_rate": a["multi_ins_rate"],
-                "empty_rate": a["empty_rate"],
-            })
+        if not detailed:
+            detailed["0.0"] = {
+                "overall": baseline["overall"],
+                "word_class": baseline["word_class"],
+                "duration_buckets": baseline["duration_buckets"]}
     report = {
         "schema_version": "1.0",
         "report": "EXP003 d1_v2 checkpoint zero-retrain diagnostics (de-identified)",
@@ -494,9 +650,13 @@ def main(argv=None):
             "S/D/I": "word Levenshtein backtrace on normalized text",
             "multi_ins": "P(I>=2)", "word_classes": {k: v for k, v in PROMPT_CLASS},
             "duration_buckets": [b[0] for b in DURATION_BUCKETS],
-            "eos_deltas": list(EOS_DELTAS),
+            "eos_deltas": list(eos_deltas),
+            "detail_deltas": sorted(detail_deltas),
+            "cer": "char-level Levenshtein on normalized text without spaces",
+            "cohorts": "dysarthric vs control, computed separately",
         },
         "baseline": baseline,
+        "detailed_deltas": detailed,
         "eos_sweep": eos_sweep,
         "eos_sweep_skipped": bool(args.skip_eos_sweep),
         "checks": {"n_val_expected": D1.WHITELIST_EXPECTED[fold]["val"],
