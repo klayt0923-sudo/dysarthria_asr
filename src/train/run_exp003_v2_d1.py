@@ -41,8 +41,10 @@ CONFIG_PATH = REPO / "experiments/exp_003_innovation/exp003_v201_config.yaml"
 PINNED_CONFIG_SHA256 = "1a09b5e4121cdb1813845a1c75d0f103080b3aea52b7c1afc4011cc432edb411"
 PLAN_FOLDS = ("fold_05", "fold_08")
 PLAN_VARIANTS = ("V0", "V1", "M1", "M2", "M3", "M4")
-SUPPORTED_VARIANTS = PLAN_VARIANTS + ("P1",)
+SUPPORTED_VARIANTS = PLAN_VARIANTS + ("P1", "F1", "F3", "X1")
 PFGA_EXPECTED_TRAINABLE = 3186852
+PROBE_EXPECTED_TRAINABLE = {"F1": 3282432, "F3": 3467520, "X1": 3244032}
+PROBE_VARIANTS = ("F1", "F3", "X1")
 BUDGET_CAP_SECONDS = 108000.0
 MAX_NEW_TOKENS = 64
 SEED = 42
@@ -52,7 +54,8 @@ WHITELIST_EXPECTED = {"fold_05": {"train": 11695, "val": 2040},
                       "fold_08": {"train": 11695, "val": 2040}}
 SHUFFLE_POLICY = "deterministic_per_seed_epoch_v1"
 CODE_FILES = (
-    "src/models/exp003_pfga.py", "src/models/exp003_v2_adapters.py",
+    "src/models/exp003_pfga.py", "src/models/exp003_probes.py",
+    "src/models/exp003_v2_adapters.py",
     "src/train/engine_v2.py",
     "src/train/run_exp003_v2.py", "src/train/run_exp003_v2_d1.py",
     "scripts/package_dataset_v2.py",
@@ -201,6 +204,15 @@ def build_unit_model(model_dir, variant: str, seed: int = SEED, device: str = "c
             str(model_dir), local_files_only=True, dtype=torch.float32)
         PFGA.inject_pfga(base, seed=seed)
         PFGA.assert_expected_pfga_params(base)
+        base.to(device)
+        return base
+    if variant in PROBE_VARIANTS:
+        from transformers import WhisperForConditionalGeneration
+        from src.models import exp003_probes as PROBES
+        base = WhisperForConditionalGeneration.from_pretrained(
+            str(model_dir), local_files_only=True, dtype=torch.float32)
+        PROBES.inject_probe(base, variant, seed=seed)
+        PROBES.assert_expected_probe_params(base, variant)
         base.to(device)
         return base
     return V2.build_v2_model(model_dir, variant, seed=seed, device=device)
@@ -545,13 +557,25 @@ def execute_unit(fold: str, variant: str, *, out_dir, cfg: dict, cfg_sha: str,
 
     init_rng(SEED)
     model = build_unit_model(model_dir, variant, seed=SEED, device=device)
-    expected_n = (PFGA_EXPECTED_TRAINABLE if variant == "P1"
-                  else int(cfg["expected_trainable_params"][variant]))
+    if variant == "P1":
+        expected_n = PFGA_EXPECTED_TRAINABLE
+    elif variant in PROBE_EXPECTED_TRAINABLE:
+        expected_n = int(PROBE_EXPECTED_TRAINABLE[variant])
+    else:
+        expected_n = int(cfg["expected_trainable_params"][variant])
     got_n = sum(p.numel() for p in model.parameters() if p.requires_grad)
     if got_n != expected_n:
         raise EntryError(f"{variant}: trainable params {got_n} != {expected_n}")
-    opt = V2.make_optimizer(model, lr=float(cfg["learning_rate"]),
-                            betas=(0.9, 0.999), weight_decay=float(cfg["weight_decay"]))
+    if variant in PROBE_VARIANTS:
+        from src.models import exp003_probes as PROBES
+        opt = PROBES.make_optimizer(
+            model, variant, lr=float(cfg["learning_rate"]),
+            weight_decay=float(cfg["weight_decay"]), pretrained_lr=1e-5,
+            pretrained_wd=0.0, betas=(0.9, 0.999))
+    else:
+        opt = V2.make_optimizer(model, lr=float(cfg["learning_rate"]),
+                                betas=(0.9, 0.999),
+                                weight_decay=float(cfg["weight_decay"]))
     steps_per_epoch = int(math.ceil(len(train_ids) / float(EFFECTIVE_BATCH)))
     total_steps = steps_per_epoch * int(cfg["max_epochs"])
     sched = V2.make_scheduler(opt, total_steps, float(cfg["warmup_fraction"]))
