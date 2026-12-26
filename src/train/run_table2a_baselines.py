@@ -54,6 +54,31 @@ LORA_ALPHA = 16.0
 EOS_DELTAS_DEFAULT = (0.0, 3.0, 5.0)
 MAX_NEW_TOKENS = 64
 
+# Exact 32-token English character vocab layout of the standard wav2vec2/HuBERT
+# LibriSpeech CTC tokenizer (uppercase + apostrophe + word delimiter "|").
+CTC_CHAR_VOCAB = {
+    "<pad>": 0, "<s>": 1, "</s>": 2, "<unk>": 3, "|": 4,
+    "E": 5, "T": 6, "A": 7, "O": 8, "N": 9, "I": 10, "H": 11,
+    "S": 12, "R": 13, "D": 14, "L": 15, "U": 16, "M": 17,
+    "W": 18, "C": 19, "F": 20, "G": 21, "Y": 22, "P": 23,
+    "B": 24, "V": 25, "K": 26, "'": 27, "X": 28, "J": 29,
+    "Q": 30, "Z": 31,
+}
+
+
+class SimpleCTCTokenizer:
+    """Minimal tokenizer-like object for SSL backbones without a CTC tokenizer."""
+
+    def __init__(self):
+        self.vocab = dict(CTC_CHAR_VOCAB)
+        self.pad_token_id = 0
+        self.bos_token_id = 1
+        self.eos_token_id = 2
+        self.unk_token_id = 3
+
+    def get_vocab(self):
+        return dict(self.vocab)
+
 
 # ---------------------------------------------------------------------------
 # de-identified error accounting (same definitions as EXP003 diagnostics)
@@ -621,6 +646,58 @@ def _ctc_out_lengths(model, lengths):
     return out
 
 
+def load_ctc_tokenizer(model_src, local_files_only=False):
+    """Reuse a pretrained English CTC tokenizer/head when compatible, else fixed char vocab."""
+    from transformers import AutoConfig, AutoTokenizer
+    try:
+        cfg = AutoConfig.from_pretrained(model_src, local_files_only=local_files_only)
+        archs = [str(a) for a in (getattr(cfg, "architectures", None) or [])]
+        has_ctc_arch = any("ForCTC" in a for a in archs)
+        tok = AutoTokenizer.from_pretrained(model_src, local_files_only=local_files_only)
+        if has_ctc_arch and tok is not None:
+            return tok, False
+    except Exception:
+        pass
+    return SimpleCTCTokenizer(), True
+
+
+def reinit_ctc_head(model, vocab_size):
+    """Create/reinitialize a character CTC head (new-head HuBERT/WavLM recipe)."""
+    head = getattr(model, "lm_head", None)
+    if head is None or int(head.out_features) != int(vocab_size):
+        in_features = int(head.in_features) if head is not None else int(model.config.hidden_size)
+        model.lm_head = nn.Linear(in_features, int(vocab_size))
+    nn.init.normal_(model.lm_head.weight, mean=0.0, std=0.02)
+    if getattr(model.lm_head, "bias", None) is not None:
+        nn.init.zeros_(model.lm_head.bias)
+
+
+def build_ctc_optimizer(model, new_head, backbone_lr=3e-5, head_lr=1e-4,
+                        weight_decay=0.01, betas=(0.9, 0.999)):
+    """Backbone and new CTC head get separate lr groups; reused head uses one group."""
+    if not new_head:
+        return torch.optim.AdamW(_unique_trainable(model), lr=float(backbone_lr),
+                                 betas=tuple(betas), weight_decay=float(weight_decay))
+    head_mod = getattr(model, "lm_head", None)
+    head_ids = {id(p) for p in head_mod.parameters() if p.requires_grad} if head_mod is not None else set()
+    if not head_ids:
+        raise RuntimeError("new_head requested but lm_head has no trainable parameters")
+    head, backbone, seen = [], [], set()
+    for n, p in model.named_parameters():
+        if not p.requires_grad or id(p) in seen:
+            continue
+        seen.add(id(p))
+        if n == "lm_head.weight" or n == "lm_head.bias" or id(p) in head_ids:
+            head.append(p)
+        else:
+            backbone.append(p)
+    groups = [
+        {"params": backbone, "lr": float(backbone_lr), "weight_decay": float(weight_decay)},
+        {"params": head, "lr": float(head_lr), "weight_decay": float(weight_decay)},
+    ]
+    return torch.optim.AdamW(groups, betas=tuple(betas))
+
+
 def _ctc_loss_batch(model, wavs, targets, device, blank_id=0):
     wav_pad, mask, lengths = ctc_collate(wavs)
     wav_pad = wav_pad.to(device)
@@ -678,12 +755,15 @@ def _ctc_greedy_decode(model, val_wavs, id_to_token, device, batch=8):
 
 
 def run_ctc(args, items, device):
-    from transformers import AutoModelForCTC, AutoTokenizer
+    from transformers import AutoModelForCTC
     t0 = time.time()
     model_src = args.model_dir or args.model_id
-    tok = AutoTokenizer.from_pretrained(model_src, local_files_only=bool(args.model_dir))
+    tok, new_head = load_ctc_tokenizer(model_src, bool(args.model_dir))
     model = AutoModelForCTC.from_pretrained(
-        model_src, local_files_only=bool(args.model_dir), dtype=torch.float32)
+        model_src, local_files_only=bool(args.model_dir), dtype=torch.float32,
+        ignore_mismatched_sizes=True)
+    if new_head:
+        reinit_ctc_head(model, len(tok.get_vocab()))
     vocab = tok.get_vocab()
     unk_id = tok.unk_token_id if tok.unk_token_id is not None else 3
     id_to_token = {int(v): k for k, v in vocab.items()}
@@ -704,6 +784,8 @@ def run_ctc(args, items, device):
     mode = args.mode
     if mode == "lora":
         raise ValueError("ctc family does not support --mode lora")
+    if mode == "zs" and new_head:
+        raise ValueError("ctc --mode zs requires a pretrained CTC head/tokenizer")
     if mode == "ft":
         base = _ctc_base(model)
         # all non-feature-extractor params trainable
@@ -733,7 +815,9 @@ def run_ctc(args, items, device):
         train_by_id = {it["utt_id"]: (it, tg) for it, tg in zip(items["train"], train_targets)}
         steps_per_epoch = int(math.ceil(len(train_ids) / 16.0))
         total_steps = steps_per_epoch * args.max_epochs
-        opt = torch.optim.AdamW(trainable, lr=1e-5, betas=(0.9, 0.999), weight_decay=0.01)
+        opt = build_ctc_optimizer(model, new_head,
+                                  backbone_lr=args.backbone_lr, head_lr=args.head_lr,
+                                  weight_decay=0.01, betas=(0.9, 0.999))
         sched = torch.optim.lr_scheduler.LambdaLR(
             opt, lambda s: lr_scale(s, total_steps, 0.10))
         micro, accum = args.micro_batch, args.grad_accum
@@ -816,6 +900,13 @@ def run_ctc(args, items, device):
                           eos_out)
     report["wer_delta3"] = None
     report["wer_delta5"] = None
+    report["ctc_head"] = "new_char_head" if new_head else "pretrained_reused"
+    report["backbone_lr"] = float(args.backbone_lr)
+    report["head_lr"] = float(args.head_lr) if new_head else None
+    report["warmup_fraction"] = 0.10
+    report["feature_extractor_frozen"] = True
+    report["rms_normalization"] = False
+    report["resample_hz"] = 16000
     return report
 
 
@@ -879,6 +970,8 @@ def _parse_args(argv=None):
     ap.add_argument("--grad-accum", type=int, default=0)
     ap.add_argument("--grad-checkpointing", action="store_true")
     ap.add_argument("--eos-deltas", default="0,3,5")
+    ap.add_argument("--backbone-lr", type=float, default=3e-5)
+    ap.add_argument("--head-lr", type=float, default=1e-4)
     ap.add_argument("--max-session-seconds", type=float, default=30600.0)
     return ap.parse_args(argv)
 

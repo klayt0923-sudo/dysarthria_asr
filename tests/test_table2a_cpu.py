@@ -169,3 +169,35 @@ def test_whisper_lora_v1_structure_and_step0_equal():
     assert T2A.lr_scale(0, 100, 0.10) > 0
     assert T2A.lr_scale(99, 100, 0.10) < 1e-3
     assert T2A.lr_scale(55, 100, 0.10) == pytest.approx(0.5, abs=0.02)
+
+
+def test_ctc_new_char_head_vocab_and_optimizer_groups():
+    tok = T2A.SimpleCTCTokenizer()
+    vocab = tok.get_vocab()
+    assert len(vocab) == 32 and vocab["<pad>"] == 0 and vocab["<unk>"] == 3
+    assert vocab["|"] == 4 and vocab["Z"] == 31
+    for w in ("zero", "can't", "one two", "alpha", "catholic", "book"):
+        ids = T2A.ctc_encode_text(w, vocab, tok.unk_token_id)
+        assert ids and tok.unk_token_id not in ids
+    class DummyCTC(torch.nn.Module):
+        def __init__(self):
+            super().__init__()
+            self.backbone = torch.nn.Linear(4, 4)
+            self.lm_head = torch.nn.Linear(4, 32)
+    m = DummyCTC()
+    T2A.reinit_ctc_head(m, 32)
+    assert m.lm_head.out_features == 32
+    assert torch.isfinite(m.lm_head.weight).all()
+    opt = T2A.build_ctc_optimizer(m, True, backbone_lr=3e-5, head_lr=1e-4,
+                                  weight_decay=0.01, betas=(0.9, 0.999))
+    assert len(opt.param_groups) == 2
+    assert opt.param_groups[0]["lr"] == pytest.approx(3e-5)
+    assert opt.param_groups[1]["lr"] == pytest.approx(1e-4)
+    assert opt.param_groups[0]["weight_decay"] == pytest.approx(0.01)
+    ids = [id(p) for g in opt.param_groups for p in g["params"]]
+    assert len(ids) == len(set(ids))
+    head_ids = {id(p) for p in m.lm_head.parameters()}
+    assert {id(p) for p in opt.param_groups[1]["params"]} == head_ids
+    opt_reuse = T2A.build_ctc_optimizer(m, False, backbone_lr=1e-5, weight_decay=0.01)
+    assert len(opt_reuse.param_groups) == 1
+    assert opt_reuse.param_groups[0]["lr"] == pytest.approx(1e-5)
