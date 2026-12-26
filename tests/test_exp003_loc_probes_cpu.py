@@ -91,6 +91,12 @@ def test_loc_exact_params_and_structural_freeze():
         m = _tiny_loc(v)
         if v == "B3_d1":
             assert all(p.requires_grad for p in m.parameters())
+            assert m.proj_out.weight is m.model.decoder.embed_tokens.weight
+            opt0 = LOC.make_optimizer(m, v)
+            ids0 = [id(p) for p in opt0.param_groups[0]["params"]]
+            assert len(ids0) == len(set(ids0))
+            assert sum(p.numel() for p in opt0.param_groups[0]["params"]) == sum(
+                p.numel() for p in m.parameters() if p.requires_grad)
         elif v == "FT_EncOnly":
             enc_ids = {id(p) for p in m.model.encoder.parameters()}
             train_ids = {id(p) for p in m.parameters() if p.requires_grad}
@@ -178,15 +184,19 @@ def test_loc_optimizer_hparam_groups_and_grad_flow():
             loss = m(input_features=feats, labels=labels).loss
         loss.backward()
         if v == "B3_d1":
-            assert all(p.grad is not None for p in m.parameters())
+            assert all(p.grad is not None and float(p.grad.detach().abs().sum()) > 0
+                       for p in m.parameters())
         elif v == "FT_EncOnly":
-            assert all(p.grad is not None for p in m.model.encoder.parameters())
+            assert all(p.grad is not None and float(p.grad.detach().abs().sum()) > 0
+                       for p in m.model.encoder.parameters())
             assert all(p.grad is None for p in m.model.decoder.parameters())
             assert all(p.grad is None for p in m.proj_out.parameters())
         elif v == "FT_DecOnly":
             assert all(p.grad is None for p in m.model.encoder.parameters())
-            assert all(p.grad is not None for p in m.model.decoder.parameters())
-            assert all(p.grad is not None for p in m.proj_out.parameters())
+            assert all(p.grad is not None and float(p.grad.detach().abs().sum()) > 0
+                       for p in m.model.decoder.parameters())
+            assert all(p.grad is not None and float(p.grad.detach().abs().sum()) > 0
+                       for p in m.proj_out.parameters())
         else:
             # LoRA-only: base strictly frozen (no grad), LoRA params receive grad
             for n, p in m.named_parameters():
@@ -238,6 +248,18 @@ def test_loc_strict_checkpoint_restore(tmp_path):
         e3 = E.EngineV2(m3, o3, None, dict(cfg), device="cpu", meta=dict(meta))
         with pytest.raises(CheckpointMismatchError):
             e3.load(tmp_path / v)
+        torch.save(ck, tmp_path / v / "ckpt.pt")
+        # mutated key shape -> hard failure as well
+        bad_shape = dict(ck)
+        bad_shape["model"] = dict(ck["model"])
+        bad_shape["model"][k] = ck["model"][k][:1] if ck["model"][k].dim() > 0 else \
+            ck["model"][k].reshape(1)
+        torch.save(bad_shape, tmp_path / v / "ckpt.pt")
+        m5 = _tiny_loc(v)
+        o5 = LOC.make_optimizer(m5, v, lr=1e-4, weight_decay=0.01)
+        e5 = E.EngineV2(m5, o5, None, dict(cfg), device="cpu", meta=dict(meta))
+        with pytest.raises(CheckpointMismatchError):
+            e5.load(tmp_path / v)
         torch.save(ck, tmp_path / v / "ckpt.pt")
         kb = next(iter(best["model"]))
         badb = dict(best)
