@@ -521,9 +521,10 @@ def main(argv=None):
     if not report_paths:
         raise SystemExit("d1_report.json not found under --unit-dir")
     d1_report = json.loads(report_paths[0].read_text(encoding="utf-8"))
-    variant = str(d1_report.get("variant", "")).upper()
+    variant = str(d1_report.get("variant", ""))
     fold = str(d1_report.get("fold", ""))
-    if variant not in D1.SUPPORTED_VARIANTS or fold not in D1.PLAN_FOLDS:
+    supported_upper = {str(v).upper() for v in D1.SUPPORTED_VARIANTS}
+    if variant.upper() not in supported_upper or fold not in D1.PLAN_FOLDS:
         raise SystemExit(f"unsupported unit fold/variant: {fold}/{variant}")
     best_paths = [unit_dir / "ckpt" / "best.pt"] + sorted(unit_dir.rglob("best.pt"))
     best_paths = [p for p in best_paths if p.exists()]
@@ -546,7 +547,7 @@ def main(argv=None):
     saved_meta = payload.get("meta")
     if not isinstance(saved_meta, dict):
         raise SystemExit("best.pt has no metadata")
-    if (str(saved_meta.get("variant", "")).upper() != variant
+    if (str(saved_meta.get("variant", "")).upper() != variant.upper()
             or str(saved_meta.get("fold", "")) != fold
             or int(saved_meta.get("seed", -1)) != int(D1.SEED)
             or str(saved_meta.get("config_sha256")) != cfg_sha

@@ -33,6 +33,7 @@ import torch  # noqa: E402
 
 import package_dataset_v2 as PKG  # noqa: E402
 from src.models.exp003_v2_adapters import detect_router_collapse  # noqa: E402
+from src.models import exp003_loc_probes as LOC  # noqa: E402
 from src.train import run_exp003_v2 as V2  # noqa: E402
 from src.train.engine_v2 import (EngineV2, Interrupted, NonFiniteGradError,  # noqa: E402
                                  NonFiniteLossError, ScalerOverflowAbort)
@@ -43,7 +44,9 @@ PLAN_FOLDS = ("fold_05", "fold_08")
 PLAN_VARIANTS = ("V0", "V1", "M1", "M2", "M3", "M4")
 SUPPORTED_VARIANTS = PLAN_VARIANTS + ("P1", "F1", "F3", "X1",
                                      "X1_F1", "X2_F1", "X1_F3",
-                                     "S4_C8", "S8_C12", "S12_C4")
+                                     "S4_C8", "S8_C12", "S12_C4",
+                                     "B3_d1", "FT_EncOnly",
+                                     "FT_DecOnly", "V1_r32", "V1_p8")
 PFGA_EXPECTED_TRAINABLE = 3186852
 PROBE_EXPECTED_TRAINABLE = {"F1": 3282432, "F3": 3467520, "X1": 3244032,
                             "X1_F1": 3282432, "X2_F1": 3282432,
@@ -52,6 +55,8 @@ PROBE_EXPECTED_TRAINABLE = {"F1": 3282432, "F3": 3467520, "X1": 3244032,
                             "S12_C4": 3244032}
 PROBE_VARIANTS = ("F1", "F3", "X1", "X1_F1", "X2_F1", "X1_F3",
                   "S4_C8", "S8_C12", "S12_C4")
+LOC_EXPECTED_TRAINABLE = dict(LOC.EXPECTED_TRAINABLE_LOC)
+LOC_VARIANTS = tuple(LOC.LOC_PROBE_VARIANTS)
 BUDGET_CAP_SECONDS = 108000.0
 MAX_NEW_TOKENS = 64
 SEED = 42
@@ -62,6 +67,7 @@ WHITELIST_EXPECTED = {"fold_05": {"train": 11695, "val": 2040},
 SHUFFLE_POLICY = "deterministic_per_seed_epoch_v1"
 CODE_FILES = (
     "src/models/exp003_pfga.py", "src/models/exp003_probes.py",
+    "src/models/exp003_loc_probes.py",
     "src/models/exp003_v2_adapters.py",
     "src/train/engine_v2.py",
     "src/train/run_exp003_v2.py", "src/train/run_exp003_v2_d1.py",
@@ -201,9 +207,26 @@ def init_rng(seed: int) -> None:
         torch.cuda.manual_seed_all(int(seed))
 
 
+def patience_for_variant(variant: str, cfg: dict) -> int:
+    """V1_p8 keeps V1 unchanged but relaxes early-stopping patience 4 -> 8."""
+    if str(variant) == "V1_p8":
+        return 8
+    return int(cfg["early_stopping_patience"])
+
+
 def build_unit_model(model_dir, variant: str, seed: int = SEED, device: str = "cpu"):
-    """Model builder dispatch: P1 (1D-PFGA) or frozen V0/V1/M1-M4 paths."""
-    variant = str(variant).upper()
+    """Model builder dispatch: loc probes, P1, probes, or frozen V0/V1/M1-M4 paths."""
+    raw_variant = str(variant)
+    loc_v = LOC.canonical_variant(raw_variant)
+    if loc_v is not None:
+        from transformers import WhisperForConditionalGeneration
+        base = WhisperForConditionalGeneration.from_pretrained(
+            str(model_dir), local_files_only=True, dtype=torch.float32)
+        LOC.inject_loc_probe(base, loc_v, seed=seed)
+        LOC.assert_expected_loc_params(base, loc_v)
+        base.to(device)
+        return base
+    variant = raw_variant.upper()
     if variant == "P1":
         from transformers import WhisperForConditionalGeneration
         from src.models import exp003_pfga as PFGA
@@ -568,6 +591,8 @@ def execute_unit(fold: str, variant: str, *, out_dir, cfg: dict, cfg_sha: str,
         expected_n = PFGA_EXPECTED_TRAINABLE
     elif variant in PROBE_EXPECTED_TRAINABLE:
         expected_n = int(PROBE_EXPECTED_TRAINABLE[variant])
+    elif variant in LOC_EXPECTED_TRAINABLE:
+        expected_n = int(LOC_EXPECTED_TRAINABLE[variant])
     else:
         expected_n = int(cfg["expected_trainable_params"][variant])
     got_n = sum(p.numel() for p in model.parameters() if p.requires_grad)
@@ -579,6 +604,10 @@ def execute_unit(fold: str, variant: str, *, out_dir, cfg: dict, cfg_sha: str,
             model, variant, lr=float(cfg["learning_rate"]),
             weight_decay=float(cfg["weight_decay"]), pretrained_lr=1e-5,
             pretrained_wd=0.0, betas=(0.9, 0.999))
+    elif variant in LOC_VARIANTS:
+        opt = LOC.make_optimizer(
+            model, variant, lr=float(cfg["learning_rate"]),
+            weight_decay=float(cfg["weight_decay"]), betas=(0.9, 0.999))
     else:
         opt = V2.make_optimizer(model, lr=float(cfg["learning_rate"]),
                                 betas=(0.9, 0.999),
@@ -595,7 +624,7 @@ def execute_unit(fold: str, variant: str, *, out_dir, cfg: dict, cfg_sha: str,
             "code_sha256": code_sha, "data_slice_sha256": bundle.get("_bundle_sha256"),
             "shuffle_policy": SHUFFLE_POLICY}
     eng_cfg = {"steps_per_epoch": steps_per_epoch,
-               "early_stopping_patience": int(cfg["early_stopping_patience"]),
+               "early_stopping_patience": patience_for_variant(variant, cfg),
                "max_grad_norm": 1.0, "seed": SEED, "max_consecutive_overflows": 3,
                "fold": fold, "precision": precision, "config_sha256": cfg_sha,
                "base_sha256": BASE_MODEL_SHA, "code_sha256": code_sha,
