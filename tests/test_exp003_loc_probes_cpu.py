@@ -47,7 +47,7 @@ def _tiny_loc(variant, seed=0):
 def _meta_whisper_small():
     from transformers import WhisperConfig, WhisperForConditionalGeneration
     cfg = WhisperConfig(
-        vocab_size=51865, d_model=768, encoder_layers=12, decoder_layers=12,
+        vocab_size=51864, d_model=768, encoder_layers=12, decoder_layers=12,
         encoder_attention_heads=12, decoder_attention_heads=12,
         encoder_ffn_dim=3072, decoder_ffn_dim=3072, num_mel_bins=80,
         max_source_positions=1500, max_target_positions=448,
@@ -68,8 +68,8 @@ def _tiny_batch(n=1, seed=3, valid=60):
 
 
 def test_loc_exact_params_and_structural_freeze():
-    expected = {"B3_d1": 241734912, "FT_EncOnly": 88154112,
-                "FT_DecOnly": 153580800, "V1_r32": 12976128, "V1_p8": 3244032}
+    expected = {"B3_d1": 241734144, "FT_EncOnly": 88154112,
+                "FT_DecOnly": 153580032, "V1_r32": 12976128, "V1_p8": 3244032}
     assert dict(LOC.EXPECTED_TRAINABLE_LOC) == expected
     for v, want in expected.items():
         m = _meta_whisper_small()

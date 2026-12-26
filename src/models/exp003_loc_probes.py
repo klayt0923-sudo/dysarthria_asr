@@ -24,9 +24,9 @@ from src.models.exp003_adapters import (
 LOC_PROBE_VARIANTS = ("B3_d1", "FT_EncOnly", "FT_DecOnly", "V1_r32", "V1_p8")
 _CANON = {v.upper(): v for v in LOC_PROBE_VARIANTS}
 EXPECTED_TRAINABLE_LOC = {
-    "B3_d1": 241734912,
+    "B3_d1": 241734144,
     "FT_EncOnly": 88154112,
-    "FT_DecOnly": 153580800,
+    "FT_DecOnly": 153580032,
     "V1_r32": 12976128,
     "V1_p8": 3244032,
 }
