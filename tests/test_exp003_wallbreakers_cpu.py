@@ -66,7 +66,7 @@ def _batch(seed=3):
 
 
 def test_wallbreaker_exact_params_tied_freeze_and_optimizer():
-    want = {"W1": 4279680, "W2": 4482432, "W3": 4441104}
+    want = {"W1": 4279680, "W2": 4482432, "W3": 4441104, "W2_core": 3446784}
     assert dict(WB.EXPECTED_TRAINABLE_WB) == want
     for v, n in want.items():
         m = _meta_small()
@@ -78,7 +78,7 @@ def test_wallbreaker_exact_params_tied_freeze_and_optimizer():
         assert v in D1.SUPPORTED_VARIANTS
         assert D1.WB_EXPECTED_TRAINABLE[v] == n
         assert D1.patience_for_variant(v, {"early_stopping_patience": 4}) == 6
-    for v in WB.WALLBREAKER_VARIANTS:
+    for v in ("W1", "W2", "W3"):
         m = _tiny_wb(v)
         assert m.proj_out.weight is m.model.decoder.embed_tokens.weight
         assert not m.proj_out.weight.requires_grad
@@ -100,6 +100,30 @@ def test_wallbreaker_exact_params_tied_freeze_and_optimizer():
         assert set(ids) == {id(p) for p in m.parameters() if p.requires_grad}
 
 
+def test_w2_core_only_pissa_dora_no_extras_frozen_ln_and_optimizer():
+    m = _tiny_wb("W2_core")
+    assert m._v2_handle["variant"] == "W2_core"
+    assert not isinstance(m.proj_out, WB.ProjOutBypass)
+    assert not isinstance(m.model.encoder.conv2, WB.Conv2Bypass)
+    assert not any(isinstance(x, WB.DiffCrossAttnWrapper) for x in m.modules())
+    assert m.proj_out.weight is m.model.decoder.embed_tokens.weight
+    assert not m.proj_out.weight.requires_grad
+    lns = [x for x in list(m.model.encoder.modules()) + list(m.model.decoder.modules())
+           if isinstance(x, nn.LayerNorm)]
+    assert lns and not any(p.requires_grad for x in lns for p in x.parameters())
+    opt = WB.make_optimizer(m, "W2_core")
+    assert len(opt.param_groups) == 1
+    g = opt.param_groups[0]
+    assert g["lr"] == pytest.approx(1e-4) and g["weight_decay"] == pytest.approx(0.01)
+    ids = [id(p) for p in g["params"]]
+    assert len(ids) == len(set(ids))
+    assert set(ids) == {id(p) for p in m.parameters() if p.requires_grad}
+    assert "W2_core" in D1.SUPPORTED_VARIANTS
+    assert D1.WB_EXPECTED_TRAINABLE["W2_core"] == 3446784
+    from src.train import run_table1_extra as X
+    assert X.EXPECTED["W2_core"] == 3446784
+
+
 def test_wallbreaker_step0_logits_equal_base():
     base = _tiny_model(seed=0).eval()
     g = torch.Generator().manual_seed(11)
@@ -115,8 +139,9 @@ def test_wallbreaker_step0_logits_equal_base():
         assert d < 1e-4, (v, d)
 
 
-def test_w2_pissa_dora_save_restore_logits_exact(tmp_path):
-    m1 = _tiny_wb("W2", seed=0).eval()
+@pytest.mark.parametrize("variant", ["W2", "W2_core"])
+def test_w2_pissa_dora_save_restore_logits_exact(tmp_path, variant):
+    m1 = _tiny_wb(variant, seed=0).eval()
     g = torch.Generator().manual_seed(17)
     x = torch.randn(2, 80, 3000, generator=g) * 0.5
     ids = torch.tensor([[1, 5, 6], [1, 7, 8]], dtype=torch.long)
@@ -127,9 +152,9 @@ def test_w2_pissa_dora_save_restore_logits_exact(tmp_path):
     # PiSSA W_res is frozen and intentionally NOT in trainable state; fresh
     # injection rebuilds the same deterministic PiSSA W_res before loading A/B/m.
     best = tmp_path / "best.pt"
-    torch.save({"model": state, "variant": "W2"}, best)
+    torch.save({"model": state, "variant": variant}, best)
     payload = torch.load(best, map_location="cpu", weights_only=False)
-    m2 = _tiny_wb("W2", seed=0).eval()
+    m2 = _tiny_wb(variant, seed=0).eval()
     v2_load_state_dict(m2, payload["model"], strict=True)
     with torch.no_grad():
         l2 = m2(input_features=x, decoder_input_ids=ids).logits
@@ -147,7 +172,7 @@ def test_w2_pissa_dora_save_restore_logits_exact(tmp_path):
 
 def test_wallbreaker_single_backward_grads_finite_and_groups():
     feats, labels, mask = _batch()
-    for v in WB.WALLBREAKER_VARIANTS:
+    for v in ("W1", "W2", "W3"):
         m = _tiny_wb(v)
         opt = WB.make_optimizer(m, v)
         opt.zero_grad(set_to_none=True)
@@ -348,3 +373,23 @@ def test_diff_stopgate_cached_and_uncached_agree():
             assert tr["k"] == tr["v"] == 1
             for module in (cross.q_proj, cross.k_proj, cross.v_proj, m.proj_out):
                 assert not module._forward_hooks
+
+
+def test_w2_core_grads_all_pissa_params_nonzero_and_ln_frozen():
+    feats, labels, mask = _batch()
+    m = _tiny_wb("W2_core")
+    opt = WB.make_optimizer(m, "W2_core")
+    opt.zero_grad(set_to_none=True)
+    with v2_forward(valid_mask=mask):
+        loss = m(input_features=feats, labels=labels).loss
+    assert torch.isfinite(loss)
+    loss.backward()
+    trainable = [p for p in m.parameters() if p.requires_grad]
+    assert trainable and all(p.grad is not None for p in trainable)
+    assert all(torch.isfinite(p.grad).all() for p in trainable)
+    assert all(float(p.grad.abs().sum()) > 0 for p in trainable)
+    for name, mod in m.named_modules():
+        if isinstance(mod, WB.PiSSADoRALinear):
+            assert float(mod.A.grad.abs().sum()) > 0, name
+            assert float(mod.B.grad.abs().sum()) > 0, name
+            assert float(mod.m.grad.abs().sum()) > 0, name

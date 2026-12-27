@@ -40,7 +40,7 @@ def fit(model, tok, train_ids, batch_provider, path, *, best_sha256, fold, order
     device = next(model.parameters()).device
     if not best_sha256 or not train_ids or len(train_ids) != len(set(train_ids)):
         raise ValueError("require an identified teacher and unique training utterances")
-    if getattr(model, "_v2_handle", {}).get("variant") not in ("W1", "W2", "W3"):
+    if getattr(model, "_v2_handle", {}).get("variant") not in ("W1", "W2", "W3", "W2_core", "V1_p8"):
         raise ValueError("stage 2 expects a W model")
     model.zero_grad(set_to_none=True)
     model.requires_grad_(False).eval()

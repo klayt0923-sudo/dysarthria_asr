@@ -29,9 +29,9 @@ from src.models.exp003_adapters import (
     inject_variant as _legacy_inject_variant,
 )
 
-WALLBREAKER_VARIANTS = ("W1", "W2", "W3")
+WALLBREAKER_VARIANTS = ("W1", "W2", "W3", "W2_core")
 _CANON = {v.upper(): v for v in WALLBREAKER_VARIANTS}
-EXPECTED_TRAINABLE_WB = {"W1": 4279680, "W2": 4482432, "W3": 4441104}
+EXPECTED_TRAINABLE_WB = {"W1": 4279680, "W2": 4482432, "W3": 4441104, "W2_core": 3446784}
 WB_LR_ADAPTER = 1e-4
 WB_WD_ADAPTER = 0.01
 WB_LR_LN = 1e-5
@@ -369,6 +369,14 @@ def inject_wallbreaker(model, variant: str, seed: int = 42) -> dict:
             layer.encoder_attn = DiffCrossAttnWrapper(
                 layer.encoder_attn, d_model=int(cfg.d_model),
                 num_heads=int(cfg.decoder_attention_heads))
+    elif v == "W2_core":
+        # Attribution core: ONLY the 192 V1 linears upgraded to PiSSA+DoRA;
+        # no proj_out bypass, no LayerNorm unfreeze, no Conv2 bypass.
+        _freeze_all(model)
+        names = _target_names(model)
+        for name in names:
+            old = model.get_submodule(name)
+            _replace_module(model, name, PiSSADoRALinear(old, r=8, alpha=16.0))
     # tied embedding / output head must stay frozen and tied
     try:
         proj = model.proj_out

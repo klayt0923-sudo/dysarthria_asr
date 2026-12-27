@@ -64,7 +64,7 @@ EXP = L.REPO / "experiments/exp_001_baseline"
 DATA = L.REPO / "experiments/exp_000_data_audit"
 FOLDS = EXP / "loso_15fold.csv"
 FOLD_SHA = "d2434135bdbd6ffc5074e9d88edc072fe8eea48fc487263d57d1ca985ddf184b"
-EXPECTED = {"V1": 3244032, "W1": 4279680, "W2": 4482432, "W3": 4441104}
+EXPECTED = {"V1": 3244032, "W1": 4279680, "W2": 4482432, "W3": 4441104, "W2_core": 3446784}
 NEW = ("V1", "Ours")
 OLD = ("B0", "B1", "B2", "B3")
 
@@ -321,8 +321,8 @@ def main(argv=None):
         require(file_sha256(L.REPO/"src/models/exp003_v2_adapters.py") ==
                 "93ab881920b8a5663c4895450541dd2aa86ec3bec1cfb138d041bda7ae44963c",
                 "install the complete W2/W3 patch including the residual fingerprint check")
-    if a.ours in ("W2", "W3"):
-        require(file_sha256(WB.__file__) == "47cfd5a956c85c870eb4b04b5a5b22bb4fcfebd3e9f84bd31c24c1e628ff68fb",
+    if a.ours in ("W2", "W3", "W2_core"):
+        require(file_sha256(WB.__file__) == "4b9785b7c329e6c72eb153c3fb2dac878f93511ef150fe2d879ad30c668dedfd",
                 "use the W2/W3 patch on 5b014a2")
     manifest, paths, plans, words, audio_id = inputs(a, cfg)
     check_archive(a.old_preds, OLD, plans, manifest)
