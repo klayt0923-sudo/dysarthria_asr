@@ -568,7 +568,14 @@ def run_whisper(args, items, device):
                     labels = _pad_labels([train_by_id[u][1] for u in sub]).to(device)
                     with torch.autocast("cuda", dtype=torch.float16, enabled=scaler is not None):
                         return model(input_features=feats, labels=labels).loss
-                overflow_retries += _update(model, opt, trainable, scaler, ids, micro, loss_fn)
+                try:
+                    overflow_retries += _update(model, opt, trainable, scaler, ids, micro, loss_fn)
+                except FloatingPointError:
+                    # One pathological fp16 CTC batch must not abort an otherwise valid fold.
+                    overflow_retries += 1
+                    opt.zero_grad(set_to_none=True)
+                    model.train()
+                    continue
                 sched.step()
                 final_step = step
                 if step % steps_per_eval == 0 or step == total_steps:
