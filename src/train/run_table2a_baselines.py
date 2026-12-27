@@ -451,17 +451,25 @@ def _whisper_generate(model, val_feats, tok, device, eos_id, delta, batch=8):
         model.train()
 
 
-def _update(model, opt, params, scaler, ids, micro, loss_fn):
+def _update(model, opt, params, scaler, ids, micro, loss_fn, *, ctc_stats=None):
     """One successful update. Retry gradient overflows on the same effective batch."""
     model.train()
     groups = [ids[i:i+micro] for i in range(0, len(ids), micro)]
     for attempt in range(8):
         opt.zero_grad(set_to_none=True)
         for group in groups:
-            loss = loss_fn(group) / len(groups)
-            if not bool(torch.isfinite(loss)):
+            # CTC mean averages utterances. The final groups can be 4,4,4,3.
+            try:
+                raw = loss_fn(group)
+                loss = (raw * (len(group) / len(ids)) if ctc_stats is not None
+                        else raw / len(groups))
+                if not bool(torch.isfinite(loss)):
+                    raise FloatingPointError("non-finite forward loss, no optimizer update")
+            except FloatingPointError:
+                if ctc_stats is not None:
+                    ctc_stats["nonfinite_forward"] += 1
                 opt.zero_grad(set_to_none=True)
-                raise FloatingPointError("non-finite forward loss, no optimizer update")
+                raise
             (scaler.scale(loss) if scaler is not None else loss).backward()
         if scaler is None:
             torch.nn.utils.clip_grad_norm_(params, 1.0, error_if_nonfinite=True)
@@ -472,12 +480,16 @@ def _update(model, opt, params, scaler, ids, micro, loss_fn):
         norm = torch.nn.utils.clip_grad_norm_(params, 1.0)
         if not bool(torch.isfinite(norm)):
             # Skip the entire optimizer update and clear unscale_ state.
+            if ctc_stats is not None:
+                ctc_stats["overflow_retries"] += 1
             scaler.update(new_scale=old * 0.25)
             continue
         scaler.step(opt)
         scaler.update()
         if scaler.get_scale() >= old:
             return attempt
+        if ctc_stats is not None:
+            ctc_stats["overflow_retries"] += 1
     raise FloatingPointError("8 failed attempts on the same effective batch")
 
 
@@ -766,10 +778,14 @@ def _ctc_forward(model, wavs, device):
     return logits, n
 
 
-def _ctc_loss_batch(model, wavs, targets, device, blank_id=0):
+def _ctc_loss_batch(model, wavs, targets, device, blank_id=0, *, decoded=None):
     logits, n = _ctc_forward(model, wavs, device)
     if blank_id != 0 or len(wavs) != len(targets):
         raise ValueError("blank / batch mismatch")
+    if not bool(torch.isfinite(logits).all()):
+        raise FloatingPointError("nonfinite CTC logits")
+    if decoded is not None:
+        decoded.extend(row[:t] for row, t in zip(logits.argmax(-1).tolist(), n.tolist()))
     for y, frames in zip(targets, n.tolist()):
         need = len(y) + sum(i == j for i, j in zip(y, y[1:]))
         if not y or min(y) < 4 or max(y) >= 32 or frames < need:
@@ -781,7 +797,7 @@ def _ctc_loss_batch(model, wavs, targets, device, blank_id=0):
         return F.ctc_loss(lp, tgt, n, tl, blank=0, reduction="mean", zero_infinity=True)
 
 
-def _ctc_eval_loss(model, val_wavs, val_targets, device, max_batch=8):
+def _ctc_eval_loss(model, val_wavs, val_targets, device, max_batch=8, *, decoded=None):
     model.eval()
     total = 0.0
     n = 0
@@ -790,7 +806,7 @@ def _ctc_eval_loss(model, val_wavs, val_targets, device, max_batch=8):
             for i in range(0, len(val_wavs), max_batch):
                 wavs = val_wavs[i:i + max_batch]
                 tg = val_targets[i:i + max_batch]
-                loss = _ctc_loss_batch(model, wavs, tg, device)
+                loss = _ctc_loss_batch(model, wavs, tg, device, decoded=decoded)
                 if not bool(torch.isfinite(loss)):
                     raise RuntimeError("non-finite CTC val loss")
                 total += float(loss.detach().cpu()) * len(wavs)
@@ -816,6 +832,27 @@ def _ctc_greedy_decode(model, val_wavs, id_to_token, device, batch=8):
     finally:
         model.train()
     return texts
+
+
+def _ctc_update(model, opt, params, scaler, ids, micro, loss_fn, stats):
+    """Commit exactly one effective batch. Discard partial gradients on replay."""
+    def one(sc):
+        _update(model, opt, params, sc, ids, micro,
+                lambda sub: loss_fn(sub, sc is not None), ctc_stats=stats)
+    replay = False
+    try:
+        one(scaler)
+    except FloatingPointError:
+        if scaler is None:
+            raise
+        # Forward failure is before unscale_. Do not call scaler.update() here.
+        # The exhausted gradient-overflow path already reset scaler state.
+        replay = True
+    if replay:  # release the failed forward graph before recomputing
+        stats["fp32_replays"] += 1
+        one(None)  # raises on a second failure; never drop a batch
+    stats["successful_updates"] += 1
+    stats["examples_used"] += len(ids)
 
 
 def run_ctc(args, items, device):
@@ -847,9 +884,15 @@ def run_ctc(args, items, device):
     train_targets = [ctc_encode_text(it["word"], vocab, unk_id) for it in items["train"]]
     val_targets = [ctc_encode_text(it["word"], vocab, unk_id) for it in items["val"]]
     base = _ctc_base(model)
-    if base is not None and hasattr(base, "feature_extractor"):
-        for p in base.feature_extractor.parameters():
-            p.requires_grad_(False)
+    short = bool(getattr(args, "ctc_short_words", False))
+    if short and not (new_head and args.mode == "ft"):
+        raise ValueError("--ctc-short-words requires a fresh HuBERT/WavLM head in FT mode")
+    if short:
+        # Patch after checkpoint load. Keep native input normalization and dropout.
+        for cfg in (model.config, base.config):
+            cfg.apply_spec_augment = False
+            cfg.mask_time_prob = cfg.mask_feature_prob = 0.0
+            cfg.layerdrop = 0.0
     if args.grad_checkpointing:
         if hasattr(model, "gradient_checkpointing_enable"):
             model.gradient_checkpointing_enable(gradient_checkpointing_kwargs={"use_reentrant": False})
@@ -866,9 +909,12 @@ def run_ctc(args, items, device):
         # all non-feature-extractor params trainable
         for p in model.parameters():
             p.requires_grad_(True)
-        if base is not None and hasattr(base, "feature_extractor"):
-            for p in base.feature_extractor.parameters():
-                p.requires_grad_(False)
+        if hasattr(model, "freeze_feature_encoder"):
+            model.freeze_feature_encoder()
+        else:
+            base.feature_extractor.requires_grad_(False)
+        if short and hasattr(base, "masked_spec_embed"):
+            base.masked_spec_embed.requires_grad_(False)
     elif mode == "zs":
         pass
     if mode == "zs":
@@ -876,7 +922,9 @@ def run_ctc(args, items, device):
     model.to(device)
     total_params, trainable_params = param_counts(model)
     trainable = _unique_trainable(model)
-    overflow_retries = 0
+    stats = dict(overflow_retries=0, nonfinite_forward=0, fp32_replays=0,
+                 successful_updates=0, examples_used=0)
+    history = []
     if args.precision == "fp16":
         amp_dtype = torch.float16
         scaler = (torch.amp.GradScaler("cuda", init_scale=1024)
@@ -918,23 +966,35 @@ def run_ctc(args, items, device):
                 if not ids:
                     step -= 1
                     break
-                def loss_fn(sub):
-                    wavs = [_native_wave(train_by_id[u][0]["audio_path"], fe) for u in sub]
+                waves = {u: _native_wave(train_by_id[u][0]["audio_path"], fe) for u in ids}
+                if short:
+                    # Same effective batch and epoch shuffle, less within-micro padding.
+                    ids.sort(key=lambda u: waves[u].numel())
+                def loss_fn(sub, use_amp):
+                    wavs = [waves[u] for u in sub]
                     tg = [train_by_id[u][1] for u in sub]
-                    with torch.autocast("cuda", dtype=torch.float16, enabled=scaler is not None):
+                    with torch.autocast("cuda", dtype=torch.float16, enabled=use_amp):
                         return _ctc_loss_batch(model, wavs, tg, device, blank_id)
-                try:
-                    overflow_retries += _update(model, opt, trainable, scaler, ids, micro, loss_fn)
-                except FloatingPointError:
-                    # One pathological fp16 CTC batch must not abort an otherwise valid fold.
-                    overflow_retries += 1
-                    opt.zero_grad(set_to_none=True)
-                    model.train()
-                    continue
+                _ctc_update(model, opt, trainable, scaler, ids, micro, loss_fn, stats)
                 sched.step()
-                final_step = step
+                final_step = stats["successful_updates"]
+                if final_step != step or sched.last_epoch != final_step:
+                    raise RuntimeError("CTC update counter drift")
                 if step % steps_per_eval == 0 or step == total_steps:
-                    vl = _ctc_eval_loss(model, val_wavs, val_targets, device)
+                    decoded = []
+                    vl = _ctc_eval_loss(model, val_wavs, val_targets, device, decoded=decoded)
+                    hyps = {it["utt_id"]: decode_ctc_ids(row, id_to_token)
+                            for it, row in zip(items["val"], decoded, strict=True)}
+                    met = summarize_hyps(hyps, items["val"])
+                    record = dict(step=step, val_ctc=round(vl, 6),
+                                  control_wer=met["control_macro_wer"],
+                                  control_cer=met["control_macro_cer"],
+                                  patient_wer=met["patient_macro_wer"],
+                                  control_empty=met["control"].get("empty_rate"),
+                                  blank_rate=round(sum(q.count(0) for q in decoded) /
+                                                   sum(map(len, decoded)), 6), **stats)
+                    history.append(record)
+                    print("[ctc-val] " + json.dumps(record), flush=True)
                     if best_val is None or vl < best_val - 1e-9:
                         best_val = vl
                         best_step = step
@@ -951,7 +1011,10 @@ def run_ctc(args, items, device):
         if best_step <= 0 or not best_path.is_file():
             raise RuntimeError("no verified best checkpoint for this run")
         model.load_state_dict(torch.load(best_path, map_location="cpu", weights_only=True), strict=True)
-        best_val = _ctc_eval_loss(model, val_wavs, val_targets, device)
+        restored = _ctc_eval_loss(model, val_wavs, val_targets, device)
+        if not math.isclose(best_val, restored, rel_tol=1e-5, abs_tol=1e-6):
+            raise RuntimeError("restored best CTC loss differs from selected loss")
+        best_val = restored
     else:
         best_val = _ctc_eval_loss(model, val_wavs, val_targets, device)
 
@@ -974,7 +1037,10 @@ def run_ctc(args, items, device):
     report["rms_normalization"] = False
     report["native_do_normalize"] = bool(fe.do_normalize)
     report["send_attention_mask"] = bool(fe.return_attention_mask)
-    report["overflow_retries"] = overflow_retries
+    report.update(stats, eval_history=history, ctc_short_words=short, ctc_reduction="mean",
+                  mask_time_prob=model.config.mask_time_prob,
+                  layerdrop=model.config.layerdrop,
+                  attention_dropout=model.config.attention_dropout)
     report["eos_deltas"] = [0.0]
     report["resample_hz"] = 16000
     return report
@@ -1042,6 +1108,8 @@ def _parse_args(argv=None):
     ap.add_argument("--eos-deltas", default="0,3,5")
     ap.add_argument("--backbone-lr", type=float, default=3e-5)
     ap.add_argument("--head-lr", type=float, default=1e-4)
+    ap.add_argument("--ctc-short-words", action="store_true",
+                    help="HuBERT/WavLM FT only: disable SpecAugment/LayerDrop, group similar lengths")
     ap.add_argument("--max-session-seconds", type=float, default=30600.0)
     return ap.parse_args(argv)
 

@@ -126,3 +126,91 @@ def test_whisper_grad_checkpoint(tmp_path,monkeypatch):
     ck=torch.load(T.unit_best_path(tmp_path,args.family,args.model_id,args.fold,args.mode),weights_only=True)
     assert any(v.abs().sum()>0 for n,v in ck.items() if 'lora_B' in n)
 
+
+
+@pytest.mark.parametrize("raises", [False, True])
+def test_ctc_tail_and_amp_replay(raises):
+    m = nn.Linear(1, 1, bias=False)
+    with torch.no_grad():
+        m.weight.fill_(1.)
+    opt = torch.optim.SGD(m.parameters(), lr=1.)
+    sc = torch.amp.GradScaler("cpu", init_scale=1024)
+    params = list(m.parameters())
+    stats = dict(nonfinite_forward=0, fp32_replays=0, overflow_retries=0,
+                 successful_updates=0, examples_used=0)
+    calls = []
+    def fn(sub, amp):
+        calls.append((tuple(sub), amp))
+        if amp and sub[0] == 4:
+            if raises:
+                raise FloatingPointError("nonfinite CTC logits")
+            return m.weight.sum() * float("nan")
+        return m.weight.sum() * (0.6 if sub[0] < 12 else 0.1)
+    all_ids = list(range(15))
+    T._ctc_update(m, opt, params, sc, all_ids, 4, fn, stats)
+    assert calls[2:] == [(tuple(all_ids[i:i+4]), False) for i in (0,4,8,12)]
+    assert m.weight.item() == pytest.approx(1 - (12*.6 + 3*.1)/15)
+    assert stats == dict(nonfinite_forward=1, fp32_replays=1, overflow_retries=0,
+                         successful_updates=1, examples_used=15)
+    # The next call must be able to unscale, step and update normally.
+    T._ctc_update(m, opt, params, sc, [12], 1, fn, stats)
+    assert stats["successful_updates"] == 2 and stats["examples_used"] == 16
+    prev = m.weight.detach().clone()
+    with pytest.raises(FloatingPointError):
+        T._ctc_update(m, opt, params, sc, all_ids, 4,
+                      lambda sub, amp: m.weight.sum() * float("nan"), stats)
+    assert torch.equal(m.weight, prev) and stats["successful_updates"] == 2
+
+
+def test_ctc_overflow_counter():
+    m = nn.Linear(1, 1, bias=False)
+    with torch.no_grad():
+        m.weight.fill_(1.)
+    opt = torch.optim.SGD(m.parameters(), lr=1.)
+    sc = torch.amp.GradScaler("cpu", init_scale=1024)
+    stats = dict(nonfinite_forward=0, fp32_replays=0, overflow_retries=0,
+                 successful_updates=0, examples_used=0)
+    calls = []
+    def fn(sub, amp):
+        calls.append((tuple(sub), amp))
+        return m.weight.sum() * (1e36 if len(calls)==1 else .1)
+    T._ctc_update(m,opt,list(m.parameters()),sc,[1,2],1,fn,stats)
+    assert stats["overflow_retries"] == stats["successful_updates"] == 1
+    assert stats["fp32_replays"] == 0 and calls[:2] == calls[2:]
+    assert m.weight.item() == pytest.approx(.9)
+
+
+@pytest.mark.parametrize("name,arch",[
+    ("facebook/hubert-base-ls960","Hubert"),
+    ("microsoft/wavlm-base-plus","WavLM")])
+def test_ctc_short_words_and_readonly_check(tmp_path,name,arch):
+    from scripts.check_table2a_ctc_best import check
+    torch.manual_seed(42)
+    cfg = getattr(hf,arch+'Config')(vocab_size=32, hidden_size=16, intermediate_size=32,
+        num_hidden_layers=2, num_attention_heads=2, num_conv_pos_embeddings=8,
+        num_conv_pos_embedding_groups=2, conv_dim=(8,)*7, mask_time_prob=.05,
+        mask_time_min_masks=2, mask_time_length=10, layerdrop=.1, feat_extract_norm='group')
+    getattr(hf,arch+'Model')(cfg).save_pretrained(tmp_path)
+    hf.Wav2Vec2FeatureExtractor(do_normalize=arch!='WavLM',
+        return_attention_mask=arch=='WavLM').save_pretrained(tmp_path)
+    args, items = case(tmp_path,name)
+    args.ctc_short_words, args.head_lr, args.bundle_sha256 = True, 3e-4, "synthetic"
+    args.device = "cpu"
+    # 9 frames would fail the original default 10-frame time mask.
+    for it in items["train"] + items["val"]:
+        sf.write(it["audio_path"], (torch.randn(3200)*.1).numpy(), 16000)
+    report = T.run_ctc(args,items,"cpu")
+    assert report["successful_updates"] == report["final_step"] == 2
+    assert report["examples_used"] == 8 and len(report["eval_history"]) == 2
+    assert report["layerdrop"] == report["mask_time_prob"] == 0.
+    assert report["attention_dropout"] == .1 and report["ctc_reduction"] == "mean"
+    assert report["eval_history"][report["best_step"]-1]["control_wer"] == report["control_wer_delta0"]
+    report["bundle_sha256"] = args.bundle_sha256
+    path = tmp_path / ("table2a_ctc_" + name.replace("/","__") + "_fold_05_ft.json")
+    path.write_text(json.dumps(report))
+    before = {p.name:p.stat().st_mtime_ns for p in tmp_path.iterdir()}
+    result = check(args,items)
+    assert result["original_matches_report"]
+    assert sum(r["ref_words"] for r in result["recomputed_per_control"]) == result["reported_control"]["ref_words"]
+    assert result["control_alone"]["n_utterances"] == 2
+    assert {p.name:p.stat().st_mtime_ns for p in tmp_path.iterdir()} == before
