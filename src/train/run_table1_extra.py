@@ -214,8 +214,10 @@ def run_unit(fold, system, variant, ids, manifest, paths, proc, words, cfg, ck, 
         x, sr = sf.read(str(paths[u]), dtype="float32")
         if x.ndim > 1:
             x = x.mean(axis=1)
-        require(sr == 16000 and 0 < len(x) <= 480000, "unexpected WAV length or sample rate")
-        return proc.feature_extractor(x, sampling_rate=sr, return_tensors="pt").input_features[0], len(x)
+        require(sr == 16000 and len(x) > 0, "unexpected WAV length or sample rate")
+        # Whisper single-segment input: feature extractor truncates to one 30 s window.
+        return (proc.feature_extractor(x, sampling_rate=sr, return_tensors="pt").input_features[0],
+                min(len(x), 480000))
 
     def feats(u):
         return load(u)[0]
