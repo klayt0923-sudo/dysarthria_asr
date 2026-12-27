@@ -38,7 +38,9 @@
   "n_folds": 15,
   "n_utterances_total": 11436,
   "val_manifest_source": "EXP001 predictions_seed42.jsonl.gz B3 per-fold rows",
-  "note": "EXP001 LOSO validation rows are dysarthric-cohort only; control cohort is reported as null if absent, never fabricated.",
+  "note": "该文件评测外层 11,436 条预测，仅作敏感性参考，严禁用于选择静态 δ；EXP001 LOSO validation rows are dysarthric-cohort only; control cohort is reported as null if absent, never fabricated.",
+  "sensitivity_only": true,
+  "not_for_static_delta_selection": true,
   "results": {
     "B2": {
       "per_delta": {
@@ -48,7 +50,7 @@
           "patient": {
             "macro_speaker_wer": 0.570571,
             "macro_speaker_cer": 0.424058,
-            "wer_pooled": 0.570571,
+            "wer_pooled": 0.56992,
             "cer_pooled": 0.424058,
             "S": 387.466667,
             "D": 5.8,
@@ -60,7 +62,8 @@
             "empty_rate": 0.002187,
             "ins_any_rate": 0.035002,
             "multi_ins_rate": 0.005944,
-            "repeat_loop_rate": 0.00061
+            "repeat_loop_rate": 0.00061,
+            "pooled_wer": 0.56992
           },
           "control": null
         },
@@ -70,7 +73,7 @@
           "patient": {
             "macro_speaker_wer": 0.5345,
             "macro_speaker_cer": 0.422567,
-            "wer_pooled": 0.5345,
+            "wer_pooled": 0.533835,
             "cer_pooled": 0.422567,
             "S": 388.8,
             "D": 6.533333,
@@ -82,7 +85,8 @@
             "empty_rate": 0.002622,
             "ins_any_rate": 0.017749,
             "multi_ins_rate": 0.00201,
-            "repeat_loop_rate": 0.000436
+            "repeat_loop_rate": 0.000436,
+            "pooled_wer": 0.533835
           },
           "control": null,
           "eos_side_effects": {
@@ -103,7 +107,7 @@
           "patient": {
             "macro_speaker_wer": 0.530693,
             "macro_speaker_cer": 0.42566,
-            "wer_pooled": 0.530693,
+            "wer_pooled": 0.530028,
             "cer_pooled": 0.42566,
             "S": 390.4,
             "D": 6.866667,
@@ -115,7 +119,8 @@
             "empty_rate": 0.00271,
             "ins_any_rate": 0.012328,
             "multi_ins_rate": 0.001484,
-            "repeat_loop_rate": 0.000349
+            "repeat_loop_rate": 0.000349,
+            "pooled_wer": 0.530028
           },
           "control": null,
           "eos_side_effects": {
@@ -136,7 +141,7 @@
           "patient": {
             "macro_speaker_wer": 0.528696,
             "macro_speaker_cer": 0.430146,
-            "wer_pooled": 0.528696,
+            "wer_pooled": 0.528037,
             "cer_pooled": 0.430146,
             "S": 392.266667,
             "D": 7.066667,
@@ -148,7 +153,8 @@
             "empty_rate": 0.00271,
             "ins_any_rate": 0.008043,
             "multi_ins_rate": 0.001136,
-            "repeat_loop_rate": 0.000261
+            "repeat_loop_rate": 0.000261,
+            "pooled_wer": 0.528037
           },
           "control": null,
           "eos_side_effects": {
@@ -1846,7 +1852,7 @@
           "patient": {
             "macro_speaker_wer": 0.399998,
             "macro_speaker_cer": 0.351257,
-            "wer_pooled": 0.399998,
+            "wer_pooled": 0.399273,
             "cer_pooled": 0.351257,
             "S": 300.933333,
             "D": 2.466667,
@@ -1858,7 +1864,8 @@
             "empty_rate": 0.0,
             "ins_any_rate": 0.004824,
             "multi_ins_rate": 0.000526,
-            "repeat_loop_rate": 0.0
+            "repeat_loop_rate": 0.0,
+            "pooled_wer": 0.399273
           },
           "control": null
         },
@@ -1868,7 +1875,7 @@
           "patient": {
             "macro_speaker_wer": 0.39913,
             "macro_speaker_cer": 0.345991,
-            "wer_pooled": 0.39913,
+            "wer_pooled": 0.398408,
             "cer_pooled": 0.345991,
             "S": 302.133333,
             "D": 2.933333,
@@ -1880,7 +1887,8 @@
             "empty_rate": 0.0,
             "ins_any_rate": 0.002202,
             "multi_ins_rate": 0.000177,
-            "repeat_loop_rate": 0.0
+            "repeat_loop_rate": 0.0,
+            "pooled_wer": 0.398408
           },
           "control": null,
           "eos_side_effects": {
@@ -1901,7 +1909,7 @@
           "patient": {
             "macro_speaker_wer": 0.40025,
             "macro_speaker_cer": 0.34551,
-            "wer_pooled": 0.40025,
+            "wer_pooled": 0.399533,
             "cer_pooled": 0.34551,
             "S": 303.2,
             "D": 3.2,
@@ -1913,7 +1921,8 @@
             "empty_rate": 0.0,
             "ins_any_rate": 0.001679,
             "multi_ins_rate": 0.000177,
-            "repeat_loop_rate": 0.0
+            "repeat_loop_rate": 0.0,
+            "pooled_wer": 0.399533
           },
           "control": null,
           "eos_side_effects": {
@@ -1934,7 +1943,7 @@
           "patient": {
             "macro_speaker_wer": 0.401978,
             "macro_speaker_cer": 0.346417,
-            "wer_pooled": 0.401978,
+            "wer_pooled": 0.401263,
             "cer_pooled": 0.346417,
             "S": 304.933333,
             "D": 3.266667,
@@ -1946,7 +1955,8 @@
             "empty_rate": 0.0,
             "ins_any_rate": 0.001063,
             "multi_ins_rate": 0.000177,
-            "repeat_loop_rate": 0.0
+            "repeat_loop_rate": 0.0,
+            "pooled_wer": 0.401263
           },
           "control": null,
           "eos_side_effects": {

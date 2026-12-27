@@ -16,6 +16,7 @@ A/B/m, never double-applying the residual base).
 """
 from __future__ import annotations
 
+import hashlib
 import math
 from typing import Optional
 
@@ -173,8 +174,11 @@ class PiSSADoRALinear(nn.Module):
         W = base.weight.detach().float().cpu()
         U, S, Vh = torch.linalg.svd(W, full_matrices=False)
         A = Vh[:self.r, :].clone()
-        B = U[:, :self.r] * S[:self.r].unsqueeze(0)
+        B = U[:, :self.r] * (S[:self.r] / self.scaling).unsqueeze(0)
         W_res = W - self.scaling * (B @ A)
+        # Reject silent mismatch if a different LAPACK build/thread plan reconstructs W_res.
+        digest = hashlib.sha256(W_res.contiguous().numpy().tobytes()).digest()
+        self.register_buffer("pissa_res_sha256", torch.tensor(list(digest), dtype=torch.uint8, device=dev))
         row_norm = torch.linalg.vector_norm(W, dim=1)
         self.A = nn.Parameter(A.to(device=dev, dtype=dt))
         self.B = nn.Parameter(B.to(device=dev, dtype=dt))
@@ -185,9 +189,10 @@ class PiSSADoRALinear(nn.Module):
                 self.base_layer.bias.copy_(base.bias.detach().to(device=dev, dtype=dt))
 
     def forward(self, x):
-        w_dir = self.base_layer.weight + self.scaling * (self.B @ self.A)
-        denom = torch.linalg.vector_norm(w_dir, dim=1, keepdim=True).detach() + 1e-6
-        w_eff = self.m.unsqueeze(1) * w_dir / denom
+        with torch.autocast(x.device.type, enabled=False):
+            w_dir = self.base_layer.weight.float() + self.scaling * (self.B.float() @ self.A.float())
+            denom = torch.linalg.vector_norm(w_dir.detach(), dim=1, keepdim=True).clamp_min(1e-6)
+            w_eff = (self.m.float().unsqueeze(1) / denom) * w_dir
         return F.linear(x, w_eff, self.base_layer.bias)
 
 
@@ -278,19 +283,27 @@ class DiffCrossAttnWrapper(nn.Module):
 
         handle = self.base_attn.v_proj.register_forward_hook(_cap_v)
         try:
+            if past_key_values is not None:
+                kwargs["past_key_values"] = past_key_values
             res = self.base_attn(hidden_states, key_value_states=key_value_states,
-                                 past_key_values=past_key_values,
                                  attention_mask=attention_mask,
                                  output_attentions=output_attentions, **kwargs)
         finally:
             handle.remove()
-        if "v" in captured:
-            self._last_v_cache = captured["v"]
         if key_value_states is None:
             return res
-        v_out = captured.get("v", getattr(self, "_last_v_cache", None))
+        v_out = captured.get("v")
         if v_out is None:
-            return res
+            # Native generation reuses cross K/V after prefill. Never use module-global V.
+            cache = kwargs.get("cache", past_key_values)
+            cross = getattr(cache, "cross_attention_cache", None)
+            if cross is None:
+                raise RuntimeError("cross-attention V missing from both projection and cache")
+            layer = self.base_attn.layer_idx
+            v = cross.layers[layer].values if hasattr(cross, "layers") else cross.value_cache[layer]
+            v_out = v.transpose(1, 2).flatten(2)
+        if v_out.shape != key_value_states.shape or v_out.size(0) != hidden_states.size(0):
+            raise RuntimeError("cross-attention K/V shape mismatch")
         base_out = res[0] if isinstance(res, tuple) else res
         B, Tq, D = hidden_states.shape
         H = self.num_heads
@@ -304,7 +317,14 @@ class DiffCrossAttnWrapper(nn.Module):
         noise_ctx = torch.matmul(attn, v_base)
         noise_ctx = noise_ctx * self.lambda_h.view(1, H, 1, 1)
         weighted = noise_ctx.transpose(1, 2).reshape(B, Tq, D)
-        corr = self.base_attn.out_proj(weighted)
+        # Compute f(weighted) - f(0) without a second out_proj hook or bias cancellation.
+        proj = self.base_attn.out_proj
+        if isinstance(proj, AuroRALinear):
+            h = F.linear(weighted, proj.A)
+            h = h + F.linear(F.silu(h), proj.M.weight)
+            corr = F.linear(weighted, proj.base.weight) + F.linear(h, proj.B) * proj.scaling
+        else:
+            corr = F.linear(weighted, proj.weight)
         out = base_out - corr
         if isinstance(res, tuple):
             return (out,) + res[1:]

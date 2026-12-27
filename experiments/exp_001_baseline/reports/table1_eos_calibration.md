@@ -1,5 +1,7 @@
 # EXP001 B2/B3 15-fold LOSO EOS Calibration (de-identified)
 
+⚠️ 该文件评测外层 11,436 条预测，仅作敏感性参考，严禁用于选择静态 δ。
+
 - protocol `loso_15fold_v1_1`; seed=42; FP32 inference; greedy generate(64); EOS δ∈[0.0, 3.0, 4.0, 5.0]; 15-fold validation rows = 11436 (original EXP001 per-fold manifest); model `openai/whisper-small.en`.
 
 - Note: EXP001 LOSO validation manifest contains dysarthric rows only; control cohort is null (not fabricated).

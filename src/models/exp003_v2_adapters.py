@@ -547,7 +547,7 @@ def inject_v2(model, variant: str, seed: int = 42, generator: Optional[torch.Gen
 
 def v2_state_keys(model) -> list:
     keys = [n for n, p in model.named_parameters() if p.requires_grad]
-    keys += [n for n, b in model.named_buffers() if n.endswith("dynamic_bias")]
+    keys += [n for n, b in model.named_buffers() if n.endswith(("dynamic_bias", ".pissa_res_sha256"))]
     return keys
 
 
@@ -594,6 +594,8 @@ def v2_load_state_dict(model, state: dict, strict: bool = True,
             raise CheckpointMismatchError(f"{k}: dtype {v.dtype} != {tgt.dtype}")
         if v.is_floating_point() and not bool(torch.isfinite(v.float()).all()):
             raise CheckpointMismatchError(f"{k}: contains NaN/Inf")
+        if k.endswith(".pissa_res_sha256") and not torch.equal(v.cpu(), tgt.cpu()):
+            raise CheckpointMismatchError(f"{k}: PiSSA residual differs from training, check SVD environment")
         clean[k] = v.to(device=tgt.device, dtype=tgt.dtype)
     model.load_state_dict(clean, strict=False)
     return expected

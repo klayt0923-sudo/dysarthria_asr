@@ -390,8 +390,11 @@ def main(argv=None):
         "eos_deltas": deltas, "arms": arms, "folds": fold_ids,
         "n_folds": len(fold_ids), "n_utterances_total": total_val,
         "val_manifest_source": "EXP001 predictions_seed42.jsonl.gz B3 per-fold rows",
-        "note": ("EXP001 LOSO validation rows are dysarthric-cohort only; control "
+        "note": ("该文件评测外层 11,436 条预测，仅作敏感性参考，严禁用于选择静态 δ；"
+                 "EXP001 LOSO validation rows are dysarthric-cohort only; control "
                  "cohort is reported as null if absent, never fabricated."),
+        "sensitivity_only": True,
+        "not_for_static_delta_selection": True,
         "results": {},
     }
     for arm in arms:
@@ -416,7 +419,13 @@ def main(argv=None):
             for coh in ("patient", "control"):
                 subs = [v.get(coh) for v in vals if v.get(coh)]
                 if subs:
-                    entry[coh] = mean_metrics(subs, metric_keys)
+                    mm = mean_metrics(subs, metric_keys)
+                    sdi = sum(float(v.get("S", 0)) + float(v.get("D", 0)) +
+                              float(v.get("I", 0)) for v in subs)
+                    rw = sum(float(v.get("ref_words", 0)) for v in subs)
+                    mm["pooled_wer"] = round(sdi / max(rw, 1.0), 6)
+                    mm["wer_pooled"] = mm["pooled_wer"]
+                    entry[coh] = mm
                 else:
                     entry[coh] = None
             base = None
@@ -480,6 +489,7 @@ def main(argv=None):
 
     L = []
     L.append("# EXP001 B2/B3 15-fold LOSO EOS Calibration (de-identified)\n")
+    L.append("⚠️ 该文件评测外层 11,436 条预测，仅作敏感性参考，严禁用于选择静态 δ。\n")
     L.append(f"- protocol `loso_15fold_v1_1`; seed=42; FP32 inference; "
              f"greedy generate(64); EOS δ∈{deltas}; 15-fold validation rows = {total_val} "
              f"(original EXP001 per-fold manifest); model `openai/whisper-small.en`.\n")

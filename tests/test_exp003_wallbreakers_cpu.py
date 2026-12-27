@@ -242,3 +242,109 @@ def test_wallbreaker_stopgate_training_and_generate_integration():
         with torch.no_grad():
             y = EG.generate(m, gate, feats, samples, max_new_tokens=4, use_cache=True)
         assert y.shape[0] == 2
+
+
+def test_pissa_scaled_projection_and_bfloat16_grad():
+    torch.manual_seed(11)
+    old = torch.nn.Linear(64, 48)
+    p = WB.PiSSADoRALinear(old)
+    w = old.weight.detach()
+    assert (p.base_layer.weight @ p.A.T).norm() / w.norm() < 1e-5
+    x = torch.randn(4, 64)
+    with torch.autocast("cpu", dtype=torch.bfloat16):
+        y = p(x)
+        ref = old(x)
+    torch.testing.assert_close(y.float(), ref.float(), atol=1e-4, rtol=1e-4)
+    y.float().square().sum().backward()
+    for v in (p.A, p.B, p.m):
+        assert torch.isfinite(v.grad).all() and v.grad.norm() > 0
+
+
+def test_pissa_fresh_engine_after_update(tmp_path):
+    from src.train.engine_v2 import EngineV2
+    from src.models.exp003_v2_adapters import CheckpointMismatchError
+    def fresh():
+        m = _tiny_wb("W2", seed=123).eval()
+        return EngineV2(m, WB.make_optimizer(m, "W2"), None,
+                        {"fold": "fold_05", "seed": 42, "precision": "bf16"})
+    a, b = fresh(), fresh()
+    x, y, _ = _batch()
+    def logits(m):
+        return m(input_features=x, decoder_input_ids=y, use_cache=False).logits
+    with torch.autocast("cpu", dtype=torch.bfloat16):
+        loss = logits(a.model).float().square().mean()
+    loss.backward()
+    a.optimizer.step()
+    a.state.best_step = a.state.successful_steps = 1
+    a.save(tmp_path, is_best=True)
+    a.optimizer.step()
+    assert b.load(tmp_path)
+    assert b.load_best(tmp_path)["loaded_best_step"] == 1
+    a.load_best(tmp_path)
+    with torch.no_grad():
+        assert torch.equal(logits(a.model), logits(b.model))
+    sd = v2_state_dict(a.model)
+    sd[next(k for k in sd if k.endswith(".pissa_res_sha256"))][0] ^= 1
+    with pytest.raises(CheckpointMismatchError):
+        v2_load_state_dict(b.model, sd, strict=True)
+
+
+def test_diff_zero_lambda_pretrained_nonzero_bias_and_context_cache():
+    import inspect
+    from transformers.cache_utils import EncoderDecoderCache, DynamicCache
+    w = _tiny_wb("W3").eval().model.decoder.layers[0].encoder_attn
+    h = torch.randn(2, 1, 32)
+    a, b = torch.randn(2, 10, 32), torch.randn(2, 9, 32)
+    key = "cache" if "cache" in inspect.signature(w.base_attn.forward).parameters else "past_key_values"
+    cache = {key: EncoderDecoderCache(DynamicCache(), DynamicCache())}
+    with torch.no_grad():
+        w.out_proj.base.bias.uniform_(-.1, .1)
+        w.out_proj.M.bias.uniform_(-.1, .1)
+        w.out_proj.B.uniform_(-.1, .1)
+        gold = w.base_attn(h, key_value_states=a)[0]
+        assert torch.equal(gold, w(h, key_value_states=a)[0])
+        w.lambda_h.fill_(1.)
+        ref = w(h, key_value_states=a, **cache)[0]
+        w(h, key_value_states=b)
+        torch.testing.assert_close(ref, w(h, key_value_states=a, **cache)[0])
+        w(h, key_value_states=-a)
+        torch.testing.assert_close(ref, w(h, key_value_states=a, **cache)[0])
+        def fail(*args):
+            raise RuntimeError("injected failure")
+        hook = w.base_attn.register_forward_hook(fail)
+        n = len(w.v_proj._forward_hooks)
+        try:
+            with pytest.raises(RuntimeError, match="injected failure"):
+                w(h, key_value_states=b)
+        finally:
+            hook.remove()
+        assert len(w.v_proj._forward_hooks) == n
+
+
+def test_diff_stopgate_cached_and_uncached_agree():
+    from transformers import WhisperConfig, WhisperForConditionalGeneration
+    torch.manual_seed(2)
+    cfg = WhisperConfig(vocab_size=64, d_model=32, encoder_layers=1, decoder_layers=1,
+                        encoder_attention_heads=4, decoder_attention_heads=4,
+                        encoder_ffn_dim=64, decoder_ffn_dim=64, num_mel_bins=80,
+                        max_source_positions=20, max_target_positions=128,
+                        decoder_start_token_id=61, eos_token_id=60, pad_token_id=60,
+                        bos_token_id=60, suppress_tokens=[60], begin_suppress_tokens=None)
+    m = WhisperForConditionalGeneration(cfg)
+    WB.inject_wallbreaker(m, "W3")
+    m.requires_grad_(False).eval()
+    gate = EG.StopGate(torch.arange(64) < 60, d=32, heads=4).eval()
+    cross = m.model.decoder.layers[0].encoder_attn
+    with torch.no_grad():
+        cross.lambda_h.fill_(0.5)
+        gate.cond.weight.normal_(std=.01)
+        for counts in ([3200, 1600], [1600]):
+            feats = torch.randn(len(counts), 80, 40)
+            tr = {}
+            a = EG.generate(m, gate, feats, counts, use_cache=True, max_new_tokens=5, trace=tr)
+            b = EG.generate(m, gate, feats, counts, use_cache=False, max_new_tokens=5)
+            assert torch.equal(a, b)
+            assert tr["q"] == tr["h"] == tr["reads"] == 5
+            assert tr["k"] == tr["v"] == 1
+            for module in (cross.q_proj, cross.k_proj, cross.v_proj, m.proj_out):
+                assert not module._forward_hooks
