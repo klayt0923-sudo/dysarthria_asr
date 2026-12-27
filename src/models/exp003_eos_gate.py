@@ -63,11 +63,24 @@ def acoustic_features(q,k,v,samples,heads):
         c=(p @ v.masked_fill(bad.transpose(-1,-2),0.)).transpose(1,2).reshape(b,t,d)
         return c,entropy.transpose(1,2)
 
+def _gate_prompt(model):
+    # English, single segment, return_timestamps=False. Never double-add a
+    # no-timestamps token that is also listed in forced_decoder_ids.
+    cfg=model.generation_config
+    start=int(model.config.decoder_start_token_id)
+    nt=getattr(cfg,"no_timestamps_token_id",None)
+    if nt is None:
+        forced=getattr(cfg,"forced_decoder_ids",None) or getattr(model.config,"forced_decoder_ids",None)
+        if forced and len(forced)==1 and forced[0][0]==1:
+            nt=forced[0][1]
+    return (start,) if nt is None else (start,int(nt))
+
 _locks=weakref.WeakKeyDictionary()
 _guard=threading.Lock()
 class _Tap:
     def __init__(self,model,samples):
         self.samples=samples
+        self.prompt=_gate_prompt(model)
         self.cross=model.model.decoder.layers[-1].encoder_attn
         self.heads=self.cross.num_heads
         self.handles=[]
@@ -158,15 +171,18 @@ def training_loss(model,gate,features,samples,labels):
         raise ValueError("require exactly one EOT and right -100 padding")
     if not bool(((labels[valid]>=0)&(labels[valid]<=eos)).all()):
         raise ValueError("no prompt, timestamp or special tokens in reference")
-    ids=labels.new_full(labels.shape,model.config.decoder_start_token_id)
-    ids[:,1:]=labels[:,:-1].masked_fill(labels[:,:-1]==-100,model.config.pad_token_id)
-    active=(gate.lexical[ids].int().cumsum(-1)>0)&valid
+    prompt=labels.new_tensor(_gate_prompt(model)).expand(labels.size(0),-1)
+    prev=labels[:,:-1].masked_fill(labels[:,:-1]==-100,model.config.pad_token_id)
+    ids=torch.cat((prompt,prev),dim=1)
+    # The final prompt token predicts label 0. Prompt positions are never targets.
+    offset=prompt.size(1)-1
+    active=(gate.lexical[ids[:,offset:]].int().cumsum(-1)>0)&valid
     # no_grad instead of inference_mode: the gate still backpropagates through its own layers.
     with torch.no_grad(),tap(model,samples) as t:
         z=model(input_features=features,decoder_input_ids=ids,use_cache=False,return_dict=True).logits
         h,c,H=t.read(last=False)
-    delta=gate(h,c,H)
-    return stop_loss(z,delta,labels,active,eos)
+    delta=gate(h[:,offset:],c[:,offset:],H[:,offset:])
+    return stop_loss(z[:,offset:],delta,labels,active,eos)
 
 class _Processor(LogitsProcessor):
     def __init__(self,t,gate,eos,diagnostic=None):
@@ -177,6 +193,8 @@ class _Processor(LogitsProcessor):
         h,c,H=self.t.read(last=True)
         if self.prefix is None:
             self.prefix=input_ids.size(1)
+            if not torch.equal(input_ids,input_ids.new_tensor(self.t.prompt).expand(len(input_ids),-1)):
+                raise ValueError("StopGate training and generation prompts differ")
             if self.gate.lexical[input_ids].any():
                 raise ValueError("unexpected lexical prompt")
         if input_ids.shape!=(scores.size(0),self.prefix+self.t.reads-1) or scores.size(0)!=len(self.t.samples):

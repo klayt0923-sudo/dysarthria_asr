@@ -107,7 +107,7 @@ def tiny_model(path, variant, seed, device):
     return m.to(device)
 
 
-@pytest.mark.parametrize("variant", ["V1", "W1", "W2", "W3"])
+@pytest.mark.parametrize("variant", ["V1", "W1", "W2", "W3", "W2_core"])
 def test_cpu_unit_with_best_resume_and_optional_gate(tmp_path, monkeypatch, variant):
     cfg = X.L.parse_config()
     cfg.raw.update(model_dir="synthetic", max_epochs=2, _words=["zulu"])
@@ -138,6 +138,18 @@ def test_cpu_unit_with_best_resume_and_optional_gate(tmp_path, monkeypatch, vari
     X.RC._validate_row(X.RC._load_validator(schema), rows[0])
     r2, meta2 = X.run_unit(*args, device="cpu")
     assert r2 == rows and meta == meta2
+    assert meta["trainable"] == meta["stage1_trainable"] + meta["gate_trainable"]
+    if variant in ("W2", "W2_core"):
+        for file, suffix in (("best.pt", ".pissa_res_sha256"), ("ckpt.pt", ".base_layer.weight")):
+            p = ck / file
+            original = p.read_bytes()
+            saved = torch.load(p, map_location="cpu", weights_only=False)
+            key = next(k for k in saved["model"] if k.endswith(suffix))
+            saved["model"][key].view(-1)[0] += 1
+            torch.save(saved, p)
+            with pytest.raises(RuntimeError, match="PiSSA residual mismatch"):
+                X.run_unit(*args, device="cpu")
+            p.write_bytes(original)
 
 
 def test_recompute_six_systems_and_key_mismatch(tmp_path):

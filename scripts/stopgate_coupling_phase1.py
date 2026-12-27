@@ -171,10 +171,18 @@ def _restore(unit_dir, model_dir, variant, fold, device):
     d1 = json.loads((unit_dir / "d1_report.json").read_text(encoding="utf-8"))
     best = unit_dir / "ckpt" / "best.pt"
     sha = file_sha256(best)
-    if (d1.get("restore") or {}).get("best_sha256") not in (None, sha):
+    restore = d1.get("restore") or {}
+    if restore.get("best_sha256") != sha:
         raise SystemExit("best.pt sha != d1_report restore.best_sha256")
+    if file_sha256(Path(model_dir) / "model.safetensors") != D1.BASE_MODEL_SHA:
+        raise SystemExit("teacher base model SHA mismatch")
     payload = torch.load(best, map_location="cpu", weights_only=False)
     meta = payload.get("meta") or {}
+    step = restore.get("best_step")
+    state = payload.get("state") or {}
+    if not (isinstance(step, int) and step > 0 and
+            step == restore.get("loaded_best_step") == state.get("best_step") == state.get("successful_steps")):
+        raise SystemExit("best.pt step != d1_report restored step")
     if (str(meta.get("variant", "")).upper() != variant.upper()
             or str(meta.get("fold", "")) != fold
             or int(meta.get("seed", -1)) != int(D1.SEED)
@@ -182,7 +190,10 @@ def _restore(unit_dir, model_dir, variant, fold, device):
             or str(meta.get("base_sha256")) != D1.BASE_MODEL_SHA):
         raise SystemExit("best.pt metadata mismatch")
     model = D1.build_unit_model(Path(model_dir), variant, seed=D1.SEED, device=device)
-    v2_load_state_dict(model, payload["model"], strict=True, meta=meta, expected_meta=meta)
+    expected = {k: d1[k] for k in ("fold", "variant", "seed", "precision", "base_sha256",
+                                  "config_sha256", "code_sha256", "data_slice_sha256")}
+    expected["shuffle_policy"] = D1.SHUFFLE_POLICY
+    v2_load_state_dict(model, payload["model"], strict=True, meta=meta, expected_meta=expected)
     model.requires_grad_(False).eval()
     return model, d1, sha
 
@@ -220,7 +231,9 @@ def _fit_gate(model, tok, train_ids, provider, path, best_sha, fold, order_polic
         for sub in SG.accum_micro_batches(batch, 4):
             x = torch.stack([r["features"] for r in sub]).to(device)
             y = V2._pad_labels([r["labels"] for r in sub]).to(device)
-            samples = [int(r["sample_count"]) for r in sub]
+            # Whisper features are truncated/padded to one 30 s window; clamp
+            # true sample counts to match the 1500-frame single-segment tap.
+            samples = [min(int(r["sample_count"]), 480000) for r in sub]
             mask = valid_frame_mask_from_samples(samples, 1500).to(device)
             with v2_forward(valid_mask=mask, intervention=None):
                 loss = EG.training_loss(model, gate, x, samples, y) * (len(sub) / len(batch))
@@ -267,7 +280,7 @@ def _gen_raw(model, val_items, tok, device, delta, batch=8):
                 sub = val_items[i:i + batch]
                 feats = torch.stack([it["features"] for it in sub]).to(device)
                 mask = valid_frame_mask_from_samples(
-                    [it["sample_count"] for it in sub], 1500).to(device)
+                    [min(int(it["sample_count"]), 480000) for it in sub], 1500).to(device)
                 kw = {"max_new_tokens": MAX_NEW, "num_beams": 1, "do_sample": False}
                 if float(delta) != 0.0:
                     kw["logits_processor"] = LogitsProcessorList(
@@ -305,7 +318,7 @@ def _gen_gate(model, gate, val_items, tok, device, mode, batch=8):
             for i in range(0, len(val_items), batch):
                 sub = val_items[i:i + batch]
                 feats = torch.stack([it["features"] for it in sub]).to(device)
-                samples = [int(it["sample_count"]) for it in sub]
+                samples = [min(int(it["sample_count"]), 480000) for it in sub]
                 mask = valid_frame_mask_from_samples(samples, 1500).to(device)
                 diag = None
                 if mode == "null":
@@ -359,11 +372,16 @@ def run_unit(args, fold, variant, root, out_dir):
     proc = WhisperProcessor.from_pretrained(str(args.model_dir), local_files_only=True)
     tok = proc.tokenizer
     dg_args = _make_args(args)
-    manifest = DG.load_manifest(args.manifest)
+    manifest, bundle, _ = _fold_bundle(args, fold)
     val_items, tok, _ = DG.build_val_items(fold, dg_args, manifest, tok)
     cache = out_dir / "cache"
     meta = torch.load(cache / f"{fold}_train_meta.pt", map_location="cpu", weights_only=False)
     order = meta["order"]
+    train = sorted(r["utt_id"] for r in bundle["rows"] if r["role"] == "train")
+    random.Random(42 + int(fold[-2:])).shuffle(train)
+    if (meta.get("fold") != fold or bundle["_bundle_sha256"] != d1["data_slice_sha256"]
+            or order != train or set(order).intersection(it["utt_id"] for it in val_items)):
+        raise SystemExit("train cache / teacher split mismatch")
     labels = meta["labels"]
     counts = meta["sample_counts"]
     mm = np.lib.format.open_memmap(str(cache / f"{fold}_train_features.npy"), mode="r")

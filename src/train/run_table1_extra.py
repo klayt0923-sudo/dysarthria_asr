@@ -160,7 +160,29 @@ def make_optimizer(m, variant, cfg):
     return opt, train
 
 
+def _check_full_pissa(model, sd, prefix, *_):
+    # EXP001 restores the full residual, unlike D1's adapter-only checkpoint.
+    # Validate saved bytes before load_state_dict can overwrite both tensors.
+    for name, layer in model.named_modules():
+        if not isinstance(layer, WB.PiSSADoRALinear):
+            continue
+        key = prefix + (name + "." if name else "")
+        w = sd[key + "base_layer.weight"]
+        tag = sd[key + "pissa_res_sha256"]
+        require(w.dtype == torch.float32 and tag.dtype == torch.uint8 and tag.shape == (32,)
+                and hashlib.sha256(w.detach().cpu().contiguous().numpy().tobytes()).digest()
+                == tag.cpu().numpy().tobytes(), f"PiSSA residual mismatch: {name}")
+
+
 def restore_or_train(engine, order, train, val, ck):
+    hook = engine.model.register_load_state_dict_pre_hook(_check_full_pissa)
+    try:
+        return _restore_or_train(engine, order, train, val, ck)
+    finally:
+        hook.remove()
+
+
+def _restore_or_train(engine, order, train, val, ck):
     engine.load(ck)
     if engine.state.patience >= engine.patience_limit:
         # A crash between early stopping and inference must not buy another evaluation.
@@ -247,9 +269,10 @@ def run_unit(fold, system, variant, ids, manifest, paths, proc, words, cfg, ck, 
         parts = L.accum_micro_batches(batch, cfg.raw["grad_accum"])
         total = 0.
         for sub in parts:
+            # Feature extraction stays fp32 even in a CPU bf16 smoke run.
+            x = torch.stack([feats(u) for u in sub]).to(device)
             with torch.autocast(torch.device(device).type, dtype=torch.bfloat16):
-                loss = m(input_features=torch.stack([feats(u) for u in sub]).to(device),
-                         labels=labels(sub)).loss
+                loss = m(input_features=x, labels=labels(sub)).loss
             (loss/len(parts)).backward()
             total += float(loss.detach()) / len(parts)
         torch.nn.utils.clip_grad_norm_(params, cfg.raw["max_grad_norm"], error_if_nonfinite=True)
@@ -266,8 +289,10 @@ def run_unit(fold, system, variant, ids, manifest, paths, proc, words, cfg, ck, 
         gate = SG.fit(m, tok, order, provider, ck/"stopgate.pt",
                       best_sha256=restore["best_sha256"], fold=fold, order_policy="EXP001-fixed")
         restore["gate_sha256"] = file_sha256(ck/"stopgate.pt")
+    n_gate = sum(p.numel() for p in gate.parameters()) if use_gate else 0
     restore.update(variant=variant, gated=use_gate, early_stopping_patience=4,
-                   val_ce=engine.state.best_val_loss, plan=plan, trainable=EXPECTED[variant])
+                   val_ce=engine.state.best_val_loss, plan=plan, stage1_trainable=EXPECTED[variant],
+                   gate_trainable=n_gate, trainable=EXPECTED[variant] + n_gate)
     hyp_open, hyp_closed = infer(test), infer(test, True)
     return rows_for(system, fold, test, manifest, hyp_open, hyp_closed, cfg), restore
 

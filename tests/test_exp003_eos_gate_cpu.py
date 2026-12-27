@@ -106,6 +106,26 @@ def test_supervision_and_cleanup():
     assert not m.proj_out._forward_hooks
     assert not m.model.decoder.layers[-1].encoder_attn.k_proj._forward_hooks
 
+def test_stopgate_teacher_matches_cached_prompt_and_supervision(monkeypatch):
+    m,g,f,n=pair()
+    m.generation_config.forced_decoder_ids=[[1,62]]
+    m.generation_config.no_timestamps_token_id=62
+    m.generation_config.is_multilingual=False
+    labels=torch.tensor([[5,6,60],[9,60,-100]])
+    prompt=torch.tensor([[61,62,5,6],[61,62,9,60]])
+    with torch.no_grad():
+        ref=m(input_features=f,decoder_input_ids=prompt,use_cache=False).logits[:,1:]
+    old=G.stop_loss
+    def verify(z,d,y,a,e):
+        torch.testing.assert_close(z,ref)
+        assert a.tolist()==[[False,True,True],[False,True,False]]
+        assert d.shape==labels.shape and torch.equal(y,labels)
+        return old(z,d,y,a,e)
+    monkeypatch.setattr(G,"stop_loss",verify)
+    G.training_loss(m,g,f,n,labels).backward()
+    assert g.cond.weight.grad.norm()>0
+    G.generate(m,g,f,n,max_new_tokens=4,use_cache=True)
+
 def test_prefix_never_gets_bonus():
     m,g,f,n=pair()
     torch.nn.init.normal_(g.cond.weight,std=.3)
