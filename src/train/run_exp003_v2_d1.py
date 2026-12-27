@@ -410,6 +410,138 @@ class AuditedAudioView:
 # ---------------------------------------------------------------------------
 # final validation + report writer (never throws away training on collapse)
 # ---------------------------------------------------------------------------
+def _align_counts_sdi(ref, hyp):
+    n, m = len(ref), len(hyp)
+    if n == 0 and m == 0:
+        return 0, 0, 0
+    dp = [[0] * (m + 1) for _ in range(n + 1)]
+    for i in range(1, n + 1):
+        dp[i][0] = i
+    for j in range(1, m + 1):
+        dp[0][j] = j
+    for i in range(1, n + 1):
+        ri = ref[i - 1]
+        row, prev = dp[i], dp[i - 1]
+        for j in range(1, m + 1):
+            v = prev[j - 1] + (0 if ri == hyp[j - 1] else 1)
+            d = prev[j] + 1
+            ins = row[j - 1] + 1
+            row[j] = v if (v <= d and v <= ins) else (d if d <= ins else ins)
+    i, j = n, m
+    S = D = I = 0
+    while i > 0 or j > 0:
+        if i > 0 and j > 0 and dp[i][j] == dp[i - 1][j - 1] + (
+                0 if ref[i - 1] == hyp[j - 1] else 1):
+            if ref[i - 1] != hyp[j - 1]:
+                S += 1
+            i -= 1
+            j -= 1
+        elif i > 0 and dp[i][j] == dp[i - 1][j] + 1:
+            D += 1
+            i -= 1
+        else:
+            I += 1
+            j -= 1
+    return S, D, I
+
+
+def _char_edits_simple(a, b):
+    a = a.replace(" ", "")
+    b = b.replace(" ", "")
+    n, m = len(a), len(b)
+    if n == 0:
+        return m
+    if m == 0:
+        return n
+    prev = list(range(m + 1))
+    for i in range(1, n + 1):
+        cur = [i] + [0] * m
+        ai = a[i - 1]
+        for j in range(1, m + 1):
+            cur[j] = min(prev[j] + 1, cur[j - 1] + 1,
+                         prev[j - 1] + (0 if ai == b[j - 1] else 1))
+        prev = cur
+    return prev[m]
+
+
+def cohort_diagnostics(model, val_items, tok, device: str, final_ev: dict,
+                       generate_batch: int = 8) -> dict:
+    """Extra per-cohort diagnostics (never used for best.pt selection)."""
+    import torch
+    from src.eval import dsr_metrics as M
+    from src.models.exp003_v2_adapters import (v2_forward,
+                                               valid_frame_mask_from_samples)
+    was_training = model.training
+    model.eval()
+    try:
+        ce = {}
+        with torch.no_grad():
+            for coh in ("dysarthric", "control"):
+                sub = [it for it in val_items if it.get("cohort") == coh]
+                if not sub:
+                    ce[coh] = None
+                    continue
+                tot, ntok = 0.0, 0
+                for i in range(0, len(sub), generate_batch):
+                    batch = sub[i:i + generate_batch]
+                    feats = torch.stack([it["features"] for it in batch]).to(device)
+                    labs = V2._pad_labels([it["labels"] for it in batch]).to(device)
+                    mask = valid_frame_mask_from_samples(
+                        [it["sample_count"] for it in batch], V2.ENCODER_FRAMES).to(device)
+                    with v2_forward(valid_mask=mask):
+                        out = model(input_features=feats, labels=labs)
+                    n = int((labs != -100).sum().item())
+                    tot += float(out.loss.item()) * n
+                    ntok += max(n, 1)
+                ce[coh] = round(tot / max(ntok, 1), 6)
+        hyps = {}
+        with torch.no_grad():
+            for i in range(0, len(val_items), generate_batch):
+                batch = val_items[i:i + generate_batch]
+                feats = torch.stack([it["features"] for it in batch]).to(device)
+                mask = valid_frame_mask_from_samples(
+                    [it["sample_count"] for it in batch], V2.ENCODER_FRAMES).to(device)
+                with v2_forward(valid_mask=mask):
+                    seq = model.generate(feats, max_new_tokens=MAX_NEW_TOKENS,
+                                         num_beams=1, do_sample=False)
+                texts = tok.batch_decode(seq, skip_special_tokens=True)
+                for it, t in zip(batch, texts):
+                    hyps[it["utt_id"]] = str(t).strip()
+        rows = []
+        for it in val_items:
+            ref_n = M.dsr_normalize(it["ref_text"])
+            hyp_n = M.dsr_normalize(hyps.get(it["utt_id"], ""))
+            ref, hyp = ref_n.split(), hyp_n.split()
+            S, D, I = _align_counts_sdi(ref, hyp)
+            rows.append({"spk": it["speaker"], "cohort": it["cohort"],
+                         "ref_words": len(ref), "ref_chars": len(ref_n.replace(" ", "")),
+                         "char_edits": _char_edits_simple(ref_n, hyp_n),
+                         "S": S, "D": D, "I": I})
+        pat_rows = [r for r in rows if r["cohort"] == "dysarthric"]
+        by_spk = {}
+        for r in pat_rows:
+            b = by_spk.setdefault(r["spk"], [0, 0])
+            b[0] += r["S"] + r["D"] + r["I"]
+            b[1] += r["ref_words"]
+        pat_wer = (sum(v[0] / max(v[1], 1) for v in by_spk.values()) / len(by_spk)
+                   if by_spk else None)
+        rw = sum(r["ref_words"] for r in pat_rows)
+        rc = sum(r["ref_chars"] for r in pat_rows)
+        pat_S = sum(r["S"] for r in pat_rows)
+        pat_I = sum(r["I"] for r in pat_rows)
+        pat_ce = sum(r["char_edits"] for r in pat_rows)
+        return {
+            "val_patient_ce": ce.get("dysarthric"),
+            "val_control_ce": ce.get("control"),
+            "val_patient_wer_delta0": round(float(pat_wer), 6) if pat_wer is not None else None,
+            "val_patient_S_pp": round(100.0 * pat_S / max(rw, 1), 4),
+            "val_patient_I_pp": round(100.0 * pat_I / max(rw, 1), 4),
+            "val_patient_cer": round(pat_ce / max(rc, 1), 6),
+        }
+    finally:
+        model.train(was_training)
+
+
 def finalize_and_write_report(model, variant: str, val_items, tok, device: str,
                               unit_dir, base_report: dict,
                               max_session_seconds: float | None = None,
@@ -445,6 +577,9 @@ def finalize_and_write_report(model, variant: str, val_items, tok, device: str,
                 model, val_items, tok, device, intervention=mode, collect_stats=True,
                 max_new_tokens=MAX_NEW_TOKENS, generate_batch=8)
     report["val"] = final_ev
+    if variant in WB_VARIANTS:
+        report["val"].update(cohort_diagnostics(model, val_items, tok, device, final_ev,
+                                                 generate_batch=8))
     report["interventions"] = interventions
     if is_p1:
         from src.models import exp003_pfga as PFGA

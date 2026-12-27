@@ -150,10 +150,12 @@ def has_repeat3(words):
 
 
 def score_rows(hyps, items):
+    if len(hyps) != len(items) or set(hyps) != {x["utt_id"] for x in items}:
+        raise ValueError("missing or duplicate prediction IDs")
     rows = []
     for it in items:
         ref_n = M.dsr_normalize(it["word"])
-        hyp_n = M.dsr_normalize(hyps.get(it["utt_id"], ""))
+        hyp_n = M.dsr_normalize(hyps[it["utt_id"]])
         ref, hyp = ref_n.split(), hyp_n.split()
         S, D, I = align_counts(ref, hyp)
         rows.append({
@@ -227,6 +229,9 @@ def load_whitelist(args):
     info = bundles["folds"][args.fold]
     bundle = PKG.verify_bundle_file(info["file"], info["sha256"], fold_roles, manifest,
                                     reserved, expected=PKG.EXPECTED_COUNTS[args.fold])
+    if bundle["fold"] != args.fold:
+        raise PKG.PackError("valid bundle belongs to a different fold")
+    args.bundle_sha256 = info["sha256"]
     from src.audits.common import build_speaker_map, load_salt
     from src.exp.gate_b_smoke import build_audio_index
 
@@ -263,8 +268,21 @@ def load_whitelist(args):
 
 
 def load_wav_16k(path):
-    import soundfile as sf
-    wav, sr = sf.read(str(path), dtype="float32")
+    try:
+        import soundfile as sf
+        wav, sr = sf.read(str(path), dtype="float32")
+    except Exception:
+        import wave
+        with wave.open(str(path), "rb") as wf:
+            sr = wf.getframerate()
+            ch = wf.getnchannels()
+            sw = wf.getsampwidth()
+            raw = wf.readframes(wf.getnframes())
+        if sw != 2:
+            raise RuntimeError("wave fallback expects 16-bit PCM")
+        wav = np.frombuffer(raw, dtype="<i2").astype("float32") / 32768.0
+        if ch > 1:
+            wav = wav.reshape(-1, ch).mean(axis=1)
     if wav.ndim > 1:
         wav = wav.mean(axis=1)
     if int(sr) != 16000:
@@ -401,7 +419,7 @@ def _whisper_eval_ce(model, val_feats, val_labels, device, max_batch=8):
                 loss = model(input_features=feats, labels=labels).loss
                 if not bool(torch.isfinite(loss)):
                     raise RuntimeError("non-finite Whisper val loss")
-                bs = feats.shape[0]
+                bs = int(labels.ne(-100).sum())
                 losses.append(float(loss.detach().cpu()) * bs)
                 n += bs
     finally:
@@ -433,6 +451,36 @@ def _whisper_generate(model, val_feats, tok, device, eos_id, delta, batch=8):
         model.train()
 
 
+def _update(model, opt, params, scaler, ids, micro, loss_fn):
+    """One successful update. Retry gradient overflows on the same effective batch."""
+    model.train()
+    groups = [ids[i:i+micro] for i in range(0, len(ids), micro)]
+    for attempt in range(3):
+        opt.zero_grad(set_to_none=True)
+        for group in groups:
+            loss = loss_fn(group) / len(groups)
+            if not bool(torch.isfinite(loss)):
+                opt.zero_grad(set_to_none=True)
+                raise FloatingPointError("non-finite forward loss, no optimizer update")
+            (scaler.scale(loss) if scaler is not None else loss).backward()
+        if scaler is None:
+            torch.nn.utils.clip_grad_norm_(params, 1.0, error_if_nonfinite=True)
+            opt.step()
+            return attempt
+        scaler.unscale_(opt)
+        old = scaler.get_scale()
+        norm = torch.nn.utils.clip_grad_norm_(params, 1.0)
+        if not bool(torch.isfinite(norm)):
+            # Skip the entire optimizer update and clear unscale_ state.
+            scaler.update(new_scale=old * 0.5)
+            continue
+        scaler.step(opt)
+        scaler.update()
+        if scaler.get_scale() >= old:
+            return attempt
+    raise FloatingPointError("3 failed attempts on the same effective batch")
+
+
 def run_whisper(args, items, device):
     from transformers import WhisperForConditionalGeneration, WhisperProcessor
     t0 = time.time()
@@ -443,8 +491,8 @@ def run_whisper(args, items, device):
     fe = processor.feature_extractor
     model = WhisperForConditionalGeneration.from_pretrained(
         model_src, local_files_only=bool(args.model_dir), dtype=torch.float32)
-    if args.grad_checkpointing:
-        model.gradient_checkpointing_enable()
+    if args.mode != "zs" and (args.grad_checkpointing or model.config.d_model >= 1024):
+        model.gradient_checkpointing_enable(gradient_checkpointing_kwargs={"use_reentrant": False})
         if hasattr(model.config, "use_cache"):
             model.config.use_cache = False
 
@@ -466,8 +514,12 @@ def run_whisper(args, items, device):
             p.requires_grad_(True)
     elif mode != "zs":
         raise ValueError(f"unsupported whisper mode {mode!r}")
+    if mode == "zs":
+        model.requires_grad_(False)
+    model.to(device)
     total_params, trainable_params = param_counts(model)
     trainable = _unique_trainable(model)
+    overflow_retries = 0
     if mode == "lora":
         lr, wd = 1e-4, 0.01
     elif mode == "ft":
@@ -475,7 +527,6 @@ def run_whisper(args, items, device):
     else:
         lr, wd = 0.0, 0.0
 
-    model.to(device)
     if args.precision == "fp16":
         amp_dtype = torch.float16
         scaler = torch.amp.GradScaler("cuda") if device.startswith("cuda") else None
@@ -497,6 +548,8 @@ def run_whisper(args, items, device):
         if micro <= 0 or accum <= 0:
             micro = 2 if total_params > 500_000_000 else 4
             accum = max(1, 16 // micro)
+        if micro * accum != 16:
+            raise ValueError("micro_batch * grad_accum must equal 16")
         steps_per_eval = max(1, steps_per_epoch // 2)
         patience = 0
         step = 0
@@ -510,43 +563,21 @@ def run_whisper(args, items, device):
                 if not ids:
                     step -= 1
                     break
-                opt.zero_grad(set_to_none=True)
-                for m in range(0, len(ids), micro):
-                    sub = ids[m:m + micro]
+                def loss_fn(sub):
                     feats = torch.stack([features_for(train_by_id[u][0]) for u in sub]).to(device)
                     labels = _pad_labels([train_by_id[u][1] for u in sub]).to(device)
-                    if amp_dtype is not None:
-                        with torch.autocast(device_type="cuda", dtype=amp_dtype):
-                            loss = model(input_features=feats, labels=labels).loss
-                            loss = loss / accum
-                        if not bool(torch.isfinite(loss)):
-                            raise RuntimeError("non-finite Whisper train loss")
-                        if scaler is not None:
-                            scaler.scale(loss).backward()
-                        else:
-                            loss.backward()
-                    else:
-                        loss = model(input_features=feats, labels=labels).loss / accum
-                        if not bool(torch.isfinite(loss)):
-                            raise RuntimeError("non-finite Whisper train loss")
-                        loss.backward()
-                if scaler is not None:
-                    scaler.unscale_(opt)
-                    torch.nn.utils.clip_grad_norm_(trainable, 1.0)
-                    scaler.step(opt)
-                    scaler.update()
-                else:
-                    torch.nn.utils.clip_grad_norm_(trainable, 1.0)
-                    opt.step()
+                    with torch.autocast("cuda", dtype=torch.float16, enabled=scaler is not None):
+                        return model(input_features=feats, labels=labels).loss
+                overflow_retries += _update(model, opt, trainable, scaler, ids, micro, loss_fn)
                 sched.step()
                 final_step = step
-                if step % steps_per_eval == 0:
+                if step % steps_per_eval == 0 or step == total_steps:
                     vl = _whisper_eval_ce(model, val_feats, val_labels, device)
                     if best_val is None or vl < best_val - 1e-9:
                         best_val = vl
                         best_step = step
                         patience = 0
-                        tmp = args.out_dir / f".best_{os.getpid()}.pt"
+                        tmp = best_path.with_suffix(f".{os.getpid()}.tmp")
                         torch.save(model.state_dict(), tmp)
                         os.replace(tmp, best_path)
                     else:
@@ -555,10 +586,9 @@ def run_whisper(args, items, device):
                             break
             if patience >= args.patience:
                 break
-        if best_path.exists():
-            model.load_state_dict(torch.load(best_path, map_location="cpu",
-                                             weights_only=False))
-            model.to(device)
+        if best_step <= 0 or not best_path.is_file():
+            raise RuntimeError("no verified best checkpoint for this run")
+        model.load_state_dict(torch.load(best_path, map_location="cpu", weights_only=True), strict=True)
         best_val = _whisper_eval_ce(model, val_feats, val_labels, device)
     else:
         best_val = _whisper_eval_ce(model, val_feats, val_labels, device)
@@ -575,6 +605,7 @@ def run_whisper(args, items, device):
     report = _base_report(args, "whisper", "greedy_generate64_eos_bias",
                           total_params, trainable_params, best_val, best_step,
                           final_step, peak_mb, time.time() - t0, eos_out)
+    report["overflow_retries"] = overflow_retries
     return report
 
 
@@ -653,19 +684,31 @@ def _ctc_out_lengths(model, lengths):
     return out
 
 
-def load_ctc_tokenizer(model_src, local_files_only=False):
-    """Reuse a pretrained English CTC tokenizer/head when compatible, else fixed char vocab."""
-    from transformers import AutoConfig, AutoTokenizer
-    try:
-        cfg = AutoConfig.from_pretrained(model_src, local_files_only=local_files_only)
-        archs = [str(a) for a in (getattr(cfg, "architectures", None) or [])]
-        has_ctc_arch = any("ForCTC" in a for a in archs)
-        tok = AutoTokenizer.from_pretrained(model_src, local_files_only=local_files_only)
-        if has_ctc_arch and tok is not None:
-            return tok, False
-    except Exception:
-        pass
-    return SimpleCTCTokenizer(), True
+def _ctc_frontend(model_id, src, local):
+    from transformers import Wav2Vec2CTCTokenizer, Wav2Vec2FeatureExtractor
+    arch, norm, mask = {
+        "facebook/wav2vec2-base-960h": ("wav2vec2", True, False),
+        "facebook/hubert-base-ls960": ("hubert", True, False),
+        "microsoft/wavlm-base-plus": ("wavlm", False, True),
+    }[model_id]
+    fe = Wav2Vec2FeatureExtractor.from_pretrained(src, local_files_only=local)
+    if (fe.sampling_rate, fe.do_normalize, fe.return_attention_mask) != (16000, norm, mask):
+        raise ValueError("unexpected preprocessor for " + model_id)
+    new_head = arch != "wav2vec2"
+    tok = (SimpleCTCTokenizer() if new_head else
+           Wav2Vec2CTCTokenizer.from_pretrained(src, local_files_only=local))
+    if (tok.get_vocab() != CTC_CHAR_VOCAB or tok.pad_token_id != 0 or tok.unk_token_id != 3
+            or (not new_head and tok.word_delimiter_token != "|")):
+        raise ValueError("unexpected 32-character mapping or CTC blank")
+    return arch, tok, new_head, fe
+
+
+def _native_wave(path, fe):
+    x = load_wav_16k(path)
+    y = fe(x.numpy(), sampling_rate=16000, padding=False, return_tensors="pt").input_values[0]
+    if y.numel() != x.numel() or not torch.isfinite(y).all():
+        raise ValueError("bad CTC input")
+    return y
 
 
 def reinit_ctc_head(model, vocab_size):
@@ -705,25 +748,30 @@ def build_ctc_optimizer(model, new_head, backbone_lr=3e-5, head_lr=1e-4,
     return torch.optim.AdamW(groups, betas=tuple(betas))
 
 
-def _ctc_loss_batch(model, wavs, targets, device, blank_id=0):
+def _ctc_forward(model, wavs, device):
     wav_pad, mask, lengths = ctc_collate(wavs)
-    wav_pad = wav_pad.to(device)
-    mask = mask.to(device)
-    logits = model(input_values=wav_pad, attention_mask=mask).logits
-    # Cast logits to FP32 before log_softmax/CTC loss: fp16 CTC loss can overflow
-    # to inf on T4 with zero_infinity; this keeps the loss numerically stable.
-    log_probs = logits.float().log_softmax(dim=-1).transpose(0, 1)
-    in_lens = _ctc_out_lengths(model, lengths.to(device)).clamp(
-        min=1, max=max(1, log_probs.shape[0])).to(torch.long)
-    flat = []
-    tlens = []
-    for t in targets:
-        flat.extend(list(t))
-        tlens.append(len(t))
-    tgt = torch.tensor(flat, dtype=torch.long, device=device)
-    tl = torch.tensor(tlens, dtype=torch.long, device=device)
-    return F.ctc_loss(log_probs, tgt, in_lens, tl, blank=blank_id,
-                      reduction="mean", zero_infinity=True)
+    kw = {"attention_mask": mask.to(device)} if model._send_mask else {}
+    logits = model(input_values=wav_pad.to(device), **kw).logits
+    n = _ctc_out_lengths(model, lengths).long()
+    if (logits.ndim != 3 or logits.size(0) != len(wavs) or logits.size(2) != 32
+            or n.shape != lengths.shape or n.min() < 1 or n.max() != logits.size(1)):
+        raise ValueError("bad CTC logits / lengths")
+    return logits, n
+
+
+def _ctc_loss_batch(model, wavs, targets, device, blank_id=0):
+    logits, n = _ctc_forward(model, wavs, device)
+    if blank_id != 0 or len(wavs) != len(targets):
+        raise ValueError("blank / batch mismatch")
+    for y, frames in zip(targets, n.tolist()):
+        need = len(y) + sum(i == j for i, j in zip(y, y[1:]))
+        if not y or min(y) < 4 or max(y) >= 32 or frames < need:
+            raise ValueError(f"invalid target or impossible CTC path: T={frames}, need={need}")
+    tgt = torch.tensor([i for y in targets for i in y], dtype=torch.long, device=device)
+    tl = torch.tensor([len(y) for y in targets], dtype=torch.long)
+    with torch.autocast(logits.device.type, enabled=False):
+        lp = logits.float().log_softmax(dim=-1).transpose(0, 1).contiguous()
+        return F.ctc_loss(lp, tgt, n, tl, blank=0, reduction="mean", zero_infinity=True)
 
 
 def _ctc_eval_loss(model, val_wavs, val_targets, device, max_batch=8):
@@ -752,12 +800,12 @@ def _ctc_greedy_decode(model, val_wavs, id_to_token, device, batch=8):
         with torch.no_grad():
             for i in range(0, len(val_wavs), batch):
                 wavs = val_wavs[i:i + batch]
-                wav_pad, mask, _ = ctc_collate(wavs)
-                logits = model(input_values=wav_pad.to(device),
-                               attention_mask=mask.to(device)).logits
+                logits, n = _ctc_forward(model, wavs, device)
+                if not torch.isfinite(logits).all():
+                    raise FloatingPointError("nonfinite CTC decode")
                 ids = logits.argmax(dim=-1).cpu().tolist()
-                for row in ids:
-                    texts.append(decode_ctc_ids(row, id_to_token))
+                for row, frames in zip(ids, n.tolist()):
+                    texts.append(decode_ctc_ids(row[:frames], id_to_token))
     finally:
         model.train()
     return texts
@@ -768,10 +816,16 @@ def run_ctc(args, items, device):
     t0 = time.time()
     best_path = unit_best_path(args.out_dir, "ctc", args.model_id, args.fold, args.mode)
     model_src = args.model_dir or args.model_id
-    tok, new_head = load_ctc_tokenizer(model_src, bool(args.model_dir))
-    model = AutoModelForCTC.from_pretrained(
+    arch, tok, new_head, fe = _ctc_frontend(args.model_id, model_src, bool(args.model_dir))
+    model, info = AutoModelForCTC.from_pretrained(
         model_src, local_files_only=bool(args.model_dir), dtype=torch.float32,
-        ignore_mismatched_sizes=True)
+        output_loading_info=True, **({"vocab_size": 32, "pad_token_id": 0} if new_head else {}))
+    allowed = {"lm_head.weight", "lm_head.bias"} if new_head else set()
+    if (model.config.model_type != arch or model.config.pad_token_id != 0 or
+            model.lm_head.out_features != 32 or info.get("mismatched_keys") or
+            info.get("error_msgs") or set(info["missing_keys"]) - allowed):
+        raise ValueError(f"incompatible CTC checkpoint: {info['missing_keys']}")
+    model._send_mask = bool(fe.return_attention_mask)
     if new_head:
         reinit_ctc_head(model, len(tok.get_vocab()))
     vocab = tok.get_vocab()
@@ -787,7 +841,7 @@ def run_ctc(args, items, device):
             p.requires_grad_(False)
     if args.grad_checkpointing:
         if hasattr(model, "gradient_checkpointing_enable"):
-            model.gradient_checkpointing_enable()
+            model.gradient_checkpointing_enable(gradient_checkpointing_kwargs={"use_reentrant": False})
         if hasattr(model.config, "use_cache"):
             model.config.use_cache = False
 
@@ -806,9 +860,12 @@ def run_ctc(args, items, device):
                 p.requires_grad_(False)
     elif mode == "zs":
         pass
+    if mode == "zs":
+        model.requires_grad_(False)
+    model.to(device)
     total_params, trainable_params = param_counts(model)
     trainable = _unique_trainable(model)
-    model.to(device)
+    overflow_retries = 0
     if args.precision == "fp16":
         amp_dtype = torch.float16
         scaler = torch.amp.GradScaler("cuda") if device.startswith("cuda") else None
@@ -816,7 +873,7 @@ def run_ctc(args, items, device):
         amp_dtype = None
         scaler = None
 
-    val_wavs = [load_wav_16k(it["audio_path"]) for it in items["val"]]
+    val_wavs = [_native_wave(it["audio_path"], fe) for it in items["val"]]
     best_val = None
     best_step = 0
     final_step = 0
@@ -834,6 +891,8 @@ def run_ctc(args, items, device):
         if micro <= 0 or accum <= 0:
             micro = 2 if total_params > 300_000_000 else 4
             accum = max(1, 16 // micro)
+        if micro * accum != 16:
+            raise ValueError("micro_batch * grad_accum must equal 16")
         steps_per_eval = max(1, steps_per_epoch // 2)
         patience = 0
         step = 0
@@ -847,50 +906,21 @@ def run_ctc(args, items, device):
                 if not ids:
                     step -= 1
                     break
-                opt.zero_grad(set_to_none=True)
-                step_ok = True
-                for m in range(0, len(ids), micro):
-                    sub = ids[m:m + micro]
-                    wavs = [load_wav_16k(train_by_id[u][0]["audio_path"]) for u in sub]
+                def loss_fn(sub):
+                    wavs = [_native_wave(train_by_id[u][0]["audio_path"], fe) for u in sub]
                     tg = [train_by_id[u][1] for u in sub]
-                    if amp_dtype is not None:
-                        with torch.autocast(device_type="cuda", dtype=amp_dtype):
-                            loss = _ctc_loss_batch(model, wavs, tg, device, blank_id) / accum
-                        if not bool(torch.isfinite(loss)):
-                            step_ok = False
-                            break
-                        if scaler is not None:
-                            scaler.scale(loss).backward()
-                        else:
-                            loss.backward()
-                    else:
-                        loss = _ctc_loss_batch(model, wavs, tg, device, blank_id) / accum
-                        if not bool(torch.isfinite(loss)):
-                            step_ok = False
-                            break
-                        loss.backward()
-                if step_ok:
-                    if scaler is not None:
-                        scaler.unscale_(opt)
-                        torch.nn.utils.clip_grad_norm_(trainable, 1.0)
-                        scaler.step(opt)
-                        scaler.update()
-                    else:
-                        torch.nn.utils.clip_grad_norm_(trainable, 1.0)
-                        opt.step()
-                else:
-                    opt.zero_grad(set_to_none=True)
-                    if scaler is not None:
-                        scaler.update()
+                    with torch.autocast("cuda", dtype=torch.float16, enabled=scaler is not None):
+                        return _ctc_loss_batch(model, wavs, tg, device, blank_id)
+                overflow_retries += _update(model, opt, trainable, scaler, ids, micro, loss_fn)
                 sched.step()
                 final_step = step
-                if step % steps_per_eval == 0:
+                if step % steps_per_eval == 0 or step == total_steps:
                     vl = _ctc_eval_loss(model, val_wavs, val_targets, device)
                     if best_val is None or vl < best_val - 1e-9:
                         best_val = vl
                         best_step = step
                         patience = 0
-                        tmp = args.out_dir / f".best_{os.getpid()}.pt"
+                        tmp = best_path.with_suffix(f".{os.getpid()}.tmp")
                         torch.save(model.state_dict(), tmp)
                         os.replace(tmp, best_path)
                     else:
@@ -899,10 +929,9 @@ def run_ctc(args, items, device):
                             break
             if patience >= args.patience:
                 break
-        if best_path.exists():
-            model.load_state_dict(torch.load(best_path, map_location="cpu",
-                                             weights_only=False))
-            model.to(device)
+        if best_step <= 0 or not best_path.is_file():
+            raise RuntimeError("no verified best checkpoint for this run")
+        model.load_state_dict(torch.load(best_path, map_location="cpu", weights_only=True), strict=True)
         best_val = _ctc_eval_loss(model, val_wavs, val_targets, device)
     else:
         best_val = _ctc_eval_loss(model, val_wavs, val_targets, device)
@@ -924,6 +953,10 @@ def run_ctc(args, items, device):
     report["warmup_fraction"] = 0.10
     report["feature_extractor_frozen"] = True
     report["rms_normalization"] = False
+    report["native_do_normalize"] = bool(fe.do_normalize)
+    report["send_attention_mask"] = bool(fe.return_attention_mask)
+    report["overflow_retries"] = overflow_retries
+    report["eos_deltas"] = [0.0]
     report["resample_hz"] = 16000
     return report
 
@@ -1005,15 +1038,28 @@ def main(argv=None):
     items = load_whitelist(args)
     if args.seed != SEED:
         raise SystemExit(f"seed is locked to {SEED}")
-    if args.family == "whisper":
-        report = run_whisper(args, items, device)
-    else:
-        report = run_ctc(args, items, device)
-    slug = str(args.model_id).replace("/", "__").replace(" ", "_")
-    out_path = args.out_dir / f"table2a_{args.family}_{slug}_{args.fold}_{args.mode}.json"
-    tmp = out_path.with_suffix(".json.tmp")
-    tmp.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    os.replace(tmp, out_path)
+    if bool(args.micro_batch) != bool(args.grad_accum) or min(args.micro_batch, args.grad_accum) < 0:
+        raise ValueError("set both micro-batch and grad-accum, or neither")
+    random.seed(args.seed)
+    np.random.seed(args.seed)
+    torch.manual_seed(args.seed)
+    if device.startswith("cuda"):
+        torch.cuda.manual_seed_all(args.seed)
+    # Linux Kaggle: serialize by logical unit, including the report and best.pt.
+    import fcntl
+    path = unit_best_path(args.out_dir, args.family, args.model_id, args.fold, args.mode)
+    with open(path.with_suffix(".lock"), "a") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        if args.family == "whisper":
+            report = run_whisper(args, items, device)
+        else:
+            report = run_ctc(args, items, device)
+        report["bundle_sha256"] = args.bundle_sha256
+        slug = str(args.model_id).replace("/", "__").replace(" ", "_")
+        out_path = args.out_dir / f"table2a_{args.family}_{slug}_{args.fold}_{args.mode}.json"
+        tmp = out_path.with_suffix(".json.tmp")
+        tmp.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        os.replace(tmp, out_path)
     print("[table2a] " + json.dumps({k: report[k] for k in (
         "family", "model_id", "mode", "fold", "hardware", "precision",
         "total_params", "trainable_params", "val_loss", "best_step", "final_step",

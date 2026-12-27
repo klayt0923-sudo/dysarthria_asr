@@ -251,22 +251,54 @@ class DiffCrossAttnWrapper(nn.Module):
         else:
             self.lambda_h = nn.Parameter(torch.zeros(self.num_heads, dtype=dt))
 
+    @property
+    def q_proj(self):
+        return self.base_attn.q_proj
+
+    @property
+    def k_proj(self):
+        return self.base_attn.k_proj
+
+    @property
+    def v_proj(self):
+        return self.base_attn.v_proj
+
+    @property
+    def out_proj(self):
+        return self.base_attn.out_proj
+
     def forward(self, hidden_states, key_value_states=None, past_key_values=None,
                 attention_mask=None, output_attentions=False, **kwargs):
-        res = self.base_attn(hidden_states, key_value_states=key_value_states,
-                             past_key_values=past_key_values,
-                             attention_mask=attention_mask,
-                             output_attentions=output_attentions, **kwargs)
+        # Capture the original v_proj output from the single native cross-attention
+        # pass; never call v_proj a second time (StopGate counts Q/K/V hook calls).
+        captured = {}
+
+        def _cap_v(_mod, _inp, out):
+            captured["v"] = out
+
+        handle = self.base_attn.v_proj.register_forward_hook(_cap_v)
+        try:
+            res = self.base_attn(hidden_states, key_value_states=key_value_states,
+                                 past_key_values=past_key_values,
+                                 attention_mask=attention_mask,
+                                 output_attentions=output_attentions, **kwargs)
+        finally:
+            handle.remove()
+        if "v" in captured:
+            self._last_v_cache = captured["v"]
         if key_value_states is None:
+            return res
+        v_out = captured.get("v", getattr(self, "_last_v_cache", None))
+        if v_out is None:
             return res
         base_out = res[0] if isinstance(res, tuple) else res
         B, Tq, D = hidden_states.shape
-        Tk = key_value_states.shape[1]
         H = self.num_heads
         dh = self.head_dim
+        Tk = int(v_out.shape[1])
         qn = self.q_noise(hidden_states).view(B, Tq, H, dh).transpose(1, 2)
         kn = self.k_noise(key_value_states).view(B, Tk, H, dh).transpose(1, 2)
-        v_base = self.base_attn.v_proj(key_value_states).view(B, Tk, H, dh).transpose(1, 2)
+        v_base = v_out.view(B, Tk, H, dh).transpose(1, 2)
         attn = torch.matmul(qn, kn.transpose(-2, -1)) / math.sqrt(dh)
         attn = torch.softmax(attn, dim=-1)
         noise_ctx = torch.matmul(attn, v_base)

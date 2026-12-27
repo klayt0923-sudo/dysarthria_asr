@@ -18,6 +18,7 @@ from src.models import exp003_wallbreakers as WB  # noqa: E402
 from src.models.exp003_v2_adapters import (v2_forward, v2_load_state_dict,  # noqa: E402
                                            v2_state_dict)
 from src.train import run_exp003_v2_d1 as D1  # noqa: E402
+from src.models import exp003_eos_gate as EG  # noqa: E402
 
 
 def _cfg(vocab=64, d=32, layers=1, ffn=64, heads=2, max_t=128):
@@ -204,3 +205,40 @@ def test_wallbreaker_single_backward_grads_finite_and_groups():
                 if isinstance(mod, WB.DiffCrossAttnWrapper):
                     assert float(mod.lambda_h.grad.abs().sum()) > 0, name
                     break
+
+
+def test_wallbreaker_stopgate_training_and_generate_integration():
+    """W1/W2/W3 must keep StopGate able to tap Q/K/V from the last cross-attn
+    and h from proj_out; training_loss() and generate(use_cache=True) must run."""
+    from transformers import WhisperConfig, WhisperForConditionalGeneration
+    for v in WB.WALLBREAKER_VARIANTS:
+        torch.manual_seed(42)
+        cfg = WhisperConfig(
+            vocab_size=64, d_model=32, encoder_layers=2, decoder_layers=2,
+            encoder_attention_heads=4, decoder_attention_heads=4,
+            encoder_ffn_dim=64, decoder_ffn_dim=64, num_mel_bins=80,
+            max_source_positions=20, max_target_positions=128,
+            decoder_start_token_id=61, eos_token_id=60, pad_token_id=60,
+            bos_token_id=60, suppress_tokens=None, begin_suppress_tokens=None)
+        m = WhisperForConditionalGeneration(cfg)
+        WB.inject_wallbreaker(m, v, seed=42)
+        for p in m.parameters():
+            p.requires_grad_(False)
+        m.eval()
+        lex = torch.zeros(64, dtype=torch.bool)
+        lex[:60] = True
+        gate = EG.StopGate(lex, d=32, heads=4)
+        feats = torch.randn(2, 80, 40)
+        samples = [3200, 1600]
+        labels = torch.full((2, 6), -100, dtype=torch.long)
+        labels[0, :4] = torch.tensor([5, 6, 7, 60])
+        labels[1, :3] = torch.tensor([8, 9, 60])
+        loss = EG.training_loss(m, gate, feats, samples, labels)
+        assert torch.isfinite(loss)
+        loss.backward()
+        assert any(p.grad is not None and torch.isfinite(p.grad).all()
+                   and float(p.grad.abs().sum()) > 0 for p in gate.parameters())
+        gate.zero_grad(set_to_none=True)
+        with torch.no_grad():
+            y = EG.generate(m, gate, feats, samples, max_new_tokens=4, use_cache=True)
+        assert y.shape[0] == 2
