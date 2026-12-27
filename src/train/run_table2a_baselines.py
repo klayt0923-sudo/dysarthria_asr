@@ -887,6 +887,17 @@ def run_ctc(args, items, device):
     short = bool(getattr(args, "ctc_short_words", False))
     if short and not (new_head and args.mode == "ft"):
         raise ValueError("--ctc-short-words requires a fresh HuBERT/WavLM head in FT mode")
+    if (not new_head) and base is not None and hasattr(base, "masked_spec_embed") and args.mode == "ft":
+        # Pretrained CTC checkpoints (wav2vec2-base-960h) omit the pretraining-only
+        # masked_spec_embed; HF creates a fresh random vector. With training-mode
+        # SpecAugment this unknown vector is injected into masked frames and can
+        # destabilize fp16/fp32 logits. Use a neutral zero vector and disable the
+        # feature/time masking schedule for reused-head CTC fine-tuning.
+        with torch.no_grad():
+            base.masked_spec_embed.zero_()
+        for cfg in (model.config, getattr(base, "config", model.config)):
+            cfg.apply_spec_augment = False
+            cfg.mask_time_prob = cfg.mask_feature_prob = 0.0
     if short:
         # Patch after checkpoint load. Keep native input normalization and dropout.
         for cfg in (model.config, base.config):
