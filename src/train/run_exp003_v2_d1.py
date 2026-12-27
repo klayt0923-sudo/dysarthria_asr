@@ -34,6 +34,7 @@ import torch  # noqa: E402
 import package_dataset_v2 as PKG  # noqa: E402
 from src.models.exp003_v2_adapters import detect_router_collapse  # noqa: E402
 from src.models import exp003_loc_probes as LOC  # noqa: E402
+from src.models import exp003_wallbreakers as WB  # noqa: E402
 from src.train import run_exp003_v2 as V2  # noqa: E402
 from src.train.engine_v2 import (EngineV2, Interrupted, NonFiniteGradError,  # noqa: E402
                                  NonFiniteLossError, ScalerOverflowAbort)
@@ -46,7 +47,8 @@ SUPPORTED_VARIANTS = PLAN_VARIANTS + ("P1", "F1", "F3", "X1",
                                      "X1_F1", "X2_F1", "X1_F3",
                                      "S4_C8", "S8_C12", "S12_C4",
                                      "B3_d1", "FT_EncOnly",
-                                     "FT_DecOnly", "V1_r32", "V1_p8")
+                                     "FT_DecOnly", "V1_r32", "V1_p8",
+                                     "W1", "W2", "W3")
 PFGA_EXPECTED_TRAINABLE = 3186852
 PROBE_EXPECTED_TRAINABLE = {"F1": 3282432, "F3": 3467520, "X1": 3244032,
                             "X1_F1": 3282432, "X2_F1": 3282432,
@@ -57,6 +59,8 @@ PROBE_VARIANTS = ("F1", "F3", "X1", "X1_F1", "X2_F1", "X1_F3",
                   "S4_C8", "S8_C12", "S12_C4")
 LOC_EXPECTED_TRAINABLE = dict(LOC.EXPECTED_TRAINABLE_LOC)
 LOC_VARIANTS = tuple(LOC.LOC_PROBE_VARIANTS)
+WB_EXPECTED_TRAINABLE = dict(WB.EXPECTED_TRAINABLE_WB)
+WB_VARIANTS = tuple(WB.WALLBREAKER_VARIANTS)
 BUDGET_CAP_SECONDS = 108000.0
 MAX_NEW_TOKENS = 64
 SEED = 42
@@ -68,6 +72,7 @@ SHUFFLE_POLICY = "deterministic_per_seed_epoch_v1"
 CODE_FILES = (
     "src/models/exp003_pfga.py", "src/models/exp003_probes.py",
     "src/models/exp003_loc_probes.py",
+    "src/models/exp003_wallbreakers.py",
     "src/models/exp003_v2_adapters.py",
     "src/train/engine_v2.py",
     "src/train/run_exp003_v2.py", "src/train/run_exp003_v2_d1.py",
@@ -208,7 +213,9 @@ def init_rng(seed: int) -> None:
 
 
 def patience_for_variant(variant: str, cfg: dict) -> int:
-    """V1_p8 keeps V1 unchanged but relaxes early-stopping patience 4 -> 8."""
+    """V1_p8 relaxes patience 4 -> 8; W1/W2/W3 use patience=6."""
+    if str(variant) in WB_VARIANTS:
+        return 6
     if str(variant) == "V1_p8":
         return 8
     return int(cfg["early_stopping_patience"])
@@ -224,6 +231,15 @@ def build_unit_model(model_dir, variant: str, seed: int = SEED, device: str = "c
             str(model_dir), local_files_only=True, dtype=torch.float32)
         LOC.inject_loc_probe(base, loc_v, seed=seed)
         LOC.assert_expected_loc_params(base, loc_v)
+        base.to(device)
+        return base
+    wb_v = WB.canonical_variant(raw_variant)
+    if wb_v is not None:
+        from transformers import WhisperForConditionalGeneration
+        base = WhisperForConditionalGeneration.from_pretrained(
+            str(model_dir), local_files_only=True, dtype=torch.float32)
+        WB.inject_wallbreaker(base, wb_v, seed=seed)
+        WB.assert_expected_wallbreaker_params(base, wb_v)
         base.to(device)
         return base
     variant = raw_variant.upper()
@@ -593,6 +609,8 @@ def execute_unit(fold: str, variant: str, *, out_dir, cfg: dict, cfg_sha: str,
         expected_n = int(PROBE_EXPECTED_TRAINABLE[variant])
     elif variant in LOC_EXPECTED_TRAINABLE:
         expected_n = int(LOC_EXPECTED_TRAINABLE[variant])
+    elif variant in WB_EXPECTED_TRAINABLE:
+        expected_n = int(WB_EXPECTED_TRAINABLE[variant])
     else:
         expected_n = int(cfg["expected_trainable_params"][variant])
     got_n = sum(p.numel() for p in model.parameters() if p.requires_grad)
@@ -608,6 +626,8 @@ def execute_unit(fold: str, variant: str, *, out_dir, cfg: dict, cfg_sha: str,
         opt = LOC.make_optimizer(
             model, variant, lr=float(cfg["learning_rate"]),
             weight_decay=float(cfg["weight_decay"]), betas=(0.9, 0.999))
+    elif variant in WB_VARIANTS:
+        opt = WB.make_optimizer(model, variant, betas=(0.9, 0.999))
     else:
         opt = V2.make_optimizer(model, lr=float(cfg["learning_rate"]),
                                 betas=(0.9, 0.999),
