@@ -1,0 +1,4741 @@
+{
+  "schema_version": "1.0",
+  "report": "EXP003 wallbreakers W1/W2/W3 (2-fold, de-identified aggregates)",
+  "code_commit": "280355ad08e65e1b4b1539b9fa74c3f1701c0da3",
+  "config_sha256": "1a09b5e4121cdb1813845a1c75d0f103080b3aea52b7c1afc4011cc432edb411",
+  "base_model_sha256": "6014ac49b506df900f66f4aca6b0801eed7245594ace97bcaf73e0ae5b863066",
+  "folds": [
+    "fold_05",
+    "fold_08"
+  ],
+  "variants": [
+    "W1",
+    "W2",
+    "W3"
+  ],
+  "trainable_params": {
+    "W1": 4279680,
+    "W2": 4482432,
+    "W3": 4441104
+  },
+  "eos_deltas": [
+    0.0,
+    3.0,
+    4.0,
+    5.0
+  ],
+  "unit_status_summary": {
+    "total": 6,
+    "complete": 6,
+    "trained_diag_missing": 0,
+    "pending": 0
+  },
+  "execution_table": [
+    {
+      "fold": "fold_05",
+      "variant": "W1",
+      "status": "COMPLETE",
+      "trainable_params": 4279680,
+      "best_step": 1464,
+      "final_step": 3660,
+      "loaded_best_step": 1464,
+      "best_equals_loaded": true,
+      "val_ce": 0.370739,
+      "patient_macro_wer": 0.531007,
+      "control_macro_wer": 0.062016,
+      "peak_gpu_mem_mb": 4512.4,
+      "elapsed_s": 2098.14,
+      "collapsed": false,
+      "collapse_flags": [],
+      "nonfinite_count": 0,
+      "train_validated": true,
+      "cleanup_done": true,
+      "diag_present": true,
+      "diag_val_ce": 0.370739
+    },
+    {
+      "fold": "fold_05",
+      "variant": "W2",
+      "status": "COMPLETE",
+      "trainable_params": 4482432,
+      "best_step": 3660,
+      "final_step": 5856,
+      "loaded_best_step": 3660,
+      "best_equals_loaded": true,
+      "val_ce": 0.39783,
+      "patient_macro_wer": 0.412791,
+      "control_macro_wer": 0.025194,
+      "peak_gpu_mem_mb": 5299.0,
+      "elapsed_s": 3462.42,
+      "collapsed": false,
+      "collapse_flags": [],
+      "nonfinite_count": 0,
+      "train_validated": true,
+      "cleanup_done": true,
+      "diag_present": true,
+      "diag_val_ce": 0.39783
+    },
+    {
+      "fold": "fold_05",
+      "variant": "W3",
+      "status": "COMPLETE",
+      "trainable_params": 4441104,
+      "best_step": 1464,
+      "final_step": 3660,
+      "loaded_best_step": 1464,
+      "best_equals_loaded": true,
+      "val_ce": 0.367189,
+      "patient_macro_wer": 0.543605,
+      "control_macro_wer": 0.063953,
+      "peak_gpu_mem_mb": 4905.0,
+      "elapsed_s": 3022.66,
+      "collapsed": false,
+      "collapse_flags": [],
+      "nonfinite_count": 0,
+      "train_validated": true,
+      "cleanup_done": true,
+      "diag_present": true,
+      "diag_val_ce": 0.367189
+    },
+    {
+      "fold": "fold_08",
+      "variant": "W1",
+      "status": "COMPLETE",
+      "trainable_params": 4279680,
+      "best_step": 1830,
+      "final_step": 4026,
+      "loaded_best_step": 1830,
+      "best_equals_loaded": true,
+      "val_ce": 0.399348,
+      "patient_macro_wer": 0.58624,
+      "control_macro_wer": 0.060077,
+      "peak_gpu_mem_mb": 4512.4,
+      "elapsed_s": 2320.22,
+      "collapsed": false,
+      "collapse_flags": [],
+      "nonfinite_count": 0,
+      "train_validated": true,
+      "cleanup_done": true,
+      "diag_present": true,
+      "diag_val_ce": 0.399348
+    },
+    {
+      "fold": "fold_08",
+      "variant": "W2",
+      "status": "COMPLETE",
+      "trainable_params": 4482432,
+      "best_step": 2928,
+      "final_step": 5124,
+      "loaded_best_step": 2928,
+      "best_equals_loaded": true,
+      "val_ce": 0.424901,
+      "patient_macro_wer": 0.527132,
+      "control_macro_wer": 0.02907,
+      "peak_gpu_mem_mb": 5299.0,
+      "elapsed_s": 3023.02,
+      "collapsed": false,
+      "collapse_flags": [],
+      "nonfinite_count": 0,
+      "train_validated": true,
+      "cleanup_done": true,
+      "diag_present": true,
+      "diag_val_ce": 0.424901
+    },
+    {
+      "fold": "fold_08",
+      "variant": "W3",
+      "status": "COMPLETE",
+      "trainable_params": 4441104,
+      "best_step": 1830,
+      "final_step": 4026,
+      "loaded_best_step": 1830,
+      "best_equals_loaded": true,
+      "val_ce": 0.394485,
+      "patient_macro_wer": 0.582364,
+      "control_macro_wer": 0.063953,
+      "peak_gpu_mem_mb": 4905.0,
+      "elapsed_s": 3341.33,
+      "collapsed": false,
+      "collapse_flags": [],
+      "nonfinite_count": 0,
+      "train_validated": true,
+      "cleanup_done": true,
+      "diag_present": true,
+      "diag_val_ce": 0.394485
+    }
+  ],
+  "tables_by_delta": {
+    "0.0": {
+      "W1": {
+        "variant": "W1",
+        "delta": 0.0,
+        "patient_macro_wer": 0.558624,
+        "patient_macro_cer": 0.470384,
+        "control_macro_wer": 0.061047,
+        "control_macro_cer": 0.023213,
+        "patient": {
+          "wer_pooled": 0.558624,
+          "cer_pooled": 0.470384,
+          "macro_speaker_wer": 0.558624,
+          "macro_speaker_cer": 0.470384,
+          "S": 520,
+          "D": 8.5,
+          "I": 48,
+          "S_pp": 50.3876,
+          "D_pp": 0.82365,
+          "I_pp": 4.65115,
+          "exact_acc": 0.486765,
+          "empty_rate": 0.001471,
+          "ins_any_rate": 0.013726,
+          "multi_ins_rate": 0.002941,
+          "repeat_loop_rate": 0.000981
+        },
+        "control": {
+          "wer_pooled": 0.061047,
+          "cer_pooled": 0.023213,
+          "macro_speaker_wer": 0.061047,
+          "macro_speaker_cer": 0.023213,
+          "S": 59,
+          "D": 2,
+          "I": 2,
+          "S_pp": 5.7171,
+          "D_pp": 0.1938,
+          "I_pp": 0.1938,
+          "exact_acc": 0.942157,
+          "empty_rate": 0.0,
+          "ins_any_rate": 0.001961,
+          "multi_ins_rate": 0.0,
+          "repeat_loop_rate": 0.0
+        },
+        "per_fold_patient_wer": {
+          "fold_05": 0.531008,
+          "fold_08": 0.58624
+        },
+        "per_fold_control_wer": {
+          "fold_05": 0.062016,
+          "fold_08": 0.060078
+        }
+      },
+      "W2": {
+        "variant": "W2",
+        "delta": 0.0,
+        "patient_macro_wer": 0.469962,
+        "patient_macro_cer": 0.408574,
+        "control_macro_wer": 0.027132,
+        "control_macro_cer": 0.008894,
+        "patient": {
+          "wer_pooled": 0.469962,
+          "cer_pooled": 0.408574,
+          "macro_speaker_wer": 0.469962,
+          "macro_speaker_cer": 0.408574,
+          "S": 440,
+          "D": 5,
+          "I": 40,
+          "S_pp": 42.63565,
+          "D_pp": 0.4845,
+          "I_pp": 3.87595,
+          "exact_acc": 0.568137,
+          "empty_rate": 0.0,
+          "ins_any_rate": 0.008334,
+          "multi_ins_rate": 0.000981,
+          "repeat_loop_rate": 0.00049
+        },
+        "control": {
+          "wer_pooled": 0.027132,
+          "cer_pooled": 0.008894,
+          "macro_speaker_wer": 0.027132,
+          "macro_speaker_cer": 0.008894,
+          "S": 27.5,
+          "D": 0,
+          "I": 0.5,
+          "S_pp": 2.66475,
+          "D_pp": 0.0,
+          "I_pp": 0.04845,
+          "exact_acc": 0.97304,
+          "empty_rate": 0.0,
+          "ins_any_rate": 0.00049,
+          "multi_ins_rate": 0.0,
+          "repeat_loop_rate": 0.0
+        },
+        "per_fold_patient_wer": {
+          "fold_05": 0.412791,
+          "fold_08": 0.527132
+        },
+        "per_fold_control_wer": {
+          "fold_05": 0.025194,
+          "fold_08": 0.02907
+        }
+      },
+      "W3": {
+        "variant": "W3",
+        "delta": 0.0,
+        "patient_macro_wer": 0.562984,
+        "patient_macro_cer": 0.497777,
+        "control_macro_wer": 0.063953,
+        "control_macro_cer": 0.023835,
+        "patient": {
+          "wer_pooled": 0.562984,
+          "cer_pooled": 0.497777,
+          "macro_speaker_wer": 0.562984,
+          "macro_speaker_cer": 0.497777,
+          "S": 515.5,
+          "D": 10,
+          "I": 55.5,
+          "S_pp": 49.95155,
+          "D_pp": 0.969,
+          "I_pp": 5.3779,
+          "exact_acc": 0.490196,
+          "empty_rate": 0.003432,
+          "ins_any_rate": 0.016176,
+          "multi_ins_rate": 0.003921,
+          "repeat_loop_rate": 0.000981
+        },
+        "control": {
+          "wer_pooled": 0.063953,
+          "cer_pooled": 0.023835,
+          "macro_speaker_wer": 0.063953,
+          "macro_speaker_cer": 0.023835,
+          "S": 60.5,
+          "D": 2,
+          "I": 3.5,
+          "S_pp": 5.86245,
+          "D_pp": 0.1938,
+          "I_pp": 0.33915,
+          "exact_acc": 0.940686,
+          "empty_rate": 0.0,
+          "ins_any_rate": 0.003432,
+          "multi_ins_rate": 0.0,
+          "repeat_loop_rate": 0.0
+        },
+        "per_fold_patient_wer": {
+          "fold_05": 0.543605,
+          "fold_08": 0.582364
+        },
+        "per_fold_control_wer": {
+          "fold_05": 0.063953,
+          "fold_08": 0.063953
+        }
+      }
+    },
+    "3.0": {
+      "W1": {
+        "variant": "W1",
+        "delta": 3.0,
+        "patient_macro_wer": 0.523255,
+        "patient_macro_cer": 0.436144,
+        "control_macro_wer": 0.060563,
+        "control_macro_cer": 0.023924,
+        "patient": {
+          "wer_pooled": 0.523255,
+          "cer_pooled": 0.436144,
+          "macro_speaker_wer": 0.523255,
+          "macro_speaker_cer": 0.436144,
+          "S": 522.5,
+          "D": 11,
+          "I": 6.5,
+          "S_pp": 50.62985,
+          "D_pp": 1.0659,
+          "I_pp": 0.62985,
+          "exact_acc": 0.482843,
+          "empty_rate": 0.002451,
+          "ins_any_rate": 0.005392,
+          "multi_ins_rate": 0.00098,
+          "repeat_loop_rate": 0.0
+        },
+        "control": {
+          "wer_pooled": 0.060563,
+          "cer_pooled": 0.023924,
+          "macro_speaker_wer": 0.060563,
+          "macro_speaker_cer": 0.023924,
+          "S": 59.5,
+          "D": 2.5,
+          "I": 0.5,
+          "S_pp": 5.76555,
+          "D_pp": 0.24225,
+          "I_pp": 0.04845,
+          "exact_acc": 0.941177,
+          "empty_rate": 0.0,
+          "ins_any_rate": 0.00049,
+          "multi_ins_rate": 0.0,
+          "repeat_loop_rate": 0.0
+        },
+        "per_fold_patient_wer": {
+          "fold_05": 0.464147,
+          "fold_08": 0.582364
+        },
+        "per_fold_control_wer": {
+          "fold_05": 0.062016,
+          "fold_08": 0.059109
+        }
+      },
+      "W2": {
+        "variant": "W2",
+        "delta": 3.0,
+        "patient_macro_wer": 0.437016,
+        "patient_macro_cer": 0.391676,
+        "control_macro_wer": 0.027132,
+        "control_macro_cer": 0.008894,
+        "patient": {
+          "wer_pooled": 0.437016,
+          "cer_pooled": 0.391676,
+          "macro_speaker_wer": 0.437016,
+          "macro_speaker_cer": 0.391676,
+          "S": 442,
+          "D": 6,
+          "I": 3,
+          "S_pp": 42.82945,
+          "D_pp": 0.5814,
+          "I_pp": 0.2907,
+          "exact_acc": 0.565686,
+          "empty_rate": 0.0,
+          "ins_any_rate": 0.002942,
+          "multi_ins_rate": 0.0,
+          "repeat_loop_rate": 0.0
+        },
+        "control": {
+          "wer_pooled": 0.027132,
+          "cer_pooled": 0.008894,
+          "macro_speaker_wer": 0.027132,
+          "macro_speaker_cer": 0.008894,
+          "S": 27.5,
+          "D": 0,
+          "I": 0.5,
+          "S_pp": 2.66475,
+          "D_pp": 0.0,
+          "I_pp": 0.04845,
+          "exact_acc": 0.97304,
+          "empty_rate": 0.0,
+          "ins_any_rate": 0.00049,
+          "multi_ins_rate": 0.0,
+          "repeat_loop_rate": 0.0
+        },
+        "per_fold_patient_wer": {
+          "fold_05": 0.411822,
+          "fold_08": 0.462209
+        },
+        "per_fold_control_wer": {
+          "fold_05": 0.025194,
+          "fold_08": 0.02907
+        }
+      },
+      "W3": {
+        "variant": "W3",
+        "delta": 3.0,
+        "patient_macro_wer": 0.519379,
+        "patient_macro_cer": 0.449484,
+        "control_macro_wer": 0.062984,
+        "control_macro_cer": 0.024369,
+        "patient": {
+          "wer_pooled": 0.519379,
+          "cer_pooled": 0.449484,
+          "macro_speaker_wer": 0.519379,
+          "macro_speaker_cer": 0.449484,
+          "S": 516,
+          "D": 11,
+          "I": 9,
+          "S_pp": 50.0,
+          "D_pp": 1.0659,
+          "I_pp": 0.8721,
+          "exact_acc": 0.489216,
+          "empty_rate": 0.003432,
+          "ins_any_rate": 0.006372,
+          "multi_ins_rate": 0.000981,
+          "repeat_loop_rate": 0.0
+        },
+        "control": {
+          "wer_pooled": 0.062984,
+          "cer_pooled": 0.024369,
+          "macro_speaker_wer": 0.062984,
+          "macro_speaker_cer": 0.024369,
+          "S": 60.5,
+          "D": 2,
+          "I": 2.5,
+          "S_pp": 5.86245,
+          "D_pp": 0.1938,
+          "I_pp": 0.24225,
+          "exact_acc": 0.940686,
+          "empty_rate": 0.0,
+          "ins_any_rate": 0.002451,
+          "multi_ins_rate": 0.0,
+          "repeat_loop_rate": 0.0
+        },
+        "per_fold_patient_wer": {
+          "fold_05": 0.471899,
+          "fold_08": 0.56686
+        },
+        "per_fold_control_wer": {
+          "fold_05": 0.062984,
+          "fold_08": 0.062984
+        }
+      }
+    },
+    "4.0": {
+      "W1": {
+        "variant": "W1",
+        "delta": 4.0,
+        "patient_macro_wer": 0.522286,
+        "patient_macro_cer": 0.437744,
+        "control_macro_wer": 0.061531,
+        "control_macro_cer": 0.025347,
+        "patient": {
+          "wer_pooled": 0.522286,
+          "cer_pooled": 0.437744,
+          "macro_speaker_wer": 0.522286,
+          "macro_speaker_cer": 0.437744,
+          "S": 523.5,
+          "D": 12,
+          "I": 3.5,
+          "S_pp": 50.72675,
+          "D_pp": 1.1628,
+          "I_pp": 0.33915,
+          "exact_acc": 0.480882,
+          "empty_rate": 0.002451,
+          "ins_any_rate": 0.002942,
+          "multi_ins_rate": 0.00049,
+          "repeat_loop_rate": 0.0
+        },
+        "control": {
+          "wer_pooled": 0.061531,
+          "cer_pooled": 0.025347,
+          "macro_speaker_wer": 0.061531,
+          "macro_speaker_cer": 0.025347,
+          "S": 61,
+          "D": 2.5,
+          "I": 0,
+          "S_pp": 5.9109,
+          "D_pp": 0.24225,
+          "I_pp": 0.0,
+          "exact_acc": 0.939706,
+          "empty_rate": 0.0,
+          "ins_any_rate": 0.0,
+          "multi_ins_rate": 0.0,
+          "repeat_loop_rate": 0.0
+        },
+        "per_fold_patient_wer": {
+          "fold_05": 0.464147,
+          "fold_08": 0.580426
+        },
+        "per_fold_control_wer": {
+          "fold_05": 0.062984,
+          "fold_08": 0.060078
+        }
+      },
+      "W2": {
+        "variant": "W2",
+        "delta": 4.0,
+        "patient_macro_wer": 0.437984,
+        "patient_macro_cer": 0.390786,
+        "control_macro_wer": 0.027132,
+        "control_macro_cer": 0.009427,
+        "patient": {
+          "wer_pooled": 0.437984,
+          "cer_pooled": 0.390786,
+          "macro_speaker_wer": 0.437984,
+          "macro_speaker_cer": 0.390786,
+          "S": 443.5,
+          "D": 6,
+          "I": 2.5,
+          "S_pp": 42.9748,
+          "D_pp": 0.5814,
+          "I_pp": 0.24225,
+          "exact_acc": 0.564215,
+          "empty_rate": 0.0,
+          "ins_any_rate": 0.002451,
+          "multi_ins_rate": 0.0,
+          "repeat_loop_rate": 0.0
+        },
+        "control": {
+          "wer_pooled": 0.027132,
+          "cer_pooled": 0.009427,
+          "macro_speaker_wer": 0.027132,
+          "macro_speaker_cer": 0.009427,
+          "S": 28,
+          "D": 0,
+          "I": 0,
+          "S_pp": 2.7132,
+          "D_pp": 0.0,
+          "I_pp": 0.0,
+          "exact_acc": 0.972549,
+          "empty_rate": 0.0,
+          "ins_any_rate": 0.0,
+          "multi_ins_rate": 0.0,
+          "repeat_loop_rate": 0.0
+        },
+        "per_fold_patient_wer": {
+          "fold_05": 0.411822,
+          "fold_08": 0.464147
+        },
+        "per_fold_control_wer": {
+          "fold_05": 0.026163,
+          "fold_08": 0.028101
+        }
+      },
+      "W3": {
+        "variant": "W3",
+        "delta": 4.0,
+        "patient_macro_wer": 0.518895,
+        "patient_macro_cer": 0.43979,
+        "control_macro_wer": 0.062984,
+        "control_macro_cer": 0.025525,
+        "patient": {
+          "wer_pooled": 0.518895,
+          "cer_pooled": 0.43979,
+          "macro_speaker_wer": 0.518895,
+          "macro_speaker_cer": 0.43979,
+          "S": 517.5,
+          "D": 13,
+          "I": 5,
+          "S_pp": 50.14535,
+          "D_pp": 1.2597,
+          "I_pp": 0.4845,
+          "exact_acc": 0.486275,
+          "empty_rate": 0.003432,
+          "ins_any_rate": 0.004902,
+          "multi_ins_rate": 0.0,
+          "repeat_loop_rate": 0.0
+        },
+        "control": {
+          "wer_pooled": 0.062984,
+          "cer_pooled": 0.025525,
+          "macro_speaker_wer": 0.062984,
+          "macro_speaker_cer": 0.025525,
+          "S": 60.5,
+          "D": 3,
+          "I": 1.5,
+          "S_pp": 5.86245,
+          "D_pp": 0.2907,
+          "I_pp": 0.14535,
+          "exact_acc": 0.939706,
+          "empty_rate": 0.0,
+          "ins_any_rate": 0.001471,
+          "multi_ins_rate": 0.0,
+          "repeat_loop_rate": 0.0
+        },
+        "per_fold_patient_wer": {
+          "fold_05": 0.468023,
+          "fold_08": 0.569767
+        },
+        "per_fold_control_wer": {
+          "fold_05": 0.062984,
+          "fold_08": 0.062984
+        }
+      }
+    },
+    "5.0": {
+      "W1": {
+        "variant": "W1",
+        "delta": 5.0,
+        "patient_macro_wer": 0.52374,
+        "patient_macro_cer": 0.44228,
+        "control_macro_wer": 0.063953,
+        "control_macro_cer": 0.027392,
+        "patient": {
+          "wer_pooled": 0.52374,
+          "cer_pooled": 0.44228,
+          "macro_speaker_wer": 0.52374,
+          "macro_speaker_cer": 0.44228,
+          "S": 526,
+          "D": 12.5,
+          "I": 2,
+          "S_pp": 50.96895,
+          "D_pp": 1.21125,
+          "I_pp": 0.1938,
+          "exact_acc": 0.477942,
+          "empty_rate": 0.002451,
+          "ins_any_rate": 0.001471,
+          "multi_ins_rate": 0.00049,
+          "repeat_loop_rate": 0.0
+        },
+        "control": {
+          "wer_pooled": 0.063953,
+          "cer_pooled": 0.027392,
+          "macro_speaker_wer": 0.063953,
+          "macro_speaker_cer": 0.027392,
+          "S": 62,
+          "D": 4,
+          "I": 0,
+          "S_pp": 6.0078,
+          "D_pp": 0.3876,
+          "I_pp": 0.0,
+          "exact_acc": 0.937255,
+          "empty_rate": 0.0,
+          "ins_any_rate": 0.0,
+          "multi_ins_rate": 0.0,
+          "repeat_loop_rate": 0.0
+        },
+        "per_fold_patient_wer": {
+          "fold_05": 0.467054,
+          "fold_08": 0.580426
+        },
+        "per_fold_control_wer": {
+          "fold_05": 0.064922,
+          "fold_08": 0.062984
+        }
+      },
+      "W2": {
+        "variant": "W2",
+        "delta": 5.0,
+        "patient_macro_wer": 0.439438,
+        "patient_macro_cer": 0.388474,
+        "control_macro_wer": 0.027617,
+        "control_macro_cer": 0.009605,
+        "patient": {
+          "wer_pooled": 0.439438,
+          "cer_pooled": 0.388474,
+          "macro_speaker_wer": 0.439438,
+          "macro_speaker_cer": 0.388474,
+          "S": 446,
+          "D": 6,
+          "I": 1.5,
+          "S_pp": 43.21705,
+          "D_pp": 0.5814,
+          "I_pp": 0.14535,
+          "exact_acc": 0.561764,
+          "empty_rate": 0.0,
+          "ins_any_rate": 0.001471,
+          "multi_ins_rate": 0.0,
+          "repeat_loop_rate": 0.0
+        },
+        "control": {
+          "wer_pooled": 0.027617,
+          "cer_pooled": 0.009605,
+          "macro_speaker_wer": 0.027617,
+          "macro_speaker_cer": 0.009605,
+          "S": 28,
+          "D": 0.5,
+          "I": 0,
+          "S_pp": 2.7132,
+          "D_pp": 0.04845,
+          "I_pp": 0.0,
+          "exact_acc": 0.972059,
+          "empty_rate": 0.0,
+          "ins_any_rate": 0.0,
+          "multi_ins_rate": 0.0,
+          "repeat_loop_rate": 0.0
+        },
+        "per_fold_patient_wer": {
+          "fold_05": 0.411822,
+          "fold_08": 0.467054
+        },
+        "per_fold_control_wer": {
+          "fold_05": 0.027132,
+          "fold_08": 0.028101
+        }
+      },
+      "W3": {
+        "variant": "W3",
+        "delta": 5.0,
+        "patient_macro_wer": 0.520348,
+        "patient_macro_cer": 0.433476,
+        "control_macro_wer": 0.065407,
+        "control_macro_cer": 0.029171,
+        "patient": {
+          "wer_pooled": 0.520348,
+          "cer_pooled": 0.433476,
+          "macro_speaker_wer": 0.520348,
+          "macro_speaker_cer": 0.433476,
+          "S": 521,
+          "D": 13.5,
+          "I": 2.5,
+          "S_pp": 50.4845,
+          "D_pp": 1.30815,
+          "I_pp": 0.24225,
+          "exact_acc": 0.482353,
+          "empty_rate": 0.003432,
+          "ins_any_rate": 0.002451,
+          "multi_ins_rate": 0.0,
+          "repeat_loop_rate": 0.0
+        },
+        "control": {
+          "wer_pooled": 0.065407,
+          "cer_pooled": 0.029171,
+          "macro_speaker_wer": 0.065407,
+          "macro_speaker_cer": 0.029171,
+          "S": 63,
+          "D": 4,
+          "I": 0.5,
+          "S_pp": 6.1047,
+          "D_pp": 0.3876,
+          "I_pp": 0.04845,
+          "exact_acc": 0.936765,
+          "empty_rate": 0.0,
+          "ins_any_rate": 0.00049,
+          "multi_ins_rate": 0.0,
+          "repeat_loop_rate": 0.0
+        },
+        "per_fold_patient_wer": {
+          "fold_05": 0.469961,
+          "fold_08": 0.570736
+        },
+        "per_fold_control_wer": {
+          "fold_05": 0.065891,
+          "fold_08": 0.064922
+        }
+      }
+    }
+  },
+  "strata_delta0_delta3": {
+    "W1": {
+      "delta0": {
+        "n_folds": 2,
+        "word_class": {
+          "digit": {
+            "label": "Digits",
+            "dysarthric": {
+              "macro_speaker_wer": 0.5,
+              "macro_speaker_cer": 0.359375,
+              "wer_pooled": 0.5,
+              "cer_pooled": 0.359375,
+              "S_pp": 50.0,
+              "D_pp": 0.0,
+              "I_pp": 0.0,
+              "exact_acc": 0.5,
+              "empty_rate": 0.0,
+              "ins_any_rate": 0.0,
+              "multi_ins_rate": 0.0,
+              "repeat_loop_rate": 0.0,
+              "length_dist": {
+                "empty": 0.0,
+                "len1": 1.0,
+                "len2": 0.0,
+                "len_ge3": 0.0,
+                "len_ge5": 0.0
+              }
+            },
+            "control": {
+              "macro_speaker_wer": 0.15,
+              "macro_speaker_cer": 0.04375,
+              "wer_pooled": 0.15,
+              "cer_pooled": 0.04375,
+              "S_pp": 15.0,
+              "D_pp": 0.0,
+              "I_pp": 0.0,
+              "exact_acc": 0.85,
+              "empty_rate": 0.0,
+              "ins_any_rate": 0.0,
+              "multi_ins_rate": 0.0,
+              "repeat_loop_rate": 0.0,
+              "length_dist": {
+                "empty": 0.0,
+                "len1": 1.0,
+                "len2": 0.0,
+                "len_ge3": 0.0,
+                "len_ge5": 0.0
+              }
+            }
+          },
+          "command_word": {
+            "label": "Commands",
+            "dysarthric": {
+              "macro_speaker_wer": 0.427631,
+              "macro_speaker_cer": 0.48014,
+              "wer_pooled": 0.427631,
+              "cer_pooled": 0.48014,
+              "S_pp": 42.1053,
+              "D_pp": 0.0,
+              "I_pp": 0.6579,
+              "exact_acc": 0.578947,
+              "empty_rate": 0.0,
+              "ins_any_rate": 0.006579,
+              "multi_ins_rate": 0.0,
+              "repeat_loop_rate": 0.0,
+              "length_dist": {
+                "empty": 0.0,
+                "len1": 0.993421,
+                "len2": 0.006579,
+                "len_ge3": 0.0,
+                "len_ge5": 0.0
+              }
+            },
+            "control": {
+              "macro_speaker_wer": 0.032895,
+              "macro_speaker_cer": 0.012851,
+              "wer_pooled": 0.032895,
+              "cer_pooled": 0.012851,
+              "S_pp": 3.2895,
+              "D_pp": 0.0,
+              "I_pp": 0.0,
+              "exact_acc": 0.967105,
+              "empty_rate": 0.0,
+              "ins_any_rate": 0.0,
+              "multi_ins_rate": 0.0,
+              "repeat_loop_rate": 0.0,
+              "length_dist": {
+                "empty": 0.0,
+                "len1": 1.0,
+                "len2": 0.0,
+                "len_ge3": 0.0,
+                "len_ge5": 0.0
+              }
+            }
+          },
+          "letter": {
+            "label": "Radio",
+            "dysarthric": {
+              "macro_speaker_wer": 0.453704,
+              "macro_speaker_cer": 0.384964,
+              "wer_pooled": 0.453704,
+              "cer_pooled": 0.384964,
+              "S_pp": 42.1296,
+              "D_pp": 2.31485,
+              "I_pp": 0.92595,
+              "exact_acc": 0.5625,
+              "empty_rate": 0.0,
+              "ins_any_rate": 0.009616,
+              "multi_ins_rate": 0.0,
+              "repeat_loop_rate": 0.0,
+              "length_dist": {
+                "empty": 0.0,
+                "len1": 0.975961,
+                "len2": 0.024039,
+                "len_ge3": 0.0,
+                "len_ge5": 0.0
+              }
+            },
+            "control": {
+              "macro_speaker_wer": 0.032407,
+              "macro_speaker_cer": 0.014493,
+              "wer_pooled": 0.032407,
+              "cer_pooled": 0.014493,
+              "S_pp": 3.24075,
+              "D_pp": 0.0,
+              "I_pp": 0.0,
+              "exact_acc": 0.966346,
+              "empty_rate": 0.0,
+              "ins_any_rate": 0.0,
+              "multi_ins_rate": 0.0,
+              "repeat_loop_rate": 0.0,
+              "length_dist": {
+                "empty": 0.0,
+                "len1": 0.961538,
+                "len2": 0.038462,
+                "len_ge3": 0.0,
+                "len_ge5": 0.0
+              }
+            }
+          },
+          "common_word": {
+            "label": "Common",
+            "dysarthric": {
+              "macro_speaker_wer": 0.5475,
+              "macro_speaker_cer": 0.515298,
+              "wer_pooled": 0.5475,
+              "cer_pooled": 0.515298,
+              "S_pp": 45.875,
+              "D_pp": 0.0,
+              "I_pp": 8.875,
+              "exact_acc": 0.53875,
+              "empty_rate": 0.0,
+              "ins_any_rate": 0.01125,
+              "multi_ins_rate": 0.00125,
+              "repeat_loop_rate": 0.00125,
+              "length_dist": {
+                "empty": 0.0,
+                "len1": 0.98875,
+                "len2": 0.01,
+                "len_ge3": 0.00125,
+                "len_ge5": 0.00125
+              }
+            },
+            "control": {
+              "macro_speaker_wer": 0.06125,
+              "macro_speaker_cer": 0.031717,
+              "wer_pooled": 0.06125,
+              "cer_pooled": 0.031717,
+              "S_pp": 5.875,
+              "D_pp": 0.0,
+              "I_pp": 0.25,
+              "exact_acc": 0.94125,
+              "empty_rate": 0.0,
+              "ins_any_rate": 0.0025,
+              "multi_ins_rate": 0.0,
+              "repeat_loop_rate": 0.0,
+              "length_dist": {
+                "empty": 0.0,
+                "len1": 0.9975,
+                "len2": 0.0025,
+                "len_ge3": 0.0,
+                "len_ge5": 0.0
+              }
+            }
+          },
+          "uncommon_word": {
+            "label": "UW",
+            "dysarthric": {
+              "macro_speaker_wer": 0.627451,
+              "macro_speaker_cer": 0.47056,
+              "wer_pooled": 0.627451,
+              "cer_pooled": 0.47056,
+              "S_pp": 58.57845,
+              "D_pp": 1.4706,
+              "I_pp": 2.6961,
+              "exact_acc": 0.39625,
+              "empty_rate": 0.00375,
+              "ins_any_rate": 0.02,
+              "multi_ins_rate": 0.00625,
+              "repeat_loop_rate": 0.00125,
+              "length_dist": {
+                "empty": 0.00375,
+                "len1": 0.9675,
+                "len2": 0.0225,
+                "len_ge3": 0.00625,
+                "len_ge5": 0.0
+              }
+            },
+            "control": {
+              "macro_speaker_wer": 0.064951,
+              "macro_speaker_cer": 0.021484,
+              "wer_pooled": 0.064951,
+              "cer_pooled": 0.021484,
+              "S_pp": 5.75985,
+              "D_pp": 0.4902,
+              "I_pp": 0.2451,
+              "exact_acc": 0.94125,
+              "empty_rate": 0.0,
+              "ins_any_rate": 0.0025,
+              "multi_ins_rate": 0.0,
+              "repeat_loop_rate": 0.0,
+              "length_dist": {
+                "empty": 0.0,
+                "len1": 0.9825,
+                "len2": 0.0175,
+                "len_ge3": 0.0,
+                "len_ge5": 0.0
+              }
+            }
+          }
+        },
+        "duration_buckets": {
+          "1-2s": {
+            "dysarthric": {
+              "macro_speaker_wer": 0.613588,
+              "macro_speaker_cer": 0.497756,
+              "wer_pooled": 0.231814,
+              "cer_pooled": 0.164926,
+              "S_pp": 22.64945,
+              "D_pp": 0.0,
+              "I_pp": 0.5319,
+              "exact_acc": 0.773214,
+              "empty_rate": 0.0,
+              "ins_any_rate": 0.005357,
+              "multi_ins_rate": 0.0,
+              "repeat_loop_rate": 0.0
+            },
+            "control": {
+              "macro_speaker_wer": 0.055651,
+              "macro_speaker_cer": 0.022391,
+              "wer_pooled": 0.056535,
+              "cer_pooled": 0.022996,
+              "S_pp": 5.39855,
+              "D_pp": 0.06555,
+              "I_pp": 0.1893,
+              "exact_acc": 0.945738,
+              "empty_rate": 0.0,
+              "ins_any_rate": 0.001903,
+              "multi_ins_rate": 0.0,
+              "repeat_loop_rate": 0.0
+            }
+          },
+          "2-3.5s": {
+            "dysarthric": {
+              "macro_speaker_wer": 0.481625,
+              "macro_speaker_cer": 0.384016,
+              "wer_pooled": 0.385056,
+              "cer_pooled": 0.249897,
+              "S_pp": 37.4268,
+              "D_pp": 0.422,
+              "I_pp": 0.65675,
+              "exact_acc": 0.621412,
+              "empty_rate": 0.0,
+              "ins_any_rate": 0.00664,
+              "multi_ins_rate": 0.0,
+              "repeat_loop_rate": 0.0
+            },
+            "control": {
+              "macro_speaker_wer": 0.082988,
+              "macro_speaker_cer": 0.02668,
+              "wer_pooled": 0.073027,
+              "cer_pooled": 0.023572,
+              "S_pp": 6.47435,
+              "D_pp": 0.64045,
+              "I_pp": 0.18795,
+              "exact_acc": 0.933072,
+              "empty_rate": 0.0,
+              "ins_any_rate": 0.001938,
+              "multi_ins_rate": 0.0,
+              "repeat_loop_rate": 0.0
+            }
+          },
+          ">=3.5s": {
+            "dysarthric": {
+              "macro_speaker_wer": 0.637915,
+              "macro_speaker_cer": 0.511746,
+              "wer_pooled": 0.819057,
+              "cer_pooled": 0.705274,
+              "S_pp": 71.43605,
+              "D_pp": 1.4195,
+              "I_pp": 9.0502,
+              "exact_acc": 0.26821,
+              "empty_rate": 0.003077,
+              "ins_any_rate": 0.020522,
+              "multi_ins_rate": 0.006187,
+              "repeat_loop_rate": 0.002096
+            },
+            "control": {
+              "macro_speaker_wer": 0.166666,
+              "macro_speaker_cer": 0.016129,
+              "wer_pooled": 0.166666,
+              "cer_pooled": 0.016129,
+              "S_pp": 16.66665,
+              "D_pp": 0.0,
+              "I_pp": 0.0,
+              "exact_acc": 0.833333,
+              "empty_rate": 0.0,
+              "ins_any_rate": 0.0,
+              "multi_ins_rate": 0.0,
+              "repeat_loop_rate": 0.0
+            }
+          }
+        },
+        "per_severity": {
+          "mild": {
+            "n_utterances": 510,
+            "macro_speaker_wer": 0.122093,
+            "macro_speaker_cer": 0.073284,
+            "wer_pooled": 0.122093,
+            "cer_pooled": 0.073284,
+            "S_pp": 10.6589,
+            "D_pp": 0.1938,
+            "I_pp": 1.3566,
+            "exact_acc": 0.888235,
+            "empty_rate": 0.0,
+            "ins_any_rate": 0.009804,
+            "multi_ins_rate": 0.001961,
+            "repeat_loop_rate": 0.001961
+          },
+          "moderate": {
+            "n_utterances": 510,
+            "macro_speaker_wer": 0.447674,
+            "macro_speaker_cer": 0.301672,
+            "wer_pooled": 0.447674,
+            "cer_pooled": 0.301672,
+            "S_pp": 41.8605,
+            "D_pp": 0.7752,
+            "I_pp": 2.1318,
+            "exact_acc": 0.572549,
+            "empty_rate": 0.001961,
+            "ins_any_rate": 0.017647,
+            "multi_ins_rate": 0.003922,
+            "repeat_loop_rate": 0.0
+          },
+          "severe": {
+            "n_utterances": 510,
+            "macro_speaker_wer": 0.724806,
+            "macro_speaker_cer": 0.602277,
+            "wer_pooled": 0.724806,
+            "cer_pooled": 0.602277,
+            "S_pp": 69.5736,
+            "D_pp": 1.1628,
+            "I_pp": 1.7442,
+            "exact_acc": 0.294118,
+            "empty_rate": 0.001961,
+            "ins_any_rate": 0.015686,
+            "multi_ins_rate": 0.001961,
+            "repeat_loop_rate": 0.0
+          },
+          "profound": {
+            "n_utterances": 510,
+            "macro_speaker_wer": 0.939922,
+            "macro_speaker_cer": 0.904305,
+            "wer_pooled": 0.939922,
+            "cer_pooled": 0.904305,
+            "S_pp": 79.4574,
+            "D_pp": 1.1628,
+            "I_pp": 13.3721,
+            "exact_acc": 0.192157,
+            "empty_rate": 0.001961,
+            "ins_any_rate": 0.011765,
+            "multi_ins_rate": 0.003922,
+            "repeat_loop_rate": 0.001961
+          },
+          "control": {
+            "n_utterances": 1020,
+            "macro_speaker_wer": 0.061047,
+            "macro_speaker_cer": 0.023213,
+            "wer_pooled": 0.061047,
+            "cer_pooled": 0.023213,
+            "S_pp": 5.7171,
+            "D_pp": 0.1938,
+            "I_pp": 0.1938,
+            "exact_acc": 0.942157,
+            "empty_rate": 0.0,
+            "ins_any_rate": 0.001961,
+            "multi_ins_rate": 0.0,
+            "repeat_loop_rate": 0.0
+          }
+        },
+        "per_speaker": [
+          {
+            "fold": "fold_05",
+            "spk_anon": "SPK_008",
+            "severity": "control",
+            "cohort": "control",
+            "n_utterances": 510,
+            "wer": 0.060078,
+            "cer": 0.019922,
+            "S": 28,
+            "D": 1,
+            "I": 2,
+            "S_pp": 5.4264,
+            "D_pp": 0.1938,
+            "I_pp": 0.3876,
+            "exact_acc": 0.945098,
+            "empty_rate": 0.0,
+            "ins_any_rate": 0.003922,
+            "multi_ins_rate": 0.0,
+            "repeat_loop_rate": 0.0,
+            "length_dist": {
+              "empty": 0.0,
+              "len1": 0.986275,
+              "len2": 0.013725,
+              "len_ge3": 0.0,
+              "len_ge5": 0.0
+            }
+          },
+          {
+            "fold": "fold_05",
+            "spk_anon": "SPK_010",
+            "severity": "control",
+            "cohort": "control",
+            "n_utterances": 510,
+            "wer": 0.063953,
+            "cer": 0.022768,
+            "S": 32,
+            "D": 1,
+            "I": 0,
+            "S_pp": 6.2016,
+            "D_pp": 0.1938,
+            "I_pp": 0.0,
+            "exact_acc": 0.937255,
+            "empty_rate": 0.0,
+            "ins_any_rate": 0.0,
+            "multi_ins_rate": 0.0,
+            "repeat_loop_rate": 0.0,
+            "length_dist": {
+              "empty": 0.0,
+              "len1": 0.990196,
+              "len2": 0.009804,
+              "len_ge3": 0.0,
+              "len_ge5": 0.0
+            }
+          },
+          {
+            "fold": "fold_05",
+            "spk_anon": "SPK_013",
+            "severity": "profound",
+            "cohort": "dysarthric",
+            "n_utterances": 510,
+            "wer": 0.939922,
+            "cer": 0.904305,
+            "S": 410,
+            "D": 6,
+            "I": 69,
+            "S_pp": 79.4574,
+            "D_pp": 1.1628,
+            "I_pp": 13.3721,
+            "exact_acc": 0.192157,
+            "empty_rate": 0.001961,
+            "ins_any_rate": 0.011765,
+            "multi_ins_rate": 0.003922,
+            "repeat_loop_rate": 0.001961,
+            "length_dist": {
+              "empty": 0.001961,
+              "len1": 0.984314,
+              "len2": 0.009804,
+              "len_ge3": 0.003922,
+              "len_ge5": 0.001961
+            }
+          },
+          {
+            "fold": "fold_05",
+            "spk_anon": "SPK_019",
+            "severity": "mild",
+            "cohort": "dysarthric",
+            "n_utterances": 510,
+            "wer": 0.122093,
+            "cer": 0.073284,
+            "S": 55,
+            "D": 1,
+            "I": 7,
+            "S_pp": 10.6589,
+            "D_pp": 0.1938,
+            "I_pp": 1.3566,
+            "exact_acc": 0.888235,
+            "empty_rate": 0.0,
+            "ins_any_rate": 0.009804,
+            "multi_ins_rate": 0.001961,
+            "repeat_loop_rate": 0.001961,
+            "length_dist": {
+              "empty": 0.0,
+              "len1": 0.980392,
+              "len2": 0.017647,
+              "len_ge3": 0.001961,
+              "len_ge5": 0.0
+            }
+          },
+          {
+            "fold": "fold_08",
+            "spk_anon": "SPK_007",
+            "severity": "severe",
+            "cohort": "dysarthric",
+            "n_utterances": 510,
+            "wer": 0.724806,
+            "cer": 0.602277,
+            "S": 359,
+            "D": 6,
+            "I": 9,
+            "S_pp": 69.5736,
+            "D_pp": 1.1628,
+            "I_pp": 1.7442,
+            "exact_acc": 0.294118,
+            "empty_rate": 0.001961,
+            "ins_any_rate": 0.015686,
+            "multi_ins_rate": 0.001961,
+            "repeat_loop_rate": 0.0,
+            "length_dist": {
+              "empty": 0.001961,
+              "len1": 0.980392,
+              "len2": 0.015686,
+              "len_ge3": 0.001961,
+              "len_ge5": 0.0
+            }
+          },
+          {
+            "fold": "fold_08",
+            "spk_anon": "SPK_011",
+            "severity": "control",
+            "cohort": "control",
+            "n_utterances": 510,
+            "wer": 0.075581,
+            "cer": 0.032017,
+            "S": 37,
+            "D": 1,
+            "I": 1,
+            "S_pp": 7.1705,
+            "D_pp": 0.1938,
+            "I_pp": 0.1938,
+            "exact_acc": 0.927451,
+            "empty_rate": 0.0,
+            "ins_any_rate": 0.001961,
+            "multi_ins_rate": 0.0,
+            "repeat_loop_rate": 0.0,
+            "length_dist": {
+              "empty": 0.0,
+              "len1": 0.988235,
+              "len2": 0.011765,
+              "len_ge3": 0.0,
+              "len_ge5": 0.0
+            }
+          },
+          {
+            "fold": "fold_08",
+            "spk_anon": "SPK_014",
+            "severity": "control",
+            "cohort": "control",
+            "n_utterances": 510,
+            "wer": 0.044574,
+            "cer": 0.018143,
+            "S": 21,
+            "D": 1,
+            "I": 1,
+            "S_pp": 4.0698,
+            "D_pp": 0.1938,
+            "I_pp": 0.1938,
+            "exact_acc": 0.958824,
+            "empty_rate": 0.0,
+            "ins_any_rate": 0.001961,
+            "multi_ins_rate": 0.0,
+            "repeat_loop_rate": 0.0,
+            "length_dist": {
+              "empty": 0.0,
+              "len1": 0.988235,
+              "len2": 0.011765,
+              "len_ge3": 0.0,
+              "len_ge5": 0.0
+            }
+          },
+          {
+            "fold": "fold_08",
+            "spk_anon": "SPK_023",
+            "severity": "moderate",
+            "cohort": "dysarthric",
+            "n_utterances": 510,
+            "wer": 0.447674,
+            "cer": 0.301672,
+            "S": 216,
+            "D": 4,
+            "I": 11,
+            "S_pp": 41.8605,
+            "D_pp": 0.7752,
+            "I_pp": 2.1318,
+            "exact_acc": 0.572549,
+            "empty_rate": 0.001961,
+            "ins_any_rate": 0.017647,
+            "multi_ins_rate": 0.003922,
+            "repeat_loop_rate": 0.0,
+            "length_dist": {
+              "empty": 0.001961,
+              "len1": 0.97451,
+              "len2": 0.019608,
+              "len_ge3": 0.003922,
+              "len_ge5": 0.0
+            }
+          }
+        ]
+      },
+      "delta3": {
+        "n_folds": 2,
+        "word_class": {
+          "digit": {
+            "label": "Digits",
+            "dysarthric": {
+              "macro_speaker_wer": 0.5,
+              "macro_speaker_cer": 0.3375,
+              "wer_pooled": 0.5,
+              "cer_pooled": 0.3375,
+              "S_pp": 50.0,
+              "D_pp": 0.0,
+              "I_pp": 0.0,
+              "exact_acc": 0.5,
+              "empty_rate": 0.0,
+              "ins_any_rate": 0.0,
+              "multi_ins_rate": 0.0,
+              "repeat_loop_rate": 0.0,
+              "length_dist": {
+                "empty": 0.0,
+                "len1": 1.0,
+                "len2": 0.0,
+                "len_ge3": 0.0,
+                "len_ge5": 0.0
+              }
+            },
+            "control": {
+              "macro_speaker_wer": 0.15,
+              "macro_speaker_cer": 0.04375,
+              "wer_pooled": 0.15,
+              "cer_pooled": 0.04375,
+              "S_pp": 15.0,
+              "D_pp": 0.0,
+              "I_pp": 0.0,
+              "exact_acc": 0.85,
+              "empty_rate": 0.0,
+              "ins_any_rate": 0.0,
+              "multi_ins_rate": 0.0,
+              "repeat_loop_rate": 0.0,
+              "length_dist": {
+                "empty": 0.0,
+                "len1": 1.0,
+                "len2": 0.0,
+                "len_ge3": 0.0,
+                "len_ge5": 0.0
+              }
+            }
+          },
+          "command_word": {
+            "label": "Commands",
+            "dysarthric": {
+              "macro_speaker_wer": 0.427631,
+              "macro_speaker_cer": 0.341121,
+              "wer_pooled": 0.427631,
+              "cer_pooled": 0.341121,
+              "S_pp": 42.76315,
+              "D_pp": 0.0,
+              "I_pp": 0.0,
+              "exact_acc": 0.572369,
+              "empty_rate": 0.0,
+              "ins_any_rate": 0.0,
+              "multi_ins_rate": 0.0,
+              "repeat_loop_rate": 0.0,
+              "length_dist": {
+                "empty": 0.0,
+                "len1": 1.0,
+                "len2": 0.0,
+                "len_ge3": 0.0,
+                "len_ge5": 0.0
+              }
+            },
+            "control": {
+              "macro_speaker_wer": 0.032895,
+              "macro_speaker_cer": 0.012851,
+              "wer_pooled": 0.032895,
+              "cer_pooled": 0.012851,
+              "S_pp": 3.2895,
+              "D_pp": 0.0,
+              "I_pp": 0.0,
+              "exact_acc": 0.967105,
+              "empty_rate": 0.0,
+              "ins_any_rate": 0.0,
+              "multi_ins_rate": 0.0,
+              "repeat_loop_rate": 0.0,
+              "length_dist": {
+                "empty": 0.0,
+                "len1": 1.0,
+                "len2": 0.0,
+                "len_ge3": 0.0,
+                "len_ge5": 0.0
+              }
+            }
+          },
+          "letter": {
+            "label": "Radio",
+            "dysarthric": {
+              "macro_speaker_wer": 0.458333,
+              "macro_speaker_cer": 0.378623,
+              "wer_pooled": 0.458333,
+              "cer_pooled": 0.378623,
+              "S_pp": 42.5926,
+              "D_pp": 2.7778,
+              "I_pp": 0.46295,
+              "exact_acc": 0.548077,
+              "empty_rate": 0.0,
+              "ins_any_rate": 0.004808,
+              "multi_ins_rate": 0.0,
+              "repeat_loop_rate": 0.0,
+              "length_dist": {
+                "empty": 0.0,
+                "len1": 0.985577,
+                "len2": 0.014423,
+                "len_ge3": 0.0,
+                "len_ge5": 0.0
+              }
+            },
+            "control": {
+              "macro_speaker_wer": 0.032407,
+              "macro_speaker_cer": 0.013587,
+              "wer_pooled": 0.032407,
+              "cer_pooled": 0.013587,
+              "S_pp": 3.24075,
+              "D_pp": 0.0,
+              "I_pp": 0.0,
+              "exact_acc": 0.966346,
+              "empty_rate": 0.0,
+              "ins_any_rate": 0.0,
+              "multi_ins_rate": 0.0,
+              "repeat_loop_rate": 0.0,
+              "length_dist": {
+                "empty": 0.0,
+                "len1": 0.961538,
+                "len2": 0.038462,
+                "len_ge3": 0.0,
+                "len_ge5": 0.0
+              }
+            }
+          },
+          "common_word": {
+            "label": "Common",
+            "dysarthric": {
+              "macro_speaker_wer": 0.465,
+              "macro_speaker_cer": 0.391418,
+              "wer_pooled": 0.465,
+              "cer_pooled": 0.391418,
+              "S_pp": 46.0,
+              "D_pp": 0.0,
+              "I_pp": 0.5,
+              "exact_acc": 0.54,
+              "empty_rate": 0.0,
+              "ins_any_rate": 0.005,
+              "multi_ins_rate": 0.0,
+              "repeat_loop_rate": 0.0,
+              "length_dist": {
+                "empty": 0.0,
+                "len1": 0.995,
+                "len2": 0.005,
+                "len_ge3": 0.0,
+                "len_ge5": 0.0
+              }
+            },
+            "control": {
+              "macro_speaker_wer": 0.06,
+              "macro_speaker_cer": 0.032089,
+              "wer_pooled": 0.06,
+              "cer_pooled": 0.032089,
+              "S_pp": 5.875,
+              "D_pp": 0.0,
+              "I_pp": 0.125,
+              "exact_acc": 0.94125,
+              "empty_rate": 0.0,
+              "ins_any_rate": 0.00125,
+              "multi_ins_rate": 0.0,
+              "repeat_loop_rate": 0.0,
+              "length_dist": {
+                "empty": 0.0,
+                "len1": 0.99875,
+                "len2": 0.00125,
+                "len_ge3": 0.0,
+                "len_ge5": 0.0
+              }
+            }
+          },
+          "uncommon_word": {
+            "label": "UW",
+            "dysarthric": {
+              "macro_speaker_wer": 0.617647,
+              "macro_speaker_cer": 0.483291,
+              "wer_pooled": 0.617647,
+              "cer_pooled": 0.483291,
+              "S_pp": 58.82355,
+              "D_pp": 1.9608,
+              "I_pp": 0.9804,
+              "exact_acc": 0.39,
+              "empty_rate": 0.00625,
+              "ins_any_rate": 0.0075,
+              "multi_ins_rate": 0.0025,
+              "repeat_loop_rate": 0.0,
+              "length_dist": {
+                "empty": 0.00625,
+                "len1": 0.98,
+                "len2": 0.01125,
+                "len_ge3": 0.0025,
+                "len_ge5": 0.0
+              }
+            },
+            "control": {
+              "macro_speaker_wer": 0.064951,
+              "macro_speaker_cer": 0.022756,
+              "wer_pooled": 0.064951,
+              "cer_pooled": 0.022756,
+              "S_pp": 5.8824,
+              "D_pp": 0.61275,
+              "I_pp": 0.0,
+              "exact_acc": 0.93875,
+              "empty_rate": 0.0,
+              "ins_any_rate": 0.0,
+              "multi_ins_rate": 0.0,
+              "repeat_loop_rate": 0.0,
+              "length_dist": {
+                "empty": 0.0,
+                "len1": 0.98625,
+                "len2": 0.01375,
+                "len_ge3": 0.0,
+                "len_ge5": 0.0
+              }
+            }
+          }
+        },
+        "duration_buckets": {
+          "1-2s": {
+            "dysarthric": {
+              "macro_speaker_wer": 0.611808,
+              "macro_speaker_cer": 0.498848,
+              "wer_pooled": 0.228268,
+              "cer_pooled": 0.167099,
+              "S_pp": 22.64945,
+              "D_pp": 0.0,
+              "I_pp": 0.1773,
+              "exact_acc": 0.773214,
+              "empty_rate": 0.0,
+              "ins_any_rate": 0.001785,
+              "multi_ins_rate": 0.0,
+              "repeat_loop_rate": 0.0
+            },
+            "control": {
+              "macro_speaker_wer": 0.054841,
+              "macro_speaker_cer": 0.022857,
+              "wer_pooled": 0.055879,
+              "cer_pooled": 0.023506,
+              "S_pp": 5.46045,
+              "D_pp": 0.06555,
+              "I_pp": 0.0619,
+              "exact_acc": 0.945116,
+              "empty_rate": 0.0,
+              "ins_any_rate": 0.000622,
+              "multi_ins_rate": 0.0,
+              "repeat_loop_rate": 0.0
+            }
+          },
+          "2-3.5s": {
+            "dysarthric": {
+              "macro_speaker_wer": 0.482475,
+              "macro_speaker_cer": 0.3897,
+              "wer_pooled": 0.38623,
+              "cer_pooled": 0.260518,
+              "S_pp": 37.5442,
+              "D_pp": 0.53935,
+              "I_pp": 0.53935,
+              "exact_acc": 0.619042,
+              "empty_rate": 0.0,
+              "ins_any_rate": 0.005456,
+              "multi_ins_rate": 0.0,
+              "repeat_loop_rate": 0.0
+            },
+            "control": {
+              "macro_speaker_wer": 0.082988,
+              "macro_speaker_cer": 0.028303,
+              "wer_pooled": 0.073027,
+              "cer_pooled": 0.024577,
+              "S_pp": 6.47435,
+              "D_pp": 0.82845,
+              "I_pp": 0.0,
+              "exact_acc": 0.931134,
+              "empty_rate": 0.0,
+              "ins_any_rate": 0.0,
+              "multi_ins_rate": 0.0,
+              "repeat_loop_rate": 0.0
+            }
+          },
+          ">=3.5s": {
+            "dysarthric": {
+              "macro_speaker_wer": 0.562855,
+              "macro_speaker_cer": 0.460967,
+              "wer_pooled": 0.744709,
+              "cer_pooled": 0.628015,
+              "S_pp": 71.84265,
+              "D_pp": 1.8187,
+              "I_pp": 0.80955,
+              "exact_acc": 0.262124,
+              "empty_rate": 0.005105,
+              "ins_any_rate": 0.006153,
+              "multi_ins_rate": 0.002062,
+              "repeat_loop_rate": 0.0
+            },
+            "control": {
+              "macro_speaker_wer": 0.166666,
+              "macro_speaker_cer": 0.016129,
+              "wer_pooled": 0.166666,
+              "cer_pooled": 0.016129,
+              "S_pp": 16.66665,
+              "D_pp": 0.0,
+              "I_pp": 0.0,
+              "exact_acc": 0.833333,
+              "empty_rate": 0.0,
+              "ins_any_rate": 0.0,
+              "multi_ins_rate": 0.0,
+              "repeat_loop_rate": 0.0
+            }
+          }
+        },
+        "per_severity": {
+          "mild": {
+            "n_utterances": 510,
+            "macro_speaker_wer": 0.110465,
+            "macro_speaker_cer": 0.071149,
+            "wer_pooled": 0.110465,
+            "cer_pooled": 0.071149,
+            "S_pp": 10.6589,
+            "D_pp": 0.1938,
+            "I_pp": 0.1938,
+            "exact_acc": 0.892157,
+            "empty_rate": 0.0,
+            "ins_any_rate": 0.001961,
+            "multi_ins_rate": 0.0,
+            "repeat_loop_rate": 0.0
+          },
+          "moderate": {
+            "n_utterances": 510,
+            "macro_speaker_wer": 0.447674,
+            "macro_speaker_cer": 0.326218,
+            "wer_pooled": 0.447674,
+            "cer_pooled": 0.326218,
+            "S_pp": 42.2481,
+            "D_pp": 1.3566,
+            "I_pp": 1.1628,
+            "exact_acc": 0.562745,
+            "empty_rate": 0.003922,
+            "ins_any_rate": 0.009804,
+            "multi_ins_rate": 0.001961,
+            "repeat_loop_rate": 0.0
+          },
+          "severe": {
+            "n_utterances": 510,
+            "macro_speaker_wer": 0.717054,
+            "macro_speaker_cer": 0.608324,
+            "wer_pooled": 0.717054,
+            "cer_pooled": 0.608324,
+            "S_pp": 69.7674,
+            "D_pp": 1.5504,
+            "I_pp": 0.3876,
+            "exact_acc": 0.288235,
+            "empty_rate": 0.003922,
+            "ins_any_rate": 0.003922,
+            "multi_ins_rate": 0.0,
+            "repeat_loop_rate": 0.0
+          },
+          "profound": {
+            "n_utterances": 510,
+            "macro_speaker_wer": 0.817829,
+            "macro_speaker_cer": 0.738883,
+            "wer_pooled": 0.817829,
+            "cer_pooled": 0.738883,
+            "S_pp": 79.845,
+            "D_pp": 1.1628,
+            "I_pp": 0.7752,
+            "exact_acc": 0.188235,
+            "empty_rate": 0.001961,
+            "ins_any_rate": 0.005882,
+            "multi_ins_rate": 0.001961,
+            "repeat_loop_rate": 0.0
+          },
+          "control": {
+            "n_utterances": 1020,
+            "macro_speaker_wer": 0.060563,
+            "macro_speaker_cer": 0.023924,
+            "wer_pooled": 0.060563,
+            "cer_pooled": 0.023924,
+            "S_pp": 5.76555,
+            "D_pp": 0.24225,
+            "I_pp": 0.04845,
+            "exact_acc": 0.941177,
+            "empty_rate": 0.0,
+            "ins_any_rate": 0.00049,
+            "multi_ins_rate": 0.0,
+            "repeat_loop_rate": 0.0
+          }
+        },
+        "per_speaker": [
+          {
+            "fold": "fold_05",
+            "spk_anon": "SPK_008",
+            "severity": "control",
+            "cohort": "control",
+            "n_utterances": 510,
+            "wer": 0.05814,
+            "cer": 0.020277,
+            "S": 28,
+            "D": 1,
+            "I": 1,
+            "S_pp": 5.4264,
+            "D_pp": 0.1938,
+            "I_pp": 0.1938,
+            "exact_acc": 0.945098,
+            "empty_rate": 0.0,
+            "ins_any_rate": 0.001961,
+            "multi_ins_rate": 0.0,
+            "repeat_loop_rate": 0.0,
+            "length_dist": {
+              "empty": 0.0,
+              "len1": 0.988235,
+              "len2": 0.011765,
+              "len_ge3": 0.0,
+              "len_ge5": 0.0
+            }
+          },
+          {
+            "fold": "fold_05",
+            "spk_anon": "SPK_010",
+            "severity": "control",
+            "cohort": "control",
+            "n_utterances": 510,
+            "wer": 0.065891,
+            "cer": 0.024902,
+            "S": 33,
+            "D": 1,
+            "I": 0,
+            "S_pp": 6.3953,
+            "D_pp": 0.1938,
+            "I_pp": 0.0,
+            "exact_acc": 0.935294,
+            "empty_rate": 0.0,
+            "ins_any_rate": 0.0,
+            "multi_ins_rate": 0.0,
+            "repeat_loop_rate": 0.0,
+            "length_dist": {
+              "empty": 0.0,
+              "len1": 0.990196,
+              "len2": 0.009804,
+              "len_ge3": 0.0,
+              "len_ge5": 0.0
+            }
+          },
+          {
+            "fold": "fold_05",
+            "spk_anon": "SPK_013",
+            "severity": "profound",
+            "cohort": "dysarthric",
+            "n_utterances": 510,
+            "wer": 0.817829,
+            "cer": 0.738883,
+            "S": 412,
+            "D": 6,
+            "I": 4,
+            "S_pp": 79.845,
+            "D_pp": 1.1628,
+            "I_pp": 0.7752,
+            "exact_acc": 0.188235,
+            "empty_rate": 0.001961,
+            "ins_any_rate": 0.005882,
+            "multi_ins_rate": 0.001961,
+            "repeat_loop_rate": 0.0,
+            "length_dist": {
+              "empty": 0.001961,
+              "len1": 0.990196,
+              "len2": 0.005882,
+              "len_ge3": 0.001961,
+              "len_ge5": 0.0
+            }
+          },
+          {
+            "fold": "fold_05",
+            "spk_anon": "SPK_019",
+            "severity": "mild",
+            "cohort": "dysarthric",
+            "n_utterances": 510,
+            "wer": 0.110465,
+            "cer": 0.071149,
+            "S": 55,
+            "D": 1,
+            "I": 1,
+            "S_pp": 10.6589,
+            "D_pp": 0.1938,
+            "I_pp": 0.1938,
+            "exact_acc": 0.892157,
+            "empty_rate": 0.0,
+            "ins_any_rate": 0.001961,
+            "multi_ins_rate": 0.0,
+            "repeat_loop_rate": 0.0,
+            "length_dist": {
+              "empty": 0.0,
+              "len1": 0.988235,
+              "len2": 0.011765,
+              "len_ge3": 0.0,
+              "len_ge5": 0.0
+            }
+          },
+          {
+            "fold": "fold_08",
+            "spk_anon": "SPK_007",
+            "severity": "severe",
+            "cohort": "dysarthric",
+            "n_utterances": 510,
+            "wer": 0.717054,
+            "cer": 0.608324,
+            "S": 360,
+            "D": 8,
+            "I": 2,
+            "S_pp": 69.7674,
+            "D_pp": 1.5504,
+            "I_pp": 0.3876,
+            "exact_acc": 0.288235,
+            "empty_rate": 0.003922,
+            "ins_any_rate": 0.003922,
+            "multi_ins_rate": 0.0,
+            "repeat_loop_rate": 0.0,
+            "length_dist": {
+              "empty": 0.003922,
+              "len1": 0.992157,
+              "len2": 0.003922,
+              "len_ge3": 0.0,
+              "len_ge5": 0.0
+            }
+          },
+          {
+            "fold": "fold_08",
+            "spk_anon": "SPK_011",
+            "severity": "control",
+            "cohort": "control",
+            "n_utterances": 510,
+            "wer": 0.073643,
+            "cer": 0.031661,
+            "S": 37,
+            "D": 1,
+            "I": 0,
+            "S_pp": 7.1705,
+            "D_pp": 0.1938,
+            "I_pp": 0.0,
+            "exact_acc": 0.927451,
+            "empty_rate": 0.0,
+            "ins_any_rate": 0.0,
+            "multi_ins_rate": 0.0,
+            "repeat_loop_rate": 0.0,
+            "length_dist": {
+              "empty": 0.0,
+              "len1": 0.990196,
+              "len2": 0.009804,
+              "len_ge3": 0.0,
+              "len_ge5": 0.0
+            }
+          },
+          {
+            "fold": "fold_08",
+            "spk_anon": "SPK_014",
+            "severity": "control",
+            "cohort": "control",
+            "n_utterances": 510,
+            "wer": 0.044574,
+            "cer": 0.018855,
+            "S": 21,
+            "D": 2,
+            "I": 0,
+            "S_pp": 4.0698,
+            "D_pp": 0.3876,
+            "I_pp": 0.0,
+            "exact_acc": 0.956863,
+            "empty_rate": 0.0,
+            "ins_any_rate": 0.0,
+            "multi_ins_rate": 0.0,
+            "repeat_loop_rate": 0.0,
+            "length_dist": {
+              "empty": 0.0,
+              "len1": 0.992157,
+              "len2": 0.007843,
+              "len_ge3": 0.0,
+              "len_ge5": 0.0
+            }
+          },
+          {
+            "fold": "fold_08",
+            "spk_anon": "SPK_023",
+            "severity": "moderate",
+            "cohort": "dysarthric",
+            "n_utterances": 510,
+            "wer": 0.447674,
+            "cer": 0.326218,
+            "S": 218,
+            "D": 7,
+            "I": 6,
+            "S_pp": 42.2481,
+            "D_pp": 1.3566,
+            "I_pp": 1.1628,
+            "exact_acc": 0.562745,
+            "empty_rate": 0.003922,
+            "ins_any_rate": 0.009804,
+            "multi_ins_rate": 0.001961,
+            "repeat_loop_rate": 0.0,
+            "length_dist": {
+              "empty": 0.003922,
+              "len1": 0.984314,
+              "len2": 0.009804,
+              "len_ge3": 0.001961,
+              "len_ge5": 0.0
+            }
+          }
+        ]
+      }
+    },
+    "W2": {
+      "delta0": {
+        "n_folds": 2,
+        "word_class": {
+          "digit": {
+            "label": "Digits",
+            "dysarthric": {
+              "macro_speaker_wer": 0.4875,
+              "macro_speaker_cer": 0.453125,
+              "wer_pooled": 0.4875,
+              "cer_pooled": 0.453125,
+              "S_pp": 48.75,
+              "D_pp": 0.0,
+              "I_pp": 0.0,
+              "exact_acc": 0.5125,
+              "empty_rate": 0.0,
+              "ins_any_rate": 0.0,
+              "multi_ins_rate": 0.0,
+              "repeat_loop_rate": 0.0,
+              "length_dist": {
+                "empty": 0.0,
+                "len1": 1.0,
+                "len2": 0.0,
+                "len_ge3": 0.0,
+                "len_ge5": 0.0
+              }
+            },
+            "control": {
+              "macro_speaker_wer": 0.1375,
+              "macro_speaker_cer": 0.04375,
+              "wer_pooled": 0.1375,
+              "cer_pooled": 0.04375,
+              "S_pp": 13.75,
+              "D_pp": 0.0,
+              "I_pp": 0.0,
+              "exact_acc": 0.8625,
+              "empty_rate": 0.0,
+              "ins_any_rate": 0.0,
+              "multi_ins_rate": 0.0,
+              "repeat_loop_rate": 0.0,
+              "length_dist": {
+                "empty": 0.0,
+                "len1": 1.0,
+                "len2": 0.0,
+                "len_ge3": 0.0,
+                "len_ge5": 0.0
+              }
+            }
+          },
+          "command_word": {
+            "label": "Commands",
+            "dysarthric": {
+              "macro_speaker_wer": 0.342106,
+              "macro_speaker_cer": 0.28972,
+              "wer_pooled": 0.342106,
+              "cer_pooled": 0.28972,
+              "S_pp": 34.21055,
+              "D_pp": 0.0,
+              "I_pp": 0.0,
+              "exact_acc": 0.657895,
+              "empty_rate": 0.0,
+              "ins_any_rate": 0.0,
+              "multi_ins_rate": 0.0,
+              "repeat_loop_rate": 0.0,
+              "length_dist": {
+                "empty": 0.0,
+                "len1": 1.0,
+                "len2": 0.0,
+                "len_ge3": 0.0,
+                "len_ge5": 0.0
+              }
+            },
+            "control": {
+              "macro_speaker_wer": 0.026316,
+              "macro_speaker_cer": 0.016355,
+              "wer_pooled": 0.026316,
+              "cer_pooled": 0.016355,
+              "S_pp": 2.6316,
+              "D_pp": 0.0,
+              "I_pp": 0.0,
+              "exact_acc": 0.973684,
+              "empty_rate": 0.0,
+              "ins_any_rate": 0.0,
+              "multi_ins_rate": 0.0,
+              "repeat_loop_rate": 0.0,
+              "length_dist": {
+                "empty": 0.0,
+                "len1": 1.0,
+                "len2": 0.0,
+                "len_ge3": 0.0,
+                "len_ge5": 0.0
+              }
+            }
+          },
+          "letter": {
+            "label": "Radio",
+            "dysarthric": {
+              "macro_speaker_wer": 0.342593,
+              "macro_speaker_cer": 0.363224,
+              "wer_pooled": 0.342593,
+              "cer_pooled": 0.363224,
+              "S_pp": 31.4815,
+              "D_pp": 1.85185,
+              "I_pp": 0.9259,
+              "exact_acc": 0.673077,
+              "empty_rate": 0.0,
+              "ins_any_rate": 0.009615,
+              "multi_ins_rate": 0.0,
+              "repeat_loop_rate": 0.0,
+              "length_dist": {
+                "empty": 0.0,
+                "len1": 0.971154,
+                "len2": 0.028847,
+                "len_ge3": 0.0,
+                "len_ge5": 0.0
+              }
+            },
+            "control": {
+              "macro_speaker_wer": 0.0,
+              "macro_speaker_cer": 0.0,
+              "wer_pooled": 0.0,
+              "cer_pooled": 0.0,
+              "S_pp": 0.0,
+              "D_pp": 0.0,
+              "I_pp": 0.0,
+              "exact_acc": 1.0,
+              "empty_rate": 0.0,
+              "ins_any_rate": 0.0,
+              "multi_ins_rate": 0.0,
+              "repeat_loop_rate": 0.0,
+              "length_dist": {
+                "empty": 0.0,
+                "len1": 0.961538,
+                "len2": 0.038462,
+                "len_ge3": 0.0,
+                "len_ge5": 0.0
+              }
+            }
+          },
+          "common_word": {
+            "label": "Common",
+            "dysarthric": {
+              "macro_speaker_wer": 0.52,
+              "macro_speaker_cer": 0.503731,
+              "wer_pooled": 0.52,
+              "cer_pooled": 0.503731,
+              "S_pp": 43.0,
+              "D_pp": 0.0,
+              "I_pp": 9.0,
+              "exact_acc": 0.56875,
+              "empty_rate": 0.0,
+              "ins_any_rate": 0.0125,
+              "multi_ins_rate": 0.00125,
+              "repeat_loop_rate": 0.00125,
+              "length_dist": {
+                "empty": 0.0,
+                "len1": 0.9875,
+                "len2": 0.01125,
+                "len_ge3": 0.00125,
+                "len_ge5": 0.00125
+              }
+            },
+            "control": {
+              "macro_speaker_wer": 0.0425,
+              "macro_speaker_cer": 0.022015,
+              "wer_pooled": 0.0425,
+              "cer_pooled": 0.022015,
+              "S_pp": 4.25,
+              "D_pp": 0.0,
+              "I_pp": 0.0,
+              "exact_acc": 0.9575,
+              "empty_rate": 0.0,
+              "ins_any_rate": 0.0,
+              "multi_ins_rate": 0.0,
+              "repeat_loop_rate": 0.0,
+              "length_dist": {
+                "empty": 0.0,
+                "len1": 1.0,
+                "len2": 0.0,
+                "len_ge3": 0.0,
+                "len_ge5": 0.0
+              }
+            }
+          },
+          "uncommon_word": {
+            "label": "UW",
+            "dysarthric": {
+              "macro_speaker_wer": 0.476715,
+              "macro_speaker_cer": 0.389879,
+              "wer_pooled": 0.476715,
+              "cer_pooled": 0.389879,
+              "S_pp": 46.20095,
+              "D_pp": 0.7353,
+              "I_pp": 0.7353,
+              "exact_acc": 0.52875,
+              "empty_rate": 0.0,
+              "ins_any_rate": 0.00625,
+              "multi_ins_rate": 0.00125,
+              "repeat_loop_rate": 0.0,
+              "length_dist": {
+                "empty": 0.0,
+                "len1": 0.98125,
+                "len2": 0.0175,
+                "len_ge3": 0.00125,
+                "len_ge5": 0.0
+              }
+            },
+            "control": {
+              "macro_speaker_wer": 0.008578,
+              "macro_speaker_cer": 0.002069,
+              "wer_pooled": 0.008578,
+              "cer_pooled": 0.002069,
+              "S_pp": 0.7353,
+              "D_pp": 0.0,
+              "I_pp": 0.12255,
+              "exact_acc": 0.9925,
+              "empty_rate": 0.0,
+              "ins_any_rate": 0.00125,
+              "multi_ins_rate": 0.0,
+              "repeat_loop_rate": 0.0,
+              "length_dist": {
+                "empty": 0.0,
+                "len1": 0.97875,
+                "len2": 0.02125,
+                "len_ge3": 0.0,
+                "len_ge5": 0.0
+              }
+            }
+          }
+        },
+        "duration_buckets": {
+          "1-2s": {
+            "dysarthric": {
+              "macro_speaker_wer": 0.599884,
+              "macro_speaker_cer": 0.411144,
+              "wer_pooled": 0.20456,
+              "cer_pooled": 0.157123,
+              "S_pp": 19.97975,
+              "D_pp": 0.0,
+              "I_pp": 0.4762,
+              "exact_acc": 0.8,
+              "empty_rate": 0.0,
+              "ins_any_rate": 0.004762,
+              "multi_ins_rate": 0.0,
+              "repeat_loop_rate": 0.0
+            },
+            "control": {
+              "macro_speaker_wer": 0.031013,
+              "macro_speaker_cer": 0.01267,
+              "wer_pooled": 0.030579,
+              "cer_pooled": 0.01228,
+              "S_pp": 3.0579,
+              "D_pp": 0.0,
+              "I_pp": 0.0,
+              "exact_acc": 0.969264,
+              "empty_rate": 0.0,
+              "ins_any_rate": 0.0,
+              "multi_ins_rate": 0.0,
+              "repeat_loop_rate": 0.0
+            }
+          },
+          "2-3.5s": {
+            "dysarthric": {
+              "macro_speaker_wer": 0.397857,
+              "macro_speaker_cer": 0.338755,
+              "wer_pooled": 0.291265,
+              "cer_pooled": 0.1962,
+              "S_pp": 28.35235,
+              "D_pp": 0.0,
+              "I_pp": 0.7741,
+              "exact_acc": 0.713221,
+              "empty_rate": 0.0,
+              "ins_any_rate": 0.007825,
+              "multi_ins_rate": 0.0,
+              "repeat_loop_rate": 0.0
+            },
+            "control": {
+              "macro_speaker_wer": 0.016109,
+              "macro_speaker_cer": 0.002708,
+              "wer_pooled": 0.015803,
+              "cer_pooled": 0.002853,
+              "S_pp": 1.39235,
+              "D_pp": 0.0,
+              "I_pp": 0.18795,
+              "exact_acc": 0.985615,
+              "empty_rate": 0.0,
+              "ins_any_rate": 0.001938,
+              "multi_ins_rate": 0.0,
+              "repeat_loop_rate": 0.0
+            }
+          },
+          ">=3.5s": {
+            "dysarthric": {
+              "macro_speaker_wer": 0.597975,
+              "macro_speaker_cer": 0.452158,
+              "wer_pooled": 0.712842,
+              "cer_pooled": 0.620995,
+              "S_pp": 62.95605,
+              "D_pp": 1.0129,
+              "I_pp": 7.3152,
+              "exact_acc": 0.360474,
+              "empty_rate": 0.0,
+              "ins_any_rate": 0.010414,
+              "multi_ins_rate": 0.002028,
+              "repeat_loop_rate": 0.001014
+            },
+            "control": {
+              "macro_speaker_wer": 0.0,
+              "macro_speaker_cer": 0.0,
+              "wer_pooled": 0.0,
+              "cer_pooled": 0.0,
+              "S_pp": 0.0,
+              "D_pp": 0.0,
+              "I_pp": 0.0,
+              "exact_acc": 1.0,
+              "empty_rate": 0.0,
+              "ins_any_rate": 0.0,
+              "multi_ins_rate": 0.0,
+              "repeat_loop_rate": 0.0
+            }
+          }
+        },
+        "per_severity": {
+          "mild": {
+            "n_utterances": 510,
+            "macro_speaker_wer": 0.067829,
+            "macro_speaker_cer": 0.039132,
+            "wer_pooled": 0.067829,
+            "cer_pooled": 0.039132,
+            "S_pp": 6.5891,
+            "D_pp": 0.0,
+            "I_pp": 0.1938,
+            "exact_acc": 0.931373,
+            "empty_rate": 0.0,
+            "ins_any_rate": 0.001961,
+            "multi_ins_rate": 0.0,
+            "repeat_loop_rate": 0.0
+          },
+          "moderate": {
+            "n_utterances": 510,
+            "macro_speaker_wer": 0.420543,
+            "macro_speaker_cer": 0.268943,
+            "wer_pooled": 0.420543,
+            "cer_pooled": 0.268943,
+            "S_pp": 28.6822,
+            "D_pp": 0.1938,
+            "I_pp": 13.1783,
+            "exact_acc": 0.709804,
+            "empty_rate": 0.0,
+            "ins_any_rate": 0.011765,
+            "multi_ins_rate": 0.001961,
+            "repeat_loop_rate": 0.001961
+          },
+          "severe": {
+            "n_utterances": 510,
+            "macro_speaker_wer": 0.633721,
+            "macro_speaker_cer": 0.567058,
+            "wer_pooled": 0.633721,
+            "cer_pooled": 0.567058,
+            "S_pp": 61.8217,
+            "D_pp": 0.969,
+            "I_pp": 0.5814,
+            "exact_acc": 0.37451,
+            "empty_rate": 0.0,
+            "ins_any_rate": 0.003922,
+            "multi_ins_rate": 0.001961,
+            "repeat_loop_rate": 0.0
+          },
+          "profound": {
+            "n_utterances": 510,
+            "macro_speaker_wer": 0.757752,
+            "macro_speaker_cer": 0.75916,
+            "wer_pooled": 0.757752,
+            "cer_pooled": 0.75916,
+            "S_pp": 73.4496,
+            "D_pp": 0.7752,
+            "I_pp": 1.5504,
+            "exact_acc": 0.256863,
+            "empty_rate": 0.0,
+            "ins_any_rate": 0.015686,
+            "multi_ins_rate": 0.0,
+            "repeat_loop_rate": 0.0
+          },
+          "control": {
+            "n_utterances": 1020,
+            "macro_speaker_wer": 0.027132,
+            "macro_speaker_cer": 0.008894,
+            "wer_pooled": 0.027132,
+            "cer_pooled": 0.008894,
+            "S_pp": 2.66475,
+            "D_pp": 0.0,
+            "I_pp": 0.04845,
+            "exact_acc": 0.97304,
+            "empty_rate": 0.0,
+            "ins_any_rate": 0.00049,
+            "multi_ins_rate": 0.0,
+            "repeat_loop_rate": 0.0
+          }
+        },
+        "per_speaker": [
+          {
+            "fold": "fold_05",
+            "spk_anon": "SPK_008",
+            "severity": "control",
+            "cohort": "control",
+            "n_utterances": 510,
+            "wer": 0.027132,
+            "cer": 0.009249,
+            "S": 14,
+            "D": 0,
+            "I": 0,
+            "S_pp": 2.7132,
+            "D_pp": 0.0,
+            "I_pp": 0.0,
+            "exact_acc": 0.972549,
+            "empty_rate": 0.0,
+            "ins_any_rate": 0.0,
+            "multi_ins_rate": 0.0,
+            "repeat_loop_rate": 0.0,
+            "length_dist": {
+              "empty": 0.0,
+              "len1": 0.988235,
+              "len2": 0.011765,
+              "len_ge3": 0.0,
+              "len_ge5": 0.0
+            }
+          },
+          {
+            "fold": "fold_05",
+            "spk_anon": "SPK_010",
+            "severity": "control",
+            "cohort": "control",
+            "n_utterances": 510,
+            "wer": 0.023256,
+            "cer": 0.008538,
+            "S": 12,
+            "D": 0,
+            "I": 0,
+            "S_pp": 2.3256,
+            "D_pp": 0.0,
+            "I_pp": 0.0,
+            "exact_acc": 0.976471,
+            "empty_rate": 0.0,
+            "ins_any_rate": 0.0,
+            "multi_ins_rate": 0.0,
+            "repeat_loop_rate": 0.0,
+            "length_dist": {
+              "empty": 0.0,
+              "len1": 0.988235,
+              "len2": 0.011765,
+              "len_ge3": 0.0,
+              "len_ge5": 0.0
+            }
+          },
+          {
+            "fold": "fold_05",
+            "spk_anon": "SPK_013",
+            "severity": "profound",
+            "cohort": "dysarthric",
+            "n_utterances": 510,
+            "wer": 0.757752,
+            "cer": 0.75916,
+            "S": 379,
+            "D": 4,
+            "I": 8,
+            "S_pp": 73.4496,
+            "D_pp": 0.7752,
+            "I_pp": 1.5504,
+            "exact_acc": 0.256863,
+            "empty_rate": 0.0,
+            "ins_any_rate": 0.015686,
+            "multi_ins_rate": 0.0,
+            "repeat_loop_rate": 0.0,
+            "length_dist": {
+              "empty": 0.0,
+              "len1": 0.980392,
+              "len2": 0.019608,
+              "len_ge3": 0.0,
+              "len_ge5": 0.0
+            }
+          },
+          {
+            "fold": "fold_05",
+            "spk_anon": "SPK_019",
+            "severity": "mild",
+            "cohort": "dysarthric",
+            "n_utterances": 510,
+            "wer": 0.067829,
+            "cer": 0.039132,
+            "S": 34,
+            "D": 0,
+            "I": 1,
+            "S_pp": 6.5891,
+            "D_pp": 0.0,
+            "I_pp": 0.1938,
+            "exact_acc": 0.931373,
+            "empty_rate": 0.0,
+            "ins_any_rate": 0.001961,
+            "multi_ins_rate": 0.0,
+            "repeat_loop_rate": 0.0,
+            "length_dist": {
+              "empty": 0.0,
+              "len1": 0.986275,
+              "len2": 0.013725,
+              "len_ge3": 0.0,
+              "len_ge5": 0.0
+            }
+          },
+          {
+            "fold": "fold_08",
+            "spk_anon": "SPK_007",
+            "severity": "severe",
+            "cohort": "dysarthric",
+            "n_utterances": 510,
+            "wer": 0.633721,
+            "cer": 0.567058,
+            "S": 319,
+            "D": 5,
+            "I": 3,
+            "S_pp": 61.8217,
+            "D_pp": 0.969,
+            "I_pp": 0.5814,
+            "exact_acc": 0.37451,
+            "empty_rate": 0.0,
+            "ins_any_rate": 0.003922,
+            "multi_ins_rate": 0.001961,
+            "repeat_loop_rate": 0.0,
+            "length_dist": {
+              "empty": 0.0,
+              "len1": 0.994118,
+              "len2": 0.003922,
+              "len_ge3": 0.001961,
+              "len_ge5": 0.0
+            }
+          },
+          {
+            "fold": "fold_08",
+            "spk_anon": "SPK_011",
+            "severity": "control",
+            "cohort": "control",
+            "n_utterances": 510,
+            "wer": 0.032946,
+            "cer": 0.010672,
+            "S": 16,
+            "D": 0,
+            "I": 1,
+            "S_pp": 3.1008,
+            "D_pp": 0.0,
+            "I_pp": 0.1938,
+            "exact_acc": 0.968627,
+            "empty_rate": 0.0,
+            "ins_any_rate": 0.001961,
+            "multi_ins_rate": 0.0,
+            "repeat_loop_rate": 0.0,
+            "length_dist": {
+              "empty": 0.0,
+              "len1": 0.986275,
+              "len2": 0.013725,
+              "len_ge3": 0.0,
+              "len_ge5": 0.0
+            }
+          },
+          {
+            "fold": "fold_08",
+            "spk_anon": "SPK_014",
+            "severity": "control",
+            "cohort": "control",
+            "n_utterances": 510,
+            "wer": 0.025194,
+            "cer": 0.007115,
+            "S": 13,
+            "D": 0,
+            "I": 0,
+            "S_pp": 2.5194,
+            "D_pp": 0.0,
+            "I_pp": 0.0,
+            "exact_acc": 0.97451,
+            "empty_rate": 0.0,
+            "ins_any_rate": 0.0,
+            "multi_ins_rate": 0.0,
+            "repeat_loop_rate": 0.0,
+            "length_dist": {
+              "empty": 0.0,
+              "len1": 0.988235,
+              "len2": 0.011765,
+              "len_ge3": 0.0,
+              "len_ge5": 0.0
+            }
+          },
+          {
+            "fold": "fold_08",
+            "spk_anon": "SPK_023",
+            "severity": "moderate",
+            "cohort": "dysarthric",
+            "n_utterances": 510,
+            "wer": 0.420543,
+            "cer": 0.268943,
+            "S": 148,
+            "D": 1,
+            "I": 68,
+            "S_pp": 28.6822,
+            "D_pp": 0.1938,
+            "I_pp": 13.1783,
+            "exact_acc": 0.709804,
+            "empty_rate": 0.0,
+            "ins_any_rate": 0.011765,
+            "multi_ins_rate": 0.001961,
+            "repeat_loop_rate": 0.001961,
+            "length_dist": {
+              "empty": 0.0,
+              "len1": 0.978431,
+              "len2": 0.019608,
+              "len_ge3": 0.001961,
+              "len_ge5": 0.001961
+            }
+          }
+        ]
+      },
+      "delta3": {
+        "n_folds": 2,
+        "word_class": {
+          "digit": {
+            "label": "Digits",
+            "dysarthric": {
+              "macro_speaker_wer": 0.4875,
+              "macro_speaker_cer": 0.440625,
+              "wer_pooled": 0.4875,
+              "cer_pooled": 0.440625,
+              "S_pp": 48.75,
+              "D_pp": 0.0,
+              "I_pp": 0.0,
+              "exact_acc": 0.5125,
+              "empty_rate": 0.0,
+              "ins_any_rate": 0.0,
+              "multi_ins_rate": 0.0,
+              "repeat_loop_rate": 0.0,
+              "length_dist": {
+                "empty": 0.0,
+                "len1": 1.0,
+                "len2": 0.0,
+                "len_ge3": 0.0,
+                "len_ge5": 0.0
+              }
+            },
+            "control": {
+              "macro_speaker_wer": 0.1375,
+              "macro_speaker_cer": 0.04375,
+              "wer_pooled": 0.1375,
+              "cer_pooled": 0.04375,
+              "S_pp": 13.75,
+              "D_pp": 0.0,
+              "I_pp": 0.0,
+              "exact_acc": 0.8625,
+              "empty_rate": 0.0,
+              "ins_any_rate": 0.0,
+              "multi_ins_rate": 0.0,
+              "repeat_loop_rate": 0.0,
+              "length_dist": {
+                "empty": 0.0,
+                "len1": 1.0,
+                "len2": 0.0,
+                "len_ge3": 0.0,
+                "len_ge5": 0.0
+              }
+            }
+          },
+          "command_word": {
+            "label": "Commands",
+            "dysarthric": {
+              "macro_speaker_wer": 0.342106,
+              "macro_speaker_cer": 0.290888,
+              "wer_pooled": 0.342106,
+              "cer_pooled": 0.290888,
+              "S_pp": 34.21055,
+              "D_pp": 0.0,
+              "I_pp": 0.0,
+              "exact_acc": 0.657895,
+              "empty_rate": 0.0,
+              "ins_any_rate": 0.0,
+              "multi_ins_rate": 0.0,
+              "repeat_loop_rate": 0.0,
+              "length_dist": {
+                "empty": 0.0,
+                "len1": 1.0,
+                "len2": 0.0,
+                "len_ge3": 0.0,
+                "len_ge5": 0.0
+              }
+            },
+            "control": {
+              "macro_speaker_wer": 0.026316,
+              "macro_speaker_cer": 0.016355,
+              "wer_pooled": 0.026316,
+              "cer_pooled": 0.016355,
+              "S_pp": 2.6316,
+              "D_pp": 0.0,
+              "I_pp": 0.0,
+              "exact_acc": 0.973684,
+              "empty_rate": 0.0,
+              "ins_any_rate": 0.0,
+              "multi_ins_rate": 0.0,
+              "repeat_loop_rate": 0.0,
+              "length_dist": {
+                "empty": 0.0,
+                "len1": 1.0,
+                "len2": 0.0,
+                "len_ge3": 0.0,
+                "len_ge5": 0.0
+              }
+            }
+          },
+          "letter": {
+            "label": "Radio",
+            "dysarthric": {
+              "macro_speaker_wer": 0.342593,
+              "macro_speaker_cer": 0.345108,
+              "wer_pooled": 0.342593,
+              "cer_pooled": 0.345108,
+              "S_pp": 31.4815,
+              "D_pp": 1.85185,
+              "I_pp": 0.9259,
+              "exact_acc": 0.673077,
+              "empty_rate": 0.0,
+              "ins_any_rate": 0.009615,
+              "multi_ins_rate": 0.0,
+              "repeat_loop_rate": 0.0,
+              "length_dist": {
+                "empty": 0.0,
+                "len1": 0.971154,
+                "len2": 0.028847,
+                "len_ge3": 0.0,
+                "len_ge5": 0.0
+              }
+            },
+            "control": {
+              "macro_speaker_wer": 0.0,
+              "macro_speaker_cer": 0.0,
+              "wer_pooled": 0.0,
+              "cer_pooled": 0.0,
+              "S_pp": 0.0,
+              "D_pp": 0.0,
+              "I_pp": 0.0,
+              "exact_acc": 1.0,
+              "empty_rate": 0.0,
+              "ins_any_rate": 0.0,
+              "multi_ins_rate": 0.0,
+              "repeat_loop_rate": 0.0,
+              "length_dist": {
+                "empty": 0.0,
+                "len1": 0.961538,
+                "len2": 0.038462,
+                "len_ge3": 0.0,
+                "len_ge5": 0.0
+              }
+            }
+          },
+          "common_word": {
+            "label": "Common",
+            "dysarthric": {
+              "macro_speaker_wer": 0.4325,
+              "macro_speaker_cer": 0.437686,
+              "wer_pooled": 0.4325,
+              "cer_pooled": 0.437686,
+              "S_pp": 43.0,
+              "D_pp": 0.0,
+              "I_pp": 0.25,
+              "exact_acc": 0.57,
+              "empty_rate": 0.0,
+              "ins_any_rate": 0.0025,
+              "multi_ins_rate": 0.0,
+              "repeat_loop_rate": 0.0,
+              "length_dist": {
+                "empty": 0.0,
+                "len1": 0.9975,
+                "len2": 0.0025,
+                "len_ge3": 0.0,
+                "len_ge5": 0.0
+              }
+            },
+            "control": {
+              "macro_speaker_wer": 0.0425,
+              "macro_speaker_cer": 0.022015,
+              "wer_pooled": 0.0425,
+              "cer_pooled": 0.022015,
+              "S_pp": 4.25,
+              "D_pp": 0.0,
+              "I_pp": 0.0,
+              "exact_acc": 0.9575,
+              "empty_rate": 0.0,
+              "ins_any_rate": 0.0,
+              "multi_ins_rate": 0.0,
+              "repeat_loop_rate": 0.0,
+              "length_dist": {
+                "empty": 0.0,
+                "len1": 1.0,
+                "len2": 0.0,
+                "len_ge3": 0.0,
+                "len_ge5": 0.0
+              }
+            }
+          },
+          "uncommon_word": {
+            "label": "UW",
+            "dysarthric": {
+              "macro_speaker_wer": 0.479166,
+              "macro_speaker_cer": 0.39147,
+              "wer_pooled": 0.479166,
+              "cer_pooled": 0.39147,
+              "S_pp": 46.69115,
+              "D_pp": 0.9804,
+              "I_pp": 0.2451,
+              "exact_acc": 0.52125,
+              "empty_rate": 0.0,
+              "ins_any_rate": 0.0025,
+              "multi_ins_rate": 0.0,
+              "repeat_loop_rate": 0.0,
+              "length_dist": {
+                "empty": 0.0,
+                "len1": 0.9875,
+                "len2": 0.0125,
+                "len_ge3": 0.0,
+                "len_ge5": 0.0
+              }
+            },
+            "control": {
+              "macro_speaker_wer": 0.008578,
+              "macro_speaker_cer": 0.002069,
+              "wer_pooled": 0.008578,
+              "cer_pooled": 0.002069,
+              "S_pp": 0.7353,
+              "D_pp": 0.0,
+              "I_pp": 0.12255,
+              "exact_acc": 0.9925,
+              "empty_rate": 0.0,
+              "ins_any_rate": 0.00125,
+              "multi_ins_rate": 0.0,
+              "repeat_loop_rate": 0.0,
+              "length_dist": {
+                "empty": 0.0,
+                "len1": 0.97875,
+                "len2": 0.02125,
+                "len_ge3": 0.0,
+                "len_ge5": 0.0
+              }
+            }
+          }
+        },
+        "duration_buckets": {
+          "1-2s": {
+            "dysarthric": {
+              "macro_speaker_wer": 0.597479,
+              "macro_speaker_cer": 0.408784,
+              "wer_pooled": 0.199798,
+              "cer_pooled": 0.152441,
+              "S_pp": 19.97975,
+              "D_pp": 0.0,
+              "I_pp": 0.0,
+              "exact_acc": 0.8,
+              "empty_rate": 0.0,
+              "ins_any_rate": 0.0,
+              "multi_ins_rate": 0.0,
+              "repeat_loop_rate": 0.0
+            },
+            "control": {
+              "macro_speaker_wer": 0.031013,
+              "macro_speaker_cer": 0.01267,
+              "wer_pooled": 0.030579,
+              "cer_pooled": 0.01228,
+              "S_pp": 3.0579,
+              "D_pp": 0.0,
+              "I_pp": 0.0,
+              "exact_acc": 0.969264,
+              "empty_rate": 0.0,
+              "ins_any_rate": 0.0,
+              "multi_ins_rate": 0.0,
+              "repeat_loop_rate": 0.0
+            }
+          },
+          "2-3.5s": {
+            "dysarthric": {
+              "macro_speaker_wer": 0.391303,
+              "macro_speaker_cer": 0.331579,
+              "wer_pooled": 0.287743,
+              "cer_pooled": 0.193868,
+              "S_pp": 28.5396,
+              "D_pp": 0.0,
+              "I_pp": 0.23475,
+              "exact_acc": 0.711319,
+              "empty_rate": 0.0,
+              "ins_any_rate": 0.00237,
+              "multi_ins_rate": 0.0,
+              "repeat_loop_rate": 0.0
+            },
+            "control": {
+              "macro_speaker_wer": 0.016109,
+              "macro_speaker_cer": 0.002708,
+              "wer_pooled": 0.015803,
+              "cer_pooled": 0.002853,
+              "S_pp": 1.39235,
+              "D_pp": 0.0,
+              "I_pp": 0.18795,
+              "exact_acc": 0.985615,
+              "empty_rate": 0.0,
+              "ins_any_rate": 0.001938,
+              "multi_ins_rate": 0.0,
+              "repeat_loop_rate": 0.0
+            }
+          },
+          ">=3.5s": {
+            "dysarthric": {
+              "macro_speaker_wer": 0.457038,
+              "macro_speaker_cer": 0.404263,
+              "wer_pooled": 0.648932,
+              "cer_pooled": 0.591846,
+              "S_pp": 63.2629,
+              "D_pp": 1.2162,
+              "I_pp": 0.4141,
+              "exact_acc": 0.356349,
+              "empty_rate": 0.0,
+              "ins_any_rate": 0.004193,
+              "multi_ins_rate": 0.0,
+              "repeat_loop_rate": 0.0
+            },
+            "control": {
+              "macro_speaker_wer": 0.0,
+              "macro_speaker_cer": 0.0,
+              "wer_pooled": 0.0,
+              "cer_pooled": 0.0,
+              "S_pp": 0.0,
+              "D_pp": 0.0,
+              "I_pp": 0.0,
+              "exact_acc": 1.0,
+              "empty_rate": 0.0,
+              "ins_any_rate": 0.0,
+              "multi_ins_rate": 0.0,
+              "repeat_loop_rate": 0.0
+            }
+          }
+        },
+        "per_severity": {
+          "mild": {
+            "n_utterances": 510,
+            "macro_speaker_wer": 0.067829,
+            "macro_speaker_cer": 0.039488,
+            "wer_pooled": 0.067829,
+            "cer_pooled": 0.039488,
+            "S_pp": 6.7829,
+            "D_pp": 0.0,
+            "I_pp": 0.0,
+            "exact_acc": 0.931373,
+            "empty_rate": 0.0,
+            "ins_any_rate": 0.0,
+            "multi_ins_rate": 0.0,
+            "repeat_loop_rate": 0.0
+          },
+          "moderate": {
+            "n_utterances": 510,
+            "macro_speaker_wer": 0.294574,
+            "macro_speaker_cer": 0.223764,
+            "wer_pooled": 0.294574,
+            "cer_pooled": 0.223764,
+            "S_pp": 28.6822,
+            "D_pp": 0.3876,
+            "I_pp": 0.3876,
+            "exact_acc": 0.707843,
+            "empty_rate": 0.0,
+            "ins_any_rate": 0.003922,
+            "multi_ins_rate": 0.0,
+            "repeat_loop_rate": 0.0
+          },
+          "severe": {
+            "n_utterances": 510,
+            "macro_speaker_wer": 0.629845,
+            "macro_speaker_cer": 0.562789,
+            "wer_pooled": 0.629845,
+            "cer_pooled": 0.562789,
+            "S_pp": 62.0155,
+            "D_pp": 0.969,
+            "I_pp": 0.0,
+            "exact_acc": 0.372549,
+            "empty_rate": 0.0,
+            "ins_any_rate": 0.0,
+            "multi_ins_rate": 0.0,
+            "repeat_loop_rate": 0.0
+          },
+          "profound": {
+            "n_utterances": 510,
+            "macro_speaker_wer": 0.755814,
+            "macro_speaker_cer": 0.740662,
+            "wer_pooled": 0.755814,
+            "cer_pooled": 0.740662,
+            "S_pp": 73.8372,
+            "D_pp": 0.969,
+            "I_pp": 0.7752,
+            "exact_acc": 0.25098,
+            "empty_rate": 0.0,
+            "ins_any_rate": 0.007843,
+            "multi_ins_rate": 0.0,
+            "repeat_loop_rate": 0.0
+          },
+          "control": {
+            "n_utterances": 1020,
+            "macro_speaker_wer": 0.027132,
+            "macro_speaker_cer": 0.008894,
+            "wer_pooled": 0.027132,
+            "cer_pooled": 0.008894,
+            "S_pp": 2.66475,
+            "D_pp": 0.0,
+            "I_pp": 0.04845,
+            "exact_acc": 0.97304,
+            "empty_rate": 0.0,
+            "ins_any_rate": 0.00049,
+            "multi_ins_rate": 0.0,
+            "repeat_loop_rate": 0.0
+          }
+        },
+        "per_speaker": [
+          {
+            "fold": "fold_05",
+            "spk_anon": "SPK_008",
+            "severity": "control",
+            "cohort": "control",
+            "n_utterances": 510,
+            "wer": 0.027132,
+            "cer": 0.009249,
+            "S": 14,
+            "D": 0,
+            "I": 0,
+            "S_pp": 2.7132,
+            "D_pp": 0.0,
+            "I_pp": 0.0,
+            "exact_acc": 0.972549,
+            "empty_rate": 0.0,
+            "ins_any_rate": 0.0,
+            "multi_ins_rate": 0.0,
+            "repeat_loop_rate": 0.0,
+            "length_dist": {
+              "empty": 0.0,
+              "len1": 0.988235,
+              "len2": 0.011765,
+              "len_ge3": 0.0,
+              "len_ge5": 0.0
+            }
+          },
+          {
+            "fold": "fold_05",
+            "spk_anon": "SPK_010",
+            "severity": "control",
+            "cohort": "control",
+            "n_utterances": 510,
+            "wer": 0.023256,
+            "cer": 0.008538,
+            "S": 12,
+            "D": 0,
+            "I": 0,
+            "S_pp": 2.3256,
+            "D_pp": 0.0,
+            "I_pp": 0.0,
+            "exact_acc": 0.976471,
+            "empty_rate": 0.0,
+            "ins_any_rate": 0.0,
+            "multi_ins_rate": 0.0,
+            "repeat_loop_rate": 0.0,
+            "length_dist": {
+              "empty": 0.0,
+              "len1": 0.988235,
+              "len2": 0.011765,
+              "len_ge3": 0.0,
+              "len_ge5": 0.0
+            }
+          },
+          {
+            "fold": "fold_05",
+            "spk_anon": "SPK_013",
+            "severity": "profound",
+            "cohort": "dysarthric",
+            "n_utterances": 510,
+            "wer": 0.755814,
+            "cer": 0.740662,
+            "S": 381,
+            "D": 5,
+            "I": 4,
+            "S_pp": 73.8372,
+            "D_pp": 0.969,
+            "I_pp": 0.7752,
+            "exact_acc": 0.25098,
+            "empty_rate": 0.0,
+            "ins_any_rate": 0.007843,
+            "multi_ins_rate": 0.0,
+            "repeat_loop_rate": 0.0,
+            "length_dist": {
+              "empty": 0.0,
+              "len1": 0.990196,
+              "len2": 0.009804,
+              "len_ge3": 0.0,
+              "len_ge5": 0.0
+            }
+          },
+          {
+            "fold": "fold_05",
+            "spk_anon": "SPK_019",
+            "severity": "mild",
+            "cohort": "dysarthric",
+            "n_utterances": 510,
+            "wer": 0.067829,
+            "cer": 0.039488,
+            "S": 35,
+            "D": 0,
+            "I": 0,
+            "S_pp": 6.7829,
+            "D_pp": 0.0,
+            "I_pp": 0.0,
+            "exact_acc": 0.931373,
+            "empty_rate": 0.0,
+            "ins_any_rate": 0.0,
+            "multi_ins_rate": 0.0,
+            "repeat_loop_rate": 0.0,
+            "length_dist": {
+              "empty": 0.0,
+              "len1": 0.988235,
+              "len2": 0.011765,
+              "len_ge3": 0.0,
+              "len_ge5": 0.0
+            }
+          },
+          {
+            "fold": "fold_08",
+            "spk_anon": "SPK_007",
+            "severity": "severe",
+            "cohort": "dysarthric",
+            "n_utterances": 510,
+            "wer": 0.629845,
+            "cer": 0.562789,
+            "S": 320,
+            "D": 5,
+            "I": 0,
+            "S_pp": 62.0155,
+            "D_pp": 0.969,
+            "I_pp": 0.0,
+            "exact_acc": 0.372549,
+            "empty_rate": 0.0,
+            "ins_any_rate": 0.0,
+            "multi_ins_rate": 0.0,
+            "repeat_loop_rate": 0.0,
+            "length_dist": {
+              "empty": 0.0,
+              "len1": 0.998039,
+              "len2": 0.001961,
+              "len_ge3": 0.0,
+              "len_ge5": 0.0
+            }
+          },
+          {
+            "fold": "fold_08",
+            "spk_anon": "SPK_011",
+            "severity": "control",
+            "cohort": "control",
+            "n_utterances": 510,
+            "wer": 0.032946,
+            "cer": 0.010672,
+            "S": 16,
+            "D": 0,
+            "I": 1,
+            "S_pp": 3.1008,
+            "D_pp": 0.0,
+            "I_pp": 0.1938,
+            "exact_acc": 0.968627,
+            "empty_rate": 0.0,
+            "ins_any_rate": 0.001961,
+            "multi_ins_rate": 0.0,
+            "repeat_loop_rate": 0.0,
+            "length_dist": {
+              "empty": 0.0,
+              "len1": 0.986275,
+              "len2": 0.013725,
+              "len_ge3": 0.0,
+              "len_ge5": 0.0
+            }
+          },
+          {
+            "fold": "fold_08",
+            "spk_anon": "SPK_014",
+            "severity": "control",
+            "cohort": "control",
+            "n_utterances": 510,
+            "wer": 0.025194,
+            "cer": 0.007115,
+            "S": 13,
+            "D": 0,
+            "I": 0,
+            "S_pp": 2.5194,
+            "D_pp": 0.0,
+            "I_pp": 0.0,
+            "exact_acc": 0.97451,
+            "empty_rate": 0.0,
+            "ins_any_rate": 0.0,
+            "multi_ins_rate": 0.0,
+            "repeat_loop_rate": 0.0,
+            "length_dist": {
+              "empty": 0.0,
+              "len1": 0.988235,
+              "len2": 0.011765,
+              "len_ge3": 0.0,
+              "len_ge5": 0.0
+            }
+          },
+          {
+            "fold": "fold_08",
+            "spk_anon": "SPK_023",
+            "severity": "moderate",
+            "cohort": "dysarthric",
+            "n_utterances": 510,
+            "wer": 0.294574,
+            "cer": 0.223764,
+            "S": 148,
+            "D": 2,
+            "I": 2,
+            "S_pp": 28.6822,
+            "D_pp": 0.3876,
+            "I_pp": 0.3876,
+            "exact_acc": 0.707843,
+            "empty_rate": 0.0,
+            "ins_any_rate": 0.003922,
+            "multi_ins_rate": 0.0,
+            "repeat_loop_rate": 0.0,
+            "length_dist": {
+              "empty": 0.0,
+              "len1": 0.988235,
+              "len2": 0.011765,
+              "len_ge3": 0.0,
+              "len_ge5": 0.0
+            }
+          }
+        ]
+      }
+    },
+    "W3": {
+      "delta0": {
+        "n_folds": 2,
+        "word_class": {
+          "digit": {
+            "label": "Digits",
+            "dysarthric": {
+              "macro_speaker_wer": 0.55,
+              "macro_speaker_cer": 0.41875,
+              "wer_pooled": 0.55,
+              "cer_pooled": 0.41875,
+              "S_pp": 53.75,
+              "D_pp": 1.25,
+              "I_pp": 0.0,
+              "exact_acc": 0.45,
+              "empty_rate": 0.0125,
+              "ins_any_rate": 0.0,
+              "multi_ins_rate": 0.0,
+              "repeat_loop_rate": 0.0,
+              "length_dist": {
+                "empty": 0.0125,
+                "len1": 0.9875,
+                "len2": 0.0,
+                "len_ge3": 0.0,
+                "len_ge5": 0.0
+              }
+            },
+            "control": {
+              "macro_speaker_wer": 0.1375,
+              "macro_speaker_cer": 0.040625,
+              "wer_pooled": 0.1375,
+              "cer_pooled": 0.040625,
+              "S_pp": 13.75,
+              "D_pp": 0.0,
+              "I_pp": 0.0,
+              "exact_acc": 0.8625,
+              "empty_rate": 0.0,
+              "ins_any_rate": 0.0,
+              "multi_ins_rate": 0.0,
+              "repeat_loop_rate": 0.0,
+              "length_dist": {
+                "empty": 0.0,
+                "len1": 1.0,
+                "len2": 0.0,
+                "len_ge3": 0.0,
+                "len_ge5": 0.0
+              }
+            }
+          },
+          "command_word": {
+            "label": "Commands",
+            "dysarthric": {
+              "macro_speaker_wer": 0.44079,
+              "macro_speaker_cer": 0.44042,
+              "wer_pooled": 0.44079,
+              "cer_pooled": 0.44042,
+              "S_pp": 43.42105,
+              "D_pp": 0.6579,
+              "I_pp": 0.0,
+              "exact_acc": 0.559211,
+              "empty_rate": 0.006579,
+              "ins_any_rate": 0.0,
+              "multi_ins_rate": 0.0,
+              "repeat_loop_rate": 0.0,
+              "length_dist": {
+                "empty": 0.006579,
+                "len1": 0.993421,
+                "len2": 0.0,
+                "len_ge3": 0.0,
+                "len_ge5": 0.0
+              }
+            },
+            "control": {
+              "macro_speaker_wer": 0.019737,
+              "macro_speaker_cer": 0.003504,
+              "wer_pooled": 0.019737,
+              "cer_pooled": 0.003504,
+              "S_pp": 1.9737,
+              "D_pp": 0.0,
+              "I_pp": 0.0,
+              "exact_acc": 0.980263,
+              "empty_rate": 0.0,
+              "ins_any_rate": 0.0,
+              "multi_ins_rate": 0.0,
+              "repeat_loop_rate": 0.0,
+              "length_dist": {
+                "empty": 0.0,
+                "len1": 1.0,
+                "len2": 0.0,
+                "len_ge3": 0.0,
+                "len_ge5": 0.0
+              }
+            }
+          },
+          "letter": {
+            "label": "Radio",
+            "dysarthric": {
+              "macro_speaker_wer": 0.453704,
+              "macro_speaker_cer": 0.480073,
+              "wer_pooled": 0.453704,
+              "cer_pooled": 0.480073,
+              "S_pp": 41.2037,
+              "D_pp": 1.8519,
+              "I_pp": 2.3148,
+              "exact_acc": 0.576923,
+              "empty_rate": 0.0,
+              "ins_any_rate": 0.019231,
+              "multi_ins_rate": 0.004808,
+              "repeat_loop_rate": 0.0,
+              "length_dist": {
+                "empty": 0.0,
+                "len1": 0.961538,
+                "len2": 0.033654,
+                "len_ge3": 0.004808,
+                "len_ge5": 0.0
+              }
+            },
+            "control": {
+              "macro_speaker_wer": 0.046297,
+              "macro_speaker_cer": 0.02174,
+              "wer_pooled": 0.046297,
+              "cer_pooled": 0.02174,
+              "S_pp": 4.62965,
+              "D_pp": 0.0,
+              "I_pp": 0.0,
+              "exact_acc": 0.951923,
+              "empty_rate": 0.0,
+              "ins_any_rate": 0.0,
+              "multi_ins_rate": 0.0,
+              "repeat_loop_rate": 0.0,
+              "length_dist": {
+                "empty": 0.0,
+                "len1": 0.961538,
+                "len2": 0.038462,
+                "len_ge3": 0.0,
+                "len_ge5": 0.0
+              }
+            }
+          },
+          "common_word": {
+            "label": "Common",
+            "dysarthric": {
+              "macro_speaker_wer": 0.5375,
+              "macro_speaker_cer": 0.436194,
+              "wer_pooled": 0.5375,
+              "cer_pooled": 0.436194,
+              "S_pp": 45.0,
+              "D_pp": 0.125,
+              "I_pp": 8.625,
+              "exact_acc": 0.5475,
+              "empty_rate": 0.00125,
+              "ins_any_rate": 0.00875,
+              "multi_ins_rate": 0.00125,
+              "repeat_loop_rate": 0.00125,
+              "length_dist": {
+                "empty": 0.00125,
+                "len1": 0.99,
+                "len2": 0.0075,
+                "len_ge3": 0.00125,
+                "len_ge5": 0.00125
+              }
+            },
+            "control": {
+              "macro_speaker_wer": 0.06375,
+              "macro_speaker_cer": 0.034328,
+              "wer_pooled": 0.06375,
+              "cer_pooled": 0.034328,
+              "S_pp": 6.125,
+              "D_pp": 0.0,
+              "I_pp": 0.25,
+              "exact_acc": 0.93875,
+              "empty_rate": 0.0,
+              "ins_any_rate": 0.0025,
+              "multi_ins_rate": 0.0,
+              "repeat_loop_rate": 0.0,
+              "length_dist": {
+                "empty": 0.0,
+                "len1": 0.9975,
+                "len2": 0.0025,
+                "len_ge3": 0.0,
+                "len_ge5": 0.0
+              }
+            }
+          },
+          "uncommon_word": {
+            "label": "UW",
+            "dysarthric": {
+              "macro_speaker_wer": 0.640931,
+              "macro_speaker_cer": 0.538988,
+              "wer_pooled": 0.640931,
+              "cer_pooled": 0.538988,
+              "S_pp": 57.9657,
+              "D_pp": 1.59315,
+              "I_pp": 4.53435,
+              "exact_acc": 0.40125,
+              "empty_rate": 0.005,
+              "ins_any_rate": 0.0275,
+              "multi_ins_rate": 0.0075,
+              "repeat_loop_rate": 0.00125,
+              "length_dist": {
+                "empty": 0.005,
+                "len1": 0.95875,
+                "len2": 0.02875,
+                "len_ge3": 0.0075,
+                "len_ge5": 0.00125
+              }
+            },
+            "control": {
+              "macro_speaker_wer": 0.069853,
+              "macro_speaker_cer": 0.021642,
+              "wer_pooled": 0.069853,
+              "cer_pooled": 0.021642,
+              "S_pp": 5.88235,
+              "D_pp": 0.4902,
+              "I_pp": 0.61275,
+              "exact_acc": 0.94,
+              "empty_rate": 0.0,
+              "ins_any_rate": 0.00625,
+              "multi_ins_rate": 0.0,
+              "repeat_loop_rate": 0.0,
+              "length_dist": {
+                "empty": 0.0,
+                "len1": 0.97875,
+                "len2": 0.02125,
+                "len_ge3": 0.0,
+                "len_ge5": 0.0
+              }
+            }
+          }
+        },
+        "duration_buckets": {
+          "1-2s": {
+            "dysarthric": {
+              "macro_speaker_wer": 0.620175,
+              "macro_speaker_cer": 0.502078,
+              "wer_pooled": 0.244884,
+              "cer_pooled": 0.173509,
+              "S_pp": 23.9564,
+              "D_pp": 0.0,
+              "I_pp": 0.5319,
+              "exact_acc": 0.760119,
+              "empty_rate": 0.0,
+              "ins_any_rate": 0.005357,
+              "multi_ins_rate": 0.0,
+              "repeat_loop_rate": 0.0
+            },
+            "control": {
+              "macro_speaker_wer": 0.057288,
+              "macro_speaker_cer": 0.024009,
+              "wer_pooled": 0.05719,
+              "cer_pooled": 0.024348,
+              "S_pp": 5.52965,
+              "D_pp": 0.06555,
+              "I_pp": 0.12375,
+              "exact_acc": 0.94442,
+              "empty_rate": 0.0,
+              "ins_any_rate": 0.001244,
+              "multi_ins_rate": 0.0,
+              "repeat_loop_rate": 0.0
+            }
+          },
+          "2-3.5s": {
+            "dysarthric": {
+              "macro_speaker_wer": 0.471527,
+              "macro_speaker_cer": 0.380656,
+              "wer_pooled": 0.378937,
+              "cer_pooled": 0.239072,
+              "S_pp": 37.1195,
+              "D_pp": 0.422,
+              "I_pp": 0.3521,
+              "exact_acc": 0.624471,
+              "empty_rate": 0.0,
+              "ins_any_rate": 0.003554,
+              "multi_ins_rate": 0.0,
+              "repeat_loop_rate": 0.0
+            },
+            "control": {
+              "macro_speaker_wer": 0.098538,
+              "macro_speaker_cer": 0.027505,
+              "wer_pooled": 0.083192,
+              "cer_pooled": 0.022962,
+              "S_pp": 6.6623,
+              "D_pp": 0.64045,
+              "I_pp": 1.0164,
+              "exact_acc": 0.931134,
+              "empty_rate": 0.0,
+              "ins_any_rate": 0.010509,
+              "multi_ins_rate": 0.0,
+              "repeat_loop_rate": 0.0
+            }
+          },
+          ">=3.5s": {
+            "dysarthric": {
+              "macro_speaker_wer": 0.678438,
+              "macro_speaker_cer": 0.547567,
+              "wer_pooled": 0.831331,
+              "cer_pooled": 0.766788,
+              "S_pp": 70.6153,
+              "D_pp": 1.7301,
+              "I_pp": 10.78775,
+              "exact_acc": 0.274397,
+              "empty_rate": 0.007235,
+              "ins_any_rate": 0.027689,
+              "multi_ins_rate": 0.008283,
+              "repeat_loop_rate": 0.002096
+            },
+            "control": {
+              "macro_speaker_wer": 0.166666,
+              "macro_speaker_cer": 0.016129,
+              "wer_pooled": 0.166666,
+              "cer_pooled": 0.016129,
+              "S_pp": 16.66665,
+              "D_pp": 0.0,
+              "I_pp": 0.0,
+              "exact_acc": 0.833333,
+              "empty_rate": 0.0,
+              "ins_any_rate": 0.0,
+              "multi_ins_rate": 0.0,
+              "repeat_loop_rate": 0.0
+            }
+          }
+        },
+        "per_severity": {
+          "mild": {
+            "n_utterances": 510,
+            "macro_speaker_wer": 0.139535,
+            "macro_speaker_cer": 0.072928,
+            "wer_pooled": 0.139535,
+            "cer_pooled": 0.072928,
+            "S_pp": 11.8217,
+            "D_pp": 0.1938,
+            "I_pp": 1.938,
+            "exact_acc": 0.876471,
+            "empty_rate": 0.0,
+            "ins_any_rate": 0.013725,
+            "multi_ins_rate": 0.003922,
+            "repeat_loop_rate": 0.001961
+          },
+          "moderate": {
+            "n_utterances": 510,
+            "macro_speaker_wer": 0.44186,
+            "macro_speaker_cer": 0.29349,
+            "wer_pooled": 0.44186,
+            "cer_pooled": 0.29349,
+            "S_pp": 41.2791,
+            "D_pp": 0.969,
+            "I_pp": 1.938,
+            "exact_acc": 0.578431,
+            "empty_rate": 0.003922,
+            "ins_any_rate": 0.015686,
+            "multi_ins_rate": 0.001961,
+            "repeat_loop_rate": 0.0
+          },
+          "severe": {
+            "n_utterances": 510,
+            "macro_speaker_wer": 0.722868,
+            "macro_speaker_cer": 0.59445,
+            "wer_pooled": 0.722868,
+            "cer_pooled": 0.59445,
+            "S_pp": 68.4109,
+            "D_pp": 0.969,
+            "I_pp": 2.907,
+            "exact_acc": 0.307843,
+            "empty_rate": 0.001961,
+            "ins_any_rate": 0.02549,
+            "multi_ins_rate": 0.003922,
+            "repeat_loop_rate": 0.0
+          },
+          "profound": {
+            "n_utterances": 510,
+            "macro_speaker_wer": 0.947674,
+            "macro_speaker_cer": 1.030238,
+            "wer_pooled": 0.947674,
+            "cer_pooled": 1.030238,
+            "S_pp": 78.2946,
+            "D_pp": 1.7442,
+            "I_pp": 14.7287,
+            "exact_acc": 0.198039,
+            "empty_rate": 0.007843,
+            "ins_any_rate": 0.009804,
+            "multi_ins_rate": 0.005882,
+            "repeat_loop_rate": 0.001961
+          },
+          "control": {
+            "n_utterances": 1020,
+            "macro_speaker_wer": 0.063953,
+            "macro_speaker_cer": 0.023835,
+            "wer_pooled": 0.063953,
+            "cer_pooled": 0.023835,
+            "S_pp": 5.86245,
+            "D_pp": 0.1938,
+            "I_pp": 0.33915,
+            "exact_acc": 0.940686,
+            "empty_rate": 0.0,
+            "ins_any_rate": 0.003432,
+            "multi_ins_rate": 0.0,
+            "repeat_loop_rate": 0.0
+          }
+        },
+        "per_speaker": [
+          {
+            "fold": "fold_05",
+            "spk_anon": "SPK_008",
+            "severity": "control",
+            "cohort": "control",
+            "n_utterances": 510,
+            "wer": 0.063953,
+            "cer": 0.018855,
+            "S": 29,
+            "D": 1,
+            "I": 3,
+            "S_pp": 5.6202,
+            "D_pp": 0.1938,
+            "I_pp": 0.5814,
+            "exact_acc": 0.943137,
+            "empty_rate": 0.0,
+            "ins_any_rate": 0.005882,
+            "multi_ins_rate": 0.0,
+            "repeat_loop_rate": 0.0,
+            "length_dist": {
+              "empty": 0.0,
+              "len1": 0.984314,
+              "len2": 0.015686,
+              "len_ge3": 0.0,
+              "len_ge5": 0.0
+            }
+          },
+          {
+            "fold": "fold_05",
+            "spk_anon": "SPK_010",
+            "severity": "control",
+            "cohort": "control",
+            "n_utterances": 510,
+            "wer": 0.063953,
+            "cer": 0.022412,
+            "S": 31,
+            "D": 1,
+            "I": 1,
+            "S_pp": 6.0078,
+            "D_pp": 0.1938,
+            "I_pp": 0.1938,
+            "exact_acc": 0.939216,
+            "empty_rate": 0.0,
+            "ins_any_rate": 0.001961,
+            "multi_ins_rate": 0.0,
+            "repeat_loop_rate": 0.0,
+            "length_dist": {
+              "empty": 0.0,
+              "len1": 0.988235,
+              "len2": 0.011765,
+              "len_ge3": 0.0,
+              "len_ge5": 0.0
+            }
+          },
+          {
+            "fold": "fold_05",
+            "spk_anon": "SPK_013",
+            "severity": "profound",
+            "cohort": "dysarthric",
+            "n_utterances": 510,
+            "wer": 0.947674,
+            "cer": 1.030238,
+            "S": 404,
+            "D": 9,
+            "I": 76,
+            "S_pp": 78.2946,
+            "D_pp": 1.7442,
+            "I_pp": 14.7287,
+            "exact_acc": 0.198039,
+            "empty_rate": 0.007843,
+            "ins_any_rate": 0.009804,
+            "multi_ins_rate": 0.005882,
+            "repeat_loop_rate": 0.001961,
+            "length_dist": {
+              "empty": 0.007843,
+              "len1": 0.980392,
+              "len2": 0.005882,
+              "len_ge3": 0.005882,
+              "len_ge5": 0.003922
+            }
+          },
+          {
+            "fold": "fold_05",
+            "spk_anon": "SPK_019",
+            "severity": "mild",
+            "cohort": "dysarthric",
+            "n_utterances": 510,
+            "wer": 0.139535,
+            "cer": 0.072928,
+            "S": 61,
+            "D": 1,
+            "I": 10,
+            "S_pp": 11.8217,
+            "D_pp": 0.1938,
+            "I_pp": 1.938,
+            "exact_acc": 0.876471,
+            "empty_rate": 0.0,
+            "ins_any_rate": 0.013725,
+            "multi_ins_rate": 0.003922,
+            "repeat_loop_rate": 0.001961,
+            "length_dist": {
+              "empty": 0.0,
+              "len1": 0.976471,
+              "len2": 0.019608,
+              "len_ge3": 0.003922,
+              "len_ge5": 0.0
+            }
+          },
+          {
+            "fold": "fold_08",
+            "spk_anon": "SPK_007",
+            "severity": "severe",
+            "cohort": "dysarthric",
+            "n_utterances": 510,
+            "wer": 0.722868,
+            "cer": 0.59445,
+            "S": 353,
+            "D": 5,
+            "I": 15,
+            "S_pp": 68.4109,
+            "D_pp": 0.969,
+            "I_pp": 2.907,
+            "exact_acc": 0.307843,
+            "empty_rate": 0.001961,
+            "ins_any_rate": 0.02549,
+            "multi_ins_rate": 0.003922,
+            "repeat_loop_rate": 0.0,
+            "length_dist": {
+              "empty": 0.001961,
+              "len1": 0.968627,
+              "len2": 0.02549,
+              "len_ge3": 0.003922,
+              "len_ge5": 0.0
+            }
+          },
+          {
+            "fold": "fold_08",
+            "spk_anon": "SPK_011",
+            "severity": "control",
+            "cohort": "control",
+            "n_utterances": 510,
+            "wer": 0.067829,
+            "cer": 0.035219,
+            "S": 34,
+            "D": 1,
+            "I": 0,
+            "S_pp": 6.5891,
+            "D_pp": 0.1938,
+            "I_pp": 0.0,
+            "exact_acc": 0.933333,
+            "empty_rate": 0.0,
+            "ins_any_rate": 0.0,
+            "multi_ins_rate": 0.0,
+            "repeat_loop_rate": 0.0,
+            "length_dist": {
+              "empty": 0.0,
+              "len1": 0.990196,
+              "len2": 0.009804,
+              "len_ge3": 0.0,
+              "len_ge5": 0.0
+            }
+          },
+          {
+            "fold": "fold_08",
+            "spk_anon": "SPK_014",
+            "severity": "control",
+            "cohort": "control",
+            "n_utterances": 510,
+            "wer": 0.060078,
+            "cer": 0.018855,
+            "S": 27,
+            "D": 1,
+            "I": 3,
+            "S_pp": 5.2326,
+            "D_pp": 0.1938,
+            "I_pp": 0.5814,
+            "exact_acc": 0.947059,
+            "empty_rate": 0.0,
+            "ins_any_rate": 0.005882,
+            "multi_ins_rate": 0.0,
+            "repeat_loop_rate": 0.0,
+            "length_dist": {
+              "empty": 0.0,
+              "len1": 0.984314,
+              "len2": 0.015686,
+              "len_ge3": 0.0,
+              "len_ge5": 0.0
+            }
+          },
+          {
+            "fold": "fold_08",
+            "spk_anon": "SPK_023",
+            "severity": "moderate",
+            "cohort": "dysarthric",
+            "n_utterances": 510,
+            "wer": 0.44186,
+            "cer": 0.29349,
+            "S": 213,
+            "D": 5,
+            "I": 10,
+            "S_pp": 41.2791,
+            "D_pp": 0.969,
+            "I_pp": 1.938,
+            "exact_acc": 0.578431,
+            "empty_rate": 0.003922,
+            "ins_any_rate": 0.015686,
+            "multi_ins_rate": 0.001961,
+            "repeat_loop_rate": 0.0,
+            "length_dist": {
+              "empty": 0.003922,
+              "len1": 0.97451,
+              "len2": 0.019608,
+              "len_ge3": 0.001961,
+              "len_ge5": 0.0
+            }
+          }
+        ]
+      },
+      "delta3": {
+        "n_folds": 2,
+        "word_class": {
+          "digit": {
+            "label": "Digits",
+            "dysarthric": {
+              "macro_speaker_wer": 0.55,
+              "macro_speaker_cer": 0.4,
+              "wer_pooled": 0.55,
+              "cer_pooled": 0.4,
+              "S_pp": 53.75,
+              "D_pp": 1.25,
+              "I_pp": 0.0,
+              "exact_acc": 0.45,
+              "empty_rate": 0.0125,
+              "ins_any_rate": 0.0,
+              "multi_ins_rate": 0.0,
+              "repeat_loop_rate": 0.0,
+              "length_dist": {
+                "empty": 0.0125,
+                "len1": 0.9875,
+                "len2": 0.0,
+                "len_ge3": 0.0,
+                "len_ge5": 0.0
+              }
+            },
+            "control": {
+              "macro_speaker_wer": 0.1375,
+              "macro_speaker_cer": 0.040625,
+              "wer_pooled": 0.1375,
+              "cer_pooled": 0.040625,
+              "S_pp": 13.75,
+              "D_pp": 0.0,
+              "I_pp": 0.0,
+              "exact_acc": 0.8625,
+              "empty_rate": 0.0,
+              "ins_any_rate": 0.0,
+              "multi_ins_rate": 0.0,
+              "repeat_loop_rate": 0.0,
+              "length_dist": {
+                "empty": 0.0,
+                "len1": 1.0,
+                "len2": 0.0,
+                "len_ge3": 0.0,
+                "len_ge5": 0.0
+              }
+            }
+          },
+          "command_word": {
+            "label": "Commands",
+            "dysarthric": {
+              "macro_speaker_wer": 0.447369,
+              "macro_speaker_cer": 0.343458,
+              "wer_pooled": 0.447369,
+              "cer_pooled": 0.343458,
+              "S_pp": 44.07895,
+              "D_pp": 0.6579,
+              "I_pp": 0.0,
+              "exact_acc": 0.552631,
+              "empty_rate": 0.006579,
+              "ins_any_rate": 0.0,
+              "multi_ins_rate": 0.0,
+              "repeat_loop_rate": 0.0,
+              "length_dist": {
+                "empty": 0.006579,
+                "len1": 0.993421,
+                "len2": 0.0,
+                "len_ge3": 0.0,
+                "len_ge5": 0.0
+              }
+            },
+            "control": {
+              "macro_speaker_wer": 0.019737,
+              "macro_speaker_cer": 0.003504,
+              "wer_pooled": 0.019737,
+              "cer_pooled": 0.003504,
+              "S_pp": 1.9737,
+              "D_pp": 0.0,
+              "I_pp": 0.0,
+              "exact_acc": 0.980263,
+              "empty_rate": 0.0,
+              "ins_any_rate": 0.0,
+              "multi_ins_rate": 0.0,
+              "repeat_loop_rate": 0.0,
+              "length_dist": {
+                "empty": 0.0,
+                "len1": 1.0,
+                "len2": 0.0,
+                "len_ge3": 0.0,
+                "len_ge5": 0.0
+              }
+            }
+          },
+          "letter": {
+            "label": "Radio",
+            "dysarthric": {
+              "macro_speaker_wer": 0.435185,
+              "macro_speaker_cer": 0.352355,
+              "wer_pooled": 0.435185,
+              "cer_pooled": 0.352355,
+              "S_pp": 40.2778,
+              "D_pp": 2.31485,
+              "I_pp": 0.9259,
+              "exact_acc": 0.576923,
+              "empty_rate": 0.0,
+              "ins_any_rate": 0.009615,
+              "multi_ins_rate": 0.0,
+              "repeat_loop_rate": 0.0,
+              "length_dist": {
+                "empty": 0.0,
+                "len1": 0.975961,
+                "len2": 0.024039,
+                "len_ge3": 0.0,
+                "len_ge5": 0.0
+              }
+            },
+            "control": {
+              "macro_speaker_wer": 0.046297,
+              "macro_speaker_cer": 0.019928,
+              "wer_pooled": 0.046297,
+              "cer_pooled": 0.019928,
+              "S_pp": 4.62965,
+              "D_pp": 0.0,
+              "I_pp": 0.0,
+              "exact_acc": 0.951923,
+              "empty_rate": 0.0,
+              "ins_any_rate": 0.0,
+              "multi_ins_rate": 0.0,
+              "repeat_loop_rate": 0.0,
+              "length_dist": {
+                "empty": 0.0,
+                "len1": 0.961538,
+                "len2": 0.038462,
+                "len_ge3": 0.0,
+                "len_ge5": 0.0
+              }
+            }
+          },
+          "common_word": {
+            "label": "Common",
+            "dysarthric": {
+              "macro_speaker_wer": 0.455,
+              "macro_speaker_cer": 0.375746,
+              "wer_pooled": 0.455,
+              "cer_pooled": 0.375746,
+              "S_pp": 45.0,
+              "D_pp": 0.125,
+              "I_pp": 0.375,
+              "exact_acc": 0.54875,
+              "empty_rate": 0.00125,
+              "ins_any_rate": 0.00375,
+              "multi_ins_rate": 0.0,
+              "repeat_loop_rate": 0.0,
+              "length_dist": {
+                "empty": 0.00125,
+                "len1": 0.995,
+                "len2": 0.00375,
+                "len_ge3": 0.0,
+                "len_ge5": 0.0
+              }
+            },
+            "control": {
+              "macro_speaker_wer": 0.0625,
+              "macro_speaker_cer": 0.034701,
+              "wer_pooled": 0.0625,
+              "cer_pooled": 0.034701,
+              "S_pp": 6.125,
+              "D_pp": 0.0,
+              "I_pp": 0.125,
+              "exact_acc": 0.93875,
+              "empty_rate": 0.0,
+              "ins_any_rate": 0.00125,
+              "multi_ins_rate": 0.0,
+              "repeat_loop_rate": 0.0,
+              "length_dist": {
+                "empty": 0.0,
+                "len1": 0.99875,
+                "len2": 0.00125,
+                "len_ge3": 0.0,
+                "len_ge5": 0.0
+              }
+            }
+          },
+          "uncommon_word": {
+            "label": "UW",
+            "dysarthric": {
+              "macro_speaker_wer": 0.615197,
+              "macro_speaker_cer": 0.514958,
+              "wer_pooled": 0.615197,
+              "cer_pooled": 0.514958,
+              "S_pp": 58.2108,
+              "D_pp": 1.7157,
+              "I_pp": 1.59315,
+              "exact_acc": 0.39875,
+              "empty_rate": 0.005,
+              "ins_any_rate": 0.01,
+              "multi_ins_rate": 0.0025,
+              "repeat_loop_rate": 0.0,
+              "length_dist": {
+                "empty": 0.005,
+                "len1": 0.9775,
+                "len2": 0.015,
+                "len_ge3": 0.0025,
+                "len_ge5": 0.00125
+              }
+            },
+            "control": {
+              "macro_speaker_wer": 0.068627,
+              "macro_speaker_cer": 0.022756,
+              "wer_pooled": 0.068627,
+              "cer_pooled": 0.022756,
+              "S_pp": 5.88235,
+              "D_pp": 0.4902,
+              "I_pp": 0.4902,
+              "exact_acc": 0.94,
+              "empty_rate": 0.0,
+              "ins_any_rate": 0.005,
+              "multi_ins_rate": 0.0,
+              "repeat_loop_rate": 0.0,
+              "length_dist": {
+                "empty": 0.0,
+                "len1": 0.98,
+                "len2": 0.02,
+                "len_ge3": 0.0,
+                "len_ge5": 0.0
+              }
+            }
+          }
+        },
+        "duration_buckets": {
+          "1-2s": {
+            "dysarthric": {
+              "macro_speaker_wer": 0.618396,
+              "macro_speaker_cer": 0.499295,
+              "wer_pooled": 0.241337,
+              "cer_pooled": 0.16799,
+              "S_pp": 23.9564,
+              "D_pp": 0.0,
+              "I_pp": 0.1773,
+              "exact_acc": 0.760119,
+              "empty_rate": 0.0,
+              "ins_any_rate": 0.001785,
+              "multi_ins_rate": 0.0,
+              "repeat_loop_rate": 0.0
+            },
+            "control": {
+              "macro_speaker_wer": 0.056546,
+              "macro_speaker_cer": 0.02393,
+              "wer_pooled": 0.05657,
+              "cer_pooled": 0.024183,
+              "S_pp": 5.52965,
+              "D_pp": 0.06555,
+              "I_pp": 0.0619,
+              "exact_acc": 0.94442,
+              "empty_rate": 0.0,
+              "ins_any_rate": 0.000622,
+              "multi_ins_rate": 0.0,
+              "repeat_loop_rate": 0.0
+            }
+          },
+          "2-3.5s": {
+            "dysarthric": {
+              "macro_speaker_wer": 0.470676,
+              "macro_speaker_cer": 0.385997,
+              "wer_pooled": 0.377763,
+              "cer_pooled": 0.249926,
+              "S_pp": 37.2369,
+              "D_pp": 0.422,
+              "I_pp": 0.11735,
+              "exact_acc": 0.623286,
+              "empty_rate": 0.0,
+              "ins_any_rate": 0.001185,
+              "multi_ins_rate": 0.0,
+              "repeat_loop_rate": 0.0
+            },
+            "control": {
+              "macro_speaker_wer": 0.097058,
+              "macro_speaker_cer": 0.028864,
+              "wer_pooled": 0.081312,
+              "cer_pooled": 0.024855,
+              "S_pp": 6.6623,
+              "D_pp": 0.64045,
+              "I_pp": 0.82845,
+              "exact_acc": 0.931134,
+              "empty_rate": 0.0,
+              "ins_any_rate": 0.008571,
+              "multi_ins_rate": 0.0,
+              "repeat_loop_rate": 0.0
+            }
+          },
+          ">=3.5s": {
+            "dysarthric": {
+              "macro_speaker_wer": 0.579861,
+              "macro_speaker_cer": 0.475437,
+              "wer_pooled": 0.741827,
+              "cer_pooled": 0.663086,
+              "S_pp": 70.6153,
+              "D_pp": 1.9297,
+              "I_pp": 1.6377,
+              "exact_acc": 0.273451,
+              "empty_rate": 0.007235,
+              "ins_any_rate": 0.01136,
+              "multi_ins_rate": 0.002096,
+              "repeat_loop_rate": 0.0
+            },
+            "control": {
+              "macro_speaker_wer": 0.166666,
+              "macro_speaker_cer": 0.016129,
+              "wer_pooled": 0.166666,
+              "cer_pooled": 0.016129,
+              "S_pp": 16.66665,
+              "D_pp": 0.0,
+              "I_pp": 0.0,
+              "exact_acc": 0.833333,
+              "empty_rate": 0.0,
+              "ins_any_rate": 0.0,
+              "multi_ins_rate": 0.0,
+              "repeat_loop_rate": 0.0
+            }
+          }
+        },
+        "per_severity": {
+          "mild": {
+            "n_utterances": 510,
+            "macro_speaker_wer": 0.125969,
+            "macro_speaker_cer": 0.072572,
+            "wer_pooled": 0.125969,
+            "cer_pooled": 0.072572,
+            "S_pp": 11.8217,
+            "D_pp": 0.1938,
+            "I_pp": 0.5814,
+            "exact_acc": 0.880392,
+            "empty_rate": 0.0,
+            "ins_any_rate": 0.005882,
+            "multi_ins_rate": 0.0,
+            "repeat_loop_rate": 0.0
+          },
+          "moderate": {
+            "n_utterances": 510,
+            "macro_speaker_wer": 0.430233,
+            "macro_speaker_cer": 0.303095,
+            "wer_pooled": 0.430233,
+            "cer_pooled": 0.303095,
+            "S_pp": 41.4729,
+            "D_pp": 0.969,
+            "I_pp": 0.5814,
+            "exact_acc": 0.57451,
+            "empty_rate": 0.003922,
+            "ins_any_rate": 0.005882,
+            "multi_ins_rate": 0.0,
+            "repeat_loop_rate": 0.0
+          },
+          "severe": {
+            "n_utterances": 510,
+            "macro_speaker_wer": 0.703488,
+            "macro_speaker_cer": 0.601565,
+            "wer_pooled": 0.703488,
+            "cer_pooled": 0.601565,
+            "S_pp": 68.4109,
+            "D_pp": 1.3566,
+            "I_pp": 0.5814,
+            "exact_acc": 0.303922,
+            "empty_rate": 0.001961,
+            "ins_any_rate": 0.005882,
+            "multi_ins_rate": 0.0,
+            "repeat_loop_rate": 0.0
+          },
+          "profound": {
+            "n_utterances": 510,
+            "macro_speaker_wer": 0.817829,
+            "macro_speaker_cer": 0.820704,
+            "wer_pooled": 0.817829,
+            "cer_pooled": 0.820704,
+            "S_pp": 78.2946,
+            "D_pp": 1.7442,
+            "I_pp": 1.7442,
+            "exact_acc": 0.198039,
+            "empty_rate": 0.007843,
+            "ins_any_rate": 0.007843,
+            "multi_ins_rate": 0.003922,
+            "repeat_loop_rate": 0.0
+          },
+          "control": {
+            "n_utterances": 1020,
+            "macro_speaker_wer": 0.062984,
+            "macro_speaker_cer": 0.024369,
+            "wer_pooled": 0.062984,
+            "cer_pooled": 0.024369,
+            "S_pp": 5.86245,
+            "D_pp": 0.1938,
+            "I_pp": 0.24225,
+            "exact_acc": 0.940686,
+            "empty_rate": 0.0,
+            "ins_any_rate": 0.002451,
+            "multi_ins_rate": 0.0,
+            "repeat_loop_rate": 0.0
+          }
+        },
+        "per_speaker": [
+          {
+            "fold": "fold_05",
+            "spk_anon": "SPK_008",
+            "severity": "control",
+            "cohort": "control",
+            "n_utterances": 510,
+            "wer": 0.062016,
+            "cer": 0.021345,
+            "S": 29,
+            "D": 1,
+            "I": 2,
+            "S_pp": 5.6202,
+            "D_pp": 0.1938,
+            "I_pp": 0.3876,
+            "exact_acc": 0.943137,
+            "empty_rate": 0.0,
+            "ins_any_rate": 0.003922,
+            "multi_ins_rate": 0.0,
+            "repeat_loop_rate": 0.0,
+            "length_dist": {
+              "empty": 0.0,
+              "len1": 0.986275,
+              "len2": 0.013725,
+              "len_ge3": 0.0,
+              "len_ge5": 0.0
+            }
+          },
+          {
+            "fold": "fold_05",
+            "spk_anon": "SPK_010",
+            "severity": "control",
+            "cohort": "control",
+            "n_utterances": 510,
+            "wer": 0.063953,
+            "cer": 0.022412,
+            "S": 31,
+            "D": 1,
+            "I": 1,
+            "S_pp": 6.0078,
+            "D_pp": 0.1938,
+            "I_pp": 0.1938,
+            "exact_acc": 0.939216,
+            "empty_rate": 0.0,
+            "ins_any_rate": 0.001961,
+            "multi_ins_rate": 0.0,
+            "repeat_loop_rate": 0.0,
+            "length_dist": {
+              "empty": 0.0,
+              "len1": 0.988235,
+              "len2": 0.011765,
+              "len_ge3": 0.0,
+              "len_ge5": 0.0
+            }
+          },
+          {
+            "fold": "fold_05",
+            "spk_anon": "SPK_013",
+            "severity": "profound",
+            "cohort": "dysarthric",
+            "n_utterances": 510,
+            "wer": 0.817829,
+            "cer": 0.820704,
+            "S": 404,
+            "D": 9,
+            "I": 9,
+            "S_pp": 78.2946,
+            "D_pp": 1.7442,
+            "I_pp": 1.7442,
+            "exact_acc": 0.198039,
+            "empty_rate": 0.007843,
+            "ins_any_rate": 0.007843,
+            "multi_ins_rate": 0.003922,
+            "repeat_loop_rate": 0.0,
+            "length_dist": {
+              "empty": 0.007843,
+              "len1": 0.982353,
+              "len2": 0.005882,
+              "len_ge3": 0.003922,
+              "len_ge5": 0.001961
+            }
+          },
+          {
+            "fold": "fold_05",
+            "spk_anon": "SPK_019",
+            "severity": "mild",
+            "cohort": "dysarthric",
+            "n_utterances": 510,
+            "wer": 0.125969,
+            "cer": 0.072572,
+            "S": 61,
+            "D": 1,
+            "I": 3,
+            "S_pp": 11.8217,
+            "D_pp": 0.1938,
+            "I_pp": 0.5814,
+            "exact_acc": 0.880392,
+            "empty_rate": 0.0,
+            "ins_any_rate": 0.005882,
+            "multi_ins_rate": 0.0,
+            "repeat_loop_rate": 0.0,
+            "length_dist": {
+              "empty": 0.0,
+              "len1": 0.984314,
+              "len2": 0.015686,
+              "len_ge3": 0.0,
+              "len_ge5": 0.0
+            }
+          },
+          {
+            "fold": "fold_08",
+            "spk_anon": "SPK_007",
+            "severity": "severe",
+            "cohort": "dysarthric",
+            "n_utterances": 510,
+            "wer": 0.703488,
+            "cer": 0.601565,
+            "S": 353,
+            "D": 7,
+            "I": 3,
+            "S_pp": 68.4109,
+            "D_pp": 1.3566,
+            "I_pp": 0.5814,
+            "exact_acc": 0.303922,
+            "empty_rate": 0.001961,
+            "ins_any_rate": 0.005882,
+            "multi_ins_rate": 0.0,
+            "repeat_loop_rate": 0.0,
+            "length_dist": {
+              "empty": 0.001961,
+              "len1": 0.992157,
+              "len2": 0.005882,
+              "len_ge3": 0.0,
+              "len_ge5": 0.0
+            }
+          },
+          {
+            "fold": "fold_08",
+            "spk_anon": "SPK_011",
+            "severity": "control",
+            "cohort": "control",
+            "n_utterances": 510,
+            "wer": 0.067829,
+            "cer": 0.034863,
+            "S": 34,
+            "D": 1,
+            "I": 0,
+            "S_pp": 6.5891,
+            "D_pp": 0.1938,
+            "I_pp": 0.0,
+            "exact_acc": 0.933333,
+            "empty_rate": 0.0,
+            "ins_any_rate": 0.0,
+            "multi_ins_rate": 0.0,
+            "repeat_loop_rate": 0.0,
+            "length_dist": {
+              "empty": 0.0,
+              "len1": 0.990196,
+              "len2": 0.009804,
+              "len_ge3": 0.0,
+              "len_ge5": 0.0
+            }
+          },
+          {
+            "fold": "fold_08",
+            "spk_anon": "SPK_014",
+            "severity": "control",
+            "cohort": "control",
+            "n_utterances": 510,
+            "wer": 0.05814,
+            "cer": 0.018855,
+            "S": 27,
+            "D": 1,
+            "I": 2,
+            "S_pp": 5.2326,
+            "D_pp": 0.1938,
+            "I_pp": 0.3876,
+            "exact_acc": 0.947059,
+            "empty_rate": 0.0,
+            "ins_any_rate": 0.003922,
+            "multi_ins_rate": 0.0,
+            "repeat_loop_rate": 0.0,
+            "length_dist": {
+              "empty": 0.0,
+              "len1": 0.986275,
+              "len2": 0.013725,
+              "len_ge3": 0.0,
+              "len_ge5": 0.0
+            }
+          },
+          {
+            "fold": "fold_08",
+            "spk_anon": "SPK_023",
+            "severity": "moderate",
+            "cohort": "dysarthric",
+            "n_utterances": 510,
+            "wer": 0.430233,
+            "cer": 0.303095,
+            "S": 214,
+            "D": 5,
+            "I": 3,
+            "S_pp": 41.4729,
+            "D_pp": 0.969,
+            "I_pp": 0.5814,
+            "exact_acc": 0.57451,
+            "empty_rate": 0.003922,
+            "ins_any_rate": 0.005882,
+            "multi_ins_rate": 0.0,
+            "repeat_loop_rate": 0.0,
+            "length_dist": {
+              "empty": 0.003922,
+              "len1": 0.984314,
+              "len2": 0.011765,
+              "len_ge3": 0.0,
+              "len_ge5": 0.0
+            }
+          }
+        ]
+      }
+    }
+  },
+  "eos_side_effects": {
+    "W1": {
+      "delta3": {
+        "delta": 3.0,
+        "patient_macro_wer": 0.523255,
+        "patient_gain_pp": 3.5369,
+        "control_change_pp": -0.0484,
+        "S_pp_change": 0.2422,
+        "D_pp_change": 0.2423,
+        "I_pp_change": -4.0213,
+        "CER_change": -0.03424,
+        "exact_change_pp": -0.3922,
+        "multi_ins_change_pp": -0.1961,
+        "empty_change_pp": 0.098
+      },
+      "delta4": {
+        "delta": 4.0,
+        "patient_macro_wer": 0.522286,
+        "patient_gain_pp": 3.6338,
+        "control_change_pp": 0.0484,
+        "S_pp_change": 0.3392,
+        "D_pp_change": 0.3392,
+        "I_pp_change": -4.312,
+        "CER_change": -0.03264,
+        "exact_change_pp": -0.5883,
+        "multi_ins_change_pp": -0.2451,
+        "empty_change_pp": 0.098
+      },
+      "delta5": {
+        "delta": 5.0,
+        "patient_macro_wer": 0.52374,
+        "patient_gain_pp": 3.4884,
+        "control_change_pp": 0.2906,
+        "S_pp_change": 0.5814,
+        "D_pp_change": 0.3876,
+        "I_pp_change": -4.4573,
+        "CER_change": -0.028104,
+        "exact_change_pp": -0.8823,
+        "multi_ins_change_pp": -0.2451,
+        "empty_change_pp": 0.098
+      }
+    },
+    "W2": {
+      "delta3": {
+        "delta": 3.0,
+        "patient_macro_wer": 0.437016,
+        "patient_gain_pp": 3.2946,
+        "control_change_pp": 0.0,
+        "S_pp_change": 0.1938,
+        "D_pp_change": 0.0969,
+        "I_pp_change": -3.5852,
+        "CER_change": -0.016898,
+        "exact_change_pp": -0.2451,
+        "multi_ins_change_pp": -0.0981,
+        "empty_change_pp": 0.0
+      },
+      "delta4": {
+        "delta": 4.0,
+        "patient_macro_wer": 0.437984,
+        "patient_gain_pp": 3.1978,
+        "control_change_pp": 0.0,
+        "S_pp_change": 0.3392,
+        "D_pp_change": 0.0969,
+        "I_pp_change": -3.6337,
+        "CER_change": -0.017788,
+        "exact_change_pp": -0.3922,
+        "multi_ins_change_pp": -0.0981,
+        "empty_change_pp": 0.0
+      },
+      "delta5": {
+        "delta": 5.0,
+        "patient_macro_wer": 0.439438,
+        "patient_gain_pp": 3.0524,
+        "control_change_pp": 0.0485,
+        "S_pp_change": 0.5814,
+        "D_pp_change": 0.0969,
+        "I_pp_change": -3.7306,
+        "CER_change": -0.0201,
+        "exact_change_pp": -0.6373,
+        "multi_ins_change_pp": -0.0981,
+        "empty_change_pp": 0.0
+      }
+    },
+    "W3": {
+      "delta3": {
+        "delta": 3.0,
+        "patient_macro_wer": 0.519379,
+        "patient_gain_pp": 4.3605,
+        "control_change_pp": -0.0969,
+        "S_pp_change": 0.0485,
+        "D_pp_change": 0.0969,
+        "I_pp_change": -4.5058,
+        "CER_change": -0.048293,
+        "exact_change_pp": -0.098,
+        "multi_ins_change_pp": -0.294,
+        "empty_change_pp": 0.0
+      },
+      "delta4": {
+        "delta": 4.0,
+        "patient_macro_wer": 0.518895,
+        "patient_gain_pp": 4.4089,
+        "control_change_pp": -0.0969,
+        "S_pp_change": 0.1938,
+        "D_pp_change": 0.2907,
+        "I_pp_change": -4.8934,
+        "CER_change": -0.057987,
+        "exact_change_pp": -0.3921,
+        "multi_ins_change_pp": -0.3921,
+        "empty_change_pp": 0.0
+      },
+      "delta5": {
+        "delta": 5.0,
+        "patient_macro_wer": 0.520348,
+        "patient_gain_pp": 4.2636,
+        "control_change_pp": 0.1454,
+        "S_pp_change": 0.5329,
+        "D_pp_change": 0.3391,
+        "I_pp_change": -5.1357,
+        "CER_change": -0.064301,
+        "exact_change_pp": -0.7843,
+        "multi_ins_change_pp": -0.3921,
+        "empty_change_pp": 0.0
+      }
+    }
+  },
+  "reference_prior_variants_deltas_0_3_4_5": {
+    "V1": {
+      "0.0": {
+        "patient_macro_wer": 0.636628,
+        "patient_macro_cer": 0.443437,
+        "control_macro_wer": 0.05717
+      },
+      "3.0": {
+        "patient_macro_wer": 0.530038,
+        "patient_macro_cer": 0.424404,
+        "control_macro_wer": 0.055717
+      },
+      "4.0": {
+        "patient_macro_wer": 0.523255,
+        "patient_macro_cer": 0.427695,
+        "control_macro_wer": 0.055232
+      },
+      "5.0": {
+        "patient_macro_wer": 0.520833,
+        "patient_macro_cer": 0.432497,
+        "control_macro_wer": 0.05717
+      }
+    },
+    "X1_F1": {
+      "0.0": {
+        "patient_macro_wer": 0.556686,
+        "patient_macro_cer": 0.412664,
+        "control_macro_wer": 0.047481
+      },
+      "3.0": {
+        "patient_macro_wer": 0.510174,
+        "patient_macro_cer": 0.405461,
+        "control_macro_wer": 0.046996
+      },
+      "4.0": {
+        "patient_macro_wer": 0.506298,
+        "patient_macro_cer": 0.410174,
+        "control_macro_wer": 0.046512
+      },
+      "5.0": {
+        "patient_macro_wer": 0.506298,
+        "patient_macro_cer": 0.4164,
+        "control_macro_wer": 0.049904
+      }
+    },
+    "X2_F1": {
+      "0.0": {
+        "patient_macro_wer": 0.540698,
+        "patient_macro_cer": 0.416667,
+        "control_macro_wer": 0.04312
+      },
+      "3.0": {
+        "patient_macro_wer": 0.509205,
+        "patient_macro_cer": 0.411153,
+        "control_macro_wer": 0.042636
+      },
+      "4.0": {
+        "patient_macro_wer": 0.503391,
+        "patient_macro_cer": 0.411953,
+        "control_macro_wer": 0.041667
+      },
+      "5.0": {
+        "patient_macro_wer": 0.502907,
+        "patient_macro_cer": 0.420135,
+        "control_macro_wer": 0.043121
+      }
+    },
+    "S8_C12": {
+      "0.0": {
+        "patient_macro_wer": 0.604651,
+        "patient_macro_cer": 0.418357,
+        "control_macro_wer": 0.048935
+      },
+      "3.0": {
+        "patient_macro_wer": 0.511143,
+        "patient_macro_cer": 0.401192,
+        "control_macro_wer": 0.047966
+      },
+      "4.0": {
+        "patient_macro_wer": 0.503876,
+        "patient_macro_cer": 0.404304,
+        "control_macro_wer": 0.047481
+      },
+      "5.0": {
+        "patient_macro_wer": 0.501938,
+        "patient_macro_cer": 0.411687,
+        "control_macro_wer": 0.048934
+      }
+    }
+  },
+  "fold_direction_conflicts": [
+    {
+      "delta": 0.0,
+      "pair": [
+        "W1",
+        "W3"
+      ],
+      "fold_05_diff": -0.012597,
+      "fold_08_diff": 0.003876
+    },
+    {
+      "delta": 3.0,
+      "pair": [
+        "W1",
+        "W3"
+      ],
+      "fold_05_diff": -0.007752,
+      "fold_08_diff": 0.015504
+    },
+    {
+      "delta": 4.0,
+      "pair": [
+        "W1",
+        "W3"
+      ],
+      "fold_05_diff": -0.003876,
+      "fold_08_diff": 0.010659
+    },
+    {
+      "delta": 5.0,
+      "pair": [
+        "W1",
+        "W3"
+      ],
+      "fold_05_diff": -0.002907,
+      "fold_08_diff": 0.00969
+    }
+  ],
+  "pending_units": []
+}
