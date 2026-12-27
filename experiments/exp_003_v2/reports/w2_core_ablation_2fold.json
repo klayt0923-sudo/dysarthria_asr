@@ -1,0 +1,243 @@
+{
+  "schema_version": "1.0",
+  "report": "EXP003 W2_core (pure PiSSA+DoRA) attribution ablation (de-identified)",
+  "code_commit": "a99f80778b9fc355fe80e4ca0b1b8004d523cbfd",
+  "variant": "W2_core",
+  "trainable_params": 3446784,
+  "protocol": {
+    "folds": [
+      "fold_05",
+      "fold_08"
+    ],
+    "seed": 42,
+    "precision": "bf16_train_fp32_master",
+    "patience": 6,
+    "lr": 0.0001,
+    "wd": 0.01,
+    "note": "only 192 PiSSA+DoRA linears; no proj_out bypass, no LN unfreeze, no Conv2 bypass"
+  },
+  "raw_per_fold": {
+    "fold_05": {
+      "deltas": {
+        "0.0": {
+          "patient_wer": 0.486434,
+          "patient_cer": 0.428495,
+          "patient_S_pp": 41.8605,
+          "patient_D_pp": 2.2287,
+          "patient_I_pp": 4.5543,
+          "patient_exact": 0.554902,
+          "patient_empty": 0.017647,
+          "patient_multi_ins": 0.003922,
+          "control_wer": 0.040698,
+          "radio_wer": 0.453704,
+          "uw_wer": 0.541667,
+          "ge35_wer": 0.574451
+        },
+        "3.0": {
+          "patient_wer": 0.46124,
+          "patient_cer": 0.412487,
+          "patient_S_pp": 41.8605,
+          "patient_D_pp": 2.2287,
+          "patient_I_pp": 2.0349,
+          "patient_exact": 0.558824,
+          "patient_empty": 0.017647,
+          "patient_multi_ins": 0.00098,
+          "control_wer": 0.03876,
+          "radio_wer": 0.416667,
+          "uw_wer": 0.514706,
+          "ge35_wer": 0.498901
+        },
+        "4.0": {
+          "patient_wer": 0.453488,
+          "patient_cer": 0.411242,
+          "patient_S_pp": 42.1512,
+          "patient_D_pp": 2.2287,
+          "patient_I_pp": 0.969,
+          "patient_exact": 0.555882,
+          "patient_empty": 0.017647,
+          "patient_multi_ins": 0.0,
+          "control_wer": 0.037791
+        },
+        "5.0": {
+          "patient_wer": 0.45155,
+          "patient_cer": 0.404127,
+          "patient_S_pp": 42.2481,
+          "patient_D_pp": 2.3256,
+          "patient_I_pp": 0.5814,
+          "patient_exact": 0.553922,
+          "patient_empty": 0.017647,
+          "patient_multi_ins": 0.0,
+          "control_wer": 0.039729
+        }
+      },
+      "unit": {
+        "fold": "fold_05",
+        "variant": "W2_core",
+        "best_sha256": "e57bfbd5849c28c77d42c6db95ecd9ac1021bf9cd4e4a767c037b83fc17c9037",
+        "val_ce": 0.524744,
+        "n_val": 2040
+      }
+    },
+    "fold_08": {
+      "deltas": {
+        "0.0": {
+          "patient_wer": 0.505814,
+          "patient_cer": 0.390786,
+          "patient_S_pp": 48.3527,
+          "patient_D_pp": 0.5814,
+          "patient_I_pp": 1.6473,
+          "patient_exact": 0.511765,
+          "patient_empty": 0.0,
+          "patient_multi_ins": 0.00098,
+          "control_wer": 0.031977,
+          "radio_wer": 0.435185,
+          "uw_wer": 0.568627,
+          "ge35_wer": 0.538899
+        },
+        "3.0": {
+          "patient_wer": 0.5,
+          "patient_cer": 0.386873,
+          "patient_S_pp": 48.2558,
+          "patient_D_pp": 0.6783,
+          "patient_I_pp": 1.0659,
+          "patient_exact": 0.511765,
+          "patient_empty": 0.0,
+          "patient_multi_ins": 0.0,
+          "control_wer": 0.031008,
+          "radio_wer": 0.435185,
+          "uw_wer": 0.558824,
+          "ge35_wer": 0.530424
+        },
+        "4.0": {
+          "patient_wer": 0.498062,
+          "patient_cer": 0.387051,
+          "patient_S_pp": 48.2558,
+          "patient_D_pp": 0.7752,
+          "patient_I_pp": 0.7752,
+          "patient_exact": 0.510784,
+          "patient_empty": 0.0,
+          "patient_multi_ins": 0.0,
+          "control_wer": 0.031977
+        },
+        "5.0": {
+          "patient_wer": 0.500969,
+          "patient_cer": 0.392743,
+          "patient_S_pp": 48.7403,
+          "patient_D_pp": 0.8721,
+          "patient_I_pp": 0.4845,
+          "patient_exact": 0.504902,
+          "patient_empty": 0.0,
+          "patient_multi_ins": 0.0,
+          "control_wer": 0.031977
+        }
+      },
+      "unit": {
+        "fold": "fold_08",
+        "variant": "W2_core",
+        "best_sha256": "0ab6c57dfc4c28d4554f12c5c8f4c19443b86098ded94ec540527d32babf6ca0",
+        "val_ce": 0.554636,
+        "n_val": 2040
+      }
+    }
+  },
+  "training_per_fold": {
+    "fold_05": {
+      "best_step": 1464,
+      "final_step": 3660,
+      "val_ce": 0.524744,
+      "patient_wer_delta0": 0.486434,
+      "control_wer_delta0": 0.040698,
+      "patient_ce": 1.015785,
+      "control_ce": 0.033703,
+      "trainable_params": 3446784
+    },
+    "fold_08": {
+      "best_step": 2196,
+      "final_step": 4392,
+      "val_ce": 0.554636,
+      "patient_wer_delta0": 0.505814,
+      "control_wer_delta0": 0.031977,
+      "patient_ce": 1.081698,
+      "control_ce": 0.027574,
+      "trainable_params": 3446784
+    }
+  },
+  "raw_fold_mean": {
+    "0.0": {
+      "patient_wer": 0.496124,
+      "patient_cer": 0.409641,
+      "patient_S_pp": 45.1066,
+      "patient_D_pp": 1.40505,
+      "patient_I_pp": 3.1008,
+      "patient_exact": 0.533334,
+      "patient_empty": 0.008823,
+      "patient_multi_ins": 0.002451,
+      "control_wer": 0.036337,
+      "radio_wer": 0.444445,
+      "uw_wer": 0.555147,
+      "ge35_wer": 0.556675
+    },
+    "3.0": {
+      "patient_wer": 0.48062,
+      "patient_cer": 0.39968,
+      "patient_S_pp": 45.05815,
+      "patient_D_pp": 1.4535,
+      "patient_I_pp": 1.5504,
+      "patient_exact": 0.535295,
+      "patient_empty": 0.008823,
+      "patient_multi_ins": 0.00049,
+      "control_wer": 0.034884,
+      "radio_wer": 0.425926,
+      "uw_wer": 0.536765,
+      "ge35_wer": 0.514663
+    },
+    "4.0": {
+      "patient_wer": 0.475775,
+      "patient_cer": 0.399146,
+      "patient_S_pp": 45.2035,
+      "patient_D_pp": 1.50195,
+      "patient_I_pp": 0.8721,
+      "patient_exact": 0.533333,
+      "patient_empty": 0.008823,
+      "patient_multi_ins": 0.0,
+      "control_wer": 0.034884
+    },
+    "5.0": {
+      "patient_wer": 0.47626,
+      "patient_cer": 0.398435,
+      "patient_S_pp": 45.4942,
+      "patient_D_pp": 1.59885,
+      "patient_I_pp": 0.53295,
+      "patient_exact": 0.529412,
+      "patient_empty": 0.008823,
+      "patient_multi_ins": 0.0,
+      "control_wer": 0.035853
+    }
+  },
+  "comparison_delta0_delta3": {
+    "W1": {
+      "delta0_patient_wer": 0.558624,
+      "delta3_patient_wer": 0.523255
+    },
+    "W2": {
+      "delta0_patient_wer": 0.469962,
+      "delta3_patient_wer": 0.437016
+    },
+    "W2_core": {
+      "delta0_patient_wer": 0.496124,
+      "delta3_patient_wer": 0.48062
+    },
+    "V1_p8": {
+      "delta0_patient_wer": 0.616279,
+      "delta3_patient_wer": 0.516957
+    },
+    "B3_d1": {
+      "delta0_patient_wer": 0.468024,
+      "delta3_patient_wer": 0.409883
+    }
+  },
+  "sources": {
+    "W1_W2": "experiments/exp_003_v2/reports/wallbreakers_2fold.json",
+    "V1_p8_B3_d1": "experiments/exp_003_v2/reports/localization_surgery.json"
+  }
+}

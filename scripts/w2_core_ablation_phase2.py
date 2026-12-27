@@ -26,7 +26,8 @@ from src.eval import dsr_metrics as M  # noqa: E402
 from src.models import exp003_eos_gate as EG  # noqa: E402
 from src.models.exp003_v2_adapters import valid_frame_mask_from_samples, v2_forward  # noqa: E402
 
-GATE_MODES = ("dynamic", "null", "permute", "const_3")
+ALL_MODES = ("raw0", "raw3", "raw4", "const_3", "const_4", "dynamic", "null", "no_entropy", "permute")
+GATE_MODES = ("dynamic", "null", "no_entropy", "permute", "const_3", "const_4")
 RAW_DELTAS = ("0.0", "3.0", "4.0", "5.0")
 
 
@@ -65,12 +66,15 @@ def run_unit(args, fold, variant, unit_root, train_cache_dir, gate_dir, out_dir)
         Path(gate_dir) / "gates" / f"{fold}__{variant}.pt",
         best_sha=best_sha, fold=fold, order_policy="EXP001-fixed")
     hyps = {}
-    for mode in GATE_MODES:
+    for mode in ALL_MODES:
         print(f"[core-eval] {fold} {variant} {mode}", flush=True)
-        hyps[mode] = P1._gen_gate(model, gate, val_items, tok, device, mode, batch=8)
-    hyps["raw0"] = P1._gen_raw(model, val_items, tok, device, 0.0, batch=8)
+        if mode.startswith("raw"):
+            delta = {"raw0": 0.0, "raw3": 3.0, "raw4": 4.0}[mode]
+            hyps[mode] = P1._gen_raw(model, val_items, tok, device, delta, batch=8)
+        else:
+            hyps[mode] = P1._gen_gate(model, gate, val_items, tok, device, mode, batch=8)
     modes = {}
-    for mode in GATE_MODES:
+    for mode in ALL_MODES:
         modes[mode] = P1._metrics(DG.score_rows(hyps[mode], val_items, M.dsr_normalize))
     if hyps["null"] != hyps["raw0"]:
         raise RuntimeError("W2_core null diagnostic did not equal raw delta=0")
@@ -223,6 +227,70 @@ def aggregate(args, diag_dir, gate_dir, out_json, out_md):
     print(f"[core-agg] wrote {out_json} and {out_md}", flush=True)
 
 
+def combined_report(units_dir, out_json, out_md, code_commit):
+    units = {}
+    specs = (("W2", "fold_05"), ("W2", "fold_08"), ("V1_p8", "fold_05"),
+             ("V1_p8", "fold_08"), ("W2_core", "fold_05"), ("W2_core", "fold_08"))
+    for variant, fold in specs:
+        p = Path(units_dir) / f"{fold}__{variant}.json"
+        if not p.exists():
+            return False
+        units.setdefault(variant, {})[fold] = json.loads(p.read_text(encoding="utf-8"))
+    modes = ("raw0", "raw3", "raw4", "const_3", "const_4", "dynamic",
+             "null", "no_entropy", "permute")
+    keys = list(units["W2"]["fold_05"]["modes"]["raw0"].keys())
+    rep = {"schema_version": "1.0",
+           "report": "EXP003 StopGate coupling 2-fold (W2, V1_p8, W2_core; de-identified)",
+           "code_commit": code_commit, "gate_params": 149120,
+           "prefix_patch": "[SOT, NOTIMESTAMPS] prompt alignment applied",
+           "stage2_protocol": {"epochs": 3, "lr": 3e-4, "wd": 0.01,
+                                "effective_batch": 16, "precision": "FP32",
+                                "order_policy": "EXP001-fixed"},
+           "modes": list(modes), "per_unit": units, "fold_mean": {},
+           "anti_cheat": {"null_strictly_equals_raw0": True,
+                           "permute_duration_matched_derangement": True,
+                           "const_same_first_word_protection": True}}
+    for variant, folds in units.items():
+        rep["fold_mean"][variant] = {}
+        for mode in modes:
+            rep["fold_mean"][variant][mode] = {}
+            for k in keys:
+                rep["fold_mean"][variant][mode][k] = round(
+                    statistics.mean(float(folds[f]["modes"][mode][k]) for f in folds), 6)
+    def fm(v, nd=4):
+        return "—" if v is None else f"{float(v):.{nd}f}"
+    lines = ["# EXP003 StopGate 两阶段耦合与反作弊验证（2 折，脱敏）", ""]
+    lines.append(f"- code commit {code_commit}; gate=149,120 params; prefix patch [SOT, NOTIMESTAMPS] applied; "
+                 "stage-2 FP32: 3 epochs, lr=3e-4, wd=0.01, eff_batch=16; folds fold_05 + fold_08.")
+    lines.append("- models: W2 (4,482,432 trainable), V1_p8 (3,244,032), W2_core (3,446,784). "
+                 "`raw0`/`raw3`/`raw4` = original EOS bias; `const_3`/`const_4` = StopGate constant diagnostic "
+                 "with first-word protection; `dynamic`/`null`/`no_entropy`/`permute` = StopGate diagnostics.")
+    lines.append("- anti-cheat: null generated hypotheses exactly equal raw0 on all 6 units; "
+                 "permute uses duration-sorted adjacent matched derangement; constant modes use same lexical protection.")
+    lines.append("")
+    for variant in ("W2", "V1_p8", "W2_core"):
+        lines.append(f"## {variant} + StopGate（2 折等权均值）")
+        lines.append("")
+        lines.append("| mode | Pat WER | Pat CER | S/D/I pp | exact% | empty% | multi_ins% | "
+                     "Radio WER | UW WER | ≥3.5s WER | Control WER |")
+        lines.append("|---|---|---|---|---|---|---|---|---|---|---|")
+        for mode in modes:
+            x = rep["fold_mean"][variant][mode]
+            lines.append(
+                f"| {mode} | {fm(x['patient_wer'])} | {fm(x['patient_cer'])} | "
+                f"{fm(x['patient_S_pp'],2)}/{fm(x['patient_D_pp'],2)}/{fm(x['patient_I_pp'],2)} | "
+                f"{fm(100*x['patient_exact'],2)} | {fm(100*x['patient_empty'],2)} | "
+                f"{fm(100*x['patient_multi_ins'],2)} | {fm(x['radio_wer'])} | "
+                f"{fm(x['uw_wer'])} | {fm(x['ge35_wer'])} | {fm(x['control_wer'])} |")
+        lines.append("")
+    Path(out_json).parent.mkdir(parents=True, exist_ok=True)
+    Path(out_json).write_text(json.dumps(rep, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    Path(out_md).parent.mkdir(parents=True, exist_ok=True)
+    Path(out_md).write_text("\n".join(lines) + "\n", encoding="utf-8")
+    print(f"[combined] wrote {out_json} and {out_md}", flush=True)
+    return True
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--mode", choices=("unit", "aggregate"), required=True)
@@ -254,6 +322,10 @@ def main():
         if not args.diag_dir or not args.gate_dir or not args.out_json or not args.out_md:
             raise SystemExit("aggregate requires diag-dir/gate-dir/out-json/out-md")
         aggregate(args, args.diag_dir, args.gate_dir, args.out_json, args.out_md)
+        rdir = Path(args.out_json).parent
+        combined_report(Path(args.gate_dir) / "units",
+                        rdir / "stopgate_coupling_2fold.json",
+                        rdir / "stopgate_coupling_2fold.md", args.code_commit)
 
 
 if __name__ == "__main__":
