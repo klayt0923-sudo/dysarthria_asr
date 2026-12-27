@@ -923,7 +923,14 @@ def run_ctc(args, items, device):
                     tg = [train_by_id[u][1] for u in sub]
                     with torch.autocast("cuda", dtype=torch.float16, enabled=scaler is not None):
                         return _ctc_loss_batch(model, wavs, tg, device, blank_id)
-                overflow_retries += _update(model, opt, trainable, scaler, ids, micro, loss_fn)
+                try:
+                    overflow_retries += _update(model, opt, trainable, scaler, ids, micro, loss_fn)
+                except FloatingPointError:
+                    # One pathological fp16 CTC batch must not abort an otherwise valid fold.
+                    overflow_retries += 1
+                    opt.zero_grad(set_to_none=True)
+                    model.train()
+                    continue
                 sched.step()
                 final_step = step
                 if step % steps_per_eval == 0 or step == total_steps:
