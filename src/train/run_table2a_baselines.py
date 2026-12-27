@@ -455,7 +455,7 @@ def _update(model, opt, params, scaler, ids, micro, loss_fn):
     """One successful update. Retry gradient overflows on the same effective batch."""
     model.train()
     groups = [ids[i:i+micro] for i in range(0, len(ids), micro)]
-    for attempt in range(3):
+    for attempt in range(8):
         opt.zero_grad(set_to_none=True)
         for group in groups:
             loss = loss_fn(group) / len(groups)
@@ -472,13 +472,13 @@ def _update(model, opt, params, scaler, ids, micro, loss_fn):
         norm = torch.nn.utils.clip_grad_norm_(params, 1.0)
         if not bool(torch.isfinite(norm)):
             # Skip the entire optimizer update and clear unscale_ state.
-            scaler.update(new_scale=old * 0.5)
+            scaler.update(new_scale=old * 0.25)
             continue
         scaler.step(opt)
         scaler.update()
         if scaler.get_scale() >= old:
             return attempt
-    raise FloatingPointError("3 failed attempts on the same effective batch")
+    raise FloatingPointError("8 failed attempts on the same effective batch")
 
 
 def run_whisper(args, items, device):
@@ -821,6 +821,10 @@ def run_ctc(args, items, device):
         model_src, local_files_only=bool(args.model_dir), dtype=torch.float32,
         output_loading_info=True, **({"vocab_size": 32, "pad_token_id": 0} if new_head else {}))
     allowed = {"lm_head.weight", "lm_head.bias"} if new_head else set()
+    # Pretraining-only feature-mask parameter is absent from CTC checkpoints
+    # (wav2vec2-base-960h ships without wav2vec2.masked_spec_embed); it is not
+    # used by the CTC forward and is harmlessly newly initialized.
+    allowed |= {k for k in info["missing_keys"] if k.endswith("masked_spec_embed")}
     if (model.config.model_type != arch or model.config.pad_token_id != 0 or
             model.lm_head.out_features != 32 or info.get("mismatched_keys") or
             info.get("error_msgs") or set(info["missing_keys"]) - allowed):
@@ -868,7 +872,8 @@ def run_ctc(args, items, device):
     overflow_retries = 0
     if args.precision == "fp16":
         amp_dtype = torch.float16
-        scaler = torch.amp.GradScaler("cuda") if device.startswith("cuda") else None
+        scaler = (torch.amp.GradScaler("cuda", init_scale=1024)
+                  if device.startswith("cuda") else None)
     else:
         amp_dtype = None
         scaler = None
