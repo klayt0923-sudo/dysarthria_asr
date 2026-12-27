@@ -316,6 +316,12 @@ def param_counts(model):
     return int(total), int(trainable)
 
 
+def unit_best_path(out_dir, family, model_id, fold, mode):
+    """Per-unit best state path: concurrent folds/modes must never share best.pt."""
+    slug = str(model_id).replace("/", "__").replace(" ", "_")
+    return Path(out_dir) / f".best_{family}_{slug}_{fold}_{mode}.pt"
+
+
 # ---------------------------------------------------------------------------
 # Whisper
 # ---------------------------------------------------------------------------
@@ -430,6 +436,7 @@ def _whisper_generate(model, val_feats, tok, device, eos_id, delta, batch=8):
 def run_whisper(args, items, device):
     from transformers import WhisperForConditionalGeneration, WhisperProcessor
     t0 = time.time()
+    best_path = unit_best_path(args.out_dir, "whisper", args.model_id, args.fold, args.mode)
     model_src = args.model_dir or args.model_id
     processor = WhisperProcessor.from_pretrained(model_src, local_files_only=bool(args.model_dir))
     tok = processor.tokenizer
@@ -541,15 +548,15 @@ def run_whisper(args, items, device):
                         patience = 0
                         tmp = args.out_dir / f".best_{os.getpid()}.pt"
                         torch.save(model.state_dict(), tmp)
-                        os.replace(tmp, args.out_dir / "best.pt")
+                        os.replace(tmp, best_path)
                     else:
                         patience += 1
                         if patience >= args.patience:
                             break
             if patience >= args.patience:
                 break
-        if (args.out_dir / "best.pt").exists():
-            model.load_state_dict(torch.load(args.out_dir / "best.pt", map_location="cpu",
+        if best_path.exists():
+            model.load_state_dict(torch.load(best_path, map_location="cpu",
                                              weights_only=False))
             model.to(device)
         best_val = _whisper_eval_ce(model, val_feats, val_labels, device)
@@ -703,7 +710,9 @@ def _ctc_loss_batch(model, wavs, targets, device, blank_id=0):
     wav_pad = wav_pad.to(device)
     mask = mask.to(device)
     logits = model(input_values=wav_pad, attention_mask=mask).logits
-    log_probs = logits.log_softmax(dim=-1).transpose(0, 1)
+    # Cast logits to FP32 before log_softmax/CTC loss: fp16 CTC loss can overflow
+    # to inf on T4 with zero_infinity; this keeps the loss numerically stable.
+    log_probs = logits.float().log_softmax(dim=-1).transpose(0, 1)
     in_lens = _ctc_out_lengths(model, lengths.to(device)).clamp(
         min=1, max=max(1, log_probs.shape[0])).to(torch.long)
     flat = []
@@ -757,6 +766,7 @@ def _ctc_greedy_decode(model, val_wavs, id_to_token, device, batch=8):
 def run_ctc(args, items, device):
     from transformers import AutoModelForCTC
     t0 = time.time()
+    best_path = unit_best_path(args.out_dir, "ctc", args.model_id, args.fold, args.mode)
     model_src = args.model_dir or args.model_id
     tok, new_head = load_ctc_tokenizer(model_src, bool(args.model_dir))
     model = AutoModelForCTC.from_pretrained(
@@ -838,6 +848,7 @@ def run_ctc(args, items, device):
                     step -= 1
                     break
                 opt.zero_grad(set_to_none=True)
+                step_ok = True
                 for m in range(0, len(ids), micro):
                     sub = ids[m:m + micro]
                     wavs = [load_wav_16k(train_by_id[u][0]["audio_path"]) for u in sub]
@@ -846,7 +857,8 @@ def run_ctc(args, items, device):
                         with torch.autocast(device_type="cuda", dtype=amp_dtype):
                             loss = _ctc_loss_batch(model, wavs, tg, device, blank_id) / accum
                         if not bool(torch.isfinite(loss)):
-                            raise RuntimeError("non-finite CTC train loss")
+                            step_ok = False
+                            break
                         if scaler is not None:
                             scaler.scale(loss).backward()
                         else:
@@ -854,16 +866,22 @@ def run_ctc(args, items, device):
                     else:
                         loss = _ctc_loss_batch(model, wavs, tg, device, blank_id) / accum
                         if not bool(torch.isfinite(loss)):
-                            raise RuntimeError("non-finite CTC train loss")
+                            step_ok = False
+                            break
                         loss.backward()
-                if scaler is not None:
-                    scaler.unscale_(opt)
-                    torch.nn.utils.clip_grad_norm_(trainable, 1.0)
-                    scaler.step(opt)
-                    scaler.update()
+                if step_ok:
+                    if scaler is not None:
+                        scaler.unscale_(opt)
+                        torch.nn.utils.clip_grad_norm_(trainable, 1.0)
+                        scaler.step(opt)
+                        scaler.update()
+                    else:
+                        torch.nn.utils.clip_grad_norm_(trainable, 1.0)
+                        opt.step()
                 else:
-                    torch.nn.utils.clip_grad_norm_(trainable, 1.0)
-                    opt.step()
+                    opt.zero_grad(set_to_none=True)
+                    if scaler is not None:
+                        scaler.update()
                 sched.step()
                 final_step = step
                 if step % steps_per_eval == 0:
@@ -874,15 +892,15 @@ def run_ctc(args, items, device):
                         patience = 0
                         tmp = args.out_dir / f".best_{os.getpid()}.pt"
                         torch.save(model.state_dict(), tmp)
-                        os.replace(tmp, args.out_dir / "best.pt")
+                        os.replace(tmp, best_path)
                     else:
                         patience += 1
                         if patience >= args.patience:
                             break
             if patience >= args.patience:
                 break
-        if (args.out_dir / "best.pt").exists():
-            model.load_state_dict(torch.load(args.out_dir / "best.pt", map_location="cpu",
+        if best_path.exists():
+            model.load_state_dict(torch.load(best_path, map_location="cpu",
                                              weights_only=False))
             model.to(device)
         best_val = _ctc_eval_loss(model, val_wavs, val_targets, device)

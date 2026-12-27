@@ -201,3 +201,11 @@ def test_ctc_new_char_head_vocab_and_optimizer_groups():
     opt_reuse = T2A.build_ctc_optimizer(m, False, backbone_lr=1e-5, weight_decay=0.01)
     assert len(opt_reuse.param_groups) == 1
     assert opt_reuse.param_groups[0]["lr"] == pytest.approx(1e-5)
+
+
+def test_unit_best_path_unique_for_concurrent_folds_and_modes(tmp_path):
+    a = T2A.unit_best_path(tmp_path, "whisper", "openai/whisper-small.en", "fold_05", "lora")
+    b = T2A.unit_best_path(tmp_path, "whisper", "openai/whisper-small.en", "fold_08", "lora")
+    c = T2A.unit_best_path(tmp_path, "whisper", "openai/whisper-small.en", "fold_05", "zs")
+    assert a != b and a != c and b != c
+    assert a.name.startswith(".best_whisper_openai__whisper-small.en_fold_05_lora")
