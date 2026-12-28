@@ -166,7 +166,7 @@ def _check_full_pissa(model, sd, prefix, *_):
     # EXP001 restores the full residual, unlike D1's adapter-only checkpoint.
     # Validate saved bytes before load_state_dict can overwrite both tensors.
     for name, layer in model.named_modules():
-        if not isinstance(layer, WB.PiSSADoRALinear):
+        if not isinstance(layer, (WB.PiSSADoRALinear, WB.PiSSALinear)):
             continue
         key = prefix + (name + "." if name else "")
         w = sd[key + "base_layer.weight"]
@@ -351,7 +351,8 @@ def main(argv=None):
                 "93ab881920b8a5663c4895450541dd2aa86ec3bec1cfb138d041bda7ae44963c",
                 "install the complete W2/W3 patch including the residual fingerprint check")
     if a.ours in ("W2", "W3", "W2_core"):
-        require(file_sha256(WB.__file__) == "6c70474051f7abb2cf9a97cea2e06e52a9705512f279463708688e97ddb69766",
+        require(hashlib.sha256(Path(WB.__file__).read_bytes().replace(b"\r\n", b"\n")).hexdigest()
+                == "b9eac967a1fa48f467c29015eab6d28b5fc3d1211261711feb8623aed40c138c",
                 "use the W2/W3 patch on 5b014a2 (including W2 ablation variants)")
     manifest, paths, plans, words, audio_id = inputs(a, cfg)
     check_archive(a.old_preds, OLD, plans, manifest)

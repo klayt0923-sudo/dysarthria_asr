@@ -81,6 +81,10 @@ def _read_hyps(path: Path):
             if not line.strip():
                 continue
             r = json.loads(line)
+            if (r["hyp_norm"] != M.dsr_normalize(r["hyp_text"])
+                    or M.wer_counts(r["ref_norm"], r["hyp_norm"]) != (r["edits_word"], r["n_ref_words"])
+                    or M.cer_counts(r["ref_norm"], r["hyp_norm"]) != (r["edits_char"], r["n_ref_chars"])):
+                raise ValueError("inconsistent frozen open prediction")
             by[(r["fold_id"], r["system"])][r["utt_id"]] = r["hyp_text"]
     return by
 
@@ -136,21 +140,29 @@ def _load_best(model, ckpt_dir, state_entry):
     best = Path(ckpt_dir) / "best.pt"
     if not best.is_file():
         raise FileNotFoundError(best)
-    payload = torch.load(best, map_location="cpu", weights_only=False)
+    from src.train import run_table1_extra as X
+    if X.file_sha256(best) != state_entry["best_sha256"]:
+        raise ValueError("best.pt SHA256 mismatch")
+    payload = torch.load(best, map_location="cpu", weights_only=True)
     st = payload.get("state") or {}
     if int(st.get("best_step", -1)) != int(state_entry["best_step"]):
         raise ValueError("best.pt step != state.json best_step")
-    model.load_state_dict(payload["model"])
+    if st.get("global_step") != state_entry["best_step"]:
+        raise ValueError("best.pt is not the selected step")
+    X._check_full_pissa(model, payload["model"], "")
+    model.load_state_dict(payload["model"], strict=True)
     model.eval()
     return str(best)
 
 
 def _metric_entry(hyps, items):
     rows = DG.score_rows(hyps, items, M.dsr_normalize)
-    pat = DG._basic([r for r in rows if r["cohort"] == "dysarthric"])
+    if len({r["spk"] for r in rows}) != 1 or any(r["cohort"] != "dysarthric" for r in rows):
+        raise ValueError("expected one patient per test fold")
+    pat = DG._basic(rows)
     return {
-        "patient_macro_wer": pat["patient_macro_wer"],
-        "patient_macro_cer": pat["patient_macro_cer"],
+        "patient_macro_wer": sum(r["word_edits"] for r in rows) / pat["ref_words"],
+        "patient_macro_cer": sum(r["char_edits"] for r in rows) / pat["ref_chars"],
         "patient_S_pp": pat["S_pp"], "patient_D_pp": pat["D_pp"],
         "patient_I_pp": pat["I_pp"],
         "patient_exact": pat["exact_acc"],
@@ -167,7 +179,8 @@ def _mean_entry(vals):
     for k in ("patient_macro_wer", "patient_macro_cer", "patient_exact",
               "patient_empty", "patient_multi_ins", "patient_ins_any"):
         xs = [v[k] for v in vals if v.get(k) is not None]
-        out[k] = round(statistics.mean(xs), 6) if xs else None
+        out[k] = (M.macro_mean(dict(enumerate(xs))) if k in ("patient_macro_wer", "patient_macro_cer")
+                  else round(statistics.mean(xs), 6))
     for k in ("patient_S_pp", "patient_D_pp", "patient_I_pp"):
         xs = [v[k] for v in vals if v.get(k) is not None]
         out[k] = round(statistics.mean(xs), 4) if xs else None
@@ -206,6 +219,7 @@ def main(argv=None):
     pred_path = root / "extra_seed42.jsonl.gz"
     if not pred_path.is_file():
         raise FileNotFoundError(pred_path)
+    X.check_archive(pred_path, SYSTEMS, plans, manifest)
     hyps_pred = _read_hyps(pred_path)
     ckpts = {}
     for f in FOLDS:
@@ -217,7 +231,13 @@ def main(argv=None):
                 raise FileNotFoundError(best)
             if (f, system) not in hyps_pred:
                 raise RuntimeError(f"missing frozen predictions for {f}/{system}")
-            ckpts[(f, system)] = (ck, completed[key])
+            entry = completed[key]
+            if (entry.get("variant") != VARIANT[system] or entry.get("gated") is not False
+                    or entry.get("loaded_best_step") != entry["best_step"]):
+                raise ValueError(f"not a verified ungated unit: {key}")
+            if a.check_only and X.file_sha256(best) != entry["best_sha256"]:
+                raise ValueError(f"best.pt SHA256 mismatch: {key}")
+            ckpts[(f, system)] = (ck, entry)
     if a.check_only:
         print(json.dumps({
             "status": "CHECK_ONLY_PASS", "units": len(ckpts),
@@ -232,7 +252,7 @@ def main(argv=None):
     proc = WhisperProcessor.from_pretrained(str(a.model_dir), local_files_only=True)
     tok = proc.tokenizer
     eos_id = getattr(tok, "eos_token_id", None) or tok.convert_tokens_to_ids("<|endoftext|>")
-    lexical = EG.lexical_ids(tok, int(tok.vocab_size))
+    lexical = None
     units = []
     for f in FOLDS:
         test_ids = plans[f][2]
@@ -242,7 +262,9 @@ def main(argv=None):
             variant = VARIANT[system]
             ck, entry = ckpts[(f, system)]
             model = D.build_unit_model(a.model_dir, variant, seed=42, device=a.device)
-            X.make_optimizer(model, variant, cfg)
+            if lexical is None:
+                # Tokenizer.vocab_size can exclude Whisper's added IDs.
+                lexical = EG.lexical_ids(tok, model.config.vocab_size)
             _load_best(model, ck, entry)
             unit = {"fold": f, "system": system, "variant": variant,
                     "n_utterances": len(items), "conditions": {}}
@@ -295,7 +317,9 @@ def main(argv=None):
     out.mkdir(parents=True, exist_ok=True)
     jp = out / "table1_eos_sensitivity.json"
     mp = out / "table1_eos_sensitivity.md"
-    jp.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    if jp.is_symlink() or mp.is_symlink():
+        raise ValueError("refusing linked report paths")
+    D._atomic_json(jp, report)
     L = ["# Table 1 EOS sensitivity (V1 + Ours/W2, 15-fold, de-identified)\n",
          "\n- delta=0 is verified against frozen extra_seed42 predictions and is NOT modified.",
          "\n- `const_3` protects the first generated word (EOS +3 after first lexical token); "
@@ -320,7 +344,7 @@ def main(argv=None):
             cells = [f"{pf[c]['patient_macro_wer']:.6f}/{pf[c]['patient_macro_cer']:.6f}"
                      for c in CONDITIONS]
             L.append(f"| {f} | {system} | " + " | ".join(cells) + " |")
-    mp.write_text("\n".join(L) + "\n", encoding="utf-8")
+    D._atomic_text(mp, "\n".join(L) + "\n")
     print(f"[eos-relay] COMPLETE units={len(units)} elapsed={time.time()-t0:.1f}s", flush=True)
     return 0
 

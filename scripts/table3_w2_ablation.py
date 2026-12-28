@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import os
 import statistics
 import subprocess
@@ -70,7 +71,7 @@ def _check_only():
 
 
 def _train_args(a, fold, variant):
-    cmd = [sys.executable, "-u", "-m", "src.train.run_exp003_v2_d1",
+    cmd = [sys.executable, "-u", str(REPO / "src/train/run_exp003_v2_d1.py"), "--resume",
            "--mode", "d1", "--precision", "bf16", "--folds", fold,
            "--variants", variant, "--model-dir", str(a.model_dir),
            "--manifest", str(a.manifest), "--fold-csv", str(a.fold_csv),
@@ -89,7 +90,7 @@ def _diag_args(a, fold, variant):
             "--model-dir", str(a.model_dir), "--manifest", str(a.manifest),
             "--fold-csv", str(a.fold_csv), "--bundle-sha-json", str(a.whitelist_manifest),
             "--feature-cache-dir", str(a.feature_cache_dir),
-            "--gen-batch", "16", "--eos-deltas", "0,3,4,5",
+            "--device", str(a.device), "--gen-batch", "16", "--eos-deltas", "0,3,4,5",
             "--detail-deltas", "0,3",
             "--out-json", str(a.out_dir / "diag" / f"{fold}__{variant}.json"),
             "--out-md", str(a.out_dir / "diag" / f"{fold}__{variant}.md")] + \
@@ -97,7 +98,30 @@ def _diag_args(a, fold, variant):
            sum((["--reserved", str(r)] for r in a.reserved), [])
 
 
+def _verify_pair(out, fold, variant, bundle_sha=None):
+    from src.train import run_exp003_v2_d1 as D1
+    d = out / "units" / f"{fold}__{variant}"
+    train = json.loads((d / "d1_report.json").read_text(encoding="utf-8"))
+    diag = json.loads((out / "diag" / f"{fold}__{variant}.json").read_text(encoding="utf-8"))
+    unit, restore = diag["unit"], train["restore"]
+    if (any((r["fold"], r["variant"]) != (fold, variant) for r in (train, unit))
+            or train["params"]["trainable_params"] != EXPECTED[variant]
+            or train["seed"] != 42 or train["precision"] != "bf16"
+            or train["config_sha256"] != D1.PINNED_CONFIG_SHA256
+            or train["base_sha256"] != D1.BASE_MODEL_SHA
+            or (bundle_sha is not None and (train["data_slice_sha256"] != bundle_sha
+                                             or train["code_sha256"] != D1.code_digest()))
+            or train["nonfinite_count"] or train["collapsed"] or unit["n_val"] != 2040
+            or restore["best_step"] != restore["loaded_best_step"]
+            or not unit["best_sha256"] or restore["best_sha256"] != unit["best_sha256"]):
+        raise ValueError(f"mismatched D1/diagnostic: {fold}/{variant}")
+
+
 def run_training(a):
+    from src.train import run_exp003_v2_d1 as D1
+    if D1.sha256_file(a.model_dir / "model.safetensors") != D1.BASE_MODEL_SHA:
+        raise ValueError("unexpected Whisper base")
+    bundles = json.loads(a.whitelist_manifest.read_text(encoding="utf-8"))["folds"]
     for fold in FOLDS:
         for variant in NEW_VARIANTS:
             unit_dir = a.out_dir / "units" / f"{fold}__{variant}"
@@ -105,16 +129,20 @@ def run_training(a):
                 _run(_train_args(a, fold, variant))
             if not (a.out_dir / "diag" / f"{fold}__{variant}.json").is_file():
                 _run(_diag_args(a, fold, variant))
+            _verify_pair(a.out_dir, fold, variant, bundles[fold]["sha256"])
 
 
 def _mean(xs):
-    xs = [float(x) for x in xs if x is not None]
-    return round(statistics.mean(xs), 6) if xs else None
+    if len(xs) != len(FOLDS) or any(x is None or not math.isfinite(x) for x in xs):
+        raise ValueError("expected two finite fold metrics")
+    return round(statistics.mean(xs), 6)
 
 
 def _diag_delta(path, delta):
     d = json.loads(Path(path).read_text(encoding="utf-8"))
-    for e in d.get("eos_sweep") or []:
+    if sum(float(e["delta"]) == float(delta) for e in d["eos_sweep"]) != 1:
+        raise ValueError(f"missing or duplicate delta {delta}: {path}")
+    for e in d["eos_sweep"]:
         if abs(float(e["delta"]) - float(delta)) < 1e-9:
             pat = (e.get("cohorts") or {}).get("dysarthric") or {}
             ctl = (e.get("cohorts") or {}).get("control") or {}
@@ -147,7 +175,7 @@ def _baseline_rows(report_dir):
     core = json.loads((report_dir / "w2_core_ablation_2fold.json").read_text(encoding="utf-8"))
     rows["W2_core"] = {"trainable": EXPECTED["W2_core"],
                        "source": "w2_core_ablation_2fold.json", "delta": {}}
-    for ds in ("0.0", "3.0"):
+    for ds in DELTAS:
         r = (core.get("raw_fold_mean") or {}).get(ds)
         if r:
             rows["W2_core"]["delta"][ds] = {
@@ -178,13 +206,14 @@ def build_report(out_dir, report_dir):
                     k: _mean([x[k] for x in vals])
                     for k in ("patient_macro_wer", "patient_macro_cer",
                               "control_macro_wer", "control_macro_cer")}
-    rows = _baseline_rows(report_dir)
+    rows = _baseline_rows(REPO / "experiments/exp_003_v2/reports")
     rows.update(new_rows)
     report = {
         "schema_version": "1.0",
         "report": "Table 3 W2 component ablation (fold_05 + fold_08, de-identified)",
         "protocol": {"folds": list(FOLDS), "seed": 42, "precision": "r10 L40S bf16",
-                     "patience": 6, "base_variants": ["V1_p8", "W1", "W2_core", "W2"],
+                     "patience_by_variant": {v: 8 if v == "V1_p8" else 6 for v in ALL_VARIANTS},
+                     "base_variants": ["V1_p8", "W1", "W2_core", "W2"],
                      "new_variants": list(NEW_VARIANTS),
                      "note": "one-component-at-a-time W2 ablations; delta=3/4/5 are sensitivity columns"},
         "trainable_params": {v: EXPECTED[v] for v in ALL_VARIANTS},
@@ -196,7 +225,7 @@ def build_report(out_dir, report_dir):
     mp = report_dir / "table3_w2_ablation_2fold.md"
     jp.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     L = ["# Table 3 W2 component ablation (2-fold, de-identified)\n",
-         "\n- folds: fold_05 + fold_08; seed=42; r10 L40S bf16; D1 patience=6.",
+         "\n- folds: fold_05 + fold_08; seed=42; r10 L40S bf16; patience=6 (V1_p8=8).",
          "\n- one-component-at-a-time ablation around W2; EOS delta=0/3 sensitivity columns.\n",
          "| variant | trainable | delta0 Patient WER/CER | delta0 Control WER/CER | delta3 Patient WER/CER | delta3 Control WER/CER |",
          "|---|---|---|---|---|---|"]
@@ -207,9 +236,7 @@ def build_report(out_dir, report_dir):
             return x.get(f"{cohort}_macro_{metric}")
         def pair(ds, cohort):
             w, c = cell(ds, cohort, "wer"), cell(ds, cohort, "cer")
-            if w is None or c is None:
-                return "—"
-            return f"{w:.6f}/{c:.6f}"
+            return "/".join("—" if x is None else f"{x:.6f}" for x in (w, c))
         L.append(f"| {v} | {r['trainable']} | {pair('0.0','patient')} | "
                  f"{pair('0.0','control')} | {pair('3.0','patient')} | "
                  f"{pair('3.0','control')} |")
@@ -243,6 +270,8 @@ def main(argv=None):
             raise SystemExit("train needs --out-dir/--model-dir/--whitelist-manifest")
         if not a.audio_root:
             raise SystemExit("train needs --audio-root")
+        if not a.reserved:
+            a.reserved = [REPO / "experiments/exp_001_baseline/block2_split.csv"]
         if a.feature_cache_dir is None:
             a.feature_cache_dir = a.out_dir / "feature_cache"
         a.out_dir.mkdir(parents=True, exist_ok=True)
@@ -251,6 +280,10 @@ def main(argv=None):
     if a.mode in ("all", "report"):
         if a.out_dir is None:
             raise SystemExit("report needs --out-dir")
+        if a.mode == "report":
+            for fold in FOLDS:
+                for variant in NEW_VARIANTS:
+                    _verify_pair(a.out_dir, fold, variant)
         r = build_report(a.out_dir, a.report_dir)
         print(f"[relay-b] report variants={len(r['variants'])}", flush=True)
     return 0

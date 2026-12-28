@@ -20,6 +20,7 @@ from __future__ import annotations
 import argparse
 import csv
 import gzip
+import hashlib
 import json
 import math
 import os
@@ -50,7 +51,8 @@ DATA = REPO / "experiments/exp_000_data_audit"
 BASE = REPO / "experiments/exp_001_baseline"
 CONFIGS = ("D13+C13", "D13+C123")
 VARIANTS = ("V1", "W2")
-SEVERITIES = ("mild", "moderate", "severe", "profound")
+BANDS = {"mild": "H", "moderate": "M", "severe": "L", "profound": "VL"}
+SEVERITIES = tuple(BANDS)
 
 
 def load_manifest(path: Path):
@@ -61,6 +63,8 @@ def load_manifest(path: Path):
                 continue
             r = dict(r)
             r["dur_s"] = float(r["dur_s"]) if r.get("dur_s") not in (None, "") else None
+            if r["utt_id"] in rows:
+                raise ValueError("duplicate M5 utterance")
             rows[r["utt_id"]] = r
     return rows
 
@@ -82,9 +86,13 @@ def build_protocol(manifest_path: Path, split_path: Path, ctest_path: Path,
     if len({(r["spk_anon"], r["block"], r["prompt_id"]) for r in man.values()}) != len(man):
         raise ValueError("duplicate (speaker, block, prompt) keys")
     roles = {}
-    for r in load_csv(split_path):
+    role_rows = load_csv(split_path)
+    for r in role_rows:
         roles[(r["spk_anon"], r["block"])] = r
-    ctest = {(r["spk_anon"], r["block"]): r for r in load_csv(ctest_path)}
+    ctest_rows = load_csv(ctest_path)
+    ctest = {(r["spk_anon"], r["block"]): r for r in ctest_rows}
+    if not (len(roles) == len(role_rows) == len(ctest) == len(ctest_rows) == 84):
+        raise ValueError("duplicate or missing split row")
     can = json.loads(canonical_path.read_text(encoding="utf-8"))
     canon = set(can["prompt_ids"])
     if len(canon) != 155 or can.get("lexicon_id") != "uaspeech_canonical_155":
@@ -95,6 +103,8 @@ def build_protocol(manifest_path: Path, split_path: Path, ctest_path: Path,
             if (spk, block) not in roles or (spk, block) not in ctest:
                 raise ValueError(f"missing protocol row {block}")
             r = roles[(spk, block)]
+            if r["cohort"] != spkcohort(man, spk) or ctest[(spk, block)]["cohort"] != r["cohort"]:
+                raise ValueError("speaker cohort drift")
             exp_role = "test" if (block == "B2") else "train"
             if r["role"] != exp_role:
                 raise ValueError("unexpected block role")
@@ -124,6 +134,17 @@ def build_protocol(manifest_path: Path, split_path: Path, ctest_path: Path,
     test_ids = pat_b2
     test_set = set(test_ids)
     ctest_ids = sorted(u for u in test_ids if man[u]["prompt_id"] in canon)
+    if (len(train_c13), len(train_c123), len(test_ids), len(ctest_ids)) != (14245,17560,3821,2321):
+        raise ValueError("Block-2 M5 counts drift")
+    if set(ctest_ids) != {u for u in test_ids if man[u]["prompt_kind"] != "uncommon_word"}:
+        raise ValueError("canonical-155 IDs disagree with TEST minus UW")
+    per_ctest = Counter(man[u]["spk_anon"] for u in ctest_ids)
+    if any(per_ctest[sp] != int(ctest[sp, "B2"]["n_utts_test_canonical_155_eval_mic5"])
+           for sp in speakers):
+        raise ValueError("CTEST per-speaker drift")
+    groups = {(man[u]["spk_anon"], man[u]["severity_band"]) for u in test_ids}
+    if Counter(s for _, s in groups) != {"mild":5, "moderate":3, "severe":3, "profound":4}:
+        raise ValueError("unexpected severity grouping")
     # zero-leakage / subset invariants
     if set(test_ids) & set(train_c13):
         raise ValueError("patient Block-2 test leaked into D13+C13 train")
@@ -140,8 +161,6 @@ def build_protocol(manifest_path: Path, split_path: Path, ctest_path: Path,
         raise ValueError("non-patient-B2 test row")
     if any(man[u]["cohort"] != "dysarthric" for u in ctest_ids):
         raise ValueError("control in CTEST")
-    if any(u in train_c13 for u in test_ids):
-        raise ValueError("train/test speaker utterance overlap")
     # deterministic 10% validation split of each training pool
     def split_val(train, cfg):
         rng = random.Random(42)
@@ -203,27 +222,11 @@ def audio_paths(manifest, audio_roots, model_dir):
 
 # Local copies keep this relay independent of scripts/ at import time and ensure
 # no raw transcript ever enters reports.
-def DG_align_counts(ref, hyp):
-    import difflib
-    sm = difflib.SequenceMatcher(a=ref, b=hyp, autojunk=False)
-    S = D = I = 0
-    for tag, i1, i2, j1, j2 in sm.get_opcodes():
-        if tag == "replace":
-            S += min(i2 - i1, j2 - j1)
-            D += max(0, (i2 - i1) - (j2 - j1))
-            I += max(0, (j2 - j1) - (i2 - i1))
-        elif tag == "delete":
-            D += i2 - i1
-        elif tag == "insert":
-            I += j2 - j1
-    return S, D, I
+DG_align_counts = D._align_counts_sdi
 
 
 def DG_char_edits(ref, hyp):
-    import difflib
-    sm = difflib.SequenceMatcher(a=ref, b=hyp, autojunk=False)
-    return sum(max(i2 - i1, j2 - j1) for tag, i1, i2, j1, j2 in sm.get_opcodes()
-               if tag != "equal")
+    return M.cer_counts(ref, hyp)[0]
 
 
 def DG_has_repeat3(words):
@@ -283,7 +286,7 @@ def _rows_with_align(hyps, ids, manifest, subset, normalizer):
     rows = []
     for u in ids:
         ref = normalizer(manifest[u]["word"] or "")
-        hyp = normalizer(hyps.get(u, ""))
+        hyp = normalizer(hyps[u])
         S, D, I = DG_align_counts(ref.split(), hyp.split())
         rows.append({
             "spk": manifest[u]["spk_anon"], "cohort": manifest[u]["cohort"],
@@ -299,12 +302,32 @@ def _rows_with_align(hyps, ids, manifest, subset, normalizer):
 
 def _report_metrics(rows):
     out = {"overall": _metrics(rows), "per_severity": {}, "subsets": {}}
-    for sev in SEVERITIES:
-        out["per_severity"][sev] = _metrics([r for r in rows if r["severity"] == sev])
+    groups = {}
+    for sev, band in BANDS.items():
+        sub = [r for r in rows if r["severity"] == sev]
+        m = out["per_severity"][sev] = _metrics(sub)
+        m["intelligibility"] = band
+        if sub:
+            sp = defaultdict(lambda: [0, 0])
+            for r in sub:
+                sp[r["spk"]][0] += r["S"] + r["D"] + r["I"]
+                sp[r["spk"]][1] += r["ref_words"]
+            groups[band] = (len(sp), (m["S"]+m["D"]+m["I"]) / m["ref_words"],
+                            sum(e / n for e, n in sp.values()) / len(sp))
+    # DyPCL Table 1 and Table 4 differ. Keep both intra-group conventions explicit.
+    if len(groups) == 4:
+        out["group_wer"] = {}
+        for i, name in ((1, "pooled_within_band"), (2, "speaker_macro_within_band")):
+            out["group_wer"][name] = {
+                "ALL": round(sum(v[0] * v[i] for v in groups.values()) /
+                             sum(v[0] for v in groups.values()), 6),
+                "ALL_star": round(sum(v[i] for v in groups.values()) / 4, 6)}
     return out
 
 
 def _state_dict_metrics(hyps_open, hyps_closed, test_ids, ctest_ids, manifest):
+    if set(hyps_open) != set(test_ids) or set(hyps_closed) != set(test_ids):
+        raise ValueError("missing or extra predictions")
     all_rows = _rows_with_align(hyps_open, test_ids, manifest, "TEST", M.dsr_normalize)
     ctest_rows = _rows_with_align(hyps_open, ctest_ids, manifest, "CTEST", M.dsr_normalize)
     closed_rows = _rows_with_align(hyps_closed, test_ids, manifest, "TEST", M.dsr_normalize)
@@ -320,19 +343,11 @@ def _state_dict_metrics(hyps_open, hyps_closed, test_ids, ctest_ids, manifest):
 def _train_unit(a, proto, combo, variant, unit_dir):
     cfg_raw, digest = L.load_pinned_config()
     cfg = L.parse_config(cfg_raw)
+    from src.train import run_table1_extra as X
     D.init_rng(42)
     device = a.device
     model = D.build_unit_model(a.model_dir, variant, seed=42, device=device)
-    trainable = [p for p in model.parameters() if p.requires_grad]
-    if variant == "V1":
-        opt = torch.optim.AdamW(trainable, lr=float(cfg.raw["lr_lora"]),
-                                betas=tuple(cfg.raw["betas"]),
-                                weight_decay=float(cfg.raw["weight_decay"]))
-    else:
-        opt = WB.make_optimizer(model, variant, ln_lr=1e-5, ln_weight_decay=0.0,
-                                lr=float(cfg.raw["lr_lora"]),
-                                betas=tuple(cfg.raw["betas"]),
-                                weight_decay=float(cfg.raw["weight_decay"]))
+    opt, trainable = X.make_optimizer(model, variant, cfg)
     pool = proto["pools"][combo]
     train_ids, val_ids = pool["train"], pool["val"]
     plan = L.plan_steps(len(train_ids), cfg)
@@ -344,6 +359,8 @@ def _train_unit(a, proto, combo, variant, unit_dir):
     eot = getattr(tok, "eot_token_id", None) or tok.convert_tokens_to_ids("<|endoftext|>")
     paths = audio_paths(proto["manifest"], a.audio_root, a.model_dir)
     words = load_lexicon_words(a.vocab)
+    M.verify_lexicon("uaspeech_full_449", words)
+    lex = {M.dsr_normalize(w) for w in words}
     from src.exp import gate_b_smoke as GB
     allowed = GB.make_allowed_fn(GB.build_trie(tok, words), eot)
     man = proto["manifest"]
@@ -379,21 +396,18 @@ def _train_unit(a, proto, combo, variant, unit_dir):
         torch.nn.utils.clip_grad_norm_(trainable, 1.0, error_if_nonfinite=True)
         return total
 
-    @torch.no_grad()
     def evaluate(_):
-        model.eval()
-        total = 0.0
-        n = 0
-        for i in range(0, len(val_ids), 8):
-            sub = val_ids[i:i + 8]
-            x = torch.stack([feats(u) for u in sub]).to(device)
-            y = labels(sub)
-            with torch.autocast(torch.device(device).type, dtype=torch.bfloat16):
-                loss = model(input_features=x, labels=y).loss
-            total += float(loss) * len(sub)
-            n += len(sub)
-        model.train()
-        return {"loss": total / max(1, n)}
+        if a.selection_metric == "val_wer":
+            # Open greedy, pooled over *only* the mixed validation split.
+            h = infer(val_ids)
+            counts = [M.wer_counts(M.dsr_normalize(man[u]["word"]), M.dsr_normalize(h[u]))
+                      for u in val_ids]
+            score = sum(e for e, _ in counts) / sum(n for _, n in counts)
+        else:
+            score, _ = L._chunk_loss(model, val_ids, feats, labels, device)
+        if not math.isfinite(score):
+            raise FloatingPointError("non-finite validation score")
+        return {"loss": score}
 
     engine = Engine(model, opt, sched,
                     dict(seed=42, per_device_batch_size=16,
@@ -407,8 +421,6 @@ def _train_unit(a, proto, combo, variant, unit_dir):
     rng = random.Random(42)
     order = list(train_ids)
     rng.shuffle(order)
-    engine.run(order, train_step, evaluate, ckpt_dir=unit_dir / "ckpt")
-    restore = engine.load_best(unit_dir / "ckpt")
 
     @torch.no_grad()
     def infer(ids, closed=False):
@@ -424,8 +436,15 @@ def _train_unit(a, proto, combo, variant, unit_dir):
             text = tok.batch_decode(seq, skip_special_tokens=True)
             for u, t in zip(sub, text, strict=True):
                 out[u] = str(t).strip()
+                if closed and M.dsr_normalize(out[u]) not in lex:
+                    raise ValueError("empty or invalid closed hypothesis")
         return out
 
+    restore = X.restore_or_train(engine, order, train_step, evaluate, unit_dir / "ckpt")
+    val_ce = (engine.state.best_val_loss if a.selection_metric == "val_ce"
+              else L._chunk_loss(model, val_ids, feats, labels, device)[0])
+    if not math.isfinite(val_ce):
+        raise FloatingPointError("non-finite restored CE")
     ho = infer(proto["test_ids"], False)
     hc = infer(proto["test_ids"], True)
     met = _state_dict_metrics(ho, hc, proto["test_ids"], proto["ctest_ids"], man)
@@ -434,15 +453,16 @@ def _train_unit(a, proto, combo, variant, unit_dir):
         "trainable_params": int(sum(p.numel() for p in trainable)),
         "n_train": len(train_ids), "n_val": len(val_ids),
         "n_test": len(proto["test_ids"]), "n_ctest": len(proto["ctest_ids"]),
-        "val_ce": float(engine.state.best_val_loss),
+        "val_ce": float(val_ce), "selection_metric": a.selection_metric,
+        "selection_score": float(engine.state.best_val_loss),
+        "loaded_best_step": int(restore["loaded_best_step"]),
         "best_step": int(restore["best_step"]),
         "final_step": int(restore["final_step"]),
         "best_sha256": restore["best_sha256"],
         "config_sha256": digest,
         "test": met,
     }
-    (unit_dir / "table2b_unit.json").write_text(
-        json.dumps(meta, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    D._atomic_json(unit_dir / "table2b_unit.json", meta)
     print(f"[table2b] {combo} {variant} val_ce={meta['val_ce']:.6f} "
           f"TEST_open={met['TEST']['open']['overall']['patient_macro_wer']} "
           f"TEST_closed={met['TEST']['closed']['overall']['patient_macro_wer']}", flush=True)
@@ -512,6 +532,8 @@ def main(argv=None):
                     default=BASE / "canonical_155_prompts.json")
     ap.add_argument("--vocab", type=Path, default=DATA / "dsr_vocab_freq.csv.gz")
     ap.add_argument("--device", default="cuda")
+    ap.add_argument("--selection-metric", choices=("val_ce", "val_wer"), default="val_ce",
+                    help="val_wer selects by mixed-validation open greedy pooled WER")
     ap.add_argument("--check-only", action="store_true")
     a = ap.parse_args(argv)
     proto = build_protocol(a.manifest, a.block2_split, a.block2_ctest,
@@ -531,10 +553,31 @@ def main(argv=None):
         if a.out_dir is None or a.model_dir is None or not a.audio_root:
             raise SystemExit("train needs --out-dir/--model-dir/--audio-root")
         a.out_dir.mkdir(parents=True, exist_ok=True)
+        if D.sha256_file(a.model_dir / "model.safetensors") != D.BASE_MODEL_SHA:
+            raise ValueError("expected the original Whisper base")
+        M.verify_lexicon("uaspeech_full_449", load_lexicon_words(a.vocab))
         for combo in CONFIGS:
             for variant in VARIANTS:
                 udir = a.out_dir / "units" / f"{combo.replace('+', '_')}__{variant}"
-                if (udir / "table2b_unit.json").is_file():
+                key = {"combo": combo, "variant": variant, "selection": a.selection_metric,
+                       "pool": hashlib.sha256(json.dumps(proto["pools"][combo]).encode()).hexdigest(),
+                       "manifest": D.sha256_file(a.manifest), "base": D.BASE_MODEL_SHA,
+                       "runner": D.sha256_file(__file__), "code": D.code_digest()}
+                identity = udir / "identity.json"
+                if identity.is_file():
+                    if json.loads(identity.read_text(encoding="utf-8")) != key:
+                        raise ValueError("incompatible Table 2B unit, use a fresh --out-dir")
+                elif udir.exists() and any(udir.iterdir()):
+                    raise ValueError("unverified existing Table 2B checkpoint")
+                else:
+                    D._atomic_json(identity, key)
+                done = udir / "table2b_unit.json"
+                if done.is_file():
+                    saved = json.loads(done.read_text(encoding="utf-8"))
+                    if ((saved["combo"], saved["variant"], saved["selection_metric"]) !=
+                            (combo, variant, a.selection_metric)
+                            or saved["best_sha256"] != D.sha256_file(udir / "ckpt/best.pt")):
+                        raise ValueError("Table 2B cached unit mismatch")
                     continue
                 _train_unit(a, proto, combo, variant, udir)
     if a.mode in ("all", "report"):

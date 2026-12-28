@@ -241,14 +241,16 @@ class PiSSALinear(nn.Module):
                 self.base_layer.bias.copy_(base.bias.detach().to(device=dev, dtype=dt))
 
     def forward(self, x):
-        return (self.base_layer(x)
-                + F.linear(F.linear(x, self.A), self.B) * self.scaling)
+        # Match W2's reconstruction and single GEMM. Only remove m / norm.
+        with torch.autocast(x.device.type, enabled=False):
+            w_dir = self.base_layer.weight.float() + self.scaling * (self.B.float() @ self.A.float())
+        return F.linear(x, w_dir, self.base_layer.bias)
 
 
 class DoRALinear(nn.Module):
     """DoRA with standard LoRA initialization (A kaiming, B zero, m=||W_row||)."""
 
-    def __init__(self, base: nn.Linear, r: int = 8, alpha: float = 16.0):
+    def __init__(self, base: nn.Linear, r: int = 8, alpha: float = 16.0, *, generator=None):
         super().__init__()
         self.r = int(r)
         self.scaling = float(alpha) / float(r)
@@ -269,7 +271,8 @@ class DoRALinear(nn.Module):
                 self.base_layer.bias.copy_(base.bias.detach().to(device=dev, dtype=dt))
         self.A = nn.Parameter(torch.empty(self.r, in_f, dtype=dt, device=dev))
         self.B = nn.Parameter(torch.zeros(out_f, self.r, dtype=dt, device=dev))
-        nn.init.kaiming_uniform_(self.A, a=math.sqrt(5))
+        # The extra random A must not shift the W2 boundary initialization.
+        nn.init.kaiming_uniform_(self.A, a=math.sqrt(5), generator=generator)
         row_norm = torch.linalg.vector_norm(base.weight.detach().float(), dim=1)
         self.m = nn.Parameter(row_norm.to(device=dev, dtype=dt))
 
@@ -478,9 +481,11 @@ def inject_wallbreaker(model, variant: str, seed: int = 42) -> dict:
     elif v == "W2_no_pissa":
         _freeze_all(model)
         names = _target_names(model)
+        dev = model.get_submodule(names[0]).weight.device
+        gen = None if dev.type == "meta" else torch.Generator(device=dev).manual_seed(seed + 1)
         for name in names:
             old = model.get_submodule(name)
-            _replace_module(model, name, DoRALinear(old, r=8, alpha=16.0))
+            _replace_module(model, name, DoRALinear(old, r=8, alpha=16.0, generator=gen))
         _inject_extras(model)
     elif v == "W2_no_proj":
         _freeze_all(model)
@@ -488,6 +493,8 @@ def inject_wallbreaker(model, variant: str, seed: int = 42) -> dict:
         for name in names:
             old = model.get_submodule(name)
             _replace_module(model, name, PiSSADoRALinear(old, r=8, alpha=16.0))
+        # Consume W2's proj_out.A initialization draw without installing a head.
+        ProjOutBypass(model.proj_out, r=16, alpha=32.0)
         _inject_extras(model, proj=False, conv=True, ln=True)
     elif v == "W2_no_conv_ln":
         _freeze_all(model)
