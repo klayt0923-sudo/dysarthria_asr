@@ -48,7 +48,9 @@ SUPPORTED_VARIANTS = PLAN_VARIANTS + ("P1", "F1", "F3", "X1",
                                      "S4_C8", "S8_C12", "S12_C4",
                                      "B3_d1", "FT_EncOnly",
                                      "FT_DecOnly", "V1_r32", "V1_p8",
-                                     "W1", "W2", "W3", "W2_core")
+                                     "W1", "W2", "W3", "W2_core",
+                                     "W2_no_dora", "W2_no_pissa",
+                                     "W2_no_proj", "W2_no_conv_ln")
 PFGA_EXPECTED_TRAINABLE = 3186852
 PROBE_EXPECTED_TRAINABLE = {"F1": 3282432, "F3": 3467520, "X1": 3244032,
                             "X1_F1": 3282432, "X2_F1": 3282432,

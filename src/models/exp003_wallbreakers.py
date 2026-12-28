@@ -8,11 +8,17 @@ W2 = same pathways as W1, but the 192 linears are PiSSA+DoRA (FP32 SVD top-8;
 W3 = W1 + AuroRA nonlinear bottleneck (M SiLU, zero-init) on 192 LoRAs +
      Diff-CrossAttn residual on 12 decoder cross-attentions (Q_noise/K_noise
      768->4->768 + per-head lambda zero-init); 4,441,104 trainable.
+W2_core = PiSSA+DoRA on the 192 linears only; 3,446,784 trainable.
+W2 ablation variants (Table 3, each removes exactly one W2 component):
+  W2_no_dora = PiSSA + boundary pathways, no DoRA magnitude; 4,279,680
+  W2_no_pissa = DoRA + boundary pathways, standard LoRA initialization; 4,482,432
+  W2_no_proj = PiSSA+DoRA + Conv2 + All-LN, no proj_out bypass; 3,640,320
+  W2_no_conv_ln = PiSSA+DoRA + proj_out, no Conv2/All-LN; 4,288,896
 
 All variants: initial step equals the frozen base within <1e-4; frozen tied
 embed_tokens.weight / proj_out.weight stay requires_grad=False; trainable-key
-state restore is deterministic (W2 rebuilds the same PiSSA W_res before loading
-A/B/m, never double-applying the residual base).
+state restore is deterministic (PiSSA rebuilds the same W_res before loading
+A/B[/m], never double-applying the residual base).
 """
 from __future__ import annotations
 
@@ -29,9 +35,15 @@ from src.models.exp003_adapters import (
     inject_variant as _legacy_inject_variant,
 )
 
-WALLBREAKER_VARIANTS = ("W1", "W2", "W3", "W2_core")
+WALLBREAKER_VARIANTS = ("W1", "W2", "W3", "W2_core",
+                        "W2_no_dora", "W2_no_pissa", "W2_no_proj",
+                        "W2_no_conv_ln")
 _CANON = {v.upper(): v for v in WALLBREAKER_VARIANTS}
-EXPECTED_TRAINABLE_WB = {"W1": 4279680, "W2": 4482432, "W3": 4441104, "W2_core": 3446784}
+EXPECTED_TRAINABLE_WB = {
+    "W1": 4279680, "W2": 4482432, "W3": 4441104, "W2_core": 3446784,
+    "W2_no_dora": 4279680, "W2_no_pissa": 4482432,
+    "W2_no_proj": 3640320, "W2_no_conv_ln": 4288896,
+}
 WB_LR_ADAPTER = 1e-4
 WB_WD_ADAPTER = 0.01
 WB_LR_LN = 1e-5
@@ -196,6 +208,81 @@ class PiSSADoRALinear(nn.Module):
         return F.linear(x, w_eff, self.base_layer.bias)
 
 
+class PiSSALinear(nn.Module):
+    """PiSSA-initialised low-rank update without DoRA magnitude decoupling."""
+
+    def __init__(self, base: nn.Linear, r: int = 8, alpha: float = 16.0):
+        super().__init__()
+        self.r = int(r)
+        self.scaling = float(alpha) / float(r)
+        dev, dt = base.weight.device, base.weight.dtype
+        out_f, in_f = base.out_features, base.in_features
+        self.base_layer = nn.Linear(in_f, out_f, bias=base.bias is not None,
+                                    device=dev, dtype=dt)
+        for p in self.base_layer.parameters():
+            p.requires_grad_(False)
+        if dev.type == "meta":
+            self.A = nn.Parameter(torch.empty(self.r, in_f, device=dev, dtype=dt))
+            self.B = nn.Parameter(torch.empty(out_f, self.r, device=dev, dtype=dt))
+            return
+        W = base.weight.detach().float().cpu()
+        U, S, Vh = torch.linalg.svd(W, full_matrices=False)
+        A = Vh[:self.r, :].clone()
+        B = U[:, :self.r] * (S[:self.r] / self.scaling).unsqueeze(0)
+        W_res = W - self.scaling * (B @ A)
+        digest = hashlib.sha256(W_res.contiguous().numpy().tobytes()).digest()
+        self.register_buffer("pissa_res_sha256",
+                             torch.tensor(list(digest), dtype=torch.uint8, device=dev))
+        self.A = nn.Parameter(A.to(device=dev, dtype=dt))
+        self.B = nn.Parameter(B.to(device=dev, dtype=dt))
+        with torch.no_grad():
+            self.base_layer.weight.copy_(W_res.to(device=dev, dtype=dt))
+            if base.bias is not None:
+                self.base_layer.bias.copy_(base.bias.detach().to(device=dev, dtype=dt))
+
+    def forward(self, x):
+        return (self.base_layer(x)
+                + F.linear(F.linear(x, self.A), self.B) * self.scaling)
+
+
+class DoRALinear(nn.Module):
+    """DoRA with standard LoRA initialization (A kaiming, B zero, m=||W_row||)."""
+
+    def __init__(self, base: nn.Linear, r: int = 8, alpha: float = 16.0):
+        super().__init__()
+        self.r = int(r)
+        self.scaling = float(alpha) / float(r)
+        dev, dt = base.weight.device, base.weight.dtype
+        out_f, in_f = base.out_features, base.in_features
+        self.base_layer = nn.Linear(in_f, out_f, bias=base.bias is not None,
+                                    device=dev, dtype=dt)
+        for p in self.base_layer.parameters():
+            p.requires_grad_(False)
+        if dev.type == "meta":
+            self.A = nn.Parameter(torch.empty(self.r, in_f, device=dev, dtype=dt))
+            self.B = nn.Parameter(torch.empty(out_f, self.r, device=dev, dtype=dt))
+            self.m = nn.Parameter(torch.empty(out_f, device=dev, dtype=dt))
+            return
+        with torch.no_grad():
+            self.base_layer.weight.copy_(base.weight.detach().to(device=dev, dtype=dt))
+            if base.bias is not None:
+                self.base_layer.bias.copy_(base.bias.detach().to(device=dev, dtype=dt))
+        self.A = nn.Parameter(torch.empty(self.r, in_f, dtype=dt, device=dev))
+        self.B = nn.Parameter(torch.zeros(out_f, self.r, dtype=dt, device=dev))
+        nn.init.kaiming_uniform_(self.A, a=math.sqrt(5))
+        row_norm = torch.linalg.vector_norm(base.weight.detach().float(), dim=1)
+        self.m = nn.Parameter(row_norm.to(device=dev, dtype=dt))
+
+    def forward(self, x):
+        with torch.autocast(x.device.type, enabled=False):
+            w_dir = self.base_layer.weight.float() + self.scaling * (
+                self.B.float() @ self.A.float())
+            denom = torch.linalg.vector_norm(
+                w_dir.detach(), dim=1, keepdim=True).clamp_min(1e-6)
+            w_eff = (self.m.float().unsqueeze(1) / denom) * w_dir
+        return F.linear(x, w_eff, self.base_layer.bias)
+
+
 class AuroRALinear(nn.Module):
     """LoRA with a zero-initialised SiLU nonlinear bottleneck (AuroRA)."""
 
@@ -331,16 +418,20 @@ class DiffCrossAttnWrapper(nn.Module):
         return out
 
 
-def _inject_extras(model) -> None:
-    """proj_out bypass + Conv2 bypass + unfreeze all Enc/Dec LayerNorm."""
-    old_proj = model.proj_out
-    model.proj_out = ProjOutBypass(old_proj, r=16, alpha=32.0)
-    old_conv = model.model.encoder.conv2
-    model.model.encoder.conv2 = Conv2Bypass(old_conv, r=32, alpha=64.0)
-    for module in list(model.model.encoder.modules()) + list(model.model.decoder.modules()):
-        if isinstance(module, nn.LayerNorm):
-            for p in module.parameters():
-                p.requires_grad_(True)
+def _inject_extras(model, *, proj: bool = True, conv: bool = True,
+                   ln: bool = True) -> None:
+    """Optional proj_out bypass + Conv2 bypass + unfreeze all Enc/Dec LayerNorm."""
+    if proj:
+        old_proj = model.proj_out
+        model.proj_out = ProjOutBypass(old_proj, r=16, alpha=32.0)
+    if conv:
+        old_conv = model.model.encoder.conv2
+        model.model.encoder.conv2 = Conv2Bypass(old_conv, r=32, alpha=64.0)
+    if ln:
+        for module in list(model.model.encoder.modules()) + list(model.model.decoder.modules()):
+            if isinstance(module, nn.LayerNorm):
+                for p in module.parameters():
+                    p.requires_grad_(True)
 
 
 def inject_wallbreaker(model, variant: str, seed: int = 42) -> dict:
@@ -377,6 +468,34 @@ def inject_wallbreaker(model, variant: str, seed: int = 42) -> dict:
         for name in names:
             old = model.get_submodule(name)
             _replace_module(model, name, PiSSADoRALinear(old, r=8, alpha=16.0))
+    elif v == "W2_no_dora":
+        _freeze_all(model)
+        names = _target_names(model)
+        for name in names:
+            old = model.get_submodule(name)
+            _replace_module(model, name, PiSSALinear(old, r=8, alpha=16.0))
+        _inject_extras(model)
+    elif v == "W2_no_pissa":
+        _freeze_all(model)
+        names = _target_names(model)
+        for name in names:
+            old = model.get_submodule(name)
+            _replace_module(model, name, DoRALinear(old, r=8, alpha=16.0))
+        _inject_extras(model)
+    elif v == "W2_no_proj":
+        _freeze_all(model)
+        names = _target_names(model)
+        for name in names:
+            old = model.get_submodule(name)
+            _replace_module(model, name, PiSSADoRALinear(old, r=8, alpha=16.0))
+        _inject_extras(model, proj=False, conv=True, ln=True)
+    elif v == "W2_no_conv_ln":
+        _freeze_all(model)
+        names = _target_names(model)
+        for name in names:
+            old = model.get_submodule(name)
+            _replace_module(model, name, PiSSADoRALinear(old, r=8, alpha=16.0))
+        _inject_extras(model, proj=True, conv=False, ln=False)
     # tied embedding / output head must stay frozen and tied
     try:
         proj = model.proj_out

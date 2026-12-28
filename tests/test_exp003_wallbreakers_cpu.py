@@ -66,7 +66,9 @@ def _batch(seed=3):
 
 
 def test_wallbreaker_exact_params_tied_freeze_and_optimizer():
-    want = {"W1": 4279680, "W2": 4482432, "W3": 4441104, "W2_core": 3446784}
+    want = {"W1": 4279680, "W2": 4482432, "W3": 4441104, "W2_core": 3446784,
+            "W2_no_dora": 4279680, "W2_no_pissa": 4482432,
+            "W2_no_proj": 3640320, "W2_no_conv_ln": 4288896}
     assert dict(WB.EXPECTED_TRAINABLE_WB) == want
     for v, n in want.items():
         m = _meta_small()
@@ -122,6 +124,67 @@ def test_w2_core_only_pissa_dora_no_extras_frozen_ln_and_optimizer():
     assert D1.WB_EXPECTED_TRAINABLE["W2_core"] == 3446784
     from src.train import run_table1_extra as X
     assert X.EXPECTED["W2_core"] == 3446784
+
+
+def test_w2_ablation_component_gates_and_optimizer_groups():
+    """Each Table 3 ablation removes exactly its declared W2 component."""
+    m = _tiny_wb("W2_no_dora")
+    assert not any(isinstance(x, WB.PiSSADoRALinear) for x in m.modules())
+    assert any(isinstance(x, WB.PiSSALinear) for x in m.modules())
+    assert isinstance(m.proj_out, WB.ProjOutBypass)
+    assert isinstance(m.model.encoder.conv2, WB.Conv2Bypass)
+    assert not any(hasattr(x, "m") and isinstance(x, WB.PiSSALinear) for x in m.modules())
+    assert len(WB.make_optimizer(m, "W2_no_dora").param_groups) == 2
+
+    m = _tiny_wb("W2_no_pissa")
+    assert any(isinstance(x, WB.DoRALinear) for x in m.modules())
+    assert isinstance(m.proj_out, WB.ProjOutBypass)
+    assert isinstance(m.model.encoder.conv2, WB.Conv2Bypass)
+    for x in m.modules():
+        if isinstance(x, WB.DoRALinear):
+            assert x.B.abs().sum() == 0 and x.m.requires_grad
+    assert len(WB.make_optimizer(m, "W2_no_pissa").param_groups) == 2
+
+    m = _tiny_wb("W2_no_proj")
+    assert not isinstance(m.proj_out, WB.ProjOutBypass)
+    assert isinstance(m.model.encoder.conv2, WB.Conv2Bypass)
+    assert m.proj_out.weight is m.model.decoder.embed_tokens.weight
+    assert not m.proj_out.weight.requires_grad
+    assert len(WB.make_optimizer(m, "W2_no_proj").param_groups) == 2
+
+    m = _tiny_wb("W2_no_conv_ln")
+    assert isinstance(m.proj_out, WB.ProjOutBypass)
+    assert not isinstance(m.model.encoder.conv2, WB.Conv2Bypass)
+    lns = [x for x in list(m.model.encoder.modules()) + list(m.model.decoder.modules())
+           if isinstance(x, nn.LayerNorm)]
+    assert lns and not any(p.requires_grad for x in lns for p in x.parameters())
+    assert len(WB.make_optimizer(m, "W2_no_conv_ln").param_groups) == 1
+    for v in ("W2_no_dora", "W2_no_pissa", "W2_no_proj", "W2_no_conv_ln"):
+        assert v in D1.SUPPORTED_VARIANTS
+        assert D1.patience_for_variant(v, {"early_stopping_patience": 4}) == 6
+
+
+def test_w2_ablation_save_restore_and_step0(tmp_path):
+    from src.models.exp003_v2_adapters import v2_load_state_dict, v2_state_dict
+    base = _tiny_model(seed=0).eval()
+    g = torch.Generator().manual_seed(23)
+    x = torch.randn(2, 80, 3000, generator=g) * 0.5
+    ids = torch.tensor([[1, 5, 6], [1, 7, 8]], dtype=torch.long)
+    with torch.no_grad():
+        bl = base(input_features=x, decoder_input_ids=ids).logits
+    for variant in ("W2_no_dora", "W2_no_pissa", "W2_no_proj", "W2_no_conv_ln"):
+        m1 = _tiny_wb(variant, seed=0).eval()
+        with torch.no_grad():
+            l1 = m1(input_features=x, decoder_input_ids=ids).logits
+        assert float((l1 - bl).abs().max()) < 1e-4, variant
+        best = tmp_path / f"{variant}.pt"
+        torch.save({"model": v2_state_dict(m1), "variant": variant}, best)
+        payload = torch.load(best, map_location="cpu", weights_only=False)
+        m2 = _tiny_wb(variant, seed=0).eval()
+        v2_load_state_dict(m2, payload["model"], strict=True)
+        with torch.no_grad():
+            l2 = m2(input_features=x, decoder_input_ids=ids).logits
+        assert float((l2 - l1).abs().max()) == 0.0, variant
 
 
 def test_wallbreaker_step0_logits_equal_base():
