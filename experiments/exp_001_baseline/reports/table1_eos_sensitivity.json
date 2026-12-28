@@ -1,0 +1,2790 @@
+{
+  "schema_version": 1,
+  "report": "Table 1 EOS sensitivity (V1 + Ours/W2, 15-fold, de-identified)",
+  "protocol": "EXP001 full-block 15-fold LOSO test speakers; same delta=0 main table",
+  "conditions": [
+    "delta0",
+    "const_3",
+    "delta_3"
+  ],
+  "condition_note": "const_3 = EOS +3.0 only after first lexical token; delta_3 = raw EOS +3.0 at every step; delta0 main table is unchanged",
+  "model_id": "openai/whisper-small.en",
+  "config_sha256": "cd2bb809d206f59e42a872cc9fc796b1369b8789d59c867c1939572d1d67ac01",
+  "seed": 42,
+  "folds": [
+    "fold_00",
+    "fold_01",
+    "fold_02",
+    "fold_03",
+    "fold_04",
+    "fold_05",
+    "fold_06",
+    "fold_07",
+    "fold_08",
+    "fold_09",
+    "fold_10",
+    "fold_11",
+    "fold_12",
+    "fold_13",
+    "fold_14"
+  ],
+  "systems": [
+    "V1",
+    "Ours"
+  ],
+  "units": [
+    {
+      "fold": "fold_00",
+      "system": "Ours",
+      "variant": "W2",
+      "n_utterances": 750,
+      "conditions": {
+        "delta0": {
+          "patient_macro_wer": 0.31398416886543534,
+          "patient_macro_cer": 0.2257590597453477,
+          "patient_S_pp": 30.4749,
+          "patient_D_pp": 0.2639,
+          "patient_I_pp": 0.6596,
+          "patient_exact": 0.692,
+          "patient_empty": 0.0,
+          "patient_multi_ins": 0.0,
+          "patient_ins_any": 0.006667,
+          "n_utterances": 750,
+          "ref_words": 758
+        },
+        "const_3": {
+          "patient_macro_wer": 0.31266490765171506,
+          "patient_macro_cer": 0.22894221351616062,
+          "patient_S_pp": 30.4749,
+          "patient_D_pp": 0.2639,
+          "patient_I_pp": 0.5277,
+          "patient_exact": 0.692,
+          "patient_empty": 0.0,
+          "patient_multi_ins": 0.0,
+          "patient_ins_any": 0.005333,
+          "n_utterances": 750,
+          "ref_words": 758
+        },
+        "delta_3": {
+          "patient_macro_wer": 0.31266490765171506,
+          "patient_macro_cer": 0.22894221351616062,
+          "patient_S_pp": 30.4749,
+          "patient_D_pp": 0.2639,
+          "patient_I_pp": 0.5277,
+          "patient_exact": 0.692,
+          "patient_empty": 0.0,
+          "patient_multi_ins": 0.0,
+          "patient_ins_any": 0.005333,
+          "n_utterances": 750,
+          "ref_words": 758
+        }
+      },
+      "delta0_exact_mismatch": 0
+    },
+    {
+      "fold": "fold_00",
+      "system": "V1",
+      "variant": "V1",
+      "n_utterances": 750,
+      "conditions": {
+        "delta0": {
+          "patient_macro_wer": 0.36807387862796836,
+          "patient_macro_cer": 0.23212536728697356,
+          "patient_S_pp": 33.1135,
+          "patient_D_pp": 0.6596,
+          "patient_I_pp": 3.0343,
+          "patient_exact": 0.664,
+          "patient_empty": 0.0,
+          "patient_multi_ins": 0.004,
+          "patient_ins_any": 0.026667,
+          "n_utterances": 750,
+          "ref_words": 758
+        },
+        "const_3": {
+          "patient_macro_wer": 0.35883905013192613,
+          "patient_macro_cer": 0.23285994123408424,
+          "patient_S_pp": 33.2454,
+          "patient_D_pp": 0.6596,
+          "patient_I_pp": 1.9789,
+          "patient_exact": 0.662667,
+          "patient_empty": 0.0,
+          "patient_multi_ins": 0.002667,
+          "patient_ins_any": 0.017333,
+          "n_utterances": 750,
+          "ref_words": 758
+        },
+        "delta_3": {
+          "patient_macro_wer": 0.35883905013192613,
+          "patient_macro_cer": 0.23285994123408424,
+          "patient_S_pp": 33.2454,
+          "patient_D_pp": 0.6596,
+          "patient_I_pp": 1.9789,
+          "patient_exact": 0.662667,
+          "patient_empty": 0.0,
+          "patient_multi_ins": 0.002667,
+          "patient_ins_any": 0.017333,
+          "n_utterances": 750,
+          "ref_words": 758
+        }
+      },
+      "delta0_exact_mismatch": 0
+    },
+    {
+      "fold": "fold_01",
+      "system": "Ours",
+      "variant": "W2",
+      "n_utterances": 765,
+      "conditions": {
+        "delta0": {
+          "patient_macro_wer": 0.5433376455368694,
+          "patient_macro_cer": 0.45267193865324706,
+          "patient_S_pp": 53.8163,
+          "patient_D_pp": 0.3881,
+          "patient_I_pp": 0.1294,
+          "patient_exact": 0.456209,
+          "patient_empty": 0.0,
+          "patient_multi_ins": 0.0,
+          "patient_ins_any": 0.001307,
+          "n_utterances": 765,
+          "ref_words": 773
+        },
+        "const_3": {
+          "patient_macro_wer": 0.5420439844760673,
+          "patient_macro_cer": 0.4497963096093937,
+          "patient_S_pp": 53.6869,
+          "patient_D_pp": 0.3881,
+          "patient_I_pp": 0.1294,
+          "patient_exact": 0.457516,
+          "patient_empty": 0.0,
+          "patient_multi_ins": 0.0,
+          "patient_ins_any": 0.001307,
+          "n_utterances": 765,
+          "ref_words": 773
+        },
+        "delta_3": {
+          "patient_macro_wer": 0.5420439844760673,
+          "patient_macro_cer": 0.4497963096093937,
+          "patient_S_pp": 53.6869,
+          "patient_D_pp": 0.3881,
+          "patient_I_pp": 0.1294,
+          "patient_exact": 0.457516,
+          "patient_empty": 0.0,
+          "patient_multi_ins": 0.0,
+          "patient_ins_any": 0.001307,
+          "n_utterances": 765,
+          "ref_words": 773
+        }
+      },
+      "delta0_exact_mismatch": 0
+    },
+    {
+      "fold": "fold_01",
+      "system": "V1",
+      "variant": "V1",
+      "n_utterances": 765,
+      "conditions": {
+        "delta0": {
+          "patient_macro_wer": 0.610608020698577,
+          "patient_macro_cer": 0.466091540857896,
+          "patient_S_pp": 57.3092,
+          "patient_D_pp": 0.7762,
+          "patient_I_pp": 2.9754,
+          "patient_exact": 0.420915,
+          "patient_empty": 0.002614,
+          "patient_multi_ins": 0.0,
+          "patient_ins_any": 0.030065,
+          "n_utterances": 765,
+          "ref_words": 773
+        },
+        "const_3": {
+          "patient_macro_wer": 0.6002587322121604,
+          "patient_macro_cer": 0.47280134196022044,
+          "patient_S_pp": 57.6973,
+          "patient_D_pp": 0.9056,
+          "patient_I_pp": 1.423,
+          "patient_exact": 0.415686,
+          "patient_empty": 0.002614,
+          "patient_multi_ins": 0.0,
+          "patient_ins_any": 0.014379,
+          "n_utterances": 765,
+          "ref_words": 773
+        },
+        "delta_3": {
+          "patient_macro_wer": 0.6002587322121604,
+          "patient_macro_cer": 0.47280134196022044,
+          "patient_S_pp": 57.6973,
+          "patient_D_pp": 0.9056,
+          "patient_I_pp": 1.423,
+          "patient_exact": 0.415686,
+          "patient_empty": 0.002614,
+          "patient_multi_ins": 0.0,
+          "patient_ins_any": 0.014379,
+          "n_utterances": 765,
+          "ref_words": 773
+        }
+      },
+      "delta0_exact_mismatch": 0
+    },
+    {
+      "fold": "fold_02",
+      "system": "Ours",
+      "variant": "W2",
+      "n_utterances": 765,
+      "conditions": {
+        "delta0": {
+          "patient_macro_wer": 0.3855109961190168,
+          "patient_macro_cer": 0.32758207524562666,
+          "patient_S_pp": 37.5162,
+          "patient_D_pp": 0.6468,
+          "patient_I_pp": 0.3881,
+          "patient_exact": 0.618301,
+          "patient_empty": 0.001307,
+          "patient_multi_ins": 0.0,
+          "patient_ins_any": 0.003922,
+          "n_utterances": 765,
+          "ref_words": 773
+        },
+        "const_3": {
+          "patient_macro_wer": 0.38809831824062097,
+          "patient_macro_cer": 0.32925952552120774,
+          "patient_S_pp": 38.0336,
+          "patient_D_pp": 0.6468,
+          "patient_I_pp": 0.1294,
+          "patient_exact": 0.613072,
+          "patient_empty": 0.001307,
+          "patient_multi_ins": 0.0,
+          "patient_ins_any": 0.001307,
+          "n_utterances": 765,
+          "ref_words": 773
+        },
+        "delta_3": {
+          "patient_macro_wer": 0.38809831824062097,
+          "patient_macro_cer": 0.32925952552120774,
+          "patient_S_pp": 38.0336,
+          "patient_D_pp": 0.6468,
+          "patient_I_pp": 0.1294,
+          "patient_exact": 0.613072,
+          "patient_empty": 0.001307,
+          "patient_multi_ins": 0.0,
+          "patient_ins_any": 0.001307,
+          "n_utterances": 765,
+          "ref_words": 773
+        }
+      },
+      "delta0_exact_mismatch": 0
+    },
+    {
+      "fold": "fold_02",
+      "system": "V1",
+      "variant": "V1",
+      "n_utterances": 765,
+      "conditions": {
+        "delta0": {
+          "patient_macro_wer": 0.47347994825355755,
+          "patient_macro_cer": 0.3407620416966211,
+          "patient_S_pp": 42.044,
+          "patient_D_pp": 0.3881,
+          "patient_I_pp": 4.9159,
+          "patient_exact": 0.576471,
+          "patient_empty": 0.0,
+          "patient_multi_ins": 0.006536,
+          "patient_ins_any": 0.04183,
+          "n_utterances": 765,
+          "ref_words": 773
+        },
+        "const_3": {
+          "patient_macro_wer": 0.4489003880983182,
+          "patient_macro_cer": 0.34555475676971004,
+          "patient_S_pp": 42.044,
+          "patient_D_pp": 0.5175,
+          "patient_I_pp": 2.3286,
+          "patient_exact": 0.575163,
+          "patient_empty": 0.0,
+          "patient_multi_ins": 0.002614,
+          "patient_ins_any": 0.020915,
+          "n_utterances": 765,
+          "ref_words": 773
+        },
+        "delta_3": {
+          "patient_macro_wer": 0.4489003880983182,
+          "patient_macro_cer": 0.34555475676971004,
+          "patient_S_pp": 42.044,
+          "patient_D_pp": 0.5175,
+          "patient_I_pp": 2.3286,
+          "patient_exact": 0.575163,
+          "patient_empty": 0.0,
+          "patient_multi_ins": 0.002614,
+          "patient_ins_any": 0.020915,
+          "n_utterances": 765,
+          "ref_words": 773
+        }
+      },
+      "delta0_exact_mismatch": 0
+    },
+    {
+      "fold": "fold_03",
+      "system": "Ours",
+      "variant": "W2",
+      "n_utterances": 765,
+      "conditions": {
+        "delta0": {
+          "patient_macro_wer": 0.045278137128072445,
+          "patient_macro_cer": 0.022765396597172298,
+          "patient_S_pp": 4.5278,
+          "patient_D_pp": 0.0,
+          "patient_I_pp": 0.0,
+          "patient_exact": 0.954248,
+          "patient_empty": 0.0,
+          "patient_multi_ins": 0.0,
+          "patient_ins_any": 0.0,
+          "n_utterances": 765,
+          "ref_words": 773
+        },
+        "const_3": {
+          "patient_macro_wer": 0.045278137128072445,
+          "patient_macro_cer": 0.023005032350826744,
+          "patient_S_pp": 4.5278,
+          "patient_D_pp": 0.0,
+          "patient_I_pp": 0.0,
+          "patient_exact": 0.954248,
+          "patient_empty": 0.0,
+          "patient_multi_ins": 0.0,
+          "patient_ins_any": 0.0,
+          "n_utterances": 765,
+          "ref_words": 773
+        },
+        "delta_3": {
+          "patient_macro_wer": 0.045278137128072445,
+          "patient_macro_cer": 0.023005032350826744,
+          "patient_S_pp": 4.5278,
+          "patient_D_pp": 0.0,
+          "patient_I_pp": 0.0,
+          "patient_exact": 0.954248,
+          "patient_empty": 0.0,
+          "patient_multi_ins": 0.0,
+          "patient_ins_any": 0.0,
+          "n_utterances": 765,
+          "ref_words": 773
+        }
+      },
+      "delta0_exact_mismatch": 0
+    },
+    {
+      "fold": "fold_03",
+      "system": "V1",
+      "variant": "V1",
+      "n_utterances": 765,
+      "conditions": {
+        "delta0": {
+          "patient_macro_wer": 0.07632600258732213,
+          "patient_macro_cer": 0.03330936975796789,
+          "patient_S_pp": 7.5032,
+          "patient_D_pp": 0.1294,
+          "patient_I_pp": 0.0,
+          "patient_exact": 0.924183,
+          "patient_empty": 0.0,
+          "patient_multi_ins": 0.0,
+          "patient_ins_any": 0.0,
+          "n_utterances": 765,
+          "ref_words": 773
+        },
+        "const_3": {
+          "patient_macro_wer": 0.08020698576972833,
+          "patient_macro_cer": 0.037143541816439016,
+          "patient_S_pp": 7.762,
+          "patient_D_pp": 0.2587,
+          "patient_I_pp": 0.0,
+          "patient_exact": 0.920261,
+          "patient_empty": 0.0,
+          "patient_multi_ins": 0.0,
+          "patient_ins_any": 0.0,
+          "n_utterances": 765,
+          "ref_words": 773
+        },
+        "delta_3": {
+          "patient_macro_wer": 0.08020698576972833,
+          "patient_macro_cer": 0.037143541816439016,
+          "patient_S_pp": 7.762,
+          "patient_D_pp": 0.2587,
+          "patient_I_pp": 0.0,
+          "patient_exact": 0.920261,
+          "patient_empty": 0.0,
+          "patient_multi_ins": 0.0,
+          "patient_ins_any": 0.0,
+          "n_utterances": 765,
+          "ref_words": 773
+        }
+      },
+      "delta0_exact_mismatch": 0
+    },
+    {
+      "fold": "fold_04",
+      "system": "Ours",
+      "variant": "W2",
+      "n_utterances": 765,
+      "conditions": {
+        "delta0": {
+          "patient_macro_wer": 0.6494178525226391,
+          "patient_macro_cer": 0.5705727294512342,
+          "patient_S_pp": 63.5188,
+          "patient_D_pp": 1.0349,
+          "patient_I_pp": 0.3881,
+          "patient_exact": 0.356863,
+          "patient_empty": 0.0,
+          "patient_multi_ins": 0.001307,
+          "patient_ins_any": 0.002614,
+          "n_utterances": 765,
+          "ref_words": 773
+        },
+        "const_3": {
+          "patient_macro_wer": 0.6636481241914618,
+          "patient_macro_cer": 0.5847112389168464,
+          "patient_S_pp": 65.3299,
+          "patient_D_pp": 1.0349,
+          "patient_I_pp": 0.0,
+          "patient_exact": 0.338562,
+          "patient_empty": 0.0,
+          "patient_multi_ins": 0.0,
+          "patient_ins_any": 0.0,
+          "n_utterances": 765,
+          "ref_words": 773
+        },
+        "delta_3": {
+          "patient_macro_wer": 0.6636481241914618,
+          "patient_macro_cer": 0.5847112389168464,
+          "patient_S_pp": 65.3299,
+          "patient_D_pp": 1.0349,
+          "patient_I_pp": 0.0,
+          "patient_exact": 0.338562,
+          "patient_empty": 0.0,
+          "patient_multi_ins": 0.0,
+          "patient_ins_any": 0.0,
+          "n_utterances": 765,
+          "ref_words": 773
+        }
+      },
+      "delta0_exact_mismatch": 0
+    },
+    {
+      "fold": "fold_04",
+      "system": "V1",
+      "variant": "V1",
+      "n_utterances": 765,
+      "conditions": {
+        "delta0": {
+          "patient_macro_wer": 0.7787839586028461,
+          "patient_macro_cer": 0.5674574646537264,
+          "patient_S_pp": 68.4347,
+          "patient_D_pp": 0.3881,
+          "patient_I_pp": 9.0556,
+          "patient_exact": 0.309804,
+          "patient_empty": 0.001307,
+          "patient_multi_ins": 0.006536,
+          "patient_ins_any": 0.084967,
+          "n_utterances": 765,
+          "ref_words": 773
+        },
+        "const_3": {
+          "patient_macro_wer": 0.7322121604139715,
+          "patient_macro_cer": 0.5748861730170142,
+          "patient_S_pp": 68.564,
+          "patient_D_pp": 0.9056,
+          "patient_I_pp": 3.7516,
+          "patient_exact": 0.304575,
+          "patient_empty": 0.001307,
+          "patient_multi_ins": 0.002614,
+          "patient_ins_any": 0.035294,
+          "n_utterances": 765,
+          "ref_words": 773
+        },
+        "delta_3": {
+          "patient_macro_wer": 0.7322121604139715,
+          "patient_macro_cer": 0.5748861730170142,
+          "patient_S_pp": 68.564,
+          "patient_D_pp": 0.9056,
+          "patient_I_pp": 3.7516,
+          "patient_exact": 0.304575,
+          "patient_empty": 0.001307,
+          "patient_multi_ins": 0.002614,
+          "patient_ins_any": 0.035294,
+          "n_utterances": 765,
+          "ref_words": 773
+        }
+      },
+      "delta0_exact_mismatch": 0
+    },
+    {
+      "fold": "fold_05",
+      "system": "Ours",
+      "variant": "W2",
+      "n_utterances": 765,
+      "conditions": {
+        "delta0": {
+          "patient_macro_wer": 0.33635187580853815,
+          "patient_macro_cer": 0.23604121734962857,
+          "patient_S_pp": 32.6003,
+          "patient_D_pp": 0.2587,
+          "patient_I_pp": 0.7762,
+          "patient_exact": 0.670588,
+          "patient_empty": 0.0,
+          "patient_multi_ins": 0.0,
+          "patient_ins_any": 0.007843,
+          "n_utterances": 765,
+          "ref_words": 773
+        },
+        "const_3": {
+          "patient_macro_wer": 0.33376455368693403,
+          "patient_macro_cer": 0.2410735681763719,
+          "patient_S_pp": 33.1177,
+          "patient_D_pp": 0.2587,
+          "patient_I_pp": 0.0,
+          "patient_exact": 0.665359,
+          "patient_empty": 0.0,
+          "patient_multi_ins": 0.0,
+          "patient_ins_any": 0.0,
+          "n_utterances": 765,
+          "ref_words": 773
+        },
+        "delta_3": {
+          "patient_macro_wer": 0.33376455368693403,
+          "patient_macro_cer": 0.2410735681763719,
+          "patient_S_pp": 33.1177,
+          "patient_D_pp": 0.2587,
+          "patient_I_pp": 0.0,
+          "patient_exact": 0.665359,
+          "patient_empty": 0.0,
+          "patient_multi_ins": 0.0,
+          "patient_ins_any": 0.0,
+          "n_utterances": 765,
+          "ref_words": 773
+        }
+      },
+      "delta0_exact_mismatch": 0
+    },
+    {
+      "fold": "fold_05",
+      "system": "V1",
+      "variant": "V1",
+      "n_utterances": 765,
+      "conditions": {
+        "delta0": {
+          "patient_macro_wer": 0.4152652005174644,
+          "patient_macro_cer": 0.24922118380062305,
+          "patient_S_pp": 35.3169,
+          "patient_D_pp": 0.1294,
+          "patient_I_pp": 6.0802,
+          "patient_exact": 0.637908,
+          "patient_empty": 0.0,
+          "patient_multi_ins": 0.007843,
+          "patient_ins_any": 0.05098,
+          "n_utterances": 765,
+          "ref_words": 773
+        },
+        "const_3": {
+          "patient_macro_wer": 0.3868046571798189,
+          "patient_macro_cer": 0.2535346273664031,
+          "patient_S_pp": 35.8344,
+          "patient_D_pp": 0.3881,
+          "patient_I_pp": 2.458,
+          "patient_exact": 0.636601,
+          "patient_empty": 0.0,
+          "patient_multi_ins": 0.003922,
+          "patient_ins_any": 0.019608,
+          "n_utterances": 765,
+          "ref_words": 773
+        },
+        "delta_3": {
+          "patient_macro_wer": 0.3868046571798189,
+          "patient_macro_cer": 0.2535346273664031,
+          "patient_S_pp": 35.8344,
+          "patient_D_pp": 0.3881,
+          "patient_I_pp": 2.458,
+          "patient_exact": 0.636601,
+          "patient_empty": 0.0,
+          "patient_multi_ins": 0.003922,
+          "patient_ins_any": 0.019608,
+          "n_utterances": 765,
+          "ref_words": 773
+        }
+      },
+      "delta0_exact_mismatch": 0
+    },
+    {
+      "fold": "fold_06",
+      "system": "Ours",
+      "variant": "W2",
+      "n_utterances": 765,
+      "conditions": {
+        "delta0": {
+          "patient_macro_wer": 0.4282018111254851,
+          "patient_macro_cer": 0.35346273664030675,
+          "patient_S_pp": 42.044,
+          "patient_D_pp": 0.5175,
+          "patient_I_pp": 0.2587,
+          "patient_exact": 0.575163,
+          "patient_empty": 0.0,
+          "patient_multi_ins": 0.0,
+          "patient_ins_any": 0.002614,
+          "n_utterances": 765,
+          "ref_words": 773
+        },
+        "const_3": {
+          "patient_macro_wer": 0.4307891332470893,
+          "patient_macro_cer": 0.3549005511622334,
+          "patient_S_pp": 42.4321,
+          "patient_D_pp": 0.5175,
+          "patient_I_pp": 0.1294,
+          "patient_exact": 0.571242,
+          "patient_empty": 0.0,
+          "patient_multi_ins": 0.0,
+          "patient_ins_any": 0.001307,
+          "n_utterances": 765,
+          "ref_words": 773
+        },
+        "delta_3": {
+          "patient_macro_wer": 0.4307891332470893,
+          "patient_macro_cer": 0.3549005511622334,
+          "patient_S_pp": 42.4321,
+          "patient_D_pp": 0.5175,
+          "patient_I_pp": 0.1294,
+          "patient_exact": 0.571242,
+          "patient_empty": 0.0,
+          "patient_multi_ins": 0.0,
+          "patient_ins_any": 0.001307,
+          "n_utterances": 765,
+          "ref_words": 773
+        }
+      },
+      "delta0_exact_mismatch": 0
+    },
+    {
+      "fold": "fold_06",
+      "system": "V1",
+      "variant": "V1",
+      "n_utterances": 765,
+      "conditions": {
+        "delta0": {
+          "patient_macro_wer": 0.5200517464424321,
+          "patient_macro_cer": 0.3649652528157201,
+          "patient_S_pp": 43.9845,
+          "patient_D_pp": 0.7762,
+          "patient_I_pp": 7.2445,
+          "patient_exact": 0.552941,
+          "patient_empty": 0.002614,
+          "patient_multi_ins": 0.011765,
+          "patient_ins_any": 0.060131,
+          "n_utterances": 765,
+          "ref_words": 773
+        },
+        "const_3": {
+          "patient_macro_wer": 0.48641655886157825,
+          "patient_macro_cer": 0.3707165109034268,
+          "patient_S_pp": 44.5019,
+          "patient_D_pp": 0.9056,
+          "patient_I_pp": 3.2342,
+          "patient_exact": 0.547712,
+          "patient_empty": 0.002614,
+          "patient_multi_ins": 0.005229,
+          "patient_ins_any": 0.027451,
+          "n_utterances": 765,
+          "ref_words": 773
+        },
+        "delta_3": {
+          "patient_macro_wer": 0.48641655886157825,
+          "patient_macro_cer": 0.3699976036424635,
+          "patient_S_pp": 44.2432,
+          "patient_D_pp": 1.1643,
+          "patient_I_pp": 3.2342,
+          "patient_exact": 0.547712,
+          "patient_empty": 0.005229,
+          "patient_multi_ins": 0.005229,
+          "patient_ins_any": 0.027451,
+          "n_utterances": 765,
+          "ref_words": 773
+        }
+      },
+      "delta0_exact_mismatch": 0
+    },
+    {
+      "fold": "fold_07",
+      "system": "Ours",
+      "variant": "W2",
+      "n_utterances": 765,
+      "conditions": {
+        "delta0": {
+          "patient_macro_wer": 0.1384217335058215,
+          "patient_macro_cer": 0.08962377186676253,
+          "patient_S_pp": 13.7128,
+          "patient_D_pp": 0.1294,
+          "patient_I_pp": 0.0,
+          "patient_exact": 0.861438,
+          "patient_empty": 0.0,
+          "patient_multi_ins": 0.0,
+          "patient_ins_any": 0.0,
+          "n_utterances": 765,
+          "ref_words": 773
+        },
+        "const_3": {
+          "patient_macro_wer": 0.1448900388098318,
+          "patient_macro_cer": 0.09801102324466811,
+          "patient_S_pp": 14.3596,
+          "patient_D_pp": 0.1294,
+          "patient_I_pp": 0.0,
+          "patient_exact": 0.854902,
+          "patient_empty": 0.0,
+          "patient_multi_ins": 0.0,
+          "patient_ins_any": 0.0,
+          "n_utterances": 765,
+          "ref_words": 773
+        },
+        "delta_3": {
+          "patient_macro_wer": 0.1448900388098318,
+          "patient_macro_cer": 0.09801102324466811,
+          "patient_S_pp": 14.3596,
+          "patient_D_pp": 0.1294,
+          "patient_I_pp": 0.0,
+          "patient_exact": 0.854902,
+          "patient_empty": 0.0,
+          "patient_multi_ins": 0.0,
+          "patient_ins_any": 0.0,
+          "n_utterances": 765,
+          "ref_words": 773
+        }
+      },
+      "delta0_exact_mismatch": 0
+    },
+    {
+      "fold": "fold_07",
+      "system": "V1",
+      "variant": "V1",
+      "n_utterances": 765,
+      "conditions": {
+        "delta0": {
+          "patient_macro_wer": 0.2095730918499353,
+          "patient_macro_cer": 0.12173496285645818,
+          "patient_S_pp": 19.2755,
+          "patient_D_pp": 0.3881,
+          "patient_I_pp": 1.2937,
+          "patient_exact": 0.802614,
+          "patient_empty": 0.0,
+          "patient_multi_ins": 0.0,
+          "patient_ins_any": 0.013072,
+          "n_utterances": 765,
+          "ref_words": 773
+        },
+        "const_3": {
+          "patient_macro_wer": 0.20827943078913325,
+          "patient_macro_cer": 0.12365204888569374,
+          "patient_S_pp": 19.5343,
+          "patient_D_pp": 0.3881,
+          "patient_I_pp": 0.9056,
+          "patient_exact": 0.801307,
+          "patient_empty": 0.0,
+          "patient_multi_ins": 0.0,
+          "patient_ins_any": 0.00915,
+          "n_utterances": 765,
+          "ref_words": 773
+        },
+        "delta_3": {
+          "patient_macro_wer": 0.20827943078913325,
+          "patient_macro_cer": 0.12365204888569374,
+          "patient_S_pp": 19.5343,
+          "patient_D_pp": 0.3881,
+          "patient_I_pp": 0.9056,
+          "patient_exact": 0.801307,
+          "patient_empty": 0.0,
+          "patient_multi_ins": 0.0,
+          "patient_ins_any": 0.00915,
+          "n_utterances": 765,
+          "ref_words": 773
+        }
+      },
+      "delta0_exact_mismatch": 0
+    },
+    {
+      "fold": "fold_08",
+      "system": "Ours",
+      "variant": "W2",
+      "n_utterances": 765,
+      "conditions": {
+        "delta0": {
+          "patient_macro_wer": 0.8848641655886158,
+          "patient_macro_cer": 0.8070932183081716,
+          "patient_S_pp": 87.0634,
+          "patient_D_pp": 1.0349,
+          "patient_I_pp": 0.3881,
+          "patient_exact": 0.118954,
+          "patient_empty": 0.0,
+          "patient_multi_ins": 0.0,
+          "patient_ins_any": 0.003922,
+          "n_utterances": 765,
+          "ref_words": 773
+        },
+        "const_3": {
+          "patient_macro_wer": 0.8848641655886158,
+          "patient_macro_cer": 0.791756530074287,
+          "patient_S_pp": 87.1928,
+          "patient_D_pp": 1.0349,
+          "patient_I_pp": 0.2587,
+          "patient_exact": 0.117647,
+          "patient_empty": 0.0,
+          "patient_multi_ins": 0.0,
+          "patient_ins_any": 0.002614,
+          "n_utterances": 765,
+          "ref_words": 773
+        },
+        "delta_3": {
+          "patient_macro_wer": 0.8848641655886158,
+          "patient_macro_cer": 0.791756530074287,
+          "patient_S_pp": 87.1928,
+          "patient_D_pp": 1.0349,
+          "patient_I_pp": 0.2587,
+          "patient_exact": 0.117647,
+          "patient_empty": 0.0,
+          "patient_multi_ins": 0.0,
+          "patient_ins_any": 0.002614,
+          "n_utterances": 765,
+          "ref_words": 773
+        }
+      },
+      "delta0_exact_mismatch": 0
+    },
+    {
+      "fold": "fold_08",
+      "system": "V1",
+      "variant": "V1",
+      "n_utterances": 765,
+      "conditions": {
+        "delta0": {
+          "patient_macro_wer": 1.0401034928848643,
+          "patient_macro_cer": 0.7999041456985382,
+          "patient_S_pp": 87.0634,
+          "patient_D_pp": 0.7762,
+          "patient_I_pp": 16.1708,
+          "patient_exact": 0.118954,
+          "patient_empty": 0.002614,
+          "patient_multi_ins": 0.033987,
+          "patient_ins_any": 0.122876,
+          "n_utterances": 765,
+          "ref_words": 773
+        },
+        "const_3": {
+          "patient_macro_wer": 0.9586028460543338,
+          "patient_macro_cer": 0.7929547088425594,
+          "patient_S_pp": 86.934,
+          "patient_D_pp": 1.0349,
+          "patient_I_pp": 7.8913,
+          "patient_exact": 0.118954,
+          "patient_empty": 0.002614,
+          "patient_multi_ins": 0.014379,
+          "patient_ins_any": 0.062745,
+          "n_utterances": 765,
+          "ref_words": 773
+        },
+        "delta_3": {
+          "patient_macro_wer": 0.9586028460543338,
+          "patient_macro_cer": 0.7934339803498682,
+          "patient_S_pp": 86.8047,
+          "patient_D_pp": 1.1643,
+          "patient_I_pp": 7.8913,
+          "patient_exact": 0.118954,
+          "patient_empty": 0.003922,
+          "patient_multi_ins": 0.014379,
+          "patient_ins_any": 0.062745,
+          "n_utterances": 765,
+          "ref_words": 773
+        }
+      },
+      "delta0_exact_mismatch": 0
+    },
+    {
+      "fold": "fold_09",
+      "system": "Ours",
+      "variant": "W2",
+      "n_utterances": 765,
+      "conditions": {
+        "delta0": {
+          "patient_macro_wer": 0.06985769728331177,
+          "patient_macro_cer": 0.035945363048166784,
+          "patient_S_pp": 6.9858,
+          "patient_D_pp": 0.0,
+          "patient_I_pp": 0.0,
+          "patient_exact": 0.929412,
+          "patient_empty": 0.0,
+          "patient_multi_ins": 0.0,
+          "patient_ins_any": 0.0,
+          "n_utterances": 765,
+          "ref_words": 773
+        },
+        "const_3": {
+          "patient_macro_wer": 0.07373868046571798,
+          "patient_macro_cer": 0.0376228133237479,
+          "patient_S_pp": 7.3739,
+          "patient_D_pp": 0.0,
+          "patient_I_pp": 0.0,
+          "patient_exact": 0.92549,
+          "patient_empty": 0.0,
+          "patient_multi_ins": 0.0,
+          "patient_ins_any": 0.0,
+          "n_utterances": 765,
+          "ref_words": 773
+        },
+        "delta_3": {
+          "patient_macro_wer": 0.07373868046571798,
+          "patient_macro_cer": 0.0376228133237479,
+          "patient_S_pp": 7.3739,
+          "patient_D_pp": 0.0,
+          "patient_I_pp": 0.0,
+          "patient_exact": 0.92549,
+          "patient_empty": 0.0,
+          "patient_multi_ins": 0.0,
+          "patient_ins_any": 0.0,
+          "n_utterances": 765,
+          "ref_words": 773
+        }
+      },
+      "delta0_exact_mismatch": 0
+    },
+    {
+      "fold": "fold_09",
+      "system": "V1",
+      "variant": "V1",
+      "n_utterances": 765,
+      "conditions": {
+        "delta0": {
+          "patient_macro_wer": 0.129366106080207,
+          "patient_macro_cer": 0.05942966690630242,
+          "patient_S_pp": 12.031,
+          "patient_D_pp": 0.2587,
+          "patient_I_pp": 0.6468,
+          "patient_exact": 0.878431,
+          "patient_empty": 0.0,
+          "patient_multi_ins": 0.0,
+          "patient_ins_any": 0.006536,
+          "n_utterances": 765,
+          "ref_words": 773
+        },
+        "const_3": {
+          "patient_macro_wer": 0.12807244501940493,
+          "patient_macro_cer": 0.061346752935537985,
+          "patient_S_pp": 12.2898,
+          "patient_D_pp": 0.2587,
+          "patient_I_pp": 0.2587,
+          "patient_exact": 0.875817,
+          "patient_empty": 0.0,
+          "patient_multi_ins": 0.0,
+          "patient_ins_any": 0.002614,
+          "n_utterances": 765,
+          "ref_words": 773
+        },
+        "delta_3": {
+          "patient_macro_wer": 0.12807244501940493,
+          "patient_macro_cer": 0.061346752935537985,
+          "patient_S_pp": 12.2898,
+          "patient_D_pp": 0.2587,
+          "patient_I_pp": 0.2587,
+          "patient_exact": 0.875817,
+          "patient_empty": 0.0,
+          "patient_multi_ins": 0.0,
+          "patient_ins_any": 0.002614,
+          "n_utterances": 765,
+          "ref_words": 773
+        }
+      },
+      "delta0_exact_mismatch": 0
+    },
+    {
+      "fold": "fold_10",
+      "system": "Ours",
+      "variant": "W2",
+      "n_utterances": 741,
+      "conditions": {
+        "delta0": {
+          "patient_macro_wer": 0.8958611481975968,
+          "patient_macro_cer": 0.847520355292376,
+          "patient_S_pp": 86.7824,
+          "patient_D_pp": 0.6676,
+          "patient_I_pp": 2.1362,
+          "patient_exact": 0.122807,
+          "patient_empty": 0.0,
+          "patient_multi_ins": 0.0,
+          "patient_ins_any": 0.021592,
+          "n_utterances": 741,
+          "ref_words": 749
+        },
+        "const_3": {
+          "patient_macro_wer": 0.8945260347129506,
+          "patient_macro_cer": 0.8346903528250679,
+          "patient_S_pp": 86.7824,
+          "patient_D_pp": 0.6676,
+          "patient_I_pp": 2.0027,
+          "patient_exact": 0.122807,
+          "patient_empty": 0.0,
+          "patient_multi_ins": 0.0,
+          "patient_ins_any": 0.020243,
+          "n_utterances": 741,
+          "ref_words": 749
+        },
+        "delta_3": {
+          "patient_macro_wer": 0.8945260347129506,
+          "patient_macro_cer": 0.8346903528250679,
+          "patient_S_pp": 86.7824,
+          "patient_D_pp": 0.6676,
+          "patient_I_pp": 2.0027,
+          "patient_exact": 0.122807,
+          "patient_empty": 0.0,
+          "patient_multi_ins": 0.0,
+          "patient_ins_any": 0.020243,
+          "n_utterances": 741,
+          "ref_words": 749
+        }
+      },
+      "delta0_exact_mismatch": 0
+    },
+    {
+      "fold": "fold_10",
+      "system": "V1",
+      "variant": "V1",
+      "n_utterances": 741,
+      "conditions": {
+        "delta0": {
+          "patient_macro_wer": 0.9465954606141522,
+          "patient_macro_cer": 0.8043424623735504,
+          "patient_S_pp": 86.5154,
+          "patient_D_pp": 1.3351,
+          "patient_I_pp": 6.8091,
+          "patient_exact": 0.122807,
+          "patient_empty": 0.004049,
+          "patient_multi_ins": 0.012146,
+          "patient_ins_any": 0.049933,
+          "n_utterances": 741,
+          "ref_words": 749
+        },
+        "const_3": {
+          "patient_macro_wer": 0.9065420560747663,
+          "patient_macro_cer": 0.8043424623735504,
+          "patient_S_pp": 86.5154,
+          "patient_D_pp": 1.3351,
+          "patient_I_pp": 2.8037,
+          "patient_exact": 0.122807,
+          "patient_empty": 0.004049,
+          "patient_multi_ins": 0.005398,
+          "patient_ins_any": 0.020243,
+          "n_utterances": 741,
+          "ref_words": 749
+        },
+        "delta_3": {
+          "patient_macro_wer": 0.9065420560747663,
+          "patient_macro_cer": 0.8043424623735504,
+          "patient_S_pp": 86.5154,
+          "patient_D_pp": 1.3351,
+          "patient_I_pp": 2.8037,
+          "patient_exact": 0.122807,
+          "patient_empty": 0.004049,
+          "patient_multi_ins": 0.005398,
+          "patient_ins_any": 0.020243,
+          "n_utterances": 741,
+          "ref_words": 749
+        }
+      },
+      "delta0_exact_mismatch": 0
+    },
+    {
+      "fold": "fold_11",
+      "system": "Ours",
+      "variant": "W2",
+      "n_utterances": 765,
+      "conditions": {
+        "delta0": {
+          "patient_macro_wer": 0.9611901681759379,
+          "patient_macro_cer": 0.9108554996405464,
+          "patient_S_pp": 94.4373,
+          "patient_D_pp": 0.9056,
+          "patient_I_pp": 0.7762,
+          "patient_exact": 0.044444,
+          "patient_empty": 0.0,
+          "patient_multi_ins": 0.0,
+          "patient_ins_any": 0.007843,
+          "n_utterances": 765,
+          "ref_words": 773
+        },
+        "const_3": {
+          "patient_macro_wer": 0.9586028460543338,
+          "patient_macro_cer": 0.875629043853343,
+          "patient_S_pp": 94.5666,
+          "patient_D_pp": 0.9056,
+          "patient_I_pp": 0.3881,
+          "patient_exact": 0.043137,
+          "patient_empty": 0.0,
+          "patient_multi_ins": 0.0,
+          "patient_ins_any": 0.003922,
+          "n_utterances": 765,
+          "ref_words": 773
+        },
+        "delta_3": {
+          "patient_macro_wer": 0.9586028460543338,
+          "patient_macro_cer": 0.875629043853343,
+          "patient_S_pp": 94.5666,
+          "patient_D_pp": 0.9056,
+          "patient_I_pp": 0.3881,
+          "patient_exact": 0.043137,
+          "patient_empty": 0.0,
+          "patient_multi_ins": 0.0,
+          "patient_ins_any": 0.003922,
+          "n_utterances": 765,
+          "ref_words": 773
+        }
+      },
+      "delta0_exact_mismatch": 0
+    },
+    {
+      "fold": "fold_11",
+      "system": "V1",
+      "variant": "V1",
+      "n_utterances": 765,
+      "conditions": {
+        "delta0": {
+          "patient_macro_wer": 1.0388098318240622,
+          "patient_macro_cer": 0.8761083153606518,
+          "patient_S_pp": 94.9547,
+          "patient_D_pp": 1.2937,
+          "patient_I_pp": 7.6326,
+          "patient_exact": 0.037908,
+          "patient_empty": 0.005229,
+          "patient_multi_ins": 0.013072,
+          "patient_ins_any": 0.064052,
+          "n_utterances": 765,
+          "ref_words": 773
+        },
+        "const_3": {
+          "patient_macro_wer": 0.9857697283311773,
+          "patient_macro_cer": 0.868679606997364,
+          "patient_S_pp": 94.9547,
+          "patient_D_pp": 1.423,
+          "patient_I_pp": 2.1992,
+          "patient_exact": 0.036601,
+          "patient_empty": 0.005229,
+          "patient_multi_ins": 0.002614,
+          "patient_ins_any": 0.019608,
+          "n_utterances": 765,
+          "ref_words": 773
+        },
+        "delta_3": {
+          "patient_macro_wer": 0.9857697283311773,
+          "patient_macro_cer": 0.868679606997364,
+          "patient_S_pp": 94.9547,
+          "patient_D_pp": 1.423,
+          "patient_I_pp": 2.1992,
+          "patient_exact": 0.036601,
+          "patient_empty": 0.005229,
+          "patient_multi_ins": 0.002614,
+          "patient_ins_any": 0.019608,
+          "n_utterances": 765,
+          "ref_words": 773
+        }
+      },
+      "delta0_exact_mismatch": 0
+    },
+    {
+      "fold": "fold_12",
+      "system": "Ours",
+      "variant": "W2",
+      "n_utterances": 765,
+      "conditions": {
+        "delta0": {
+          "patient_macro_wer": 0.8111254851228978,
+          "patient_macro_cer": 0.8269829858614905,
+          "patient_S_pp": 79.9483,
+          "patient_D_pp": 0.6468,
+          "patient_I_pp": 0.5175,
+          "patient_exact": 0.192157,
+          "patient_empty": 0.0,
+          "patient_multi_ins": 0.0,
+          "patient_ins_any": 0.005229,
+          "n_utterances": 765,
+          "ref_words": 773
+        },
+        "const_3": {
+          "patient_macro_wer": 0.8033635187580854,
+          "patient_macro_cer": 0.7807332854061826,
+          "patient_S_pp": 79.5602,
+          "patient_D_pp": 0.6468,
+          "patient_I_pp": 0.1294,
+          "patient_exact": 0.196078,
+          "patient_empty": 0.0,
+          "patient_multi_ins": 0.0,
+          "patient_ins_any": 0.001307,
+          "n_utterances": 765,
+          "ref_words": 773
+        },
+        "delta_3": {
+          "patient_macro_wer": 0.8033635187580854,
+          "patient_macro_cer": 0.7807332854061826,
+          "patient_S_pp": 79.5602,
+          "patient_D_pp": 0.6468,
+          "patient_I_pp": 0.1294,
+          "patient_exact": 0.196078,
+          "patient_empty": 0.0,
+          "patient_multi_ins": 0.0,
+          "patient_ins_any": 0.001307,
+          "n_utterances": 765,
+          "ref_words": 773
+        }
+      },
+      "delta0_exact_mismatch": 0
+    },
+    {
+      "fold": "fold_12",
+      "system": "V1",
+      "variant": "V1",
+      "n_utterances": 765,
+      "conditions": {
+        "delta0": {
+          "patient_macro_wer": 0.88745148771022,
+          "patient_macro_cer": 0.7299305056314402,
+          "patient_S_pp": 80.4657,
+          "patient_D_pp": 1.0349,
+          "patient_I_pp": 7.2445,
+          "patient_exact": 0.184314,
+          "patient_empty": 0.001307,
+          "patient_multi_ins": 0.010458,
+          "patient_ins_any": 0.037908,
+          "n_utterances": 765,
+          "ref_words": 773
+        },
+        "const_3": {
+          "patient_macro_wer": 0.8318240620957309,
+          "patient_macro_cer": 0.7169901749341002,
+          "patient_S_pp": 80.4657,
+          "patient_D_pp": 1.0349,
+          "patient_I_pp": 1.6818,
+          "patient_exact": 0.184314,
+          "patient_empty": 0.001307,
+          "patient_multi_ins": 0.001307,
+          "patient_ins_any": 0.011765,
+          "n_utterances": 765,
+          "ref_words": 773
+        },
+        "delta_3": {
+          "patient_macro_wer": 0.8318240620957309,
+          "patient_macro_cer": 0.7167505391804457,
+          "patient_S_pp": 80.207,
+          "patient_D_pp": 1.2937,
+          "patient_I_pp": 1.6818,
+          "patient_exact": 0.184314,
+          "patient_empty": 0.003922,
+          "patient_multi_ins": 0.001307,
+          "patient_ins_any": 0.011765,
+          "n_utterances": 765,
+          "ref_words": 773
+        }
+      },
+      "delta0_exact_mismatch": 0
+    },
+    {
+      "fold": "fold_13",
+      "system": "Ours",
+      "variant": "W2",
+      "n_utterances": 765,
+      "conditions": {
+        "delta0": {
+          "patient_macro_wer": 0.07373868046571798,
+          "patient_macro_cer": 0.037143541816439016,
+          "patient_S_pp": 7.1151,
+          "patient_D_pp": 0.0,
+          "patient_I_pp": 0.2587,
+          "patient_exact": 0.928105,
+          "patient_empty": 0.0,
+          "patient_multi_ins": 0.0,
+          "patient_ins_any": 0.002614,
+          "n_utterances": 765,
+          "ref_words": 773
+        },
+        "const_3": {
+          "patient_macro_wer": 0.0685640362225097,
+          "patient_macro_cer": 0.03474718427989456,
+          "patient_S_pp": 6.727,
+          "patient_D_pp": 0.0,
+          "patient_I_pp": 0.1294,
+          "patient_exact": 0.932026,
+          "patient_empty": 0.0,
+          "patient_multi_ins": 0.0,
+          "patient_ins_any": 0.001307,
+          "n_utterances": 765,
+          "ref_words": 773
+        },
+        "delta_3": {
+          "patient_macro_wer": 0.0685640362225097,
+          "patient_macro_cer": 0.03474718427989456,
+          "patient_S_pp": 6.727,
+          "patient_D_pp": 0.0,
+          "patient_I_pp": 0.1294,
+          "patient_exact": 0.932026,
+          "patient_empty": 0.0,
+          "patient_multi_ins": 0.0,
+          "patient_ins_any": 0.001307,
+          "n_utterances": 765,
+          "ref_words": 773
+        }
+      },
+      "delta0_exact_mismatch": 0
+    },
+    {
+      "fold": "fold_13",
+      "system": "V1",
+      "variant": "V1",
+      "n_utterances": 765,
+      "conditions": {
+        "delta0": {
+          "patient_macro_wer": 0.12677878395860284,
+          "patient_macro_cer": 0.04696860771627127,
+          "patient_S_pp": 11.3842,
+          "patient_D_pp": 0.1294,
+          "patient_I_pp": 1.1643,
+          "patient_exact": 0.881046,
+          "patient_empty": 0.0,
+          "patient_multi_ins": 0.0,
+          "patient_ins_any": 0.011765,
+          "n_utterances": 765,
+          "ref_words": 773
+        },
+        "const_3": {
+          "patient_macro_wer": 0.12160413971539456,
+          "patient_macro_cer": 0.050802779774742395,
+          "patient_S_pp": 11.5136,
+          "patient_D_pp": 0.1294,
+          "patient_I_pp": 0.5175,
+          "patient_exact": 0.882353,
+          "patient_empty": 0.0,
+          "patient_multi_ins": 0.0,
+          "patient_ins_any": 0.005229,
+          "n_utterances": 765,
+          "ref_words": 773
+        },
+        "delta_3": {
+          "patient_macro_wer": 0.12160413971539456,
+          "patient_macro_cer": 0.050802779774742395,
+          "patient_S_pp": 11.5136,
+          "patient_D_pp": 0.1294,
+          "patient_I_pp": 0.5175,
+          "patient_exact": 0.882353,
+          "patient_empty": 0.0,
+          "patient_multi_ins": 0.0,
+          "patient_ins_any": 0.005229,
+          "n_utterances": 765,
+          "ref_words": 773
+        }
+      },
+      "delta0_exact_mismatch": 0
+    },
+    {
+      "fold": "fold_14",
+      "system": "Ours",
+      "variant": "W2",
+      "n_utterances": 765,
+      "conditions": {
+        "delta0": {
+          "patient_macro_wer": 0.07503234152652005,
+          "patient_macro_cer": 0.043374071411454586,
+          "patient_S_pp": 6.8564,
+          "patient_D_pp": 0.0,
+          "patient_I_pp": 0.6468,
+          "patient_exact": 0.929412,
+          "patient_empty": 0.0,
+          "patient_multi_ins": 0.0,
+          "patient_ins_any": 0.006536,
+          "n_utterances": 765,
+          "ref_words": 773
+        },
+        "const_3": {
+          "patient_macro_wer": 0.0685640362225097,
+          "patient_macro_cer": 0.0428947999041457,
+          "patient_S_pp": 6.727,
+          "patient_D_pp": 0.0,
+          "patient_I_pp": 0.1294,
+          "patient_exact": 0.932026,
+          "patient_empty": 0.0,
+          "patient_multi_ins": 0.0,
+          "patient_ins_any": 0.001307,
+          "n_utterances": 765,
+          "ref_words": 773
+        },
+        "delta_3": {
+          "patient_macro_wer": 0.0685640362225097,
+          "patient_macro_cer": 0.0428947999041457,
+          "patient_S_pp": 6.727,
+          "patient_D_pp": 0.0,
+          "patient_I_pp": 0.1294,
+          "patient_exact": 0.932026,
+          "patient_empty": 0.0,
+          "patient_multi_ins": 0.0,
+          "patient_ins_any": 0.001307,
+          "n_utterances": 765,
+          "ref_words": 773
+        }
+      },
+      "delta0_exact_mismatch": 0
+    },
+    {
+      "fold": "fold_14",
+      "system": "V1",
+      "variant": "V1",
+      "n_utterances": 765,
+      "conditions": {
+        "delta0": {
+          "patient_macro_wer": 0.13195342820181113,
+          "patient_macro_cer": 0.07284926911095135,
+          "patient_S_pp": 11.2549,
+          "patient_D_pp": 0.2587,
+          "patient_I_pp": 1.6818,
+          "patient_exact": 0.878431,
+          "patient_empty": 0.0,
+          "patient_multi_ins": 0.002614,
+          "patient_ins_any": 0.014379,
+          "n_utterances": 765,
+          "ref_words": 773
+        },
+        "const_3": {
+          "patient_macro_wer": 0.11642949547218628,
+          "patient_macro_cer": 0.06374311047208243,
+          "patient_S_pp": 11.3842,
+          "patient_D_pp": 0.2587,
+          "patient_I_pp": 0.0,
+          "patient_exact": 0.884967,
+          "patient_empty": 0.0,
+          "patient_multi_ins": 0.0,
+          "patient_ins_any": 0.0,
+          "n_utterances": 765,
+          "ref_words": 773
+        },
+        "delta_3": {
+          "patient_macro_wer": 0.11642949547218628,
+          "patient_macro_cer": 0.06374311047208243,
+          "patient_S_pp": 11.3842,
+          "patient_D_pp": 0.2587,
+          "patient_I_pp": 0.0,
+          "patient_exact": 0.884967,
+          "patient_empty": 0.0,
+          "patient_multi_ins": 0.0,
+          "patient_ins_any": 0.0,
+          "n_utterances": 765,
+          "ref_words": 773
+        }
+      },
+      "delta0_exact_mismatch": 0
+    }
+  ],
+  "summary": {
+    "V1": {
+      "delta0": {
+        "n_folds": 15,
+        "patient_macro_wer": 0.5168813625902682,
+        "patient_macro_cer": 0.38434667710157944,
+        "patient_exact": 0.532715,
+        "patient_empty": 0.001316,
+        "patient_multi_ins": 0.007264,
+        "patient_ins_any": 0.041011,
+        "patient_S_pp": 46.0434,
+        "patient_D_pp": 0.5815,
+        "patient_I_pp": 5.0633
+      },
+      "const_3": {
+        "n_folds": 15,
+        "patient_macro_wer": 0.4900508490813086,
+        "patient_macro_cer": 0.38466723588552854,
+        "patient_exact": 0.531319,
+        "patient_empty": 0.001316,
+        "patient_multi_ins": 0.002716,
+        "patient_ins_any": 0.017756,
+        "patient_S_pp": 46.216,
+        "patient_D_pp": 0.6936,
+        "patient_I_pp": 2.0955
+      },
+      "delta_3": {
+        "n_folds": 15,
+        "patient_macro_wer": 0.4900508490813086,
+        "patient_macro_cer": 0.3846352844517079,
+        "patient_exact": 0.531319,
+        "patient_empty": 0.001751,
+        "patient_multi_ins": 0.002716,
+        "patient_ins_any": 0.017756,
+        "patient_S_pp": 46.1729,
+        "patient_D_pp": 0.7367,
+        "patient_I_pp": 2.0955
+      },
+      "per_fold": {
+        "fold_00": {
+          "delta0": {
+            "patient_macro_wer": 0.36807387862796836,
+            "patient_macro_cer": 0.23212536728697356,
+            "patient_S_pp": 33.1135,
+            "patient_D_pp": 0.6596,
+            "patient_I_pp": 3.0343,
+            "patient_exact": 0.664,
+            "patient_empty": 0.0,
+            "patient_multi_ins": 0.004,
+            "patient_ins_any": 0.026667,
+            "n_utterances": 750,
+            "ref_words": 758
+          },
+          "const_3": {
+            "patient_macro_wer": 0.35883905013192613,
+            "patient_macro_cer": 0.23285994123408424,
+            "patient_S_pp": 33.2454,
+            "patient_D_pp": 0.6596,
+            "patient_I_pp": 1.9789,
+            "patient_exact": 0.662667,
+            "patient_empty": 0.0,
+            "patient_multi_ins": 0.002667,
+            "patient_ins_any": 0.017333,
+            "n_utterances": 750,
+            "ref_words": 758
+          },
+          "delta_3": {
+            "patient_macro_wer": 0.35883905013192613,
+            "patient_macro_cer": 0.23285994123408424,
+            "patient_S_pp": 33.2454,
+            "patient_D_pp": 0.6596,
+            "patient_I_pp": 1.9789,
+            "patient_exact": 0.662667,
+            "patient_empty": 0.0,
+            "patient_multi_ins": 0.002667,
+            "patient_ins_any": 0.017333,
+            "n_utterances": 750,
+            "ref_words": 758
+          }
+        },
+        "fold_01": {
+          "delta0": {
+            "patient_macro_wer": 0.610608020698577,
+            "patient_macro_cer": 0.466091540857896,
+            "patient_S_pp": 57.3092,
+            "patient_D_pp": 0.7762,
+            "patient_I_pp": 2.9754,
+            "patient_exact": 0.420915,
+            "patient_empty": 0.002614,
+            "patient_multi_ins": 0.0,
+            "patient_ins_any": 0.030065,
+            "n_utterances": 765,
+            "ref_words": 773
+          },
+          "const_3": {
+            "patient_macro_wer": 0.6002587322121604,
+            "patient_macro_cer": 0.47280134196022044,
+            "patient_S_pp": 57.6973,
+            "patient_D_pp": 0.9056,
+            "patient_I_pp": 1.423,
+            "patient_exact": 0.415686,
+            "patient_empty": 0.002614,
+            "patient_multi_ins": 0.0,
+            "patient_ins_any": 0.014379,
+            "n_utterances": 765,
+            "ref_words": 773
+          },
+          "delta_3": {
+            "patient_macro_wer": 0.6002587322121604,
+            "patient_macro_cer": 0.47280134196022044,
+            "patient_S_pp": 57.6973,
+            "patient_D_pp": 0.9056,
+            "patient_I_pp": 1.423,
+            "patient_exact": 0.415686,
+            "patient_empty": 0.002614,
+            "patient_multi_ins": 0.0,
+            "patient_ins_any": 0.014379,
+            "n_utterances": 765,
+            "ref_words": 773
+          }
+        },
+        "fold_02": {
+          "delta0": {
+            "patient_macro_wer": 0.47347994825355755,
+            "patient_macro_cer": 0.3407620416966211,
+            "patient_S_pp": 42.044,
+            "patient_D_pp": 0.3881,
+            "patient_I_pp": 4.9159,
+            "patient_exact": 0.576471,
+            "patient_empty": 0.0,
+            "patient_multi_ins": 0.006536,
+            "patient_ins_any": 0.04183,
+            "n_utterances": 765,
+            "ref_words": 773
+          },
+          "const_3": {
+            "patient_macro_wer": 0.4489003880983182,
+            "patient_macro_cer": 0.34555475676971004,
+            "patient_S_pp": 42.044,
+            "patient_D_pp": 0.5175,
+            "patient_I_pp": 2.3286,
+            "patient_exact": 0.575163,
+            "patient_empty": 0.0,
+            "patient_multi_ins": 0.002614,
+            "patient_ins_any": 0.020915,
+            "n_utterances": 765,
+            "ref_words": 773
+          },
+          "delta_3": {
+            "patient_macro_wer": 0.4489003880983182,
+            "patient_macro_cer": 0.34555475676971004,
+            "patient_S_pp": 42.044,
+            "patient_D_pp": 0.5175,
+            "patient_I_pp": 2.3286,
+            "patient_exact": 0.575163,
+            "patient_empty": 0.0,
+            "patient_multi_ins": 0.002614,
+            "patient_ins_any": 0.020915,
+            "n_utterances": 765,
+            "ref_words": 773
+          }
+        },
+        "fold_03": {
+          "delta0": {
+            "patient_macro_wer": 0.07632600258732213,
+            "patient_macro_cer": 0.03330936975796789,
+            "patient_S_pp": 7.5032,
+            "patient_D_pp": 0.1294,
+            "patient_I_pp": 0.0,
+            "patient_exact": 0.924183,
+            "patient_empty": 0.0,
+            "patient_multi_ins": 0.0,
+            "patient_ins_any": 0.0,
+            "n_utterances": 765,
+            "ref_words": 773
+          },
+          "const_3": {
+            "patient_macro_wer": 0.08020698576972833,
+            "patient_macro_cer": 0.037143541816439016,
+            "patient_S_pp": 7.762,
+            "patient_D_pp": 0.2587,
+            "patient_I_pp": 0.0,
+            "patient_exact": 0.920261,
+            "patient_empty": 0.0,
+            "patient_multi_ins": 0.0,
+            "patient_ins_any": 0.0,
+            "n_utterances": 765,
+            "ref_words": 773
+          },
+          "delta_3": {
+            "patient_macro_wer": 0.08020698576972833,
+            "patient_macro_cer": 0.037143541816439016,
+            "patient_S_pp": 7.762,
+            "patient_D_pp": 0.2587,
+            "patient_I_pp": 0.0,
+            "patient_exact": 0.920261,
+            "patient_empty": 0.0,
+            "patient_multi_ins": 0.0,
+            "patient_ins_any": 0.0,
+            "n_utterances": 765,
+            "ref_words": 773
+          }
+        },
+        "fold_04": {
+          "delta0": {
+            "patient_macro_wer": 0.7787839586028461,
+            "patient_macro_cer": 0.5674574646537264,
+            "patient_S_pp": 68.4347,
+            "patient_D_pp": 0.3881,
+            "patient_I_pp": 9.0556,
+            "patient_exact": 0.309804,
+            "patient_empty": 0.001307,
+            "patient_multi_ins": 0.006536,
+            "patient_ins_any": 0.084967,
+            "n_utterances": 765,
+            "ref_words": 773
+          },
+          "const_3": {
+            "patient_macro_wer": 0.7322121604139715,
+            "patient_macro_cer": 0.5748861730170142,
+            "patient_S_pp": 68.564,
+            "patient_D_pp": 0.9056,
+            "patient_I_pp": 3.7516,
+            "patient_exact": 0.304575,
+            "patient_empty": 0.001307,
+            "patient_multi_ins": 0.002614,
+            "patient_ins_any": 0.035294,
+            "n_utterances": 765,
+            "ref_words": 773
+          },
+          "delta_3": {
+            "patient_macro_wer": 0.7322121604139715,
+            "patient_macro_cer": 0.5748861730170142,
+            "patient_S_pp": 68.564,
+            "patient_D_pp": 0.9056,
+            "patient_I_pp": 3.7516,
+            "patient_exact": 0.304575,
+            "patient_empty": 0.001307,
+            "patient_multi_ins": 0.002614,
+            "patient_ins_any": 0.035294,
+            "n_utterances": 765,
+            "ref_words": 773
+          }
+        },
+        "fold_05": {
+          "delta0": {
+            "patient_macro_wer": 0.4152652005174644,
+            "patient_macro_cer": 0.24922118380062305,
+            "patient_S_pp": 35.3169,
+            "patient_D_pp": 0.1294,
+            "patient_I_pp": 6.0802,
+            "patient_exact": 0.637908,
+            "patient_empty": 0.0,
+            "patient_multi_ins": 0.007843,
+            "patient_ins_any": 0.05098,
+            "n_utterances": 765,
+            "ref_words": 773
+          },
+          "const_3": {
+            "patient_macro_wer": 0.3868046571798189,
+            "patient_macro_cer": 0.2535346273664031,
+            "patient_S_pp": 35.8344,
+            "patient_D_pp": 0.3881,
+            "patient_I_pp": 2.458,
+            "patient_exact": 0.636601,
+            "patient_empty": 0.0,
+            "patient_multi_ins": 0.003922,
+            "patient_ins_any": 0.019608,
+            "n_utterances": 765,
+            "ref_words": 773
+          },
+          "delta_3": {
+            "patient_macro_wer": 0.3868046571798189,
+            "patient_macro_cer": 0.2535346273664031,
+            "patient_S_pp": 35.8344,
+            "patient_D_pp": 0.3881,
+            "patient_I_pp": 2.458,
+            "patient_exact": 0.636601,
+            "patient_empty": 0.0,
+            "patient_multi_ins": 0.003922,
+            "patient_ins_any": 0.019608,
+            "n_utterances": 765,
+            "ref_words": 773
+          }
+        },
+        "fold_06": {
+          "delta0": {
+            "patient_macro_wer": 0.5200517464424321,
+            "patient_macro_cer": 0.3649652528157201,
+            "patient_S_pp": 43.9845,
+            "patient_D_pp": 0.7762,
+            "patient_I_pp": 7.2445,
+            "patient_exact": 0.552941,
+            "patient_empty": 0.002614,
+            "patient_multi_ins": 0.011765,
+            "patient_ins_any": 0.060131,
+            "n_utterances": 765,
+            "ref_words": 773
+          },
+          "const_3": {
+            "patient_macro_wer": 0.48641655886157825,
+            "patient_macro_cer": 0.3707165109034268,
+            "patient_S_pp": 44.5019,
+            "patient_D_pp": 0.9056,
+            "patient_I_pp": 3.2342,
+            "patient_exact": 0.547712,
+            "patient_empty": 0.002614,
+            "patient_multi_ins": 0.005229,
+            "patient_ins_any": 0.027451,
+            "n_utterances": 765,
+            "ref_words": 773
+          },
+          "delta_3": {
+            "patient_macro_wer": 0.48641655886157825,
+            "patient_macro_cer": 0.3699976036424635,
+            "patient_S_pp": 44.2432,
+            "patient_D_pp": 1.1643,
+            "patient_I_pp": 3.2342,
+            "patient_exact": 0.547712,
+            "patient_empty": 0.005229,
+            "patient_multi_ins": 0.005229,
+            "patient_ins_any": 0.027451,
+            "n_utterances": 765,
+            "ref_words": 773
+          }
+        },
+        "fold_07": {
+          "delta0": {
+            "patient_macro_wer": 0.2095730918499353,
+            "patient_macro_cer": 0.12173496285645818,
+            "patient_S_pp": 19.2755,
+            "patient_D_pp": 0.3881,
+            "patient_I_pp": 1.2937,
+            "patient_exact": 0.802614,
+            "patient_empty": 0.0,
+            "patient_multi_ins": 0.0,
+            "patient_ins_any": 0.013072,
+            "n_utterances": 765,
+            "ref_words": 773
+          },
+          "const_3": {
+            "patient_macro_wer": 0.20827943078913325,
+            "patient_macro_cer": 0.12365204888569374,
+            "patient_S_pp": 19.5343,
+            "patient_D_pp": 0.3881,
+            "patient_I_pp": 0.9056,
+            "patient_exact": 0.801307,
+            "patient_empty": 0.0,
+            "patient_multi_ins": 0.0,
+            "patient_ins_any": 0.00915,
+            "n_utterances": 765,
+            "ref_words": 773
+          },
+          "delta_3": {
+            "patient_macro_wer": 0.20827943078913325,
+            "patient_macro_cer": 0.12365204888569374,
+            "patient_S_pp": 19.5343,
+            "patient_D_pp": 0.3881,
+            "patient_I_pp": 0.9056,
+            "patient_exact": 0.801307,
+            "patient_empty": 0.0,
+            "patient_multi_ins": 0.0,
+            "patient_ins_any": 0.00915,
+            "n_utterances": 765,
+            "ref_words": 773
+          }
+        },
+        "fold_08": {
+          "delta0": {
+            "patient_macro_wer": 1.0401034928848643,
+            "patient_macro_cer": 0.7999041456985382,
+            "patient_S_pp": 87.0634,
+            "patient_D_pp": 0.7762,
+            "patient_I_pp": 16.1708,
+            "patient_exact": 0.118954,
+            "patient_empty": 0.002614,
+            "patient_multi_ins": 0.033987,
+            "patient_ins_any": 0.122876,
+            "n_utterances": 765,
+            "ref_words": 773
+          },
+          "const_3": {
+            "patient_macro_wer": 0.9586028460543338,
+            "patient_macro_cer": 0.7929547088425594,
+            "patient_S_pp": 86.934,
+            "patient_D_pp": 1.0349,
+            "patient_I_pp": 7.8913,
+            "patient_exact": 0.118954,
+            "patient_empty": 0.002614,
+            "patient_multi_ins": 0.014379,
+            "patient_ins_any": 0.062745,
+            "n_utterances": 765,
+            "ref_words": 773
+          },
+          "delta_3": {
+            "patient_macro_wer": 0.9586028460543338,
+            "patient_macro_cer": 0.7934339803498682,
+            "patient_S_pp": 86.8047,
+            "patient_D_pp": 1.1643,
+            "patient_I_pp": 7.8913,
+            "patient_exact": 0.118954,
+            "patient_empty": 0.003922,
+            "patient_multi_ins": 0.014379,
+            "patient_ins_any": 0.062745,
+            "n_utterances": 765,
+            "ref_words": 773
+          }
+        },
+        "fold_09": {
+          "delta0": {
+            "patient_macro_wer": 0.129366106080207,
+            "patient_macro_cer": 0.05942966690630242,
+            "patient_S_pp": 12.031,
+            "patient_D_pp": 0.2587,
+            "patient_I_pp": 0.6468,
+            "patient_exact": 0.878431,
+            "patient_empty": 0.0,
+            "patient_multi_ins": 0.0,
+            "patient_ins_any": 0.006536,
+            "n_utterances": 765,
+            "ref_words": 773
+          },
+          "const_3": {
+            "patient_macro_wer": 0.12807244501940493,
+            "patient_macro_cer": 0.061346752935537985,
+            "patient_S_pp": 12.2898,
+            "patient_D_pp": 0.2587,
+            "patient_I_pp": 0.2587,
+            "patient_exact": 0.875817,
+            "patient_empty": 0.0,
+            "patient_multi_ins": 0.0,
+            "patient_ins_any": 0.002614,
+            "n_utterances": 765,
+            "ref_words": 773
+          },
+          "delta_3": {
+            "patient_macro_wer": 0.12807244501940493,
+            "patient_macro_cer": 0.061346752935537985,
+            "patient_S_pp": 12.2898,
+            "patient_D_pp": 0.2587,
+            "patient_I_pp": 0.2587,
+            "patient_exact": 0.875817,
+            "patient_empty": 0.0,
+            "patient_multi_ins": 0.0,
+            "patient_ins_any": 0.002614,
+            "n_utterances": 765,
+            "ref_words": 773
+          }
+        },
+        "fold_10": {
+          "delta0": {
+            "patient_macro_wer": 0.9465954606141522,
+            "patient_macro_cer": 0.8043424623735504,
+            "patient_S_pp": 86.5154,
+            "patient_D_pp": 1.3351,
+            "patient_I_pp": 6.8091,
+            "patient_exact": 0.122807,
+            "patient_empty": 0.004049,
+            "patient_multi_ins": 0.012146,
+            "patient_ins_any": 0.049933,
+            "n_utterances": 741,
+            "ref_words": 749
+          },
+          "const_3": {
+            "patient_macro_wer": 0.9065420560747663,
+            "patient_macro_cer": 0.8043424623735504,
+            "patient_S_pp": 86.5154,
+            "patient_D_pp": 1.3351,
+            "patient_I_pp": 2.8037,
+            "patient_exact": 0.122807,
+            "patient_empty": 0.004049,
+            "patient_multi_ins": 0.005398,
+            "patient_ins_any": 0.020243,
+            "n_utterances": 741,
+            "ref_words": 749
+          },
+          "delta_3": {
+            "patient_macro_wer": 0.9065420560747663,
+            "patient_macro_cer": 0.8043424623735504,
+            "patient_S_pp": 86.5154,
+            "patient_D_pp": 1.3351,
+            "patient_I_pp": 2.8037,
+            "patient_exact": 0.122807,
+            "patient_empty": 0.004049,
+            "patient_multi_ins": 0.005398,
+            "patient_ins_any": 0.020243,
+            "n_utterances": 741,
+            "ref_words": 749
+          }
+        },
+        "fold_11": {
+          "delta0": {
+            "patient_macro_wer": 1.0388098318240622,
+            "patient_macro_cer": 0.8761083153606518,
+            "patient_S_pp": 94.9547,
+            "patient_D_pp": 1.2937,
+            "patient_I_pp": 7.6326,
+            "patient_exact": 0.037908,
+            "patient_empty": 0.005229,
+            "patient_multi_ins": 0.013072,
+            "patient_ins_any": 0.064052,
+            "n_utterances": 765,
+            "ref_words": 773
+          },
+          "const_3": {
+            "patient_macro_wer": 0.9857697283311773,
+            "patient_macro_cer": 0.868679606997364,
+            "patient_S_pp": 94.9547,
+            "patient_D_pp": 1.423,
+            "patient_I_pp": 2.1992,
+            "patient_exact": 0.036601,
+            "patient_empty": 0.005229,
+            "patient_multi_ins": 0.002614,
+            "patient_ins_any": 0.019608,
+            "n_utterances": 765,
+            "ref_words": 773
+          },
+          "delta_3": {
+            "patient_macro_wer": 0.9857697283311773,
+            "patient_macro_cer": 0.868679606997364,
+            "patient_S_pp": 94.9547,
+            "patient_D_pp": 1.423,
+            "patient_I_pp": 2.1992,
+            "patient_exact": 0.036601,
+            "patient_empty": 0.005229,
+            "patient_multi_ins": 0.002614,
+            "patient_ins_any": 0.019608,
+            "n_utterances": 765,
+            "ref_words": 773
+          }
+        },
+        "fold_12": {
+          "delta0": {
+            "patient_macro_wer": 0.88745148771022,
+            "patient_macro_cer": 0.7299305056314402,
+            "patient_S_pp": 80.4657,
+            "patient_D_pp": 1.0349,
+            "patient_I_pp": 7.2445,
+            "patient_exact": 0.184314,
+            "patient_empty": 0.001307,
+            "patient_multi_ins": 0.010458,
+            "patient_ins_any": 0.037908,
+            "n_utterances": 765,
+            "ref_words": 773
+          },
+          "const_3": {
+            "patient_macro_wer": 0.8318240620957309,
+            "patient_macro_cer": 0.7169901749341002,
+            "patient_S_pp": 80.4657,
+            "patient_D_pp": 1.0349,
+            "patient_I_pp": 1.6818,
+            "patient_exact": 0.184314,
+            "patient_empty": 0.001307,
+            "patient_multi_ins": 0.001307,
+            "patient_ins_any": 0.011765,
+            "n_utterances": 765,
+            "ref_words": 773
+          },
+          "delta_3": {
+            "patient_macro_wer": 0.8318240620957309,
+            "patient_macro_cer": 0.7167505391804457,
+            "patient_S_pp": 80.207,
+            "patient_D_pp": 1.2937,
+            "patient_I_pp": 1.6818,
+            "patient_exact": 0.184314,
+            "patient_empty": 0.003922,
+            "patient_multi_ins": 0.001307,
+            "patient_ins_any": 0.011765,
+            "n_utterances": 765,
+            "ref_words": 773
+          }
+        },
+        "fold_13": {
+          "delta0": {
+            "patient_macro_wer": 0.12677878395860284,
+            "patient_macro_cer": 0.04696860771627127,
+            "patient_S_pp": 11.3842,
+            "patient_D_pp": 0.1294,
+            "patient_I_pp": 1.1643,
+            "patient_exact": 0.881046,
+            "patient_empty": 0.0,
+            "patient_multi_ins": 0.0,
+            "patient_ins_any": 0.011765,
+            "n_utterances": 765,
+            "ref_words": 773
+          },
+          "const_3": {
+            "patient_macro_wer": 0.12160413971539456,
+            "patient_macro_cer": 0.050802779774742395,
+            "patient_S_pp": 11.5136,
+            "patient_D_pp": 0.1294,
+            "patient_I_pp": 0.5175,
+            "patient_exact": 0.882353,
+            "patient_empty": 0.0,
+            "patient_multi_ins": 0.0,
+            "patient_ins_any": 0.005229,
+            "n_utterances": 765,
+            "ref_words": 773
+          },
+          "delta_3": {
+            "patient_macro_wer": 0.12160413971539456,
+            "patient_macro_cer": 0.050802779774742395,
+            "patient_S_pp": 11.5136,
+            "patient_D_pp": 0.1294,
+            "patient_I_pp": 0.5175,
+            "patient_exact": 0.882353,
+            "patient_empty": 0.0,
+            "patient_multi_ins": 0.0,
+            "patient_ins_any": 0.005229,
+            "n_utterances": 765,
+            "ref_words": 773
+          }
+        },
+        "fold_14": {
+          "delta0": {
+            "patient_macro_wer": 0.13195342820181113,
+            "patient_macro_cer": 0.07284926911095135,
+            "patient_S_pp": 11.2549,
+            "patient_D_pp": 0.2587,
+            "patient_I_pp": 1.6818,
+            "patient_exact": 0.878431,
+            "patient_empty": 0.0,
+            "patient_multi_ins": 0.002614,
+            "patient_ins_any": 0.014379,
+            "n_utterances": 765,
+            "ref_words": 773
+          },
+          "const_3": {
+            "patient_macro_wer": 0.11642949547218628,
+            "patient_macro_cer": 0.06374311047208243,
+            "patient_S_pp": 11.3842,
+            "patient_D_pp": 0.2587,
+            "patient_I_pp": 0.0,
+            "patient_exact": 0.884967,
+            "patient_empty": 0.0,
+            "patient_multi_ins": 0.0,
+            "patient_ins_any": 0.0,
+            "n_utterances": 765,
+            "ref_words": 773
+          },
+          "delta_3": {
+            "patient_macro_wer": 0.11642949547218628,
+            "patient_macro_cer": 0.06374311047208243,
+            "patient_S_pp": 11.3842,
+            "patient_D_pp": 0.2587,
+            "patient_I_pp": 0.0,
+            "patient_exact": 0.884967,
+            "patient_empty": 0.0,
+            "patient_multi_ins": 0.0,
+            "patient_ins_any": 0.0,
+            "n_utterances": 765,
+            "ref_words": 773
+          }
+        }
+      }
+    },
+    "Ours": {
+      "delta0": {
+        "n_folds": 15,
+        "patient_macro_wer": 0.4408115937981651,
+        "patient_macro_cer": 0.3858262640618647,
+        "patient_exact": 0.56334,
+        "patient_empty": 8.7e-05,
+        "patient_multi_ins": 8.7e-05,
+        "patient_ins_any": 0.004847,
+        "patient_S_pp": 43.16,
+        "patient_D_pp": 0.4329,
+        "patient_I_pp": 0.4882
+      },
+      "const_3": {
+        "n_folds": 15,
+        "patient_macro_wer": 0.4408933676971011,
+        "patient_macro_cer": 0.3805182314776252,
+        "patient_exact": 0.561074,
+        "patient_empty": 8.7e-05,
+        "patient_multi_ins": 0.0,
+        "patient_ins_any": 0.002664,
+        "patient_S_pp": 43.3928,
+        "patient_D_pp": 0.4329,
+        "patient_I_pp": 0.2636
+      },
+      "delta_3": {
+        "n_folds": 15,
+        "patient_macro_wer": 0.4408933676971011,
+        "patient_macro_cer": 0.3805182314776252,
+        "patient_exact": 0.561074,
+        "patient_empty": 8.7e-05,
+        "patient_multi_ins": 0.0,
+        "patient_ins_any": 0.002664,
+        "patient_S_pp": 43.3928,
+        "patient_D_pp": 0.4329,
+        "patient_I_pp": 0.2636
+      },
+      "per_fold": {
+        "fold_00": {
+          "delta0": {
+            "patient_macro_wer": 0.31398416886543534,
+            "patient_macro_cer": 0.2257590597453477,
+            "patient_S_pp": 30.4749,
+            "patient_D_pp": 0.2639,
+            "patient_I_pp": 0.6596,
+            "patient_exact": 0.692,
+            "patient_empty": 0.0,
+            "patient_multi_ins": 0.0,
+            "patient_ins_any": 0.006667,
+            "n_utterances": 750,
+            "ref_words": 758
+          },
+          "const_3": {
+            "patient_macro_wer": 0.31266490765171506,
+            "patient_macro_cer": 0.22894221351616062,
+            "patient_S_pp": 30.4749,
+            "patient_D_pp": 0.2639,
+            "patient_I_pp": 0.5277,
+            "patient_exact": 0.692,
+            "patient_empty": 0.0,
+            "patient_multi_ins": 0.0,
+            "patient_ins_any": 0.005333,
+            "n_utterances": 750,
+            "ref_words": 758
+          },
+          "delta_3": {
+            "patient_macro_wer": 0.31266490765171506,
+            "patient_macro_cer": 0.22894221351616062,
+            "patient_S_pp": 30.4749,
+            "patient_D_pp": 0.2639,
+            "patient_I_pp": 0.5277,
+            "patient_exact": 0.692,
+            "patient_empty": 0.0,
+            "patient_multi_ins": 0.0,
+            "patient_ins_any": 0.005333,
+            "n_utterances": 750,
+            "ref_words": 758
+          }
+        },
+        "fold_01": {
+          "delta0": {
+            "patient_macro_wer": 0.5433376455368694,
+            "patient_macro_cer": 0.45267193865324706,
+            "patient_S_pp": 53.8163,
+            "patient_D_pp": 0.3881,
+            "patient_I_pp": 0.1294,
+            "patient_exact": 0.456209,
+            "patient_empty": 0.0,
+            "patient_multi_ins": 0.0,
+            "patient_ins_any": 0.001307,
+            "n_utterances": 765,
+            "ref_words": 773
+          },
+          "const_3": {
+            "patient_macro_wer": 0.5420439844760673,
+            "patient_macro_cer": 0.4497963096093937,
+            "patient_S_pp": 53.6869,
+            "patient_D_pp": 0.3881,
+            "patient_I_pp": 0.1294,
+            "patient_exact": 0.457516,
+            "patient_empty": 0.0,
+            "patient_multi_ins": 0.0,
+            "patient_ins_any": 0.001307,
+            "n_utterances": 765,
+            "ref_words": 773
+          },
+          "delta_3": {
+            "patient_macro_wer": 0.5420439844760673,
+            "patient_macro_cer": 0.4497963096093937,
+            "patient_S_pp": 53.6869,
+            "patient_D_pp": 0.3881,
+            "patient_I_pp": 0.1294,
+            "patient_exact": 0.457516,
+            "patient_empty": 0.0,
+            "patient_multi_ins": 0.0,
+            "patient_ins_any": 0.001307,
+            "n_utterances": 765,
+            "ref_words": 773
+          }
+        },
+        "fold_02": {
+          "delta0": {
+            "patient_macro_wer": 0.3855109961190168,
+            "patient_macro_cer": 0.32758207524562666,
+            "patient_S_pp": 37.5162,
+            "patient_D_pp": 0.6468,
+            "patient_I_pp": 0.3881,
+            "patient_exact": 0.618301,
+            "patient_empty": 0.001307,
+            "patient_multi_ins": 0.0,
+            "patient_ins_any": 0.003922,
+            "n_utterances": 765,
+            "ref_words": 773
+          },
+          "const_3": {
+            "patient_macro_wer": 0.38809831824062097,
+            "patient_macro_cer": 0.32925952552120774,
+            "patient_S_pp": 38.0336,
+            "patient_D_pp": 0.6468,
+            "patient_I_pp": 0.1294,
+            "patient_exact": 0.613072,
+            "patient_empty": 0.001307,
+            "patient_multi_ins": 0.0,
+            "patient_ins_any": 0.001307,
+            "n_utterances": 765,
+            "ref_words": 773
+          },
+          "delta_3": {
+            "patient_macro_wer": 0.38809831824062097,
+            "patient_macro_cer": 0.32925952552120774,
+            "patient_S_pp": 38.0336,
+            "patient_D_pp": 0.6468,
+            "patient_I_pp": 0.1294,
+            "patient_exact": 0.613072,
+            "patient_empty": 0.001307,
+            "patient_multi_ins": 0.0,
+            "patient_ins_any": 0.001307,
+            "n_utterances": 765,
+            "ref_words": 773
+          }
+        },
+        "fold_03": {
+          "delta0": {
+            "patient_macro_wer": 0.045278137128072445,
+            "patient_macro_cer": 0.022765396597172298,
+            "patient_S_pp": 4.5278,
+            "patient_D_pp": 0.0,
+            "patient_I_pp": 0.0,
+            "patient_exact": 0.954248,
+            "patient_empty": 0.0,
+            "patient_multi_ins": 0.0,
+            "patient_ins_any": 0.0,
+            "n_utterances": 765,
+            "ref_words": 773
+          },
+          "const_3": {
+            "patient_macro_wer": 0.045278137128072445,
+            "patient_macro_cer": 0.023005032350826744,
+            "patient_S_pp": 4.5278,
+            "patient_D_pp": 0.0,
+            "patient_I_pp": 0.0,
+            "patient_exact": 0.954248,
+            "patient_empty": 0.0,
+            "patient_multi_ins": 0.0,
+            "patient_ins_any": 0.0,
+            "n_utterances": 765,
+            "ref_words": 773
+          },
+          "delta_3": {
+            "patient_macro_wer": 0.045278137128072445,
+            "patient_macro_cer": 0.023005032350826744,
+            "patient_S_pp": 4.5278,
+            "patient_D_pp": 0.0,
+            "patient_I_pp": 0.0,
+            "patient_exact": 0.954248,
+            "patient_empty": 0.0,
+            "patient_multi_ins": 0.0,
+            "patient_ins_any": 0.0,
+            "n_utterances": 765,
+            "ref_words": 773
+          }
+        },
+        "fold_04": {
+          "delta0": {
+            "patient_macro_wer": 0.6494178525226391,
+            "patient_macro_cer": 0.5705727294512342,
+            "patient_S_pp": 63.5188,
+            "patient_D_pp": 1.0349,
+            "patient_I_pp": 0.3881,
+            "patient_exact": 0.356863,
+            "patient_empty": 0.0,
+            "patient_multi_ins": 0.001307,
+            "patient_ins_any": 0.002614,
+            "n_utterances": 765,
+            "ref_words": 773
+          },
+          "const_3": {
+            "patient_macro_wer": 0.6636481241914618,
+            "patient_macro_cer": 0.5847112389168464,
+            "patient_S_pp": 65.3299,
+            "patient_D_pp": 1.0349,
+            "patient_I_pp": 0.0,
+            "patient_exact": 0.338562,
+            "patient_empty": 0.0,
+            "patient_multi_ins": 0.0,
+            "patient_ins_any": 0.0,
+            "n_utterances": 765,
+            "ref_words": 773
+          },
+          "delta_3": {
+            "patient_macro_wer": 0.6636481241914618,
+            "patient_macro_cer": 0.5847112389168464,
+            "patient_S_pp": 65.3299,
+            "patient_D_pp": 1.0349,
+            "patient_I_pp": 0.0,
+            "patient_exact": 0.338562,
+            "patient_empty": 0.0,
+            "patient_multi_ins": 0.0,
+            "patient_ins_any": 0.0,
+            "n_utterances": 765,
+            "ref_words": 773
+          }
+        },
+        "fold_05": {
+          "delta0": {
+            "patient_macro_wer": 0.33635187580853815,
+            "patient_macro_cer": 0.23604121734962857,
+            "patient_S_pp": 32.6003,
+            "patient_D_pp": 0.2587,
+            "patient_I_pp": 0.7762,
+            "patient_exact": 0.670588,
+            "patient_empty": 0.0,
+            "patient_multi_ins": 0.0,
+            "patient_ins_any": 0.007843,
+            "n_utterances": 765,
+            "ref_words": 773
+          },
+          "const_3": {
+            "patient_macro_wer": 0.33376455368693403,
+            "patient_macro_cer": 0.2410735681763719,
+            "patient_S_pp": 33.1177,
+            "patient_D_pp": 0.2587,
+            "patient_I_pp": 0.0,
+            "patient_exact": 0.665359,
+            "patient_empty": 0.0,
+            "patient_multi_ins": 0.0,
+            "patient_ins_any": 0.0,
+            "n_utterances": 765,
+            "ref_words": 773
+          },
+          "delta_3": {
+            "patient_macro_wer": 0.33376455368693403,
+            "patient_macro_cer": 0.2410735681763719,
+            "patient_S_pp": 33.1177,
+            "patient_D_pp": 0.2587,
+            "patient_I_pp": 0.0,
+            "patient_exact": 0.665359,
+            "patient_empty": 0.0,
+            "patient_multi_ins": 0.0,
+            "patient_ins_any": 0.0,
+            "n_utterances": 765,
+            "ref_words": 773
+          }
+        },
+        "fold_06": {
+          "delta0": {
+            "patient_macro_wer": 0.4282018111254851,
+            "patient_macro_cer": 0.35346273664030675,
+            "patient_S_pp": 42.044,
+            "patient_D_pp": 0.5175,
+            "patient_I_pp": 0.2587,
+            "patient_exact": 0.575163,
+            "patient_empty": 0.0,
+            "patient_multi_ins": 0.0,
+            "patient_ins_any": 0.002614,
+            "n_utterances": 765,
+            "ref_words": 773
+          },
+          "const_3": {
+            "patient_macro_wer": 0.4307891332470893,
+            "patient_macro_cer": 0.3549005511622334,
+            "patient_S_pp": 42.4321,
+            "patient_D_pp": 0.5175,
+            "patient_I_pp": 0.1294,
+            "patient_exact": 0.571242,
+            "patient_empty": 0.0,
+            "patient_multi_ins": 0.0,
+            "patient_ins_any": 0.001307,
+            "n_utterances": 765,
+            "ref_words": 773
+          },
+          "delta_3": {
+            "patient_macro_wer": 0.4307891332470893,
+            "patient_macro_cer": 0.3549005511622334,
+            "patient_S_pp": 42.4321,
+            "patient_D_pp": 0.5175,
+            "patient_I_pp": 0.1294,
+            "patient_exact": 0.571242,
+            "patient_empty": 0.0,
+            "patient_multi_ins": 0.0,
+            "patient_ins_any": 0.001307,
+            "n_utterances": 765,
+            "ref_words": 773
+          }
+        },
+        "fold_07": {
+          "delta0": {
+            "patient_macro_wer": 0.1384217335058215,
+            "patient_macro_cer": 0.08962377186676253,
+            "patient_S_pp": 13.7128,
+            "patient_D_pp": 0.1294,
+            "patient_I_pp": 0.0,
+            "patient_exact": 0.861438,
+            "patient_empty": 0.0,
+            "patient_multi_ins": 0.0,
+            "patient_ins_any": 0.0,
+            "n_utterances": 765,
+            "ref_words": 773
+          },
+          "const_3": {
+            "patient_macro_wer": 0.1448900388098318,
+            "patient_macro_cer": 0.09801102324466811,
+            "patient_S_pp": 14.3596,
+            "patient_D_pp": 0.1294,
+            "patient_I_pp": 0.0,
+            "patient_exact": 0.854902,
+            "patient_empty": 0.0,
+            "patient_multi_ins": 0.0,
+            "patient_ins_any": 0.0,
+            "n_utterances": 765,
+            "ref_words": 773
+          },
+          "delta_3": {
+            "patient_macro_wer": 0.1448900388098318,
+            "patient_macro_cer": 0.09801102324466811,
+            "patient_S_pp": 14.3596,
+            "patient_D_pp": 0.1294,
+            "patient_I_pp": 0.0,
+            "patient_exact": 0.854902,
+            "patient_empty": 0.0,
+            "patient_multi_ins": 0.0,
+            "patient_ins_any": 0.0,
+            "n_utterances": 765,
+            "ref_words": 773
+          }
+        },
+        "fold_08": {
+          "delta0": {
+            "patient_macro_wer": 0.8848641655886158,
+            "patient_macro_cer": 0.8070932183081716,
+            "patient_S_pp": 87.0634,
+            "patient_D_pp": 1.0349,
+            "patient_I_pp": 0.3881,
+            "patient_exact": 0.118954,
+            "patient_empty": 0.0,
+            "patient_multi_ins": 0.0,
+            "patient_ins_any": 0.003922,
+            "n_utterances": 765,
+            "ref_words": 773
+          },
+          "const_3": {
+            "patient_macro_wer": 0.8848641655886158,
+            "patient_macro_cer": 0.791756530074287,
+            "patient_S_pp": 87.1928,
+            "patient_D_pp": 1.0349,
+            "patient_I_pp": 0.2587,
+            "patient_exact": 0.117647,
+            "patient_empty": 0.0,
+            "patient_multi_ins": 0.0,
+            "patient_ins_any": 0.002614,
+            "n_utterances": 765,
+            "ref_words": 773
+          },
+          "delta_3": {
+            "patient_macro_wer": 0.8848641655886158,
+            "patient_macro_cer": 0.791756530074287,
+            "patient_S_pp": 87.1928,
+            "patient_D_pp": 1.0349,
+            "patient_I_pp": 0.2587,
+            "patient_exact": 0.117647,
+            "patient_empty": 0.0,
+            "patient_multi_ins": 0.0,
+            "patient_ins_any": 0.002614,
+            "n_utterances": 765,
+            "ref_words": 773
+          }
+        },
+        "fold_09": {
+          "delta0": {
+            "patient_macro_wer": 0.06985769728331177,
+            "patient_macro_cer": 0.035945363048166784,
+            "patient_S_pp": 6.9858,
+            "patient_D_pp": 0.0,
+            "patient_I_pp": 0.0,
+            "patient_exact": 0.929412,
+            "patient_empty": 0.0,
+            "patient_multi_ins": 0.0,
+            "patient_ins_any": 0.0,
+            "n_utterances": 765,
+            "ref_words": 773
+          },
+          "const_3": {
+            "patient_macro_wer": 0.07373868046571798,
+            "patient_macro_cer": 0.0376228133237479,
+            "patient_S_pp": 7.3739,
+            "patient_D_pp": 0.0,
+            "patient_I_pp": 0.0,
+            "patient_exact": 0.92549,
+            "patient_empty": 0.0,
+            "patient_multi_ins": 0.0,
+            "patient_ins_any": 0.0,
+            "n_utterances": 765,
+            "ref_words": 773
+          },
+          "delta_3": {
+            "patient_macro_wer": 0.07373868046571798,
+            "patient_macro_cer": 0.0376228133237479,
+            "patient_S_pp": 7.3739,
+            "patient_D_pp": 0.0,
+            "patient_I_pp": 0.0,
+            "patient_exact": 0.92549,
+            "patient_empty": 0.0,
+            "patient_multi_ins": 0.0,
+            "patient_ins_any": 0.0,
+            "n_utterances": 765,
+            "ref_words": 773
+          }
+        },
+        "fold_10": {
+          "delta0": {
+            "patient_macro_wer": 0.8958611481975968,
+            "patient_macro_cer": 0.847520355292376,
+            "patient_S_pp": 86.7824,
+            "patient_D_pp": 0.6676,
+            "patient_I_pp": 2.1362,
+            "patient_exact": 0.122807,
+            "patient_empty": 0.0,
+            "patient_multi_ins": 0.0,
+            "patient_ins_any": 0.021592,
+            "n_utterances": 741,
+            "ref_words": 749
+          },
+          "const_3": {
+            "patient_macro_wer": 0.8945260347129506,
+            "patient_macro_cer": 0.8346903528250679,
+            "patient_S_pp": 86.7824,
+            "patient_D_pp": 0.6676,
+            "patient_I_pp": 2.0027,
+            "patient_exact": 0.122807,
+            "patient_empty": 0.0,
+            "patient_multi_ins": 0.0,
+            "patient_ins_any": 0.020243,
+            "n_utterances": 741,
+            "ref_words": 749
+          },
+          "delta_3": {
+            "patient_macro_wer": 0.8945260347129506,
+            "patient_macro_cer": 0.8346903528250679,
+            "patient_S_pp": 86.7824,
+            "patient_D_pp": 0.6676,
+            "patient_I_pp": 2.0027,
+            "patient_exact": 0.122807,
+            "patient_empty": 0.0,
+            "patient_multi_ins": 0.0,
+            "patient_ins_any": 0.020243,
+            "n_utterances": 741,
+            "ref_words": 749
+          }
+        },
+        "fold_11": {
+          "delta0": {
+            "patient_macro_wer": 0.9611901681759379,
+            "patient_macro_cer": 0.9108554996405464,
+            "patient_S_pp": 94.4373,
+            "patient_D_pp": 0.9056,
+            "patient_I_pp": 0.7762,
+            "patient_exact": 0.044444,
+            "patient_empty": 0.0,
+            "patient_multi_ins": 0.0,
+            "patient_ins_any": 0.007843,
+            "n_utterances": 765,
+            "ref_words": 773
+          },
+          "const_3": {
+            "patient_macro_wer": 0.9586028460543338,
+            "patient_macro_cer": 0.875629043853343,
+            "patient_S_pp": 94.5666,
+            "patient_D_pp": 0.9056,
+            "patient_I_pp": 0.3881,
+            "patient_exact": 0.043137,
+            "patient_empty": 0.0,
+            "patient_multi_ins": 0.0,
+            "patient_ins_any": 0.003922,
+            "n_utterances": 765,
+            "ref_words": 773
+          },
+          "delta_3": {
+            "patient_macro_wer": 0.9586028460543338,
+            "patient_macro_cer": 0.875629043853343,
+            "patient_S_pp": 94.5666,
+            "patient_D_pp": 0.9056,
+            "patient_I_pp": 0.3881,
+            "patient_exact": 0.043137,
+            "patient_empty": 0.0,
+            "patient_multi_ins": 0.0,
+            "patient_ins_any": 0.003922,
+            "n_utterances": 765,
+            "ref_words": 773
+          }
+        },
+        "fold_12": {
+          "delta0": {
+            "patient_macro_wer": 0.8111254851228978,
+            "patient_macro_cer": 0.8269829858614905,
+            "patient_S_pp": 79.9483,
+            "patient_D_pp": 0.6468,
+            "patient_I_pp": 0.5175,
+            "patient_exact": 0.192157,
+            "patient_empty": 0.0,
+            "patient_multi_ins": 0.0,
+            "patient_ins_any": 0.005229,
+            "n_utterances": 765,
+            "ref_words": 773
+          },
+          "const_3": {
+            "patient_macro_wer": 0.8033635187580854,
+            "patient_macro_cer": 0.7807332854061826,
+            "patient_S_pp": 79.5602,
+            "patient_D_pp": 0.6468,
+            "patient_I_pp": 0.1294,
+            "patient_exact": 0.196078,
+            "patient_empty": 0.0,
+            "patient_multi_ins": 0.0,
+            "patient_ins_any": 0.001307,
+            "n_utterances": 765,
+            "ref_words": 773
+          },
+          "delta_3": {
+            "patient_macro_wer": 0.8033635187580854,
+            "patient_macro_cer": 0.7807332854061826,
+            "patient_S_pp": 79.5602,
+            "patient_D_pp": 0.6468,
+            "patient_I_pp": 0.1294,
+            "patient_exact": 0.196078,
+            "patient_empty": 0.0,
+            "patient_multi_ins": 0.0,
+            "patient_ins_any": 0.001307,
+            "n_utterances": 765,
+            "ref_words": 773
+          }
+        },
+        "fold_13": {
+          "delta0": {
+            "patient_macro_wer": 0.07373868046571798,
+            "patient_macro_cer": 0.037143541816439016,
+            "patient_S_pp": 7.1151,
+            "patient_D_pp": 0.0,
+            "patient_I_pp": 0.2587,
+            "patient_exact": 0.928105,
+            "patient_empty": 0.0,
+            "patient_multi_ins": 0.0,
+            "patient_ins_any": 0.002614,
+            "n_utterances": 765,
+            "ref_words": 773
+          },
+          "const_3": {
+            "patient_macro_wer": 0.0685640362225097,
+            "patient_macro_cer": 0.03474718427989456,
+            "patient_S_pp": 6.727,
+            "patient_D_pp": 0.0,
+            "patient_I_pp": 0.1294,
+            "patient_exact": 0.932026,
+            "patient_empty": 0.0,
+            "patient_multi_ins": 0.0,
+            "patient_ins_any": 0.001307,
+            "n_utterances": 765,
+            "ref_words": 773
+          },
+          "delta_3": {
+            "patient_macro_wer": 0.0685640362225097,
+            "patient_macro_cer": 0.03474718427989456,
+            "patient_S_pp": 6.727,
+            "patient_D_pp": 0.0,
+            "patient_I_pp": 0.1294,
+            "patient_exact": 0.932026,
+            "patient_empty": 0.0,
+            "patient_multi_ins": 0.0,
+            "patient_ins_any": 0.001307,
+            "n_utterances": 765,
+            "ref_words": 773
+          }
+        },
+        "fold_14": {
+          "delta0": {
+            "patient_macro_wer": 0.07503234152652005,
+            "patient_macro_cer": 0.043374071411454586,
+            "patient_S_pp": 6.8564,
+            "patient_D_pp": 0.0,
+            "patient_I_pp": 0.6468,
+            "patient_exact": 0.929412,
+            "patient_empty": 0.0,
+            "patient_multi_ins": 0.0,
+            "patient_ins_any": 0.006536,
+            "n_utterances": 765,
+            "ref_words": 773
+          },
+          "const_3": {
+            "patient_macro_wer": 0.0685640362225097,
+            "patient_macro_cer": 0.0428947999041457,
+            "patient_S_pp": 6.727,
+            "patient_D_pp": 0.0,
+            "patient_I_pp": 0.1294,
+            "patient_exact": 0.932026,
+            "patient_empty": 0.0,
+            "patient_multi_ins": 0.0,
+            "patient_ins_any": 0.001307,
+            "n_utterances": 765,
+            "ref_words": 773
+          },
+          "delta_3": {
+            "patient_macro_wer": 0.0685640362225097,
+            "patient_macro_cer": 0.0428947999041457,
+            "patient_S_pp": 6.727,
+            "patient_D_pp": 0.0,
+            "patient_I_pp": 0.1294,
+            "patient_exact": 0.932026,
+            "patient_empty": 0.0,
+            "patient_multi_ins": 0.0,
+            "patient_ins_any": 0.001307,
+            "n_utterances": 765,
+            "ref_words": 773
+          }
+        }
+      }
+    }
+  },
+  "elapsed_s": 2329.4
+}
