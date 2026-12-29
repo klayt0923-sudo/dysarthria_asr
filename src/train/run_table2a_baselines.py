@@ -532,6 +532,10 @@ def run_whisper(args, items, device):
     total_params, trainable_params = param_counts(model)
     trainable = _unique_trainable(model)
     overflow_retries = 0
+    relay = (args.hardware == "r10-L40S-fp16" and mode == "lora"
+             and args.model_id == "openai/whisper-medium.en")
+    if relay and (total_params, trainable_params) != (772507648, 8650752):
+        raise RuntimeError("wrong medium.en base or LoRA injection")
     if mode == "lora":
         lr, wd = 1e-4, 0.01
     elif mode == "ft":
@@ -583,7 +587,8 @@ def run_whisper(args, items, device):
                 try:
                     overflow_retries += _update(model, opt, trainable, scaler, ids, micro, loss_fn)
                 except FloatingPointError:
-                    # One pathological fp16 CTC batch must not abort an otherwise valid fold.
+                    if relay:
+                        raise  # Never count a failed effective batch as a successful step.
                     overflow_retries += 1
                     opt.zero_grad(set_to_none=True)
                     model.train()
@@ -608,7 +613,10 @@ def run_whisper(args, items, device):
         if best_step <= 0 or not best_path.is_file():
             raise RuntimeError("no verified best checkpoint for this run")
         model.load_state_dict(torch.load(best_path, map_location="cpu", weights_only=True), strict=True)
-        best_val = _whisper_eval_ce(model, val_feats, val_labels, device)
+        restored = _whisper_eval_ce(model, val_feats, val_labels, device)
+        if relay and not math.isclose(best_val, restored, rel_tol=1e-5, abs_tol=1e-6):
+            raise RuntimeError("restored best Whisper CE differs from selection")
+        best_val = restored
     else:
         best_val = _whisper_eval_ce(model, val_feats, val_labels, device)
 
