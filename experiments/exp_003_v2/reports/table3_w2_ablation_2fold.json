@@ -1,0 +1,509 @@
+{
+  "schema_version": "1.0",
+  "report": "Table 3 W2 component ablation (fold_05 + fold_08, de-identified)",
+  "protocol": {
+    "folds": [
+      "fold_05",
+      "fold_08"
+    ],
+    "seed": 42,
+    "precision": "r10 L40S bf16",
+    "patience_by_variant": {
+      "V1_p8": 8,
+      "W1": 6,
+      "W2_core": 6,
+      "W2": 6,
+      "W2_no_dora": 6,
+      "W2_no_pissa": 6,
+      "W2_no_proj": 6,
+      "W2_no_conv_ln": 6
+    },
+    "base_variants": [
+      "V1_p8",
+      "W1",
+      "W2_core",
+      "W2"
+    ],
+    "new_variants": [
+      "W2_no_dora",
+      "W2_no_pissa",
+      "W2_no_proj",
+      "W2_no_conv_ln"
+    ],
+    "note": "one-component-at-a-time W2 ablations; delta=3/4/5 are sensitivity columns"
+  },
+  "trainable_params": {
+    "V1_p8": 3244032,
+    "W1": 4279680,
+    "W2_core": 3446784,
+    "W2": 4482432,
+    "W2_no_dora": 4279680,
+    "W2_no_pissa": 4482432,
+    "W2_no_proj": 3640320,
+    "W2_no_conv_ln": 4288896
+  },
+  "variants": {
+    "W1": {
+      "trainable": 4279680,
+      "source": "wallbreakers_2fold.json",
+      "delta": {
+        "0.0": {
+          "patient_macro_wer": 0.558624,
+          "patient_macro_cer": 0.470384,
+          "control_macro_wer": 0.061047,
+          "control_macro_cer": 0.023213
+        },
+        "3.0": {
+          "patient_macro_wer": 0.523255,
+          "patient_macro_cer": 0.436144,
+          "control_macro_wer": 0.060563,
+          "control_macro_cer": 0.023924
+        },
+        "4.0": {
+          "patient_macro_wer": 0.522286,
+          "patient_macro_cer": 0.437744,
+          "control_macro_wer": 0.061531,
+          "control_macro_cer": 0.025347
+        },
+        "5.0": {
+          "patient_macro_wer": 0.52374,
+          "patient_macro_cer": 0.44228,
+          "control_macro_wer": 0.063953,
+          "control_macro_cer": 0.027392
+        }
+      }
+    },
+    "W2": {
+      "trainable": 4482432,
+      "source": "wallbreakers_2fold.json",
+      "delta": {
+        "0.0": {
+          "patient_macro_wer": 0.469962,
+          "patient_macro_cer": 0.408574,
+          "control_macro_wer": 0.027132,
+          "control_macro_cer": 0.008894
+        },
+        "3.0": {
+          "patient_macro_wer": 0.437016,
+          "patient_macro_cer": 0.391676,
+          "control_macro_wer": 0.027132,
+          "control_macro_cer": 0.008894
+        },
+        "4.0": {
+          "patient_macro_wer": 0.437984,
+          "patient_macro_cer": 0.390786,
+          "control_macro_wer": 0.027132,
+          "control_macro_cer": 0.009427
+        },
+        "5.0": {
+          "patient_macro_wer": 0.439438,
+          "patient_macro_cer": 0.388474,
+          "control_macro_wer": 0.027617,
+          "control_macro_cer": 0.009605
+        }
+      }
+    },
+    "V1_p8": {
+      "trainable": 3244032,
+      "source": "localization_surgery.json",
+      "delta": {
+        "0.0": {
+          "patient_macro_wer": 0.616279,
+          "patient_macro_cer": 0.424315,
+          "control_macro_wer": 0.050388,
+          "control_macro_cer": 0.017076
+        },
+        "3.0": {
+          "patient_macro_wer": 0.516957,
+          "patient_macro_cer": 0.404394,
+          "control_macro_wer": 0.049419,
+          "control_macro_cer": 0.017432
+        },
+        "4.0": {
+          "patient_macro_wer": 0.511143,
+          "patient_macro_cer": 0.410708,
+          "control_macro_wer": 0.048934,
+          "control_macro_cer": 0.018143
+        },
+        "5.0": {
+          "patient_macro_wer": 0.507752,
+          "patient_macro_cer": 0.415154,
+          "control_macro_wer": 0.050873,
+          "control_macro_cer": 0.020188
+        }
+      }
+    },
+    "W2_core": {
+      "trainable": 3446784,
+      "source": "w2_core_ablation_2fold.json",
+      "delta": {
+        "0.0": {
+          "patient_macro_wer": 0.496124,
+          "patient_macro_cer": 0.409641,
+          "control_macro_wer": 0.036337,
+          "control_macro_cer": null
+        },
+        "3.0": {
+          "patient_macro_wer": 0.48062,
+          "patient_macro_cer": 0.39968,
+          "control_macro_wer": 0.034884,
+          "control_macro_cer": null
+        },
+        "4.0": {
+          "patient_macro_wer": 0.475775,
+          "patient_macro_cer": 0.399146,
+          "control_macro_wer": 0.034884,
+          "control_macro_cer": null
+        },
+        "5.0": {
+          "patient_macro_wer": 0.47626,
+          "patient_macro_cer": 0.398435,
+          "control_macro_wer": 0.035853,
+          "control_macro_cer": null
+        }
+      }
+    },
+    "W2_no_dora": {
+      "trainable": 4279680,
+      "source": "new_diag",
+      "delta": {
+        "0.0": {
+          "patient_macro_wer": 0.449128,
+          "patient_macro_cer": 0.408662,
+          "control_macro_wer": 0.031977,
+          "control_macro_cer": 0.009783
+        },
+        "3.0": {
+          "patient_macro_wer": 0.448643,
+          "patient_macro_cer": 0.391587,
+          "control_macro_wer": 0.031008,
+          "control_macro_cer": 0.01085
+        },
+        "4.0": {
+          "patient_macro_wer": 0.448643,
+          "patient_macro_cer": 0.390342,
+          "control_macro_wer": 0.031492,
+          "control_macro_cer": 0.011028
+        },
+        "5.0": {
+          "patient_macro_wer": 0.453488,
+          "patient_macro_cer": 0.392921,
+          "control_macro_wer": 0.031977,
+          "control_macro_cer": 0.011651
+        }
+      },
+      "per_fold": {
+        "fold_05": {
+          "0.0": {
+            "patient_macro_wer": 0.434109,
+            "patient_macro_cer": 0.434187,
+            "control_macro_wer": 0.036822,
+            "control_macro_cer": 0.011562
+          },
+          "3.0": {
+            "patient_macro_wer": 0.43314,
+            "patient_macro_cer": 0.401814,
+            "control_macro_wer": 0.035853,
+            "control_macro_cer": 0.012985
+          },
+          "4.0": {
+            "patient_macro_wer": 0.434109,
+            "patient_macro_cer": 0.399502,
+            "control_macro_wer": 0.036822,
+            "control_macro_cer": 0.01334
+          },
+          "5.0": {
+            "patient_macro_wer": 0.437984,
+            "patient_macro_cer": 0.400391,
+            "control_macro_wer": 0.037791,
+            "control_macro_cer": 0.014586
+          }
+        },
+        "fold_08": {
+          "0.0": {
+            "patient_macro_wer": 0.464147,
+            "patient_macro_cer": 0.383138,
+            "control_macro_wer": 0.027132,
+            "control_macro_cer": 0.008004
+          },
+          "3.0": {
+            "patient_macro_wer": 0.464147,
+            "patient_macro_cer": 0.381359,
+            "control_macro_wer": 0.026163,
+            "control_macro_cer": 0.008716
+          },
+          "4.0": {
+            "patient_macro_wer": 0.463178,
+            "patient_macro_cer": 0.381181,
+            "control_macro_wer": 0.026163,
+            "control_macro_cer": 0.008716
+          },
+          "5.0": {
+            "patient_macro_wer": 0.468992,
+            "patient_macro_cer": 0.38545,
+            "control_macro_wer": 0.026163,
+            "control_macro_cer": 0.008716
+          }
+        }
+      }
+    },
+    "W2_no_pissa": {
+      "trainable": 4482432,
+      "source": "new_diag",
+      "delta": {
+        "0.0": {
+          "patient_macro_wer": 0.54845,
+          "patient_macro_cer": 0.441391,
+          "control_macro_wer": 0.05814,
+          "control_macro_cer": 0.023123
+        },
+        "3.0": {
+          "patient_macro_wer": 0.50969,
+          "patient_macro_cer": 0.418001,
+          "control_macro_wer": 0.059109,
+          "control_macro_cer": 0.024458
+        },
+        "4.0": {
+          "patient_macro_wer": 0.505329,
+          "patient_macro_cer": 0.417645,
+          "control_macro_wer": 0.059109,
+          "control_macro_cer": 0.026592
+        },
+        "5.0": {
+          "patient_macro_wer": 0.505814,
+          "patient_macro_cer": 0.421558,
+          "control_macro_wer": 0.060563,
+          "control_macro_cer": 0.028371
+        }
+      },
+      "per_fold": {
+        "fold_05": {
+          "0.0": {
+            "patient_macro_wer": 0.540698,
+            "patient_macro_cer": 0.45571,
+            "control_macro_wer": 0.061047,
+            "control_macro_cer": 0.0217
+          },
+          "3.0": {
+            "patient_macro_wer": 0.469961,
+            "patient_macro_cer": 0.398257,
+            "control_macro_wer": 0.062016,
+            "control_macro_cer": 0.024191
+          },
+          "4.0": {
+            "patient_macro_wer": 0.463178,
+            "patient_macro_cer": 0.398613,
+            "control_macro_wer": 0.062016,
+            "control_macro_cer": 0.025614
+          },
+          "5.0": {
+            "patient_macro_wer": 0.464147,
+            "patient_macro_cer": 0.400213,
+            "control_macro_wer": 0.062016,
+            "control_macro_cer": 0.026859
+          }
+        },
+        "fold_08": {
+          "0.0": {
+            "patient_macro_wer": 0.556202,
+            "patient_macro_cer": 0.427072,
+            "control_macro_wer": 0.055233,
+            "control_macro_cer": 0.024546
+          },
+          "3.0": {
+            "patient_macro_wer": 0.549419,
+            "patient_macro_cer": 0.437745,
+            "control_macro_wer": 0.056202,
+            "control_macro_cer": 0.024724
+          },
+          "4.0": {
+            "patient_macro_wer": 0.547481,
+            "patient_macro_cer": 0.436677,
+            "control_macro_wer": 0.056202,
+            "control_macro_cer": 0.02757
+          },
+          "5.0": {
+            "patient_macro_wer": 0.547481,
+            "patient_macro_cer": 0.442903,
+            "control_macro_wer": 0.059109,
+            "control_macro_cer": 0.029883
+          }
+        }
+      }
+    },
+    "W2_no_proj": {
+      "trainable": 3640320,
+      "source": "new_diag",
+      "delta": {
+        "0.0": {
+          "patient_macro_wer": 0.478198,
+          "patient_macro_cer": 0.418712,
+          "control_macro_wer": 0.026163,
+          "control_macro_cer": 0.007915
+        },
+        "3.0": {
+          "patient_macro_wer": 0.468023,
+          "patient_macro_cer": 0.403771,
+          "control_macro_wer": 0.026163,
+          "control_macro_cer": 0.008004
+        },
+        "4.0": {
+          "patient_macro_wer": 0.466085,
+          "patient_macro_cer": 0.404216,
+          "control_macro_wer": 0.026648,
+          "control_macro_cer": 0.008271
+        },
+        "5.0": {
+          "patient_macro_wer": 0.464147,
+          "patient_macro_cer": 0.407328,
+          "control_macro_wer": 0.026648,
+          "control_macro_cer": 0.008271
+        }
+      },
+      "per_fold": {
+        "fold_05": {
+          "0.0": {
+            "patient_macro_wer": 0.434109,
+            "patient_macro_cer": 0.429562,
+            "control_macro_wer": 0.022287,
+            "control_macro_cer": 0.006581
+          },
+          "3.0": {
+            "patient_macro_wer": 0.422481,
+            "patient_macro_cer": 0.397012,
+            "control_macro_wer": 0.022287,
+            "control_macro_cer": 0.006581
+          },
+          "4.0": {
+            "patient_macro_wer": 0.420543,
+            "patient_macro_cer": 0.394344,
+            "control_macro_wer": 0.022287,
+            "control_macro_cer": 0.006581
+          },
+          "5.0": {
+            "patient_macro_wer": 0.416667,
+            "patient_macro_cer": 0.393632,
+            "control_macro_wer": 0.022287,
+            "control_macro_cer": 0.006581
+          }
+        },
+        "fold_08": {
+          "0.0": {
+            "patient_macro_wer": 0.522287,
+            "patient_macro_cer": 0.407862,
+            "control_macro_wer": 0.030039,
+            "control_macro_cer": 0.009249
+          },
+          "3.0": {
+            "patient_macro_wer": 0.513566,
+            "patient_macro_cer": 0.41053,
+            "control_macro_wer": 0.030039,
+            "control_macro_cer": 0.009427
+          },
+          "4.0": {
+            "patient_macro_wer": 0.511628,
+            "patient_macro_cer": 0.414088,
+            "control_macro_wer": 0.031008,
+            "control_macro_cer": 0.009961
+          },
+          "5.0": {
+            "patient_macro_wer": 0.511628,
+            "patient_macro_cer": 0.421025,
+            "control_macro_wer": 0.031008,
+            "control_macro_cer": 0.009961
+          }
+        }
+      }
+    },
+    "W2_no_conv_ln": {
+      "trainable": 4288896,
+      "source": "new_diag",
+      "delta": {
+        "0.0": {
+          "patient_macro_wer": 0.444283,
+          "patient_macro_cer": 0.417823,
+          "control_macro_wer": 0.026647,
+          "control_macro_cer": 0.010228
+        },
+        "3.0": {
+          "patient_macro_wer": 0.440407,
+          "patient_macro_cer": 0.399857,
+          "control_macro_wer": 0.026647,
+          "control_macro_cer": 0.009783
+        },
+        "4.0": {
+          "patient_macro_wer": 0.441376,
+          "patient_macro_cer": 0.398079,
+          "control_macro_wer": 0.026647,
+          "control_macro_cer": 0.009783
+        },
+        "5.0": {
+          "patient_macro_wer": 0.442345,
+          "patient_macro_cer": 0.395144,
+          "control_macro_wer": 0.026647,
+          "control_macro_cer": 0.009783
+        }
+      },
+      "per_fold": {
+        "fold_05": {
+          "0.0": {
+            "patient_macro_wer": 0.410853,
+            "patient_macro_cer": 0.416222,
+            "control_macro_wer": 0.024225,
+            "control_macro_cer": 0.009783
+          },
+          "3.0": {
+            "patient_macro_wer": 0.402132,
+            "patient_macro_cer": 0.401636,
+            "control_macro_wer": 0.024225,
+            "control_macro_cer": 0.009249
+          },
+          "4.0": {
+            "patient_macro_wer": 0.402132,
+            "patient_macro_cer": 0.397367,
+            "control_macro_wer": 0.024225,
+            "control_macro_cer": 0.009249
+          },
+          "5.0": {
+            "patient_macro_wer": 0.402132,
+            "patient_macro_cer": 0.39043,
+            "control_macro_wer": 0.024225,
+            "control_macro_cer": 0.009249
+          }
+        },
+        "fold_08": {
+          "0.0": {
+            "patient_macro_wer": 0.477713,
+            "patient_macro_cer": 0.419424,
+            "control_macro_wer": 0.02907,
+            "control_macro_cer": 0.010672
+          },
+          "3.0": {
+            "patient_macro_wer": 0.478682,
+            "patient_macro_cer": 0.398079,
+            "control_macro_wer": 0.02907,
+            "control_macro_cer": 0.010317
+          },
+          "4.0": {
+            "patient_macro_wer": 0.48062,
+            "patient_macro_cer": 0.39879,
+            "control_macro_wer": 0.02907,
+            "control_macro_cer": 0.010317
+          },
+          "5.0": {
+            "patient_macro_wer": 0.482558,
+            "patient_macro_cer": 0.399858,
+            "control_macro_wer": 0.02907,
+            "control_macro_cer": 0.010317
+          }
+        }
+      }
+    }
+  },
+  "delta_columns": [
+    "0.0",
+    "3.0",
+    "4.0",
+    "5.0"
+  ]
+}
