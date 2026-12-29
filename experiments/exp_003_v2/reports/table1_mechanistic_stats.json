@@ -1,0 +1,5560 @@
+{
+  "schema_version": "1.0",
+  "report": "Table 1 mechanistic statistics (de-identified)",
+  "validation": {
+    "status": "PASS",
+    "total_rows": 68616,
+    "rows_per_system": {
+      "B0": 11436,
+      "B1": 11436,
+      "B2": 11436,
+      "B3": 11436,
+      "V1": 11436,
+      "W2": 11436
+    },
+    "rows_per_fold": {
+      "fold_00": 750,
+      "fold_01": 765,
+      "fold_02": 765,
+      "fold_03": 765,
+      "fold_04": 765,
+      "fold_05": 765,
+      "fold_06": 765,
+      "fold_07": 765,
+      "fold_08": 765,
+      "fold_09": 765,
+      "fold_10": 741,
+      "fold_11": 765,
+      "fold_12": 765,
+      "fold_13": 765,
+      "fold_14": 765
+    },
+    "max_abs_error": 2.220446049250313e-16,
+    "tolerance": 1e-09
+  },
+  "definitions": {
+    "systems": [
+      "B0",
+      "B1",
+      "B2",
+      "B3",
+      "V1",
+      "W2"
+    ],
+    "exact": "zero word edits",
+    "hyp_chars": "non-space characters in normalized hypothesis",
+    "matrix_percent": "percent of utterances in the group",
+    "duration_buckets": [
+      "<2.0s",
+      "2.0-3.5s",
+      ">=3.5s"
+    ],
+    "short_long": "<3.5s vs >=3.5s within each anonymous speaker",
+    "low_sample": "cell has n_utt < 20; descriptive only",
+    "sensitivity": "excluded folds 04/05/12/14 for the 11-speaker check; paired two-sided Wilcoxon + Holm across 5 comparators; 50,000 paired bootstrap (seed 2000)",
+    "table3_full_fields": "read-only merge of frozen source reports and diag JSONs; original Table 3 report untouched"
+  },
+  "matrix": {
+    "groups": [
+      {
+        "group": "all",
+        "n_utt": 11436,
+        "counts": {
+          "both_exact": 5436,
+          "W2_only_exact": 1015,
+          "V1_only_exact": 664,
+          "both_wrong": 4321
+        },
+        "percent": {
+          "both_exact": 47.5341,
+          "W2_only_exact": 8.8755,
+          "V1_only_exact": 5.8062,
+          "both_wrong": 37.7842
+        },
+        "focus": {
+          "both_wrong": {
+            "n": 4321,
+            "V1": {
+              "char_edits": 4.686878,
+              "hyp_words": 1.112011,
+              "hyp_chars": 4.609813,
+              "word_edits": 1.118954
+            },
+            "W2": {
+              "char_edits": 4.992826,
+              "hyp_words": 1.011803,
+              "hyp_chars": 5.060403,
+              "word_edits": 1.021291
+            },
+            "delta": {
+              "char_edits": 0.305948,
+              "hyp_words": -0.100208,
+              "hyp_chars": 0.45059,
+              "word_edits": -0.097663
+            }
+          },
+          "V1_only_exact": {
+            "n": 664,
+            "V1": {
+              "char_edits": 0,
+              "hyp_words": 1.004518,
+              "hyp_chars": 4.917169,
+              "word_edits": 0
+            },
+            "W2": {
+              "char_edits": 3.697289,
+              "hyp_words": 1.00753,
+              "hyp_chars": 4.713855,
+              "word_edits": 1.012048
+            },
+            "delta": {
+              "char_edits": 3.697289,
+              "hyp_words": 0.003012,
+              "hyp_chars": -0.203313,
+              "word_edits": 1.012048
+            }
+          }
+        }
+      },
+      {
+        "group": "severity:mild",
+        "n_utt": 3825,
+        "counts": {
+          "both_exact": 3232,
+          "W2_only_exact": 289,
+          "V1_only_exact": 107,
+          "both_wrong": 197
+        },
+        "percent": {
+          "both_exact": 84.4967,
+          "W2_only_exact": 7.5556,
+          "V1_only_exact": 2.7974,
+          "both_wrong": 5.1503
+        },
+        "focus": {
+          "both_wrong": {
+            "n": 197,
+            "V1": {
+              "char_edits": 3.187817,
+              "hyp_words": 1.071066,
+              "hyp_chars": 4.923858,
+              "word_edits": 1.060914
+            },
+            "W2": {
+              "char_edits": 3.294416,
+              "hyp_words": 1.040609,
+              "hyp_chars": 4.893401,
+              "word_edits": 1.035533
+            },
+            "delta": {
+              "char_edits": 0.106599,
+              "hyp_words": -0.030457,
+              "hyp_chars": -0.030457,
+              "word_edits": -0.025381
+            }
+          },
+          "V1_only_exact": {
+            "n": 107,
+            "V1": {
+              "char_edits": 0,
+              "hyp_words": 1,
+              "hyp_chars": 4.766355,
+              "word_edits": 0
+            },
+            "W2": {
+              "char_edits": 2.859813,
+              "hyp_words": 1,
+              "hyp_chars": 4.579439,
+              "word_edits": 1
+            },
+            "delta": {
+              "char_edits": 2.859813,
+              "hyp_words": 0,
+              "hyp_chars": -0.186916,
+              "word_edits": 1
+            }
+          }
+        }
+      },
+      {
+        "group": "severity:moderate",
+        "n_utt": 2280,
+        "counts": {
+          "both_exact": 1220,
+          "W2_only_exact": 285,
+          "V1_only_exact": 207,
+          "both_wrong": 568
+        },
+        "percent": {
+          "both_exact": 53.5088,
+          "W2_only_exact": 12.5,
+          "V1_only_exact": 9.0789,
+          "both_wrong": 24.9123
+        },
+        "focus": {
+          "both_wrong": {
+            "n": 568,
+            "V1": {
+              "char_edits": 4.03169,
+              "hyp_words": 1.128521,
+              "hyp_chars": 5.211268,
+              "word_edits": 1.128521
+            },
+            "W2": {
+              "char_edits": 4.360915,
+              "hyp_words": 1.014085,
+              "hyp_chars": 4.998239,
+              "word_edits": 1.026408
+            },
+            "delta": {
+              "char_edits": 0.329225,
+              "hyp_words": -0.114437,
+              "hyp_chars": -0.213028,
+              "word_edits": -0.102113
+            }
+          },
+          "V1_only_exact": {
+            "n": 207,
+            "V1": {
+              "char_edits": 0,
+              "hyp_words": 1.004831,
+              "hyp_chars": 5.318841,
+              "word_edits": 0
+            },
+            "W2": {
+              "char_edits": 3.850242,
+              "hyp_words": 1.024155,
+              "hyp_chars": 4.835749,
+              "word_edits": 1.028986
+            },
+            "delta": {
+              "char_edits": 3.850242,
+              "hyp_words": 0.019324,
+              "hyp_chars": -0.483092,
+              "word_edits": 1.028986
+            }
+          }
+        }
+      },
+      {
+        "group": "severity:severe",
+        "n_utt": 2295,
+        "counts": {
+          "both_exact": 770,
+          "W2_only_exact": 292,
+          "V1_only_exact": 212,
+          "both_wrong": 1021
+        },
+        "percent": {
+          "both_exact": 33.5512,
+          "W2_only_exact": 12.7233,
+          "V1_only_exact": 9.2375,
+          "both_wrong": 44.488
+        },
+        "focus": {
+          "both_wrong": {
+            "n": 1021,
+            "V1": {
+              "char_edits": 4.553379,
+              "hyp_words": 1.119491,
+              "hyp_chars": 5.092067,
+              "word_edits": 1.125367
+            },
+            "W2": {
+              "char_edits": 4.789422,
+              "hyp_words": 1.005877,
+              "hyp_chars": 5.278159,
+              "word_edits": 1.01763
+            },
+            "delta": {
+              "char_edits": 0.236043,
+              "hyp_words": -0.113614,
+              "hyp_chars": 0.186092,
+              "word_edits": -0.107738
+            }
+          },
+          "V1_only_exact": {
+            "n": 212,
+            "V1": {
+              "char_edits": 0,
+              "hyp_words": 1.009434,
+              "hyp_chars": 5.198113,
+              "word_edits": 0
+            },
+            "W2": {
+              "char_edits": 4.033019,
+              "hyp_words": 1,
+              "hyp_chars": 4.849057,
+              "word_edits": 1.009434
+            },
+            "delta": {
+              "char_edits": 4.033019,
+              "hyp_words": -0.009434,
+              "hyp_chars": -0.349057,
+              "word_edits": 1.009434
+            }
+          }
+        }
+      },
+      {
+        "group": "severity:profound",
+        "n_utt": 3036,
+        "counts": {
+          "both_exact": 214,
+          "W2_only_exact": 149,
+          "V1_only_exact": 138,
+          "both_wrong": 2535
+        },
+        "percent": {
+          "both_exact": 7.0487,
+          "W2_only_exact": 4.9078,
+          "V1_only_exact": 4.5455,
+          "both_wrong": 83.498
+        },
+        "focus": {
+          "both_wrong": {
+            "n": 2535,
+            "V1": {
+              "char_edits": 5.003945,
+              "hyp_words": 1.108481,
+              "hyp_chars": 4.25641,
+              "word_edits": 1.118738
+            },
+            "W2": {
+              "char_edits": 5.348323,
+              "hyp_words": 1.01144,
+              "hyp_chars": 4.999606,
+              "word_edits": 1.020513
+            },
+            "delta": {
+              "char_edits": 0.344379,
+              "hyp_words": -0.097041,
+              "hyp_chars": 0.743195,
+              "word_edits": -0.098225
+            }
+          },
+          "V1_only_exact": {
+            "n": 138,
+            "V1": {
+              "char_edits": 0,
+              "hyp_words": 1,
+              "hyp_chars": 4,
+              "word_edits": 0
+            },
+            "W2": {
+              "char_edits": 3.601449,
+              "hyp_words": 1,
+              "hyp_chars": 4.427536,
+              "word_edits": 1
+            },
+            "delta": {
+              "char_edits": 3.601449,
+              "hyp_words": 0,
+              "hyp_chars": 0.427536,
+              "word_edits": 1
+            }
+          }
+        }
+      },
+      {
+        "group": "prompt:digit",
+        "label": "Digits",
+        "n_utt": 450,
+        "counts": {
+          "both_exact": 212,
+          "W2_only_exact": 17,
+          "V1_only_exact": 55,
+          "both_wrong": 166
+        },
+        "percent": {
+          "both_exact": 47.1111,
+          "W2_only_exact": 3.7778,
+          "V1_only_exact": 12.2222,
+          "both_wrong": 36.8889
+        },
+        "focus": {
+          "both_wrong": {
+            "n": 166,
+            "V1": {
+              "char_edits": 3.277108,
+              "hyp_words": 1.042169,
+              "hyp_chars": 3.554217,
+              "word_edits": 1.042169
+            },
+            "W2": {
+              "char_edits": 3.222892,
+              "hyp_words": 1,
+              "hyp_chars": 3.638554,
+              "word_edits": 1
+            },
+            "delta": {
+              "char_edits": -0.054217,
+              "hyp_words": -0.042169,
+              "hyp_chars": 0.084337,
+              "word_edits": -0.042169
+            }
+          },
+          "V1_only_exact": {
+            "n": 55,
+            "V1": {
+              "char_edits": 0,
+              "hyp_words": 1,
+              "hyp_chars": 3.709091,
+              "word_edits": 0
+            },
+            "W2": {
+              "char_edits": 2.4,
+              "hyp_words": 1,
+              "hyp_chars": 3.436364,
+              "word_edits": 1
+            },
+            "delta": {
+              "char_edits": 2.4,
+              "hyp_words": 0,
+              "hyp_chars": -0.272727,
+              "word_edits": 1
+            }
+          }
+        }
+      },
+      {
+        "group": "prompt:command_word",
+        "label": "Computer Commands",
+        "n_utt": 832,
+        "counts": {
+          "both_exact": 461,
+          "W2_only_exact": 66,
+          "V1_only_exact": 33,
+          "both_wrong": 272
+        },
+        "percent": {
+          "both_exact": 55.4087,
+          "W2_only_exact": 7.9327,
+          "V1_only_exact": 3.9663,
+          "both_wrong": 32.6923
+        },
+        "focus": {
+          "both_wrong": {
+            "n": 272,
+            "V1": {
+              "char_edits": 4.639706,
+              "hyp_words": 1.113971,
+              "hyp_chars": 4.591912,
+              "word_edits": 1.110294
+            },
+            "W2": {
+              "char_edits": 4.9375,
+              "hyp_words": 1.022059,
+              "hyp_chars": 4.985294,
+              "word_edits": 1.022059
+            },
+            "delta": {
+              "char_edits": 0.297794,
+              "hyp_words": -0.091912,
+              "hyp_chars": 0.393382,
+              "word_edits": -0.088235
+            }
+          },
+          "V1_only_exact": {
+            "n": 33,
+            "V1": {
+              "char_edits": 0,
+              "hyp_words": 1,
+              "hyp_chars": 6.090909,
+              "word_edits": 0
+            },
+            "W2": {
+              "char_edits": 4.484848,
+              "hyp_words": 1,
+              "hyp_chars": 5.545455,
+              "word_edits": 1
+            },
+            "delta": {
+              "char_edits": 4.484848,
+              "hyp_words": 0,
+              "hyp_chars": -0.545455,
+              "word_edits": 1
+            }
+          }
+        }
+      },
+      {
+        "group": "prompt:letter",
+        "label": "Radio Alphabet",
+        "n_utt": 1170,
+        "counts": {
+          "both_exact": 577,
+          "W2_only_exact": 175,
+          "V1_only_exact": 33,
+          "both_wrong": 385
+        },
+        "percent": {
+          "both_exact": 49.3162,
+          "W2_only_exact": 14.9573,
+          "V1_only_exact": 2.8205,
+          "both_wrong": 32.906
+        },
+        "focus": {
+          "both_wrong": {
+            "n": 385,
+            "V1": {
+              "char_edits": 4.706494,
+              "hyp_words": 1.14026,
+              "hyp_chars": 4.841558,
+              "word_edits": 1.161039
+            },
+            "W2": {
+              "char_edits": 5.033766,
+              "hyp_words": 1.005195,
+              "hyp_chars": 5.254545,
+              "word_edits": 1.041558
+            },
+            "delta": {
+              "char_edits": 0.327273,
+              "hyp_words": -0.135065,
+              "hyp_chars": 0.412987,
+              "word_edits": -0.119481
+            }
+          },
+          "V1_only_exact": {
+            "n": 33,
+            "V1": {
+              "char_edits": 0,
+              "hyp_words": 1.030303,
+              "hyp_chars": 4.969697,
+              "word_edits": 0
+            },
+            "W2": {
+              "char_edits": 4.424242,
+              "hyp_words": 1.030303,
+              "hyp_chars": 4.727273,
+              "word_edits": 1.060606
+            },
+            "delta": {
+              "char_edits": 4.424242,
+              "hyp_words": 0.0,
+              "hyp_chars": -0.242424,
+              "word_edits": 1.060606
+            }
+          }
+        }
+      },
+      {
+        "group": "prompt:common_word",
+        "label": "Common Words",
+        "n_utt": 4495,
+        "counts": {
+          "both_exact": 2440,
+          "W2_only_exact": 223,
+          "V1_only_exact": 343,
+          "both_wrong": 1489
+        },
+        "percent": {
+          "both_exact": 54.2825,
+          "W2_only_exact": 4.9611,
+          "V1_only_exact": 7.6307,
+          "both_wrong": 33.1257
+        },
+        "focus": {
+          "both_wrong": {
+            "n": 1489,
+            "V1": {
+              "char_edits": 2.932841,
+              "hyp_words": 1.032908,
+              "hyp_chars": 3.502351,
+              "word_edits": 1.030893
+            },
+            "W2": {
+              "char_edits": 3.214909,
+              "hyp_words": 1.012089,
+              "hyp_chars": 3.828744,
+              "word_edits": 1.011417
+            },
+            "delta": {
+              "char_edits": 0.282069,
+              "hyp_words": -0.020819,
+              "hyp_chars": 0.326394,
+              "word_edits": -0.019476
+            }
+          },
+          "V1_only_exact": {
+            "n": 343,
+            "V1": {
+              "char_edits": 0,
+              "hyp_words": 1,
+              "hyp_chars": 3.370262,
+              "word_edits": 0
+            },
+            "W2": {
+              "char_edits": 2.819242,
+              "hyp_words": 1.002915,
+              "hyp_chars": 3.702624,
+              "word_edits": 1.002915
+            },
+            "delta": {
+              "char_edits": 2.819242,
+              "hyp_words": 0.002915,
+              "hyp_chars": 0.332362,
+              "word_edits": 1.002915
+            }
+          }
+        }
+      },
+      {
+        "group": "prompt:uncommon_word",
+        "label": "Uncommon Words",
+        "n_utt": 4489,
+        "counts": {
+          "both_exact": 1746,
+          "W2_only_exact": 534,
+          "V1_only_exact": 200,
+          "both_wrong": 2009
+        },
+        "percent": {
+          "both_exact": 38.8951,
+          "W2_only_exact": 11.8957,
+          "V1_only_exact": 4.4553,
+          "both_wrong": 44.7538
+        },
+        "focus": {
+          "both_wrong": {
+            "n": 2009,
+            "V1": {
+              "char_edits": 6.106023,
+              "hyp_words": 1.170732,
+              "hyp_chars": 5.475859,
+              "word_edits": 1.183673
+            },
+            "W2": {
+              "char_edits": 6.456446,
+              "hyp_words": 1.012444,
+              "hyp_chars": 6.063713,
+              "word_edits": 1.026381
+            },
+            "delta": {
+              "char_edits": 0.350423,
+              "hyp_words": -0.158288,
+              "hyp_chars": 0.587855,
+              "word_edits": -0.157292
+            }
+          },
+          "V1_only_exact": {
+            "n": 200,
+            "V1": {
+              "char_edits": 0,
+              "hyp_words": 1.01,
+              "hyp_chars": 7.7,
+              "word_edits": 0
+            },
+            "W2": {
+              "char_edits": 5.31,
+              "hyp_words": 1.015,
+              "hyp_chars": 6.66,
+              "word_edits": 1.025
+            },
+            "delta": {
+              "char_edits": 5.31,
+              "hyp_words": 0.005,
+              "hyp_chars": -1.04,
+              "word_edits": 1.025
+            }
+          }
+        }
+      }
+    ]
+  },
+  "cross_severity_duration": [
+    {
+      "outer": "mild",
+      "duration": "<2.0s",
+      "n_utt": 768,
+      "low_sample": false,
+      "systems": {
+        "B2": {
+          "n_utt": 768,
+          "ref_words": 771,
+          "S": 87,
+          "D": 0,
+          "I": 5,
+          "char_edits": 182,
+          "multi_ins": 0,
+          "WER": 0.119326,
+          "WER_speaker_macro": 0.137234,
+          "I_pp": 0.6485,
+          "low_sample": false
+        },
+        "B3": {
+          "n_utt": 768,
+          "ref_words": 771,
+          "S": 63,
+          "D": 0,
+          "I": 1,
+          "char_edits": 146,
+          "multi_ins": 0,
+          "WER": 0.083009,
+          "WER_speaker_macro": 0.142891,
+          "I_pp": 0.1297,
+          "low_sample": false
+        },
+        "V1": {
+          "n_utt": 768,
+          "ref_words": 771,
+          "S": 72,
+          "D": 0,
+          "I": 4,
+          "char_edits": 144,
+          "multi_ins": 0,
+          "WER": 0.098573,
+          "WER_speaker_macro": 0.155868,
+          "I_pp": 0.5188,
+          "low_sample": false
+        },
+        "W2": {
+          "n_utt": 768,
+          "ref_words": 771,
+          "S": 53,
+          "D": 0,
+          "I": 4,
+          "char_edits": 110,
+          "multi_ins": 0,
+          "WER": 0.07393,
+          "WER_speaker_macro": 0.142004,
+          "I_pp": 0.5188,
+          "low_sample": false
+        }
+      }
+    },
+    {
+      "outer": "mild",
+      "duration": "2.0-3.5s",
+      "n_utt": 2845,
+      "low_sample": false,
+      "systems": {
+        "B2": {
+          "n_utt": 2845,
+          "ref_words": 2880,
+          "S": 468,
+          "D": 11,
+          "I": 17,
+          "char_edits": 1384,
+          "multi_ins": 0,
+          "WER": 0.172222,
+          "WER_speaker_macro": 0.169673,
+          "I_pp": 0.5903,
+          "low_sample": false
+        },
+        "B3": {
+          "n_utt": 2845,
+          "ref_words": 2880,
+          "S": 238,
+          "D": 1,
+          "I": 4,
+          "char_edits": 763,
+          "multi_ins": 1,
+          "WER": 0.084375,
+          "WER_speaker_macro": 0.085359,
+          "I_pp": 0.1389,
+          "low_sample": false
+        },
+        "V1": {
+          "n_utt": 2845,
+          "ref_words": 2880,
+          "S": 358,
+          "D": 9,
+          "I": 20,
+          "char_edits": 1037,
+          "multi_ins": 1,
+          "WER": 0.134375,
+          "WER_speaker_macro": 0.135993,
+          "I_pp": 0.6944,
+          "low_sample": false
+        },
+        "W2": {
+          "n_utt": 2845,
+          "ref_words": 2880,
+          "S": 226,
+          "D": 1,
+          "I": 2,
+          "char_edits": 714,
+          "multi_ins": 0,
+          "WER": 0.079514,
+          "WER_speaker_macro": 0.078488,
+          "I_pp": 0.0694,
+          "low_sample": false
+        }
+      }
+    },
+    {
+      "outer": "mild",
+      "duration": ">=3.5s",
+      "n_utt": 212,
+      "low_sample": false,
+      "systems": {
+        "B2": {
+          "n_utt": 212,
+          "ref_words": 214,
+          "S": 57,
+          "D": 0,
+          "I": 16,
+          "char_edits": 252,
+          "multi_ins": 3,
+          "WER": 0.341121,
+          "WER_speaker_macro": 0.257786,
+          "I_pp": 7.4766,
+          "low_sample": false
+        },
+        "B3": {
+          "n_utt": 212,
+          "ref_words": 214,
+          "S": 14,
+          "D": 0,
+          "I": 5,
+          "char_edits": 91,
+          "multi_ins": 0,
+          "WER": 0.088785,
+          "WER_speaker_macro": 0.089311,
+          "I_pp": 2.3364,
+          "low_sample": false
+        },
+        "V1": {
+          "n_utt": 212,
+          "ref_words": 214,
+          "S": 45,
+          "D": 0,
+          "I": 13,
+          "char_edits": 214,
+          "multi_ins": 1,
+          "WER": 0.271028,
+          "WER_speaker_macro": 0.187064,
+          "I_pp": 6.0748,
+          "low_sample": false
+        },
+        "W2": {
+          "n_utt": 212,
+          "ref_words": 214,
+          "S": 24,
+          "D": 0,
+          "I": 1,
+          "char_edits": 131,
+          "multi_ins": 0,
+          "WER": 0.116822,
+          "WER_speaker_macro": 0.085572,
+          "I_pp": 0.4673,
+          "low_sample": false
+        }
+      }
+    },
+    {
+      "outer": "moderate",
+      "duration": "<2.0s",
+      "n_utt": 206,
+      "low_sample": false,
+      "systems": {
+        "B2": {
+          "n_utt": 206,
+          "ref_words": 206,
+          "S": 74,
+          "D": 0,
+          "I": 2,
+          "char_edits": 228,
+          "multi_ins": 0,
+          "WER": 0.368932,
+          "WER_speaker_macro": 0.345273,
+          "I_pp": 0.9709,
+          "low_sample": false
+        },
+        "B3": {
+          "n_utt": 206,
+          "ref_words": 206,
+          "S": 54,
+          "D": 0,
+          "I": 0,
+          "char_edits": 152,
+          "multi_ins": 0,
+          "WER": 0.262136,
+          "WER_speaker_macro": 0.253992,
+          "I_pp": 0.0,
+          "low_sample": false
+        },
+        "V1": {
+          "n_utt": 206,
+          "ref_words": 206,
+          "S": 52,
+          "D": 0,
+          "I": 2,
+          "char_edits": 144,
+          "multi_ins": 0,
+          "WER": 0.262136,
+          "WER_speaker_macro": 0.250525,
+          "I_pp": 0.9709,
+          "low_sample": false
+        },
+        "W2": {
+          "n_utt": 206,
+          "ref_words": 206,
+          "S": 68,
+          "D": 0,
+          "I": 0,
+          "char_edits": 190,
+          "multi_ins": 0,
+          "WER": 0.330097,
+          "WER_speaker_macro": 0.319328,
+          "I_pp": 0.0,
+          "low_sample": false
+        }
+      }
+    },
+    {
+      "outer": "moderate",
+      "duration": "2.0-3.5s",
+      "n_utt": 1359,
+      "low_sample": false,
+      "systems": {
+        "B2": {
+          "n_utt": 1359,
+          "ref_words": 1373,
+          "S": 561,
+          "D": 8,
+          "I": 115,
+          "char_edits": 2198,
+          "multi_ins": 6,
+          "WER": 0.498179,
+          "WER_speaker_macro": 0.497641,
+          "I_pp": 8.3758,
+          "low_sample": false
+        },
+        "B3": {
+          "n_utt": 1359,
+          "ref_words": 1373,
+          "S": 329,
+          "D": 3,
+          "I": 4,
+          "char_edits": 1199,
+          "multi_ins": 0,
+          "WER": 0.24472,
+          "WER_speaker_macro": 0.249562,
+          "I_pp": 0.2913,
+          "low_sample": false
+        },
+        "V1": {
+          "n_utt": 1359,
+          "ref_words": 1373,
+          "S": 460,
+          "D": 4,
+          "I": 45,
+          "char_edits": 1659,
+          "multi_ins": 3,
+          "WER": 0.370721,
+          "WER_speaker_macro": 0.375129,
+          "I_pp": 3.2775,
+          "low_sample": false
+        },
+        "W2": {
+          "n_utt": 1359,
+          "ref_words": 1373,
+          "S": 419,
+          "D": 4,
+          "I": 11,
+          "char_edits": 1533,
+          "multi_ins": 0,
+          "WER": 0.316096,
+          "WER_speaker_macro": 0.322421,
+          "I_pp": 0.8012,
+          "low_sample": false
+        }
+      }
+    },
+    {
+      "outer": "moderate",
+      "duration": ">=3.5s",
+      "n_utt": 715,
+      "low_sample": false,
+      "systems": {
+        "B2": {
+          "n_utt": 715,
+          "ref_words": 725,
+          "S": 389,
+          "D": 7,
+          "I": 106,
+          "char_edits": 1954,
+          "multi_ins": 11,
+          "WER": 0.692414,
+          "WER_speaker_macro": 0.721513,
+          "I_pp": 14.6207,
+          "low_sample": false
+        },
+        "B3": {
+          "n_utt": 715,
+          "ref_words": 725,
+          "S": 185,
+          "D": 0,
+          "I": 4,
+          "char_edits": 978,
+          "multi_ins": 1,
+          "WER": 0.26069,
+          "WER_speaker_macro": 0.280715,
+          "I_pp": 0.5517,
+          "low_sample": false
+        },
+        "V1": {
+          "n_utt": 715,
+          "ref_words": 725,
+          "S": 337,
+          "D": 5,
+          "I": 61,
+          "char_edits": 1607,
+          "multi_ins": 11,
+          "WER": 0.555862,
+          "WER_speaker_macro": 0.576737,
+          "I_pp": 8.4138,
+          "low_sample": false
+        },
+        "W2": {
+          "n_utt": 715,
+          "ref_words": 725,
+          "S": 286,
+          "D": 5,
+          "I": 3,
+          "char_edits": 1551,
+          "multi_ins": 0,
+          "WER": 0.405517,
+          "WER_speaker_macro": 0.410819,
+          "I_pp": 0.4138,
+          "low_sample": false
+        }
+      }
+    },
+    {
+      "outer": "severe",
+      "duration": "<2.0s",
+      "n_utt": 430,
+      "low_sample": false,
+      "systems": {
+        "B2": {
+          "n_utt": 430,
+          "ref_words": 431,
+          "S": 196,
+          "D": 1,
+          "I": 5,
+          "char_edits": 631,
+          "multi_ins": 0,
+          "WER": 0.468677,
+          "WER_speaker_macro": 0.677561,
+          "I_pp": 1.1601,
+          "low_sample": false
+        },
+        "B3": {
+          "n_utt": 430,
+          "ref_words": 431,
+          "S": 152,
+          "D": 0,
+          "I": 2,
+          "char_edits": 466,
+          "multi_ins": 0,
+          "WER": 0.357309,
+          "WER_speaker_macro": 0.59001,
+          "I_pp": 0.464,
+          "low_sample": false
+        },
+        "V1": {
+          "n_utt": 430,
+          "ref_words": 431,
+          "S": 166,
+          "D": 0,
+          "I": 3,
+          "char_edits": 519,
+          "multi_ins": 0,
+          "WER": 0.392111,
+          "WER_speaker_macro": 0.614708,
+          "I_pp": 0.6961,
+          "low_sample": false
+        },
+        "W2": {
+          "n_utt": 430,
+          "ref_words": 431,
+          "S": 177,
+          "D": 1,
+          "I": 1,
+          "char_edits": 544,
+          "multi_ins": 0,
+          "WER": 0.415313,
+          "WER_speaker_macro": 0.628668,
+          "I_pp": 0.232,
+          "low_sample": false
+        }
+      }
+    },
+    {
+      "outer": "severe",
+      "duration": "2.0-3.5s",
+      "n_utt": 1088,
+      "low_sample": false,
+      "systems": {
+        "B2": {
+          "n_utt": 1088,
+          "ref_words": 1100,
+          "S": 673,
+          "D": 12,
+          "I": 52,
+          "char_edits": 3005,
+          "multi_ins": 7,
+          "WER": 0.67,
+          "WER_speaker_macro": 0.658428,
+          "I_pp": 4.7273,
+          "low_sample": false
+        },
+        "B3": {
+          "n_utt": 1088,
+          "ref_words": 1100,
+          "S": 481,
+          "D": 4,
+          "I": 6,
+          "char_edits": 2098,
+          "multi_ins": 0,
+          "WER": 0.446364,
+          "WER_speaker_macro": 0.453578,
+          "I_pp": 0.5455,
+          "low_sample": false
+        },
+        "V1": {
+          "n_utt": 1088,
+          "ref_words": 1100,
+          "S": 595,
+          "D": 11,
+          "I": 68,
+          "char_edits": 2601,
+          "multi_ins": 8,
+          "WER": 0.612727,
+          "WER_speaker_macro": 0.609376,
+          "I_pp": 6.1818,
+          "low_sample": false
+        },
+        "W2": {
+          "n_utt": 1088,
+          "ref_words": 1100,
+          "S": 548,
+          "D": 5,
+          "I": 1,
+          "char_edits": 2497,
+          "multi_ins": 0,
+          "WER": 0.503636,
+          "WER_speaker_macro": 0.512216,
+          "I_pp": 0.0909,
+          "low_sample": false
+        }
+      }
+    },
+    {
+      "outer": "severe",
+      "duration": ">=3.5s",
+      "n_utt": 777,
+      "low_sample": false,
+      "systems": {
+        "B2": {
+          "n_utt": 777,
+          "ref_words": 788,
+          "S": 571,
+          "D": 11,
+          "I": 148,
+          "char_edits": 3010,
+          "multi_ins": 10,
+          "WER": 0.926396,
+          "WER_speaker_macro": 0.859945,
+          "I_pp": 18.7817,
+          "low_sample": false
+        },
+        "B3": {
+          "n_utt": 777,
+          "ref_words": 788,
+          "S": 446,
+          "D": 7,
+          "I": 1,
+          "char_edits": 2527,
+          "multi_ins": 0,
+          "WER": 0.576142,
+          "WER_speaker_macro": 0.516297,
+          "I_pp": 0.1269,
+          "low_sample": false
+        },
+        "V1": {
+          "n_utt": 777,
+          "ref_words": 788,
+          "S": 551,
+          "D": 4,
+          "I": 78,
+          "char_edits": 2716,
+          "multi_ins": 6,
+          "WER": 0.803299,
+          "WER_speaker_macro": 0.842151,
+          "I_pp": 9.8985,
+          "low_sample": false
+        },
+        "W2": {
+          "n_utt": 777,
+          "ref_words": 788,
+          "S": 507,
+          "D": 9,
+          "I": 4,
+          "char_edits": 2704,
+          "multi_ins": 1,
+          "WER": 0.659898,
+          "WER_speaker_macro": 0.608392,
+          "I_pp": 0.5076,
+          "low_sample": false
+        }
+      }
+    },
+    {
+      "outer": "profound",
+      "duration": "<2.0s",
+      "n_utt": 168,
+      "low_sample": false,
+      "systems": {
+        "B2": {
+          "n_utt": 168,
+          "ref_words": 169,
+          "S": 155,
+          "D": 1,
+          "I": 4,
+          "char_edits": 534,
+          "multi_ins": 0,
+          "WER": 0.946746,
+          "WER_speaker_macro": 0.916973,
+          "I_pp": 2.3669,
+          "low_sample": false
+        },
+        "B3": {
+          "n_utt": 168,
+          "ref_words": 169,
+          "S": 154,
+          "D": 1,
+          "I": 1,
+          "char_edits": 541,
+          "multi_ins": 0,
+          "WER": 0.923077,
+          "WER_speaker_macro": 0.908793,
+          "I_pp": 0.5917,
+          "low_sample": false
+        },
+        "V1": {
+          "n_utt": 168,
+          "ref_words": 169,
+          "S": 159,
+          "D": 0,
+          "I": 9,
+          "char_edits": 549,
+          "multi_ins": 2,
+          "WER": 0.994083,
+          "WER_speaker_macro": 0.933333,
+          "I_pp": 5.3254,
+          "low_sample": false
+        },
+        "W2": {
+          "n_utt": 168,
+          "ref_words": 169,
+          "S": 155,
+          "D": 1,
+          "I": 0,
+          "char_edits": 546,
+          "multi_ins": 0,
+          "WER": 0.923077,
+          "WER_speaker_macro": 0.908793,
+          "I_pp": 0.0,
+          "low_sample": false
+        }
+      }
+    },
+    {
+      "outer": "profound",
+      "duration": "2.0-3.5s",
+      "n_utt": 1397,
+      "low_sample": false,
+      "systems": {
+        "B2": {
+          "n_utt": 1397,
+          "ref_words": 1407,
+          "S": 1250,
+          "D": 11,
+          "I": 50,
+          "char_edits": 5407,
+          "multi_ins": 6,
+          "WER": 0.93177,
+          "WER_speaker_macro": 0.885024,
+          "I_pp": 3.5537,
+          "low_sample": false
+        },
+        "B3": {
+          "n_utt": 1397,
+          "ref_words": 1407,
+          "S": 1183,
+          "D": 5,
+          "I": 14,
+          "char_edits": 5420,
+          "multi_ins": 2,
+          "WER": 0.8543,
+          "WER_speaker_macro": 0.792627,
+          "I_pp": 0.995,
+          "low_sample": false
+        },
+        "V1": {
+          "n_utt": 1397,
+          "ref_words": 1407,
+          "S": 1206,
+          "D": 12,
+          "I": 73,
+          "char_edits": 5266,
+          "multi_ins": 10,
+          "WER": 0.917555,
+          "WER_speaker_macro": 0.854717,
+          "I_pp": 5.1883,
+          "low_sample": false
+        },
+        "W2": {
+          "n_utt": 1397,
+          "ref_words": 1407,
+          "S": 1231,
+          "D": 6,
+          "I": 10,
+          "char_edits": 5658,
+          "multi_ins": 0,
+          "WER": 0.886283,
+          "WER_speaker_macro": 0.842786,
+          "I_pp": 0.7107,
+          "low_sample": false
+        }
+      }
+    },
+    {
+      "outer": "profound",
+      "duration": ">=3.5s",
+      "n_utt": 1471,
+      "low_sample": false,
+      "systems": {
+        "B2": {
+          "n_utt": 1471,
+          "ref_words": 1492,
+          "S": 1331,
+          "D": 25,
+          "I": 167,
+          "char_edits": 7633,
+          "multi_ins": 25,
+          "WER": 1.020777,
+          "WER_speaker_macro": 1.060393,
+          "I_pp": 11.193,
+          "low_sample": false
+        },
+        "B3": {
+          "n_utt": 1471,
+          "ref_words": 1492,
+          "S": 1215,
+          "D": 16,
+          "I": 21,
+          "char_edits": 7492,
+          "multi_ins": 2,
+          "WER": 0.839142,
+          "WER_speaker_macro": 0.893996,
+          "I_pp": 1.4075,
+          "low_sample": false
+        },
+        "V1": {
+          "n_utt": 1471,
+          "ref_words": 1492,
+          "S": 1312,
+          "D": 22,
+          "I": 209,
+          "char_edits": 7485,
+          "multi_ins": 41,
+          "WER": 1.034182,
+          "WER_speaker_macro": 1.075832,
+          "I_pp": 14.008,
+          "low_sample": false
+        },
+        "W2": {
+          "n_utt": 1471,
+          "ref_words": 1492,
+          "S": 1285,
+          "D": 18,
+          "I": 19,
+          "char_edits": 7851,
+          "multi_ins": 0,
+          "WER": 0.886059,
+          "WER_speaker_macro": 0.931227,
+          "I_pp": 1.2735,
+          "low_sample": false
+        }
+      }
+    }
+  ],
+  "cross_prompt_duration": [
+    {
+      "outer": "digit",
+      "duration": "<2.0s",
+      "n_utt": 157,
+      "low_sample": false,
+      "systems": {
+        "B2": {
+          "n_utt": 157,
+          "ref_words": 157,
+          "S": 61,
+          "D": 0,
+          "I": 1,
+          "char_edits": 180,
+          "multi_ins": 0,
+          "WER": 0.394904,
+          "WER_speaker_macro": 0.445485,
+          "I_pp": 0.6369,
+          "low_sample": false
+        },
+        "B3": {
+          "n_utt": 157,
+          "ref_words": 157,
+          "S": 58,
+          "D": 0,
+          "I": 0,
+          "char_edits": 174,
+          "multi_ins": 0,
+          "WER": 0.369427,
+          "WER_speaker_macro": 0.470936,
+          "I_pp": 0.0,
+          "low_sample": false
+        },
+        "V1": {
+          "n_utt": 157,
+          "ref_words": 157,
+          "S": 54,
+          "D": 0,
+          "I": 1,
+          "char_edits": 164,
+          "multi_ins": 0,
+          "WER": 0.350318,
+          "WER_speaker_macro": 0.421992,
+          "I_pp": 0.6369,
+          "low_sample": false
+        },
+        "W2": {
+          "n_utt": 157,
+          "ref_words": 157,
+          "S": 68,
+          "D": 0,
+          "I": 0,
+          "char_edits": 181,
+          "multi_ins": 0,
+          "WER": 0.433121,
+          "WER_speaker_macro": 0.530233,
+          "I_pp": 0.0,
+          "low_sample": false
+        }
+      }
+    },
+    {
+      "outer": "digit",
+      "duration": "2.0-3.5s",
+      "n_utt": 234,
+      "low_sample": false,
+      "systems": {
+        "B2": {
+          "n_utt": 234,
+          "ref_words": 234,
+          "S": 111,
+          "D": 1,
+          "I": 1,
+          "char_edits": 323,
+          "multi_ins": 0,
+          "WER": 0.482906,
+          "WER_speaker_macro": 0.492798,
+          "I_pp": 0.4274,
+          "low_sample": false
+        },
+        "B3": {
+          "n_utt": 234,
+          "ref_words": 234,
+          "S": 101,
+          "D": 0,
+          "I": 0,
+          "char_edits": 321,
+          "multi_ins": 0,
+          "WER": 0.431624,
+          "WER_speaker_macro": 0.441744,
+          "I_pp": 0.0,
+          "low_sample": false
+        },
+        "V1": {
+          "n_utt": 234,
+          "ref_words": 234,
+          "S": 96,
+          "D": 0,
+          "I": 7,
+          "char_edits": 299,
+          "multi_ins": 0,
+          "WER": 0.440171,
+          "WER_speaker_macro": 0.464041,
+          "I_pp": 2.9915,
+          "low_sample": false
+        },
+        "W2": {
+          "n_utt": 234,
+          "ref_words": 234,
+          "S": 117,
+          "D": 0,
+          "I": 0,
+          "char_edits": 341,
+          "multi_ins": 0,
+          "WER": 0.5,
+          "WER_speaker_macro": 0.51813,
+          "I_pp": 0.0,
+          "low_sample": false
+        }
+      }
+    },
+    {
+      "outer": "digit",
+      "duration": ">=3.5s",
+      "n_utt": 59,
+      "low_sample": false,
+      "systems": {
+        "B2": {
+          "n_utt": 59,
+          "ref_words": 59,
+          "S": 38,
+          "D": 0,
+          "I": 1,
+          "char_edits": 139,
+          "multi_ins": 0,
+          "WER": 0.661017,
+          "WER_speaker_macro": 0.584366,
+          "I_pp": 1.6949,
+          "low_sample": false
+        },
+        "B3": {
+          "n_utt": 59,
+          "ref_words": 59,
+          "S": 32,
+          "D": 0,
+          "I": 0,
+          "char_edits": 126,
+          "multi_ins": 0,
+          "WER": 0.542373,
+          "WER_speaker_macro": 0.512534,
+          "I_pp": 0.0,
+          "low_sample": false
+        },
+        "V1": {
+          "n_utt": 59,
+          "ref_words": 59,
+          "S": 33,
+          "D": 0,
+          "I": 0,
+          "char_edits": 126,
+          "multi_ins": 0,
+          "WER": 0.559322,
+          "WER_speaker_macro": 0.51708,
+          "I_pp": 0.0,
+          "low_sample": false
+        },
+        "W2": {
+          "n_utt": 59,
+          "ref_words": 59,
+          "S": 36,
+          "D": 0,
+          "I": 0,
+          "char_edits": 145,
+          "multi_ins": 0,
+          "WER": 0.610169,
+          "WER_speaker_macro": 0.538774,
+          "I_pp": 0.0,
+          "low_sample": false
+        }
+      }
+    },
+    {
+      "outer": "command_word",
+      "duration": "<2.0s",
+      "n_utt": 130,
+      "low_sample": false,
+      "systems": {
+        "B2": {
+          "n_utt": 130,
+          "ref_words": 130,
+          "S": 31,
+          "D": 0,
+          "I": 1,
+          "char_edits": 114,
+          "multi_ins": 0,
+          "WER": 0.246154,
+          "WER_speaker_macro": 0.290162,
+          "I_pp": 0.7692,
+          "low_sample": false
+        },
+        "B3": {
+          "n_utt": 130,
+          "ref_words": 130,
+          "S": 21,
+          "D": 0,
+          "I": 0,
+          "char_edits": 86,
+          "multi_ins": 0,
+          "WER": 0.161538,
+          "WER_speaker_macro": 0.205013,
+          "I_pp": 0.0,
+          "low_sample": false
+        },
+        "V1": {
+          "n_utt": 130,
+          "ref_words": 130,
+          "S": 25,
+          "D": 0,
+          "I": 3,
+          "char_edits": 93,
+          "multi_ins": 1,
+          "WER": 0.215385,
+          "WER_speaker_macro": 0.264128,
+          "I_pp": 2.3077,
+          "low_sample": false
+        },
+        "W2": {
+          "n_utt": 130,
+          "ref_words": 130,
+          "S": 19,
+          "D": 0,
+          "I": 0,
+          "char_edits": 79,
+          "multi_ins": 0,
+          "WER": 0.146154,
+          "WER_speaker_macro": 0.205519,
+          "I_pp": 0.0,
+          "low_sample": false
+        }
+      }
+    },
+    {
+      "outer": "command_word",
+      "duration": "2.0-3.5s",
+      "n_utt": 492,
+      "low_sample": false,
+      "systems": {
+        "B2": {
+          "n_utt": 492,
+          "ref_words": 492,
+          "S": 201,
+          "D": 0,
+          "I": 6,
+          "char_edits": 882,
+          "multi_ins": 0,
+          "WER": 0.420732,
+          "WER_speaker_macro": 0.479932,
+          "I_pp": 1.2195,
+          "low_sample": false
+        },
+        "B3": {
+          "n_utt": 492,
+          "ref_words": 492,
+          "S": 143,
+          "D": 0,
+          "I": 3,
+          "char_edits": 703,
+          "multi_ins": 0,
+          "WER": 0.296748,
+          "WER_speaker_macro": 0.349739,
+          "I_pp": 0.6098,
+          "low_sample": false
+        },
+        "V1": {
+          "n_utt": 492,
+          "ref_words": 492,
+          "S": 175,
+          "D": 0,
+          "I": 17,
+          "char_edits": 754,
+          "multi_ins": 2,
+          "WER": 0.390244,
+          "WER_speaker_macro": 0.442624,
+          "I_pp": 3.4553,
+          "low_sample": false
+        },
+        "W2": {
+          "n_utt": 492,
+          "ref_words": 492,
+          "S": 165,
+          "D": 0,
+          "I": 3,
+          "char_edits": 772,
+          "multi_ins": 0,
+          "WER": 0.341463,
+          "WER_speaker_macro": 0.39926,
+          "I_pp": 0.6098,
+          "low_sample": false
+        }
+      }
+    },
+    {
+      "outer": "command_word",
+      "duration": ">=3.5s",
+      "n_utt": 210,
+      "low_sample": false,
+      "systems": {
+        "B2": {
+          "n_utt": 210,
+          "ref_words": 210,
+          "S": 133,
+          "D": 0,
+          "I": 8,
+          "char_edits": 651,
+          "multi_ins": 0,
+          "WER": 0.671429,
+          "WER_speaker_macro": 0.597618,
+          "I_pp": 3.8095,
+          "low_sample": false
+        },
+        "B3": {
+          "n_utt": 210,
+          "ref_words": 210,
+          "S": 109,
+          "D": 0,
+          "I": 2,
+          "char_edits": 571,
+          "multi_ins": 0,
+          "WER": 0.528571,
+          "WER_speaker_macro": 0.457164,
+          "I_pp": 0.9524,
+          "low_sample": false
+        },
+        "V1": {
+          "n_utt": 210,
+          "ref_words": 210,
+          "S": 137,
+          "D": 0,
+          "I": 13,
+          "char_edits": 644,
+          "multi_ins": 0,
+          "WER": 0.714286,
+          "WER_speaker_macro": 0.628224,
+          "I_pp": 6.1905,
+          "low_sample": false
+        },
+        "W2": {
+          "n_utt": 210,
+          "ref_words": 210,
+          "S": 121,
+          "D": 0,
+          "I": 3,
+          "char_edits": 640,
+          "multi_ins": 0,
+          "WER": 0.590476,
+          "WER_speaker_macro": 0.492591,
+          "I_pp": 1.4286,
+          "low_sample": false
+        }
+      }
+    },
+    {
+      "outer": "letter",
+      "duration": "<2.0s",
+      "n_utt": 158,
+      "low_sample": false,
+      "systems": {
+        "B2": {
+          "n_utt": 158,
+          "ref_words": 163,
+          "S": 50,
+          "D": 2,
+          "I": 3,
+          "char_edits": 196,
+          "multi_ins": 0,
+          "WER": 0.337423,
+          "WER_speaker_macro": 0.333584,
+          "I_pp": 1.8405,
+          "low_sample": false
+        },
+        "B3": {
+          "n_utt": 158,
+          "ref_words": 163,
+          "S": 28,
+          "D": 1,
+          "I": 1,
+          "char_edits": 120,
+          "multi_ins": 0,
+          "WER": 0.184049,
+          "WER_speaker_macro": 0.195659,
+          "I_pp": 0.6135,
+          "low_sample": false
+        },
+        "V1": {
+          "n_utt": 158,
+          "ref_words": 163,
+          "S": 49,
+          "D": 0,
+          "I": 3,
+          "char_edits": 177,
+          "multi_ins": 1,
+          "WER": 0.319018,
+          "WER_speaker_macro": 0.322494,
+          "I_pp": 1.8405,
+          "low_sample": false
+        },
+        "W2": {
+          "n_utt": 158,
+          "ref_words": 163,
+          "S": 30,
+          "D": 2,
+          "I": 0,
+          "char_edits": 124,
+          "multi_ins": 0,
+          "WER": 0.196319,
+          "WER_speaker_macro": 0.212522,
+          "I_pp": 0.0,
+          "low_sample": false
+        }
+      }
+    },
+    {
+      "outer": "letter",
+      "duration": "2.0-3.5s",
+      "n_utt": 678,
+      "low_sample": false,
+      "systems": {
+        "B2": {
+          "n_utt": 678,
+          "ref_words": 705,
+          "S": 284,
+          "D": 8,
+          "I": 84,
+          "char_edits": 1289,
+          "multi_ins": 3,
+          "WER": 0.533333,
+          "WER_speaker_macro": 0.565024,
+          "I_pp": 11.9149,
+          "low_sample": false
+        },
+        "B3": {
+          "n_utt": 678,
+          "ref_words": 705,
+          "S": 174,
+          "D": 5,
+          "I": 4,
+          "char_edits": 859,
+          "multi_ins": 1,
+          "WER": 0.259574,
+          "WER_speaker_macro": 0.290229,
+          "I_pp": 0.5674,
+          "low_sample": false
+        },
+        "V1": {
+          "n_utt": 678,
+          "ref_words": 705,
+          "S": 261,
+          "D": 7,
+          "I": 30,
+          "char_edits": 1123,
+          "multi_ins": 6,
+          "WER": 0.422695,
+          "WER_speaker_macro": 0.487401,
+          "I_pp": 4.2553,
+          "low_sample": false
+        },
+        "W2": {
+          "n_utt": 678,
+          "ref_words": 705,
+          "S": 199,
+          "D": 5,
+          "I": 2,
+          "char_edits": 949,
+          "multi_ins": 0,
+          "WER": 0.292199,
+          "WER_speaker_macro": 0.33317,
+          "I_pp": 0.2837,
+          "low_sample": false
+        }
+      }
+    },
+    {
+      "outer": "letter",
+      "duration": ">=3.5s",
+      "n_utt": 334,
+      "low_sample": false,
+      "systems": {
+        "B2": {
+          "n_utt": 334,
+          "ref_words": 347,
+          "S": 261,
+          "D": 8,
+          "I": 34,
+          "char_edits": 1232,
+          "multi_ins": 4,
+          "WER": 0.873199,
+          "WER_speaker_macro": 0.734816,
+          "I_pp": 9.7983,
+          "low_sample": false
+        },
+        "B3": {
+          "n_utt": 334,
+          "ref_words": 347,
+          "S": 162,
+          "D": 7,
+          "I": 1,
+          "char_edits": 856,
+          "multi_ins": 0,
+          "WER": 0.489914,
+          "WER_speaker_macro": 0.440987,
+          "I_pp": 0.2882,
+          "low_sample": false
+        },
+        "V1": {
+          "n_utt": 334,
+          "ref_words": 347,
+          "S": 253,
+          "D": 7,
+          "I": 30,
+          "char_edits": 1174,
+          "multi_ins": 2,
+          "WER": 0.835735,
+          "WER_speaker_macro": 0.710332,
+          "I_pp": 8.6455,
+          "low_sample": false
+        },
+        "W2": {
+          "n_utt": 334,
+          "ref_words": 347,
+          "S": 189,
+          "D": 8,
+          "I": 1,
+          "char_edits": 1011,
+          "multi_ins": 0,
+          "WER": 0.570605,
+          "WER_speaker_macro": 0.517166,
+          "I_pp": 0.2882,
+          "low_sample": false
+        }
+      }
+    },
+    {
+      "outer": "common_word",
+      "duration": "<2.0s",
+      "n_utt": 965,
+      "low_sample": false,
+      "systems": {
+        "B2": {
+          "n_utt": 965,
+          "ref_words": 965,
+          "S": 311,
+          "D": 0,
+          "I": 10,
+          "char_edits": 852,
+          "multi_ins": 0,
+          "WER": 0.332642,
+          "WER_speaker_macro": 0.404017,
+          "I_pp": 1.0363,
+          "low_sample": false
+        },
+        "B3": {
+          "n_utt": 965,
+          "ref_words": 965,
+          "S": 273,
+          "D": 0,
+          "I": 3,
+          "char_edits": 754,
+          "multi_ins": 0,
+          "WER": 0.28601,
+          "WER_speaker_macro": 0.373717,
+          "I_pp": 0.3109,
+          "low_sample": false
+        },
+        "V1": {
+          "n_utt": 965,
+          "ref_words": 965,
+          "S": 267,
+          "D": 0,
+          "I": 10,
+          "char_edits": 720,
+          "multi_ins": 0,
+          "WER": 0.287047,
+          "WER_speaker_macro": 0.360753,
+          "I_pp": 1.0363,
+          "low_sample": false
+        },
+        "W2": {
+          "n_utt": 965,
+          "ref_words": 965,
+          "S": 286,
+          "D": 0,
+          "I": 5,
+          "char_edits": 814,
+          "multi_ins": 0,
+          "WER": 0.301554,
+          "WER_speaker_macro": 0.383973,
+          "I_pp": 0.5181,
+          "low_sample": false
+        }
+      }
+    },
+    {
+      "outer": "common_word",
+      "duration": "2.0-3.5s",
+      "n_utt": 2733,
+      "low_sample": false,
+      "systems": {
+        "B2": {
+          "n_utt": 2733,
+          "ref_words": 2733,
+          "S": 1117,
+          "D": 0,
+          "I": 28,
+          "char_edits": 3197,
+          "multi_ins": 3,
+          "WER": 0.418954,
+          "WER_speaker_macro": 0.441848,
+          "I_pp": 1.0245,
+          "low_sample": false
+        },
+        "B3": {
+          "n_utt": 2733,
+          "ref_words": 2733,
+          "S": 968,
+          "D": 0,
+          "I": 4,
+          "char_edits": 2869,
+          "multi_ins": 0,
+          "WER": 0.355653,
+          "WER_speaker_macro": 0.373667,
+          "I_pp": 0.1464,
+          "low_sample": false
+        },
+        "V1": {
+          "n_utt": 2733,
+          "ref_words": 2733,
+          "S": 957,
+          "D": 2,
+          "I": 24,
+          "char_edits": 2710,
+          "multi_ins": 1,
+          "WER": 0.359678,
+          "WER_speaker_macro": 0.37832,
+          "I_pp": 0.8782,
+          "low_sample": false
+        },
+        "W2": {
+          "n_utt": 2733,
+          "ref_words": 2733,
+          "S": 1026,
+          "D": 0,
+          "I": 11,
+          "char_edits": 3092,
+          "multi_ins": 0,
+          "WER": 0.379437,
+          "WER_speaker_macro": 0.401279,
+          "I_pp": 0.4025,
+          "low_sample": false
+        }
+      }
+    },
+    {
+      "outer": "common_word",
+      "duration": ">=3.5s",
+      "n_utt": 797,
+      "low_sample": false,
+      "systems": {
+        "B2": {
+          "n_utt": 797,
+          "ref_words": 797,
+          "S": 507,
+          "D": 1,
+          "I": 24,
+          "char_edits": 1604,
+          "multi_ins": 0,
+          "WER": 0.667503,
+          "WER_speaker_macro": 0.702726,
+          "I_pp": 3.0113,
+          "low_sample": false
+        },
+        "B3": {
+          "n_utt": 797,
+          "ref_words": 797,
+          "S": 467,
+          "D": 0,
+          "I": 2,
+          "char_edits": 1753,
+          "multi_ins": 0,
+          "WER": 0.588457,
+          "WER_speaker_macro": 0.46552,
+          "I_pp": 0.2509,
+          "low_sample": false
+        },
+        "V1": {
+          "n_utt": 797,
+          "ref_words": 797,
+          "S": 475,
+          "D": 1,
+          "I": 27,
+          "char_edits": 1427,
+          "multi_ins": 3,
+          "WER": 0.631117,
+          "WER_speaker_macro": 0.609817,
+          "I_pp": 3.3877,
+          "low_sample": false
+        },
+        "W2": {
+          "n_utt": 797,
+          "ref_words": 797,
+          "S": 519,
+          "D": 0,
+          "I": 3,
+          "char_edits": 1848,
+          "multi_ins": 0,
+          "WER": 0.654956,
+          "WER_speaker_macro": 0.542398,
+          "I_pp": 0.3764,
+          "low_sample": false
+        }
+      }
+    },
+    {
+      "outer": "uncommon_word",
+      "duration": "<2.0s",
+      "n_utt": 162,
+      "low_sample": false,
+      "systems": {
+        "B2": {
+          "n_utt": 162,
+          "ref_words": 162,
+          "S": 59,
+          "D": 0,
+          "I": 1,
+          "char_edits": 233,
+          "multi_ins": 0,
+          "WER": 0.37037,
+          "WER_speaker_macro": 0.470205,
+          "I_pp": 0.6173,
+          "low_sample": false
+        },
+        "B3": {
+          "n_utt": 162,
+          "ref_words": 162,
+          "S": 43,
+          "D": 0,
+          "I": 0,
+          "char_edits": 171,
+          "multi_ins": 0,
+          "WER": 0.265432,
+          "WER_speaker_macro": 0.282197,
+          "I_pp": 0.0,
+          "low_sample": false
+        },
+        "V1": {
+          "n_utt": 162,
+          "ref_words": 162,
+          "S": 54,
+          "D": 0,
+          "I": 1,
+          "char_edits": 202,
+          "multi_ins": 0,
+          "WER": 0.339506,
+          "WER_speaker_macro": 0.441817,
+          "I_pp": 0.6173,
+          "low_sample": false
+        },
+        "W2": {
+          "n_utt": 162,
+          "ref_words": 162,
+          "S": 50,
+          "D": 0,
+          "I": 0,
+          "char_edits": 192,
+          "multi_ins": 0,
+          "WER": 0.308642,
+          "WER_speaker_macro": 0.325888,
+          "I_pp": 0.0,
+          "low_sample": false
+        }
+      }
+    },
+    {
+      "outer": "uncommon_word",
+      "duration": "2.0-3.5s",
+      "n_utt": 2552,
+      "low_sample": false,
+      "systems": {
+        "B2": {
+          "n_utt": 2552,
+          "ref_words": 2596,
+          "S": 1239,
+          "D": 33,
+          "I": 115,
+          "char_edits": 6303,
+          "multi_ins": 13,
+          "WER": 0.534284,
+          "WER_speaker_macro": 0.632347,
+          "I_pp": 4.4299,
+          "low_sample": false
+        },
+        "B3": {
+          "n_utt": 2552,
+          "ref_words": 2596,
+          "S": 845,
+          "D": 8,
+          "I": 17,
+          "char_edits": 4728,
+          "multi_ins": 2,
+          "WER": 0.335131,
+          "WER_speaker_macro": 0.436803,
+          "I_pp": 0.6549,
+          "low_sample": false
+        },
+        "V1": {
+          "n_utt": 2552,
+          "ref_words": 2596,
+          "S": 1130,
+          "D": 27,
+          "I": 128,
+          "char_edits": 5677,
+          "multi_ins": 13,
+          "WER": 0.494992,
+          "WER_speaker_macro": 0.613079,
+          "I_pp": 4.9307,
+          "low_sample": false
+        },
+        "W2": {
+          "n_utt": 2552,
+          "ref_words": 2596,
+          "S": 917,
+          "D": 11,
+          "I": 8,
+          "char_edits": 5248,
+          "multi_ins": 0,
+          "WER": 0.360555,
+          "WER_speaker_macro": 0.476347,
+          "I_pp": 0.3082,
+          "low_sample": false
+        }
+      }
+    },
+    {
+      "outer": "uncommon_word",
+      "duration": ">=3.5s",
+      "n_utt": 1775,
+      "low_sample": false,
+      "systems": {
+        "B2": {
+          "n_utt": 1775,
+          "ref_words": 1806,
+          "S": 1409,
+          "D": 34,
+          "I": 370,
+          "char_edits": 9223,
+          "multi_ins": 45,
+          "WER": 1.003876,
+          "WER_speaker_macro": 0.771012,
+          "I_pp": 20.4873,
+          "low_sample": false
+        },
+        "B3": {
+          "n_utt": 1775,
+          "ref_words": 1806,
+          "S": 1090,
+          "D": 16,
+          "I": 26,
+          "char_edits": 7782,
+          "multi_ins": 3,
+          "WER": 0.6268,
+          "WER_speaker_macro": 0.455258,
+          "I_pp": 1.4396,
+          "low_sample": false
+        },
+        "V1": {
+          "n_utt": 1775,
+          "ref_words": 1806,
+          "S": 1347,
+          "D": 23,
+          "I": 291,
+          "char_edits": 8651,
+          "multi_ins": 54,
+          "WER": 0.919712,
+          "WER_speaker_macro": 0.701022,
+          "I_pp": 16.113,
+          "low_sample": false
+        },
+        "W2": {
+          "n_utt": 1775,
+          "ref_words": 1806,
+          "S": 1237,
+          "D": 24,
+          "I": 20,
+          "char_edits": 8593,
+          "multi_ins": 1,
+          "WER": 0.709302,
+          "WER_speaker_macro": 0.517089,
+          "I_pp": 1.1074,
+          "low_sample": false
+        }
+      }
+    }
+  ],
+  "within_speaker": {
+    "short_definition": "<3.5s",
+    "long_definition": ">=3.5s",
+    "short": {
+      "B2": {
+        "n_utt": 8261,
+        "ref_words": 8337,
+        "S": 3464,
+        "D": 44,
+        "I": 250,
+        "char_edits": 13569,
+        "multi_ins": 19,
+        "low_sample": false,
+        "WER": 0.450762,
+        "I_pp": 2.9987
+      },
+      "B3": {
+        "n_utt": 8261,
+        "ref_words": 8337,
+        "S": 2654,
+        "D": 14,
+        "I": 32,
+        "char_edits": 10785,
+        "multi_ins": 3,
+        "low_sample": false,
+        "WER": 0.323858,
+        "I_pp": 0.3838
+      },
+      "V1": {
+        "n_utt": 8261,
+        "ref_words": 8337,
+        "S": 3068,
+        "D": 36,
+        "I": 224,
+        "char_edits": 11919,
+        "multi_ins": 24,
+        "low_sample": false,
+        "WER": 0.399184,
+        "I_pp": 2.6868
+      },
+      "W2": {
+        "n_utt": 8261,
+        "ref_words": 8337,
+        "S": 2877,
+        "D": 18,
+        "I": 29,
+        "char_edits": 11792,
+        "multi_ins": 0,
+        "low_sample": false,
+        "WER": 0.350726,
+        "I_pp": 0.3478
+      }
+    },
+    "long": {
+      "B2": {
+        "n_utt": 3175,
+        "ref_words": 3219,
+        "S": 2348,
+        "D": 43,
+        "I": 437,
+        "char_edits": 12849,
+        "multi_ins": 49,
+        "low_sample": false,
+        "WER": 0.878534,
+        "I_pp": 13.5756
+      },
+      "B3": {
+        "n_utt": 3175,
+        "ref_words": 3219,
+        "S": 1860,
+        "D": 23,
+        "I": 31,
+        "char_edits": 11088,
+        "multi_ins": 3,
+        "low_sample": false,
+        "WER": 0.594595,
+        "I_pp": 0.963
+      },
+      "V1": {
+        "n_utt": 3175,
+        "ref_words": 3219,
+        "S": 2245,
+        "D": 31,
+        "I": 361,
+        "char_edits": 12022,
+        "multi_ins": 59,
+        "low_sample": false,
+        "WER": 0.819199,
+        "I_pp": 11.2147
+      },
+      "W2": {
+        "n_utt": 3175,
+        "ref_words": 3219,
+        "S": 2102,
+        "D": 32,
+        "I": 27,
+        "char_edits": 12237,
+        "multi_ins": 1,
+        "low_sample": false,
+        "WER": 0.671326,
+        "I_pp": 0.8388
+      }
+    },
+    "paired_long_minus_short": {
+      "B2": {
+        "n_speakers": 15,
+        "mean_I_pp": 7.9118,
+        "wins_I_pp": 4,
+        "mean_WER": 0.177097,
+        "wins_WER": 2
+      },
+      "B3": {
+        "n_speakers": 15,
+        "mean_I_pp": 1.4585,
+        "wins_I_pp": 4,
+        "mean_WER": 0.04965,
+        "wins_WER": 6
+      },
+      "V1": {
+        "n_speakers": 15,
+        "mean_I_pp": 7.1544,
+        "wins_I_pp": 1,
+        "mean_WER": 0.177381,
+        "wins_WER": 2
+      },
+      "W2": {
+        "n_speakers": 15,
+        "mean_I_pp": 0.4079,
+        "wins_I_pp": 5,
+        "mean_WER": 0.065131,
+        "wins_WER": 3
+      }
+    },
+    "long_w2_minus_baseline": {
+      "B2": {
+        "n_speakers": 15,
+        "mean_I_pp_diff": -10.0038,
+        "minus_counts": 12,
+        "plus_counts": 0,
+        "tie_counts": 3
+      },
+      "B3": {
+        "n_speakers": 15,
+        "mean_I_pp_diff": -1.086,
+        "minus_counts": 4,
+        "plus_counts": 4,
+        "tie_counts": 7
+      },
+      "V1": {
+        "n_speakers": 15,
+        "mean_I_pp_diff": -9.1041,
+        "minus_counts": 13,
+        "plus_counts": 0,
+        "tie_counts": 2
+      }
+    },
+    "by_severity": {
+      "moderate": {
+        "short": {
+          "B2": {
+            "n_utt": 1565,
+            "ref_words": 1579,
+            "S": 635,
+            "D": 8,
+            "I": 117,
+            "char_edits": 2426,
+            "multi_ins": 6,
+            "WER": 0.481317,
+            "I_pp": 7.4098
+          },
+          "B3": {
+            "n_utt": 1565,
+            "ref_words": 1579,
+            "S": 383,
+            "D": 3,
+            "I": 4,
+            "char_edits": 1351,
+            "multi_ins": 0,
+            "WER": 0.246992,
+            "I_pp": 0.2533
+          },
+          "V1": {
+            "n_utt": 1565,
+            "ref_words": 1579,
+            "S": 512,
+            "D": 4,
+            "I": 47,
+            "char_edits": 1803,
+            "multi_ins": 3,
+            "WER": 0.356555,
+            "I_pp": 2.9766
+          },
+          "W2": {
+            "n_utt": 1565,
+            "ref_words": 1579,
+            "S": 487,
+            "D": 4,
+            "I": 11,
+            "char_edits": 1723,
+            "multi_ins": 0,
+            "WER": 0.317923,
+            "I_pp": 0.6966
+          }
+        },
+        "long": {
+          "B2": {
+            "n_utt": 715,
+            "ref_words": 725,
+            "S": 389,
+            "D": 7,
+            "I": 106,
+            "char_edits": 1954,
+            "multi_ins": 11,
+            "WER": 0.692414,
+            "I_pp": 14.6207
+          },
+          "B3": {
+            "n_utt": 715,
+            "ref_words": 725,
+            "S": 185,
+            "D": 0,
+            "I": 4,
+            "char_edits": 978,
+            "multi_ins": 1,
+            "WER": 0.26069,
+            "I_pp": 0.5517
+          },
+          "V1": {
+            "n_utt": 715,
+            "ref_words": 725,
+            "S": 337,
+            "D": 5,
+            "I": 61,
+            "char_edits": 1607,
+            "multi_ins": 11,
+            "WER": 0.555862,
+            "I_pp": 8.4138
+          },
+          "W2": {
+            "n_utt": 715,
+            "ref_words": 725,
+            "S": 286,
+            "D": 5,
+            "I": 3,
+            "char_edits": 1551,
+            "multi_ins": 0,
+            "WER": 0.405517,
+            "I_pp": 0.4138
+          }
+        },
+        "paired_long_minus_short": {
+          "B2": {
+            "mean_I_pp": 9.2057,
+            "n_speakers": 3
+          },
+          "B3": {
+            "mean_I_pp": 0.2961,
+            "n_speakers": 3
+          },
+          "V1": {
+            "mean_I_pp": 6.2393,
+            "n_speakers": 3
+          },
+          "W2": {
+            "mean_I_pp": -0.2835,
+            "n_speakers": 3
+          }
+        }
+      },
+      "severe": {
+        "short": {
+          "B2": {
+            "n_utt": 1518,
+            "ref_words": 1531,
+            "S": 869,
+            "D": 13,
+            "I": 57,
+            "char_edits": 3636,
+            "multi_ins": 7,
+            "WER": 0.613325,
+            "I_pp": 3.7231
+          },
+          "B3": {
+            "n_utt": 1518,
+            "ref_words": 1531,
+            "S": 633,
+            "D": 4,
+            "I": 8,
+            "char_edits": 2564,
+            "multi_ins": 0,
+            "WER": 0.421293,
+            "I_pp": 0.5225
+          },
+          "V1": {
+            "n_utt": 1518,
+            "ref_words": 1531,
+            "S": 761,
+            "D": 11,
+            "I": 71,
+            "char_edits": 3120,
+            "multi_ins": 8,
+            "WER": 0.550621,
+            "I_pp": 4.6375
+          },
+          "W2": {
+            "n_utt": 1518,
+            "ref_words": 1531,
+            "S": 725,
+            "D": 6,
+            "I": 2,
+            "char_edits": 3041,
+            "multi_ins": 0,
+            "WER": 0.478772,
+            "I_pp": 0.1306
+          }
+        },
+        "long": {
+          "B2": {
+            "n_utt": 777,
+            "ref_words": 788,
+            "S": 571,
+            "D": 11,
+            "I": 148,
+            "char_edits": 3010,
+            "multi_ins": 10,
+            "WER": 0.926396,
+            "I_pp": 18.7817
+          },
+          "B3": {
+            "n_utt": 777,
+            "ref_words": 788,
+            "S": 446,
+            "D": 7,
+            "I": 1,
+            "char_edits": 2527,
+            "multi_ins": 0,
+            "WER": 0.576142,
+            "I_pp": 0.1269
+          },
+          "V1": {
+            "n_utt": 777,
+            "ref_words": 788,
+            "S": 551,
+            "D": 4,
+            "I": 78,
+            "char_edits": 2716,
+            "multi_ins": 6,
+            "WER": 0.803299,
+            "I_pp": 9.8985
+          },
+          "W2": {
+            "n_utt": 777,
+            "ref_words": 788,
+            "S": 507,
+            "D": 9,
+            "I": 4,
+            "char_edits": 2704,
+            "multi_ins": 1,
+            "WER": 0.659898,
+            "I_pp": 0.5076
+          }
+        },
+        "paired_long_minus_short": {
+          "B2": {
+            "mean_I_pp": 8.242,
+            "n_speakers": 3
+          },
+          "B3": {
+            "mean_I_pp": -0.3341,
+            "n_speakers": 3
+          },
+          "V1": {
+            "mean_I_pp": 9.1681,
+            "n_speakers": 3
+          },
+          "W2": {
+            "mean_I_pp": 0.2711,
+            "n_speakers": 3
+          }
+        }
+      },
+      "mild": {
+        "short": {
+          "B2": {
+            "n_utt": 3613,
+            "ref_words": 3651,
+            "S": 555,
+            "D": 11,
+            "I": 22,
+            "char_edits": 1566,
+            "multi_ins": 0,
+            "WER": 0.161052,
+            "I_pp": 0.6026
+          },
+          "B3": {
+            "n_utt": 3613,
+            "ref_words": 3651,
+            "S": 301,
+            "D": 1,
+            "I": 5,
+            "char_edits": 909,
+            "multi_ins": 1,
+            "WER": 0.084087,
+            "I_pp": 0.1369
+          },
+          "V1": {
+            "n_utt": 3613,
+            "ref_words": 3651,
+            "S": 430,
+            "D": 9,
+            "I": 24,
+            "char_edits": 1181,
+            "multi_ins": 1,
+            "WER": 0.126815,
+            "I_pp": 0.6574
+          },
+          "W2": {
+            "n_utt": 3613,
+            "ref_words": 3651,
+            "S": 279,
+            "D": 1,
+            "I": 6,
+            "char_edits": 824,
+            "multi_ins": 0,
+            "WER": 0.078335,
+            "I_pp": 0.1643
+          }
+        },
+        "long": {
+          "B2": {
+            "n_utt": 212,
+            "ref_words": 214,
+            "S": 57,
+            "D": 0,
+            "I": 16,
+            "char_edits": 252,
+            "multi_ins": 3,
+            "WER": 0.341121,
+            "I_pp": 7.4766
+          },
+          "B3": {
+            "n_utt": 212,
+            "ref_words": 214,
+            "S": 14,
+            "D": 0,
+            "I": 5,
+            "char_edits": 91,
+            "multi_ins": 0,
+            "WER": 0.088785,
+            "I_pp": 2.3364
+          },
+          "V1": {
+            "n_utt": 212,
+            "ref_words": 214,
+            "S": 45,
+            "D": 0,
+            "I": 13,
+            "char_edits": 214,
+            "multi_ins": 1,
+            "WER": 0.271028,
+            "I_pp": 6.0748
+          },
+          "W2": {
+            "n_utt": 212,
+            "ref_words": 214,
+            "S": 24,
+            "D": 0,
+            "I": 1,
+            "char_edits": 131,
+            "multi_ins": 0,
+            "WER": 0.116822,
+            "I_pp": 0.4673
+          }
+        },
+        "paired_long_minus_short": {
+          "B2": {
+            "mean_I_pp": 5.9774,
+            "n_speakers": 5
+          },
+          "B3": {
+            "mean_I_pp": 3.6822,
+            "n_speakers": 5
+          },
+          "V1": {
+            "mean_I_pp": 4.121,
+            "n_speakers": 5
+          },
+          "W2": {
+            "mean_I_pp": 0.2868,
+            "n_speakers": 5
+          }
+        }
+      },
+      "profound": {
+        "short": {
+          "B2": {
+            "n_utt": 1565,
+            "ref_words": 1576,
+            "S": 1405,
+            "D": 12,
+            "I": 54,
+            "char_edits": 5941,
+            "multi_ins": 6,
+            "WER": 0.933376,
+            "I_pp": 3.4264
+          },
+          "B3": {
+            "n_utt": 1565,
+            "ref_words": 1576,
+            "S": 1337,
+            "D": 6,
+            "I": 15,
+            "char_edits": 5961,
+            "multi_ins": 2,
+            "WER": 0.861675,
+            "I_pp": 0.9518
+          },
+          "V1": {
+            "n_utt": 1565,
+            "ref_words": 1576,
+            "S": 1365,
+            "D": 12,
+            "I": 82,
+            "char_edits": 5815,
+            "multi_ins": 12,
+            "WER": 0.925761,
+            "I_pp": 5.203
+          },
+          "W2": {
+            "n_utt": 1565,
+            "ref_words": 1576,
+            "S": 1386,
+            "D": 7,
+            "I": 10,
+            "char_edits": 6204,
+            "multi_ins": 0,
+            "WER": 0.890228,
+            "I_pp": 0.6345
+          }
+        },
+        "long": {
+          "B2": {
+            "n_utt": 1471,
+            "ref_words": 1492,
+            "S": 1331,
+            "D": 25,
+            "I": 167,
+            "char_edits": 7633,
+            "multi_ins": 25,
+            "WER": 1.020777,
+            "I_pp": 11.193
+          },
+          "B3": {
+            "n_utt": 1471,
+            "ref_words": 1492,
+            "S": 1215,
+            "D": 16,
+            "I": 21,
+            "char_edits": 7492,
+            "multi_ins": 2,
+            "WER": 0.839142,
+            "I_pp": 1.4075
+          },
+          "V1": {
+            "n_utt": 1471,
+            "ref_words": 1492,
+            "S": 1312,
+            "D": 22,
+            "I": 209,
+            "char_edits": 7485,
+            "multi_ins": 41,
+            "WER": 1.034182,
+            "I_pp": 14.008
+          },
+          "W2": {
+            "n_utt": 1471,
+            "ref_words": 1492,
+            "S": 1285,
+            "D": 18,
+            "I": 19,
+            "char_edits": 7851,
+            "multi_ins": 0,
+            "WER": 0.886059,
+            "I_pp": 1.2735
+          }
+        },
+        "paired_long_minus_short": {
+          "B2": {
+            "mean_I_pp": 9.1117,
+            "n_speakers": 4
+          },
+          "B3": {
+            "mean_I_pp": 0.8953,
+            "n_speakers": 4
+          },
+          "V1": {
+            "mean_I_pp": 10.1221,
+            "n_speakers": 4
+          },
+          "W2": {
+            "mean_I_pp": 1.1805,
+            "n_speakers": 4
+          }
+        }
+      }
+    },
+    "by_fold": [
+      {
+        "fold": "fold_00",
+        "severity": "moderate",
+        "n_utt": 750,
+        "systems": {
+          "B2": {
+            "short": {
+              "n_utt": 643,
+              "ref_words": 649,
+              "S": 226,
+              "D": 4,
+              "I": 12,
+              "char_edits": 856,
+              "multi_ins": 1,
+              "WER": 0.372881,
+              "WER_speaker_macro": 0.372881,
+              "I_pp": 1.849,
+              "low_sample": false
+            },
+            "long": {
+              "n_utt": 107,
+              "ref_words": 109,
+              "S": 61,
+              "D": 2,
+              "I": 3,
+              "char_edits": 316,
+              "multi_ins": 1,
+              "WER": 0.605505,
+              "WER_speaker_macro": 0.605505,
+              "I_pp": 2.7523,
+              "low_sample": false
+            }
+          },
+          "B3": {
+            "short": {
+              "n_utt": 643,
+              "ref_words": 649,
+              "S": 138,
+              "D": 1,
+              "I": 3,
+              "char_edits": 505,
+              "multi_ins": 0,
+              "WER": 0.218798,
+              "WER_speaker_macro": 0.218798,
+              "I_pp": 0.4622,
+              "low_sample": false
+            },
+            "long": {
+              "n_utt": 107,
+              "ref_words": 109,
+              "S": 33,
+              "D": 0,
+              "I": 0,
+              "char_edits": 184,
+              "multi_ins": 0,
+              "WER": 0.302752,
+              "WER_speaker_macro": 0.302752,
+              "I_pp": 0.0,
+              "low_sample": false
+            }
+          },
+          "V1": {
+            "short": {
+              "n_utt": 643,
+              "ref_words": 649,
+              "S": 191,
+              "D": 4,
+              "I": 16,
+              "char_edits": 677,
+              "multi_ins": 2,
+              "WER": 0.325116,
+              "WER_speaker_macro": 0.325116,
+              "I_pp": 2.4653,
+              "low_sample": false
+            },
+            "long": {
+              "n_utt": 107,
+              "ref_words": 109,
+              "S": 60,
+              "D": 1,
+              "I": 7,
+              "char_edits": 271,
+              "multi_ins": 1,
+              "WER": 0.623853,
+              "WER_speaker_macro": 0.623853,
+              "I_pp": 6.422,
+              "low_sample": false
+            }
+          },
+          "W2": {
+            "short": {
+              "n_utt": 643,
+              "ref_words": 649,
+              "S": 183,
+              "D": 1,
+              "I": 5,
+              "char_edits": 681,
+              "multi_ins": 0,
+              "WER": 0.291217,
+              "WER_speaker_macro": 0.291217,
+              "I_pp": 0.7704,
+              "low_sample": false
+            },
+            "long": {
+              "n_utt": 107,
+              "ref_words": 109,
+              "S": 48,
+              "D": 1,
+              "I": 0,
+              "char_edits": 241,
+              "multi_ins": 0,
+              "WER": 0.449541,
+              "WER_speaker_macro": 0.449541,
+              "I_pp": 0.0,
+              "low_sample": false
+            }
+          }
+        }
+      },
+      {
+        "fold": "fold_01",
+        "severity": "severe",
+        "n_utt": 765,
+        "systems": {
+          "B2": {
+            "short": {
+              "n_utt": 591,
+              "ref_words": 597,
+              "S": 402,
+              "D": 3,
+              "I": 22,
+              "char_edits": 1706,
+              "multi_ins": 2,
+              "WER": 0.715243,
+              "WER_speaker_macro": 0.715243,
+              "I_pp": 3.6851,
+              "low_sample": false
+            },
+            "long": {
+              "n_utt": 174,
+              "ref_words": 176,
+              "S": 123,
+              "D": 4,
+              "I": 11,
+              "char_edits": 646,
+              "multi_ins": 2,
+              "WER": 0.784091,
+              "WER_speaker_macro": 0.784091,
+              "I_pp": 6.25,
+              "low_sample": false
+            }
+          },
+          "B3": {
+            "short": {
+              "n_utt": 591,
+              "ref_words": 597,
+              "S": 288,
+              "D": 1,
+              "I": 3,
+              "char_edits": 1216,
+              "multi_ins": 0,
+              "WER": 0.489112,
+              "WER_speaker_macro": 0.489112,
+              "I_pp": 0.5025,
+              "low_sample": false
+            },
+            "long": {
+              "n_utt": 174,
+              "ref_words": 176,
+              "S": 83,
+              "D": 0,
+              "I": 0,
+              "char_edits": 413,
+              "multi_ins": 0,
+              "WER": 0.471591,
+              "WER_speaker_macro": 0.471591,
+              "I_pp": 0.0,
+              "low_sample": false
+            }
+          },
+          "V1": {
+            "short": {
+              "n_utt": 591,
+              "ref_words": 597,
+              "S": 336,
+              "D": 5,
+              "I": 16,
+              "char_edits": 1414,
+              "multi_ins": 0,
+              "WER": 0.59799,
+              "WER_speaker_macro": 0.59799,
+              "I_pp": 2.6801,
+              "low_sample": false
+            },
+            "long": {
+              "n_utt": 174,
+              "ref_words": 176,
+              "S": 107,
+              "D": 1,
+              "I": 7,
+              "char_edits": 531,
+              "multi_ins": 0,
+              "WER": 0.653409,
+              "WER_speaker_macro": 0.653409,
+              "I_pp": 3.9773,
+              "low_sample": false
+            }
+          },
+          "W2": {
+            "short": {
+              "n_utt": 591,
+              "ref_words": 597,
+              "S": 311,
+              "D": 2,
+              "I": 0,
+              "char_edits": 1334,
+              "multi_ins": 0,
+              "WER": 0.524288,
+              "WER_speaker_macro": 0.524288,
+              "I_pp": 0.0,
+              "low_sample": false
+            },
+            "long": {
+              "n_utt": 174,
+              "ref_words": 176,
+              "S": 105,
+              "D": 1,
+              "I": 1,
+              "char_edits": 555,
+              "multi_ins": 0,
+              "WER": 0.607955,
+              "WER_speaker_macro": 0.607955,
+              "I_pp": 0.5682,
+              "low_sample": false
+            }
+          }
+        }
+      },
+      {
+        "fold": "fold_02",
+        "severity": "moderate",
+        "n_utt": 765,
+        "systems": {
+          "B2": {
+            "short": {
+              "n_utt": 319,
+              "ref_words": 321,
+              "S": 129,
+              "D": 0,
+              "I": 4,
+              "char_edits": 420,
+              "multi_ins": 0,
+              "WER": 0.41433,
+              "WER_speaker_macro": 0.41433,
+              "I_pp": 1.2461,
+              "low_sample": false
+            },
+            "long": {
+              "n_utt": 446,
+              "ref_words": 452,
+              "S": 233,
+              "D": 3,
+              "I": 47,
+              "char_edits": 1141,
+              "multi_ins": 6,
+              "WER": 0.626106,
+              "WER_speaker_macro": 0.626106,
+              "I_pp": 10.3982,
+              "low_sample": false
+            }
+          },
+          "B3": {
+            "short": {
+              "n_utt": 319,
+              "ref_words": 321,
+              "S": 85,
+              "D": 1,
+              "I": 1,
+              "char_edits": 283,
+              "multi_ins": 0,
+              "WER": 0.271028,
+              "WER_speaker_macro": 0.271028,
+              "I_pp": 0.3115,
+              "low_sample": false
+            },
+            "long": {
+              "n_utt": 446,
+              "ref_words": 452,
+              "S": 104,
+              "D": 0,
+              "I": 2,
+              "char_edits": 580,
+              "multi_ins": 0,
+              "WER": 0.234513,
+              "WER_speaker_macro": 0.234513,
+              "I_pp": 0.4425,
+              "low_sample": false
+            }
+          },
+          "V1": {
+            "short": {
+              "n_utt": 319,
+              "ref_words": 321,
+              "S": 118,
+              "D": 0,
+              "I": 7,
+              "char_edits": 397,
+              "multi_ins": 0,
+              "WER": 0.389408,
+              "WER_speaker_macro": 0.389408,
+              "I_pp": 2.1807,
+              "low_sample": false
+            },
+            "long": {
+              "n_utt": 446,
+              "ref_words": 452,
+              "S": 207,
+              "D": 3,
+              "I": 31,
+              "char_edits": 1025,
+              "multi_ins": 5,
+              "WER": 0.533186,
+              "WER_speaker_macro": 0.533186,
+              "I_pp": 6.8584,
+              "low_sample": false
+            }
+          },
+          "W2": {
+            "short": {
+              "n_utt": 319,
+              "ref_words": 321,
+              "S": 113,
+              "D": 1,
+              "I": 1,
+              "char_edits": 361,
+              "multi_ins": 0,
+              "WER": 0.358255,
+              "WER_speaker_macro": 0.358255,
+              "I_pp": 0.3115,
+              "low_sample": false
+            },
+            "long": {
+              "n_utt": 446,
+              "ref_words": 452,
+              "S": 177,
+              "D": 4,
+              "I": 2,
+              "char_edits": 1006,
+              "multi_ins": 0,
+              "WER": 0.404867,
+              "WER_speaker_macro": 0.404867,
+              "I_pp": 0.4425,
+              "low_sample": false
+            }
+          }
+        }
+      },
+      {
+        "fold": "fold_03",
+        "severity": "mild",
+        "n_utt": 765,
+        "systems": {
+          "B2": {
+            "short": {
+              "n_utt": 759,
+              "ref_words": 767,
+              "S": 64,
+              "D": 2,
+              "I": 2,
+              "char_edits": 160,
+              "multi_ins": 0,
+              "WER": 0.088657,
+              "WER_speaker_macro": 0.088657,
+              "I_pp": 0.2608,
+              "low_sample": false
+            },
+            "long": {
+              "n_utt": 6,
+              "ref_words": 6,
+              "S": 0,
+              "D": 0,
+              "I": 0,
+              "char_edits": 0,
+              "multi_ins": 0,
+              "WER": 0.0,
+              "WER_speaker_macro": 0.0,
+              "I_pp": 0.0,
+              "low_sample": true
+            }
+          },
+          "B3": {
+            "short": {
+              "n_utt": 759,
+              "ref_words": 767,
+              "S": 27,
+              "D": 0,
+              "I": 0,
+              "char_edits": 66,
+              "multi_ins": 0,
+              "WER": 0.035202,
+              "WER_speaker_macro": 0.035202,
+              "I_pp": 0.0,
+              "low_sample": false
+            },
+            "long": {
+              "n_utt": 6,
+              "ref_words": 6,
+              "S": 0,
+              "D": 0,
+              "I": 0,
+              "char_edits": 0,
+              "multi_ins": 0,
+              "WER": 0.0,
+              "WER_speaker_macro": 0.0,
+              "I_pp": 0.0,
+              "low_sample": true
+            }
+          },
+          "V1": {
+            "short": {
+              "n_utt": 759,
+              "ref_words": 767,
+              "S": 58,
+              "D": 1,
+              "I": 0,
+              "char_edits": 139,
+              "multi_ins": 0,
+              "WER": 0.076923,
+              "WER_speaker_macro": 0.076923,
+              "I_pp": 0.0,
+              "low_sample": false
+            },
+            "long": {
+              "n_utt": 6,
+              "ref_words": 6,
+              "S": 0,
+              "D": 0,
+              "I": 0,
+              "char_edits": 0,
+              "multi_ins": 0,
+              "WER": 0.0,
+              "WER_speaker_macro": 0.0,
+              "I_pp": 0.0,
+              "low_sample": true
+            }
+          },
+          "W2": {
+            "short": {
+              "n_utt": 759,
+              "ref_words": 767,
+              "S": 35,
+              "D": 0,
+              "I": 0,
+              "char_edits": 95,
+              "multi_ins": 0,
+              "WER": 0.045632,
+              "WER_speaker_macro": 0.045632,
+              "I_pp": 0.0,
+              "low_sample": false
+            },
+            "long": {
+              "n_utt": 6,
+              "ref_words": 6,
+              "S": 0,
+              "D": 0,
+              "I": 0,
+              "char_edits": 0,
+              "multi_ins": 0,
+              "WER": 0.0,
+              "WER_speaker_macro": 0.0,
+              "I_pp": 0.0,
+              "low_sample": true
+            }
+          }
+        }
+      },
+      {
+        "fold": "fold_04",
+        "severity": "severe",
+        "n_utt": 765,
+        "systems": {
+          "B2": {
+            "short": {
+              "n_utt": 189,
+              "ref_words": 189,
+              "S": 116,
+              "D": 0,
+              "I": 0,
+              "char_edits": 333,
+              "multi_ins": 0,
+              "WER": 0.613757,
+              "WER_speaker_macro": 0.613757,
+              "I_pp": 0.0,
+              "low_sample": false
+            },
+            "long": {
+              "n_utt": 576,
+              "ref_words": 584,
+              "S": 428,
+              "D": 5,
+              "I": 136,
+              "char_edits": 2244,
+              "multi_ins": 8,
+              "WER": 0.974315,
+              "WER_speaker_macro": 0.974315,
+              "I_pp": 23.2877,
+              "low_sample": false
+            }
+          },
+          "B3": {
+            "short": {
+              "n_utt": 189,
+              "ref_words": 189,
+              "S": 92,
+              "D": 0,
+              "I": 0,
+              "char_edits": 263,
+              "multi_ins": 0,
+              "WER": 0.486772,
+              "WER_speaker_macro": 0.486772,
+              "I_pp": 0.0,
+              "low_sample": false
+            },
+            "long": {
+              "n_utt": 576,
+              "ref_words": 584,
+              "S": 350,
+              "D": 7,
+              "I": 1,
+              "char_edits": 2027,
+              "multi_ins": 0,
+              "WER": 0.613014,
+              "WER_speaker_macro": 0.613014,
+              "I_pp": 0.1712,
+              "low_sample": false
+            }
+          },
+          "V1": {
+            "short": {
+              "n_utt": 189,
+              "ref_words": 189,
+              "S": 107,
+              "D": 0,
+              "I": 6,
+              "char_edits": 311,
+              "multi_ins": 0,
+              "WER": 0.597884,
+              "WER_speaker_macro": 0.597884,
+              "I_pp": 3.1746,
+              "low_sample": false
+            },
+            "long": {
+              "n_utt": 576,
+              "ref_words": 584,
+              "S": 422,
+              "D": 3,
+              "I": 64,
+              "char_edits": 2057,
+              "multi_ins": 5,
+              "WER": 0.837329,
+              "WER_speaker_macro": 0.837329,
+              "I_pp": 10.9589,
+              "low_sample": false
+            }
+          },
+          "W2": {
+            "short": {
+              "n_utt": 189,
+              "ref_words": 189,
+              "S": 104,
+              "D": 0,
+              "I": 0,
+              "char_edits": 329,
+              "multi_ins": 0,
+              "WER": 0.550265,
+              "WER_speaker_macro": 0.550265,
+              "I_pp": 0.0,
+              "low_sample": false
+            },
+            "long": {
+              "n_utt": 576,
+              "ref_words": 584,
+              "S": 387,
+              "D": 8,
+              "I": 3,
+              "char_edits": 2052,
+              "multi_ins": 1,
+              "WER": 0.681507,
+              "WER_speaker_macro": 0.681507,
+              "I_pp": 0.5137,
+              "low_sample": false
+            }
+          }
+        }
+      },
+      {
+        "fold": "fold_05",
+        "severity": "moderate",
+        "n_utt": 765,
+        "systems": {
+          "B2": {
+            "short": {
+              "n_utt": 603,
+              "ref_words": 609,
+              "S": 280,
+              "D": 4,
+              "I": 101,
+              "char_edits": 1150,
+              "multi_ins": 5,
+              "WER": 0.632184,
+              "WER_speaker_macro": 0.632184,
+              "I_pp": 16.5846,
+              "low_sample": false
+            },
+            "long": {
+              "n_utt": 162,
+              "ref_words": 164,
+              "S": 95,
+              "D": 2,
+              "I": 56,
+              "char_edits": 497,
+              "multi_ins": 4,
+              "WER": 0.932927,
+              "WER_speaker_macro": 0.932927,
+              "I_pp": 34.1463,
+              "low_sample": false
+            }
+          },
+          "B3": {
+            "short": {
+              "n_utt": 603,
+              "ref_words": 609,
+              "S": 160,
+              "D": 1,
+              "I": 0,
+              "char_edits": 563,
+              "multi_ins": 0,
+              "WER": 0.264368,
+              "WER_speaker_macro": 0.264368,
+              "I_pp": 0.0,
+              "low_sample": false
+            },
+            "long": {
+              "n_utt": 162,
+              "ref_words": 164,
+              "S": 48,
+              "D": 0,
+              "I": 2,
+              "char_edits": 214,
+              "multi_ins": 1,
+              "WER": 0.304878,
+              "WER_speaker_macro": 0.304878,
+              "I_pp": 1.2195,
+              "low_sample": false
+            }
+          },
+          "V1": {
+            "short": {
+              "n_utt": 603,
+              "ref_words": 609,
+              "S": 203,
+              "D": 0,
+              "I": 24,
+              "char_edits": 729,
+              "multi_ins": 1,
+              "WER": 0.372742,
+              "WER_speaker_macro": 0.372742,
+              "I_pp": 3.9409,
+              "low_sample": false
+            },
+            "long": {
+              "n_utt": 162,
+              "ref_words": 164,
+              "S": 70,
+              "D": 1,
+              "I": 23,
+              "char_edits": 311,
+              "multi_ins": 5,
+              "WER": 0.573171,
+              "WER_speaker_macro": 0.573171,
+              "I_pp": 14.0244,
+              "low_sample": false
+            }
+          },
+          "W2": {
+            "short": {
+              "n_utt": 603,
+              "ref_words": 609,
+              "S": 191,
+              "D": 2,
+              "I": 5,
+              "char_edits": 681,
+              "multi_ins": 0,
+              "WER": 0.325123,
+              "WER_speaker_macro": 0.325123,
+              "I_pp": 0.821,
+              "low_sample": false
+            },
+            "long": {
+              "n_utt": 162,
+              "ref_words": 164,
+              "S": 61,
+              "D": 0,
+              "I": 1,
+              "char_edits": 304,
+              "multi_ins": 0,
+              "WER": 0.378049,
+              "WER_speaker_macro": 0.378049,
+              "I_pp": 0.6098,
+              "low_sample": false
+            }
+          }
+        }
+      },
+      {
+        "fold": "fold_06",
+        "severity": "severe",
+        "n_utt": 765,
+        "systems": {
+          "B2": {
+            "short": {
+              "n_utt": 738,
+              "ref_words": 745,
+              "S": 351,
+              "D": 10,
+              "I": 35,
+              "char_edits": 1597,
+              "multi_ins": 5,
+              "WER": 0.531544,
+              "WER_speaker_macro": 0.531544,
+              "I_pp": 4.698,
+              "low_sample": false
+            },
+            "long": {
+              "n_utt": 27,
+              "ref_words": 28,
+              "S": 20,
+              "D": 2,
+              "I": 1,
+              "char_edits": 120,
+              "multi_ins": 0,
+              "WER": 0.821429,
+              "WER_speaker_macro": 0.821429,
+              "I_pp": 3.5714,
+              "low_sample": false
+            }
+          },
+          "B3": {
+            "short": {
+              "n_utt": 738,
+              "ref_words": 745,
+              "S": 253,
+              "D": 3,
+              "I": 5,
+              "char_edits": 1085,
+              "multi_ins": 0,
+              "WER": 0.350336,
+              "WER_speaker_macro": 0.350336,
+              "I_pp": 0.6711,
+              "low_sample": false
+            },
+            "long": {
+              "n_utt": 27,
+              "ref_words": 28,
+              "S": 13,
+              "D": 0,
+              "I": 0,
+              "char_edits": 87,
+              "multi_ins": 0,
+              "WER": 0.464286,
+              "WER_speaker_macro": 0.464286,
+              "I_pp": 0.0,
+              "low_sample": false
+            }
+          },
+          "V1": {
+            "short": {
+              "n_utt": 738,
+              "ref_words": 745,
+              "S": 318,
+              "D": 6,
+              "I": 49,
+              "char_edits": 1395,
+              "multi_ins": 8,
+              "WER": 0.500671,
+              "WER_speaker_macro": 0.500671,
+              "I_pp": 6.5772,
+              "low_sample": false
+            },
+            "long": {
+              "n_utt": 27,
+              "ref_words": 28,
+              "S": 22,
+              "D": 0,
+              "I": 7,
+              "char_edits": 128,
+              "multi_ins": 1,
+              "WER": 1.035714,
+              "WER_speaker_macro": 1.035714,
+              "I_pp": 25.0,
+              "low_sample": false
+            }
+          },
+          "W2": {
+            "short": {
+              "n_utt": 738,
+              "ref_words": 745,
+              "S": 310,
+              "D": 4,
+              "I": 2,
+              "char_edits": 1378,
+              "multi_ins": 0,
+              "WER": 0.424161,
+              "WER_speaker_macro": 0.424161,
+              "I_pp": 0.2685,
+              "low_sample": false
+            },
+            "long": {
+              "n_utt": 27,
+              "ref_words": 28,
+              "S": 15,
+              "D": 0,
+              "I": 0,
+              "char_edits": 97,
+              "multi_ins": 0,
+              "WER": 0.535714,
+              "WER_speaker_macro": 0.535714,
+              "I_pp": 0.0,
+              "low_sample": false
+            }
+          }
+        }
+      },
+      {
+        "fold": "fold_07",
+        "severity": "mild",
+        "n_utt": 765,
+        "systems": {
+          "B2": {
+            "short": {
+              "n_utt": 694,
+              "ref_words": 702,
+              "S": 183,
+              "D": 4,
+              "I": 4,
+              "char_edits": 584,
+              "multi_ins": 0,
+              "WER": 0.27208,
+              "WER_speaker_macro": 0.27208,
+              "I_pp": 0.5698,
+              "low_sample": false
+            },
+            "long": {
+              "n_utt": 71,
+              "ref_words": 71,
+              "S": 28,
+              "D": 0,
+              "I": 4,
+              "char_edits": 119,
+              "multi_ins": 0,
+              "WER": 0.450704,
+              "WER_speaker_macro": 0.450704,
+              "I_pp": 5.6338,
+              "low_sample": false
+            }
+          },
+          "B3": {
+            "short": {
+              "n_utt": 694,
+              "ref_words": 702,
+              "S": 82,
+              "D": 1,
+              "I": 0,
+              "char_edits": 281,
+              "multi_ins": 0,
+              "WER": 0.118234,
+              "WER_speaker_macro": 0.118234,
+              "I_pp": 0.0,
+              "low_sample": false
+            },
+            "long": {
+              "n_utt": 71,
+              "ref_words": 71,
+              "S": 6,
+              "D": 0,
+              "I": 0,
+              "char_edits": 30,
+              "multi_ins": 0,
+              "WER": 0.084507,
+              "WER_speaker_macro": 0.084507,
+              "I_pp": 0.0,
+              "low_sample": false
+            }
+          },
+          "V1": {
+            "short": {
+              "n_utt": 694,
+              "ref_words": 702,
+              "S": 126,
+              "D": 3,
+              "I": 6,
+              "char_edits": 414,
+              "multi_ins": 0,
+              "WER": 0.192308,
+              "WER_speaker_macro": 0.192308,
+              "I_pp": 0.8547,
+              "low_sample": false
+            },
+            "long": {
+              "n_utt": 71,
+              "ref_words": 71,
+              "S": 23,
+              "D": 0,
+              "I": 4,
+              "char_edits": 94,
+              "multi_ins": 0,
+              "WER": 0.380282,
+              "WER_speaker_macro": 0.380282,
+              "I_pp": 5.6338,
+              "low_sample": false
+            }
+          },
+          "W2": {
+            "short": {
+              "n_utt": 694,
+              "ref_words": 702,
+              "S": 91,
+              "D": 1,
+              "I": 0,
+              "char_edits": 285,
+              "multi_ins": 0,
+              "WER": 0.131054,
+              "WER_speaker_macro": 0.131054,
+              "I_pp": 0.0,
+              "low_sample": false
+            },
+            "long": {
+              "n_utt": 71,
+              "ref_words": 71,
+              "S": 15,
+              "D": 0,
+              "I": 0,
+              "char_edits": 89,
+              "multi_ins": 0,
+              "WER": 0.211268,
+              "WER_speaker_macro": 0.211268,
+              "I_pp": 0.0,
+              "low_sample": false
+            }
+          }
+        }
+      },
+      {
+        "fold": "fold_08",
+        "severity": "profound",
+        "n_utt": 765,
+        "systems": {
+          "B2": {
+            "short": {
+              "n_utt": 243,
+              "ref_words": 243,
+              "S": 196,
+              "D": 1,
+              "I": 3,
+              "char_edits": 662,
+              "multi_ins": 1,
+              "WER": 0.823045,
+              "WER_speaker_macro": 0.823045,
+              "I_pp": 1.2346,
+              "low_sample": false
+            },
+            "long": {
+              "n_utt": 522,
+              "ref_words": 530,
+              "S": 481,
+              "D": 12,
+              "I": 72,
+              "char_edits": 2697,
+              "multi_ins": 14,
+              "WER": 1.066038,
+              "WER_speaker_macro": 1.066038,
+              "I_pp": 13.5849,
+              "low_sample": false
+            }
+          },
+          "B3": {
+            "short": {
+              "n_utt": 243,
+              "ref_words": 243,
+              "S": 191,
+              "D": 0,
+              "I": 1,
+              "char_edits": 661,
+              "multi_ins": 0,
+              "WER": 0.790123,
+              "WER_speaker_macro": 0.790123,
+              "I_pp": 0.4115,
+              "low_sample": false
+            },
+            "long": {
+              "n_utt": 522,
+              "ref_words": 530,
+              "S": 454,
+              "D": 7,
+              "I": 11,
+              "char_edits": 2554,
+              "multi_ins": 1,
+              "WER": 0.890566,
+              "WER_speaker_macro": 0.890566,
+              "I_pp": 2.0755,
+              "low_sample": false
+            }
+          },
+          "V1": {
+            "short": {
+              "n_utt": 243,
+              "ref_words": 243,
+              "S": 193,
+              "D": 1,
+              "I": 8,
+              "char_edits": 630,
+              "multi_ins": 1,
+              "WER": 0.831276,
+              "WER_speaker_macro": 0.831276,
+              "I_pp": 3.2922,
+              "low_sample": false
+            },
+            "long": {
+              "n_utt": 522,
+              "ref_words": 530,
+              "S": 480,
+              "D": 5,
+              "I": 117,
+              "char_edits": 2708,
+              "multi_ins": 25,
+              "WER": 1.135849,
+              "WER_speaker_macro": 1.135849,
+              "I_pp": 22.0755,
+              "low_sample": false
+            }
+          },
+          "W2": {
+            "short": {
+              "n_utt": 243,
+              "ref_words": 243,
+              "S": 205,
+              "D": 0,
+              "I": 0,
+              "char_edits": 699,
+              "multi_ins": 0,
+              "WER": 0.843621,
+              "WER_speaker_macro": 0.843621,
+              "I_pp": 0.0,
+              "low_sample": false
+            },
+            "long": {
+              "n_utt": 522,
+              "ref_words": 530,
+              "S": 468,
+              "D": 8,
+              "I": 3,
+              "char_edits": 2669,
+              "multi_ins": 0,
+              "WER": 0.903774,
+              "WER_speaker_macro": 0.903774,
+              "I_pp": 0.566,
+              "low_sample": false
+            }
+          }
+        }
+      },
+      {
+        "fold": "fold_09",
+        "severity": "mild",
+        "n_utt": 765,
+        "systems": {
+          "B2": {
+            "short": {
+              "n_utt": 755,
+              "ref_words": 763,
+              "S": 117,
+              "D": 3,
+              "I": 6,
+              "char_edits": 349,
+              "multi_ins": 0,
+              "WER": 0.165138,
+              "WER_speaker_macro": 0.165138,
+              "I_pp": 0.7864,
+              "low_sample": false
+            },
+            "long": {
+              "n_utt": 10,
+              "ref_words": 10,
+              "S": 1,
+              "D": 0,
+              "I": 0,
+              "char_edits": 1,
+              "multi_ins": 0,
+              "WER": 0.1,
+              "WER_speaker_macro": 0.1,
+              "I_pp": 0.0,
+              "low_sample": true
+            }
+          },
+          "B3": {
+            "short": {
+              "n_utt": 755,
+              "ref_words": 763,
+              "S": 78,
+              "D": 0,
+              "I": 1,
+              "char_edits": 223,
+              "multi_ins": 0,
+              "WER": 0.103539,
+              "WER_speaker_macro": 0.103539,
+              "I_pp": 0.1311,
+              "low_sample": false
+            },
+            "long": {
+              "n_utt": 10,
+              "ref_words": 10,
+              "S": 0,
+              "D": 0,
+              "I": 1,
+              "char_edits": 7,
+              "multi_ins": 0,
+              "WER": 0.1,
+              "WER_speaker_macro": 0.1,
+              "I_pp": 10.0,
+              "low_sample": true
+            }
+          },
+          "V1": {
+            "short": {
+              "n_utt": 755,
+              "ref_words": 763,
+              "S": 93,
+              "D": 2,
+              "I": 5,
+              "char_edits": 248,
+              "multi_ins": 0,
+              "WER": 0.131062,
+              "WER_speaker_macro": 0.131062,
+              "I_pp": 0.6553,
+              "low_sample": false
+            },
+            "long": {
+              "n_utt": 10,
+              "ref_words": 10,
+              "S": 0,
+              "D": 0,
+              "I": 0,
+              "char_edits": 0,
+              "multi_ins": 0,
+              "WER": 0.0,
+              "WER_speaker_macro": 0.0,
+              "I_pp": 0.0,
+              "low_sample": true
+            }
+          },
+          "W2": {
+            "short": {
+              "n_utt": 755,
+              "ref_words": 763,
+              "S": 54,
+              "D": 0,
+              "I": 0,
+              "char_edits": 150,
+              "multi_ins": 0,
+              "WER": 0.070773,
+              "WER_speaker_macro": 0.070773,
+              "I_pp": 0.0,
+              "low_sample": false
+            },
+            "long": {
+              "n_utt": 10,
+              "ref_words": 10,
+              "S": 0,
+              "D": 0,
+              "I": 0,
+              "char_edits": 0,
+              "multi_ins": 0,
+              "WER": 0.0,
+              "WER_speaker_macro": 0.0,
+              "I_pp": 0.0,
+              "low_sample": true
+            }
+          }
+        }
+      },
+      {
+        "fold": "fold_10",
+        "severity": "profound",
+        "n_utt": 741,
+        "systems": {
+          "B2": {
+            "short": {
+              "n_utt": 514,
+              "ref_words": 517,
+              "S": 453,
+              "D": 3,
+              "I": 17,
+              "char_edits": 1793,
+              "multi_ins": 2,
+              "WER": 0.914894,
+              "WER_speaker_macro": 0.914894,
+              "I_pp": 3.2882,
+              "low_sample": false
+            },
+            "long": {
+              "n_utt": 227,
+              "ref_words": 232,
+              "S": 221,
+              "D": 5,
+              "I": 40,
+              "char_edits": 1598,
+              "multi_ins": 3,
+              "WER": 1.146552,
+              "WER_speaker_macro": 1.146552,
+              "I_pp": 17.2414,
+              "low_sample": false
+            }
+          },
+          "B3": {
+            "short": {
+              "n_utt": 514,
+              "ref_words": 517,
+              "S": 414,
+              "D": 1,
+              "I": 3,
+              "char_edits": 1802,
+              "multi_ins": 0,
+              "WER": 0.808511,
+              "WER_speaker_macro": 0.808511,
+              "I_pp": 0.5803,
+              "low_sample": false
+            },
+            "long": {
+              "n_utt": 227,
+              "ref_words": 232,
+              "S": 208,
+              "D": 5,
+              "I": 9,
+              "char_edits": 1539,
+              "multi_ins": 1,
+              "WER": 0.956897,
+              "WER_speaker_macro": 0.956897,
+              "I_pp": 3.8793,
+              "low_sample": false
+            }
+          },
+          "V1": {
+            "short": {
+              "n_utt": 514,
+              "ref_words": 517,
+              "S": 425,
+              "D": 3,
+              "I": 21,
+              "char_edits": 1713,
+              "multi_ins": 3,
+              "WER": 0.868472,
+              "WER_speaker_macro": 0.868472,
+              "I_pp": 4.0619,
+              "low_sample": false
+            },
+            "long": {
+              "n_utt": 227,
+              "ref_words": 232,
+              "S": 223,
+              "D": 7,
+              "I": 30,
+              "char_edits": 1547,
+              "multi_ins": 6,
+              "WER": 1.12069,
+              "WER_speaker_macro": 1.12069,
+              "I_pp": 12.931,
+              "low_sample": false
+            }
+          },
+          "W2": {
+            "short": {
+              "n_utt": 514,
+              "ref_words": 517,
+              "S": 436,
+              "D": 0,
+              "I": 4,
+              "char_edits": 1875,
+              "multi_ins": 0,
+              "WER": 0.851064,
+              "WER_speaker_macro": 0.851064,
+              "I_pp": 0.7737,
+              "low_sample": false
+            },
+            "long": {
+              "n_utt": 227,
+              "ref_words": 232,
+              "S": 214,
+              "D": 5,
+              "I": 12,
+              "char_edits": 1560,
+              "multi_ins": 0,
+              "WER": 0.99569,
+              "WER_speaker_macro": 0.99569,
+              "I_pp": 5.1724,
+              "low_sample": false
+            }
+          }
+        }
+      },
+      {
+        "fold": "fold_11",
+        "severity": "profound",
+        "n_utt": 765,
+        "systems": {
+          "B2": {
+            "short": {
+              "n_utt": 711,
+              "ref_words": 719,
+              "S": 682,
+              "D": 8,
+              "I": 32,
+              "char_edits": 3229,
+              "multi_ins": 3,
+              "WER": 1.004172,
+              "WER_speaker_macro": 1.004172,
+              "I_pp": 4.4506,
+              "low_sample": false
+            },
+            "long": {
+              "n_utt": 54,
+              "ref_words": 54,
+              "S": 54,
+              "D": 0,
+              "I": 5,
+              "char_edits": 390,
+              "multi_ins": 1,
+              "WER": 1.092593,
+              "WER_speaker_macro": 1.092593,
+              "I_pp": 9.2593,
+              "low_sample": false
+            }
+          },
+          "B3": {
+            "short": {
+              "n_utt": 711,
+              "ref_words": 719,
+              "S": 673,
+              "D": 5,
+              "I": 11,
+              "char_edits": 3290,
+              "multi_ins": 2,
+              "WER": 0.958275,
+              "WER_speaker_macro": 0.958275,
+              "I_pp": 1.5299,
+              "low_sample": false
+            },
+            "long": {
+              "n_utt": 54,
+              "ref_words": 54,
+              "S": 53,
+              "D": 0,
+              "I": 0,
+              "char_edits": 386,
+              "multi_ins": 0,
+              "WER": 0.981481,
+              "WER_speaker_macro": 0.981481,
+              "I_pp": 0.0,
+              "low_sample": false
+            }
+          },
+          "V1": {
+            "short": {
+              "n_utt": 711,
+              "ref_words": 719,
+              "S": 682,
+              "D": 8,
+              "I": 52,
+              "char_edits": 3256,
+              "multi_ins": 8,
+              "WER": 1.031989,
+              "WER_speaker_macro": 1.031989,
+              "I_pp": 7.2323,
+              "low_sample": false
+            },
+            "long": {
+              "n_utt": 54,
+              "ref_words": 54,
+              "S": 52,
+              "D": 2,
+              "I": 7,
+              "char_edits": 400,
+              "multi_ins": 2,
+              "WER": 1.12963,
+              "WER_speaker_macro": 1.12963,
+              "I_pp": 12.963,
+              "low_sample": false
+            }
+          },
+          "W2": {
+            "short": {
+              "n_utt": 711,
+              "ref_words": 719,
+              "S": 676,
+              "D": 7,
+              "I": 6,
+              "char_edits": 3399,
+              "multi_ins": 0,
+              "WER": 0.958275,
+              "WER_speaker_macro": 0.958275,
+              "I_pp": 0.8345,
+              "low_sample": false
+            },
+            "long": {
+              "n_utt": 54,
+              "ref_words": 54,
+              "S": 54,
+              "D": 0,
+              "I": 0,
+              "char_edits": 402,
+              "multi_ins": 0,
+              "WER": 1.0,
+              "WER_speaker_macro": 1.0,
+              "I_pp": 0.0,
+              "low_sample": false
+            }
+          }
+        }
+      },
+      {
+        "fold": "fold_12",
+        "severity": "profound",
+        "n_utt": 765,
+        "systems": {
+          "B2": {
+            "short": {
+              "n_utt": 97,
+              "ref_words": 97,
+              "S": 74,
+              "D": 0,
+              "I": 2,
+              "char_edits": 257,
+              "multi_ins": 0,
+              "WER": 0.783505,
+              "WER_speaker_macro": 0.783505,
+              "I_pp": 2.0619,
+              "low_sample": false
+            },
+            "long": {
+              "n_utt": 668,
+              "ref_words": 676,
+              "S": 575,
+              "D": 8,
+              "I": 50,
+              "char_edits": 2948,
+              "multi_ins": 7,
+              "WER": 0.936391,
+              "WER_speaker_macro": 0.936391,
+              "I_pp": 7.3964,
+              "low_sample": false
+            }
+          },
+          "B3": {
+            "short": {
+              "n_utt": 97,
+              "ref_words": 97,
+              "S": 59,
+              "D": 0,
+              "I": 0,
+              "char_edits": 208,
+              "multi_ins": 0,
+              "WER": 0.608247,
+              "WER_speaker_macro": 0.608247,
+              "I_pp": 0.0,
+              "low_sample": false
+            },
+            "long": {
+              "n_utt": 668,
+              "ref_words": 676,
+              "S": 500,
+              "D": 4,
+              "I": 1,
+              "char_edits": 3013,
+              "multi_ins": 0,
+              "WER": 0.747041,
+              "WER_speaker_macro": 0.747041,
+              "I_pp": 0.1479,
+              "low_sample": false
+            }
+          },
+          "V1": {
+            "short": {
+              "n_utt": 97,
+              "ref_words": 97,
+              "S": 65,
+              "D": 0,
+              "I": 1,
+              "char_edits": 216,
+              "multi_ins": 0,
+              "WER": 0.680412,
+              "WER_speaker_macro": 0.680412,
+              "I_pp": 1.0309,
+              "low_sample": false
+            },
+            "long": {
+              "n_utt": 668,
+              "ref_words": 676,
+              "S": 557,
+              "D": 8,
+              "I": 55,
+              "char_edits": 2830,
+              "multi_ins": 8,
+              "WER": 0.91716,
+              "WER_speaker_macro": 0.91716,
+              "I_pp": 8.1361,
+              "low_sample": false
+            }
+          },
+          "W2": {
+            "short": {
+              "n_utt": 97,
+              "ref_words": 97,
+              "S": 69,
+              "D": 0,
+              "I": 0,
+              "char_edits": 231,
+              "multi_ins": 0,
+              "WER": 0.71134,
+              "WER_speaker_macro": 0.71134,
+              "I_pp": 0.0,
+              "low_sample": false
+            },
+            "long": {
+              "n_utt": 668,
+              "ref_words": 676,
+              "S": 549,
+              "D": 5,
+              "I": 4,
+              "char_edits": 3220,
+              "multi_ins": 0,
+              "WER": 0.825444,
+              "WER_speaker_macro": 0.825444,
+              "I_pp": 0.5917,
+              "low_sample": false
+            }
+          }
+        }
+      },
+      {
+        "fold": "fold_13",
+        "severity": "mild",
+        "n_utt": 765,
+        "systems": {
+          "B2": {
+            "short": {
+              "n_utt": 684,
+              "ref_words": 690,
+              "S": 105,
+              "D": 1,
+              "I": 4,
+              "char_edits": 236,
+              "multi_ins": 0,
+              "WER": 0.15942,
+              "WER_speaker_macro": 0.15942,
+              "I_pp": 0.5797,
+              "low_sample": false
+            },
+            "long": {
+              "n_utt": 81,
+              "ref_words": 83,
+              "S": 16,
+              "D": 0,
+              "I": 0,
+              "char_edits": 57,
+              "multi_ins": 0,
+              "WER": 0.192771,
+              "WER_speaker_macro": 0.192771,
+              "I_pp": 0.0,
+              "low_sample": false
+            }
+          },
+          "B3": {
+            "short": {
+              "n_utt": 684,
+              "ref_words": 690,
+              "S": 57,
+              "D": 0,
+              "I": 0,
+              "char_edits": 165,
+              "multi_ins": 0,
+              "WER": 0.082609,
+              "WER_speaker_macro": 0.082609,
+              "I_pp": 0.0,
+              "low_sample": false
+            },
+            "long": {
+              "n_utt": 81,
+              "ref_words": 83,
+              "S": 1,
+              "D": 0,
+              "I": 0,
+              "char_edits": 4,
+              "multi_ins": 0,
+              "WER": 0.012048,
+              "WER_speaker_macro": 0.012048,
+              "I_pp": 0.0,
+              "low_sample": false
+            }
+          },
+          "V1": {
+            "short": {
+              "n_utt": 684,
+              "ref_words": 690,
+              "S": 76,
+              "D": 1,
+              "I": 7,
+              "char_edits": 164,
+              "multi_ins": 0,
+              "WER": 0.121739,
+              "WER_speaker_macro": 0.121739,
+              "I_pp": 1.0145,
+              "low_sample": false
+            },
+            "long": {
+              "n_utt": 81,
+              "ref_words": 83,
+              "S": 12,
+              "D": 0,
+              "I": 2,
+              "char_edits": 32,
+              "multi_ins": 0,
+              "WER": 0.168675,
+              "WER_speaker_macro": 0.168675,
+              "I_pp": 2.4096,
+              "low_sample": false
+            }
+          },
+          "W2": {
+            "short": {
+              "n_utt": 684,
+              "ref_words": 690,
+              "S": 54,
+              "D": 0,
+              "I": 2,
+              "char_edits": 152,
+              "multi_ins": 0,
+              "WER": 0.081159,
+              "WER_speaker_macro": 0.081159,
+              "I_pp": 0.2899,
+              "low_sample": false
+            },
+            "long": {
+              "n_utt": 81,
+              "ref_words": 83,
+              "S": 1,
+              "D": 0,
+              "I": 0,
+              "char_edits": 3,
+              "multi_ins": 0,
+              "WER": 0.012048,
+              "WER_speaker_macro": 0.012048,
+              "I_pp": 0.0,
+              "low_sample": false
+            }
+          }
+        }
+      },
+      {
+        "fold": "fold_14",
+        "severity": "mild",
+        "n_utt": 765,
+        "systems": {
+          "B2": {
+            "short": {
+              "n_utt": 721,
+              "ref_words": 729,
+              "S": 86,
+              "D": 1,
+              "I": 6,
+              "char_edits": 237,
+              "multi_ins": 0,
+              "WER": 0.127572,
+              "WER_speaker_macro": 0.127572,
+              "I_pp": 0.823,
+              "low_sample": false
+            },
+            "long": {
+              "n_utt": 44,
+              "ref_words": 44,
+              "S": 12,
+              "D": 0,
+              "I": 12,
+              "char_edits": 75,
+              "multi_ins": 3,
+              "WER": 0.545455,
+              "WER_speaker_macro": 0.545455,
+              "I_pp": 27.2727,
+              "low_sample": false
+            }
+          },
+          "B3": {
+            "short": {
+              "n_utt": 721,
+              "ref_words": 729,
+              "S": 57,
+              "D": 0,
+              "I": 4,
+              "char_edits": 174,
+              "multi_ins": 1,
+              "WER": 0.083676,
+              "WER_speaker_macro": 0.083676,
+              "I_pp": 0.5487,
+              "low_sample": false
+            },
+            "long": {
+              "n_utt": 44,
+              "ref_words": 44,
+              "S": 7,
+              "D": 0,
+              "I": 4,
+              "char_edits": 50,
+              "multi_ins": 0,
+              "WER": 0.25,
+              "WER_speaker_macro": 0.25,
+              "I_pp": 9.0909,
+              "low_sample": false
+            }
+          },
+          "V1": {
+            "short": {
+              "n_utt": 721,
+              "ref_words": 729,
+              "S": 77,
+              "D": 2,
+              "I": 6,
+              "char_edits": 216,
+              "multi_ins": 1,
+              "WER": 0.116598,
+              "WER_speaker_macro": 0.116598,
+              "I_pp": 0.823,
+              "low_sample": false
+            },
+            "long": {
+              "n_utt": 44,
+              "ref_words": 44,
+              "S": 10,
+              "D": 0,
+              "I": 7,
+              "char_edits": 88,
+              "multi_ins": 1,
+              "WER": 0.386364,
+              "WER_speaker_macro": 0.386364,
+              "I_pp": 15.9091,
+              "low_sample": false
+            }
+          },
+          "W2": {
+            "short": {
+              "n_utt": 721,
+              "ref_words": 729,
+              "S": 45,
+              "D": 0,
+              "I": 4,
+              "char_edits": 142,
+              "multi_ins": 0,
+              "WER": 0.067215,
+              "WER_speaker_macro": 0.067215,
+              "I_pp": 0.5487,
+              "low_sample": false
+            },
+            "long": {
+              "n_utt": 44,
+              "ref_words": 44,
+              "S": 8,
+              "D": 0,
+              "I": 1,
+              "char_edits": 39,
+              "multi_ins": 0,
+              "WER": 0.204545,
+              "WER_speaker_macro": 0.204545,
+              "I_pp": 2.2727,
+              "low_sample": false
+            }
+          }
+        }
+      }
+    ]
+  },
+  "sensitivity_full15": {
+    "label": "full 15-fold",
+    "n_speakers": 15,
+    "included_folds": [
+      "fold_00",
+      "fold_01",
+      "fold_02",
+      "fold_03",
+      "fold_04",
+      "fold_05",
+      "fold_06",
+      "fold_07",
+      "fold_08",
+      "fold_09",
+      "fold_10",
+      "fold_11",
+      "fold_12",
+      "fold_13",
+      "fold_14"
+    ],
+    "excluded_folds": [],
+    "comparisons": {
+      "wer": [
+        {
+          "n": 15,
+          "mean_diff": -1.026155,
+          "delta_pp": -102.6155,
+          "wins": 15,
+          "ties": 0,
+          "losses": 0,
+          "wilcoxon_stat": 0.0,
+          "p_two_sided": 6.104e-05,
+          "bootstrap_ci95": [
+            -1.559759,
+            -0.645537
+          ],
+          "bootstrap_n": 50000,
+          "bootstrap_seed": 2000,
+          "comparator": "B0",
+          "p_holm": 0.0003052
+        },
+        {
+          "n": 15,
+          "mean_diff": -0.39912,
+          "delta_pp": -39.912,
+          "wins": 15,
+          "ties": 0,
+          "losses": 0,
+          "wilcoxon_stat": 0.0,
+          "p_two_sided": 6.104e-05,
+          "bootstrap_ci95": [
+            -0.580716,
+            -0.252668
+          ],
+          "bootstrap_n": 50000,
+          "bootstrap_seed": 2000,
+          "comparator": "B1",
+          "p_holm": 0.0003052
+        },
+        {
+          "n": 15,
+          "mean_diff": -0.12976,
+          "delta_pp": -12.976,
+          "wins": 15,
+          "ties": 0,
+          "losses": 0,
+          "wilcoxon_stat": 0.0,
+          "p_two_sided": 6.104e-05,
+          "bootstrap_ci95": [
+            -0.17376,
+            -0.094295
+          ],
+          "bootstrap_n": 50000,
+          "bootstrap_seed": 2000,
+          "comparator": "B2",
+          "p_holm": 0.0003052
+        },
+        {
+          "n": 15,
+          "mean_diff": 0.040814,
+          "delta_pp": 4.0814,
+          "wins": 3,
+          "ties": 0,
+          "losses": 12,
+          "wilcoxon_stat": 12.0,
+          "p_two_sided": 0.00427246,
+          "bootstrap_ci95": [
+            0.018973,
+            0.063259
+          ],
+          "bootstrap_n": 50000,
+          "bootstrap_seed": 2000,
+          "comparator": "B3",
+          "p_holm": 0.00427246
+        },
+        {
+          "n": 15,
+          "mean_diff": -0.07607,
+          "delta_pp": -7.607,
+          "wins": 15,
+          "ties": 0,
+          "losses": 0,
+          "wilcoxon_stat": 0.0,
+          "p_two_sided": 6.104e-05,
+          "bootstrap_ci95": [
+            -0.092626,
+            -0.061926
+          ],
+          "bootstrap_n": 50000,
+          "bootstrap_seed": 2000,
+          "comparator": "V1",
+          "p_holm": 0.0003052
+        }
+      ],
+      "cer": [
+        {
+          "n": 15,
+          "mean_diff": -0.583724,
+          "delta_pp": -58.3724,
+          "wins": 15,
+          "ties": 0,
+          "losses": 0,
+          "wilcoxon_stat": 0.0,
+          "p_two_sided": 6.104e-05,
+          "bootstrap_ci95": [
+            -0.841866,
+            -0.3753
+          ],
+          "bootstrap_n": 50000,
+          "bootstrap_seed": 2000,
+          "comparator": "B0",
+          "p_holm": 0.0003052
+        },
+        {
+          "n": 15,
+          "mean_diff": -0.149854,
+          "delta_pp": -14.9854,
+          "wins": 15,
+          "ties": 0,
+          "losses": 0,
+          "wilcoxon_stat": 0.0,
+          "p_two_sided": 6.104e-05,
+          "bootstrap_ci95": [
+            -0.230934,
+            -0.084945
+          ],
+          "bootstrap_n": 50000,
+          "bootstrap_seed": 2000,
+          "comparator": "B1",
+          "p_holm": 0.0003052
+        },
+        {
+          "n": 15,
+          "mean_diff": -0.038232,
+          "delta_pp": -3.8232,
+          "wins": 11,
+          "ties": 0,
+          "losses": 4,
+          "wilcoxon_stat": 20.0,
+          "p_two_sided": 0.02154541,
+          "bootstrap_ci95": [
+            -0.065978,
+            -0.011419
+          ],
+          "bootstrap_n": 50000,
+          "bootstrap_seed": 2000,
+          "comparator": "B2",
+          "p_holm": 0.04309082
+        },
+        {
+          "n": 15,
+          "mean_diff": 0.034569,
+          "delta_pp": 3.4569,
+          "wins": 3,
+          "ties": 0,
+          "losses": 12,
+          "wilcoxon_stat": 9.0,
+          "p_two_sided": 0.00201416,
+          "bootstrap_ci95": [
+            0.017409,
+            0.053185
+          ],
+          "bootstrap_n": 50000,
+          "bootstrap_seed": 2000,
+          "comparator": "B3",
+          "p_holm": 0.00604248
+        },
+        {
+          "n": 15,
+          "mean_diff": 0.00148,
+          "delta_pp": 0.148,
+          "wins": 10,
+          "ties": 0,
+          "losses": 5,
+          "wilcoxon_stat": 46.0,
+          "p_two_sided": 0.45428467,
+          "bootstrap_ci95": [
+            -0.012943,
+            0.019659
+          ],
+          "bootstrap_n": 50000,
+          "bootstrap_seed": 2000,
+          "comparator": "V1",
+          "p_holm": 0.45428467
+        }
+      ]
+    }
+  },
+  "sensitivity_11speaker": {
+    "label": "11-speaker dev sensitivity (exclude fold_04/05/12/14)",
+    "n_speakers": 11,
+    "included_folds": [
+      "fold_00",
+      "fold_01",
+      "fold_02",
+      "fold_03",
+      "fold_06",
+      "fold_07",
+      "fold_08",
+      "fold_09",
+      "fold_10",
+      "fold_11",
+      "fold_13"
+    ],
+    "excluded_folds": [
+      "fold_04",
+      "fold_05",
+      "fold_12",
+      "fold_14"
+    ],
+    "comparisons": {
+      "wer": [
+        {
+          "n": 11,
+          "mean_diff": -0.716837,
+          "delta_pp": -71.6837,
+          "wins": 11,
+          "ties": 0,
+          "losses": 0,
+          "wilcoxon_stat": 0.0,
+          "p_two_sided": 0.00097656,
+          "bootstrap_ci95": [
+            -0.959445,
+            -0.51586
+          ],
+          "bootstrap_n": 50000,
+          "bootstrap_seed": 2000,
+          "comparator": "B0",
+          "p_holm": 0.0048828
+        },
+        {
+          "n": 11,
+          "mean_diff": -0.312337,
+          "delta_pp": -31.2337,
+          "wins": 11,
+          "ties": 0,
+          "losses": 0,
+          "wilcoxon_stat": 0.0,
+          "p_two_sided": 0.00097656,
+          "bootstrap_ci95": [
+            -0.441774,
+            -0.19332
+          ],
+          "bootstrap_n": 50000,
+          "bootstrap_seed": 2000,
+          "comparator": "B1",
+          "p_holm": 0.0048828
+        },
+        {
+          "n": 11,
+          "mean_diff": -0.106147,
+          "delta_pp": -10.6147,
+          "wins": 11,
+          "ties": 0,
+          "losses": 0,
+          "wilcoxon_stat": 0.0,
+          "p_two_sided": 0.00097656,
+          "bootstrap_ci95": [
+            -0.13108,
+            -0.082273
+          ],
+          "bootstrap_n": 50000,
+          "bootstrap_seed": 2000,
+          "comparator": "B2",
+          "p_holm": 0.0048828
+        },
+        {
+          "n": 11,
+          "mean_diff": 0.038015,
+          "delta_pp": 3.8015,
+          "wins": 2,
+          "ties": 0,
+          "losses": 9,
+          "wilcoxon_stat": 7.0,
+          "p_two_sided": 0.01855469,
+          "bootstrap_ci95": [
+            0.012405,
+            0.065977
+          ],
+          "bootstrap_n": 50000,
+          "bootstrap_seed": 2000,
+          "comparator": "B3",
+          "p_holm": 0.01855469
+        },
+        {
+          "n": 11,
+          "mean_diff": -0.072684,
+          "delta_pp": -7.2684,
+          "wins": 11,
+          "ties": 0,
+          "losses": 0,
+          "wilcoxon_stat": 0.0,
+          "p_two_sided": 0.00097656,
+          "bootstrap_ci95": [
+            -0.093026,
+            -0.05641
+          ],
+          "bootstrap_n": 50000,
+          "bootstrap_seed": 2000,
+          "comparator": "V1",
+          "p_holm": 0.0048828
+        }
+      ],
+      "cer": [
+        {
+          "n": 11,
+          "mean_diff": -0.444311,
+          "delta_pp": -44.4311,
+          "wins": 11,
+          "ties": 0,
+          "losses": 0,
+          "wilcoxon_stat": 0.0,
+          "p_two_sided": 0.00097656,
+          "bootstrap_ci95": [
+            -0.607053,
+            -0.287283
+          ],
+          "bootstrap_n": 50000,
+          "bootstrap_seed": 2000,
+          "comparator": "B0",
+          "p_holm": 0.0048828
+        },
+        {
+          "n": 11,
+          "mean_diff": -0.110606,
+          "delta_pp": -11.0606,
+          "wins": 11,
+          "ties": 0,
+          "losses": 0,
+          "wilcoxon_stat": 0.0,
+          "p_two_sided": 0.00097656,
+          "bootstrap_ci95": [
+            -0.171842,
+            -0.057602
+          ],
+          "bootstrap_n": 50000,
+          "bootstrap_seed": 2000,
+          "comparator": "B1",
+          "p_holm": 0.0048828
+        },
+        {
+          "n": 11,
+          "mean_diff": -0.035949,
+          "delta_pp": -3.5949,
+          "wins": 8,
+          "ties": 0,
+          "losses": 3,
+          "wilcoxon_stat": 8.0,
+          "p_two_sided": 0.02441406,
+          "bootstrap_ci95": [
+            -0.06041,
+            -0.010894
+          ],
+          "bootstrap_n": 50000,
+          "bootstrap_seed": 2000,
+          "comparator": "B2",
+          "p_holm": 0.04882812
+        },
+        {
+          "n": 11,
+          "mean_diff": 0.036552,
+          "delta_pp": 3.6552,
+          "wins": 2,
+          "ties": 0,
+          "losses": 9,
+          "wilcoxon_stat": 5.0,
+          "p_two_sided": 0.00976562,
+          "bootstrap_ci95": [
+            0.015366,
+            0.060035
+          ],
+          "bootstrap_n": 50000,
+          "bootstrap_seed": 2000,
+          "comparator": "B3",
+          "p_holm": 0.02929686
+        },
+        {
+          "n": 11,
+          "mean_diff": -0.003211,
+          "delta_pp": -0.3211,
+          "wins": 8,
+          "ties": 0,
+          "losses": 3,
+          "wilcoxon_stat": 23.0,
+          "p_two_sided": 0.41308594,
+          "bootstrap_ci95": [
+            -0.015097,
+            0.010621
+          ],
+          "bootstrap_n": 50000,
+          "bootstrap_seed": 2000,
+          "comparator": "V1",
+          "p_holm": 0.41308594
+        }
+      ]
+    }
+  },
+  "table3_full_fields": {
+    "schema_version": "1.0",
+    "report": "Table 3 full 8-variant S/D/I/exact/empty/multi fields",
+    "variant_order": [
+      "V1_p8",
+      "W1",
+      "W2_core",
+      "W2",
+      "W2_no_dora",
+      "W2_no_pissa",
+      "W2_no_proj",
+      "W2_no_conv_ln"
+    ],
+    "delta_order": [
+      "0.0",
+      "3.0",
+      "4.0",
+      "5.0"
+    ],
+    "variants": {
+      "V1_p8": {
+        "trainable": 3244032,
+        "source": "localization_surgery.json",
+        "delta": {
+          "0.0": {
+            "patient_wer": 0.616279,
+            "patient_cer": 0.424315,
+            "control_wer": 0.050388,
+            "control_cer": 0.017076,
+            "S_pp": 47.77135,
+            "D_pp": 1.3566,
+            "I_pp": 12.5,
+            "exact_acc": 0.507843,
+            "empty_rate": 0.008333,
+            "multi_ins_rate": 0.007843
+          },
+          "3.0": {
+            "patient_wer": 0.516957,
+            "patient_cer": 0.404394,
+            "control_wer": 0.049419,
+            "control_cer": 0.017432,
+            "S_pp": 47.57755,
+            "D_pp": 1.7442,
+            "I_pp": 2.37405,
+            "exact_acc": 0.506862,
+            "empty_rate": 0.011274,
+            "multi_ins_rate": 0.002451
+          },
+          "4.0": {
+            "patient_wer": 0.511143,
+            "patient_cer": 0.410708,
+            "control_wer": 0.048934,
+            "control_cer": 0.018143,
+            "S_pp": 47.4322,
+            "D_pp": 2.18025,
+            "I_pp": 1.50195,
+            "exact_acc": 0.503922,
+            "empty_rate": 0.014216,
+            "multi_ins_rate": 0.000981
+          },
+          "5.0": {
+            "patient_wer": 0.507752,
+            "patient_cer": 0.415154,
+            "control_wer": 0.050873,
+            "control_cer": 0.020188,
+            "S_pp": 47.4322,
+            "D_pp": 2.47095,
+            "I_pp": 0.8721,
+            "exact_acc": 0.501471,
+            "empty_rate": 0.016176,
+            "multi_ins_rate": 0.00049
+          }
+        }
+      },
+      "W1": {
+        "trainable": 4279680,
+        "source": "wallbreakers_2fold.json",
+        "delta": {
+          "0.0": {
+            "patient_wer": 0.558624,
+            "patient_cer": 0.470384,
+            "control_wer": 0.061047,
+            "control_cer": 0.023213,
+            "S_pp": 50.3876,
+            "D_pp": 0.82365,
+            "I_pp": 4.65115,
+            "exact_acc": 0.486765,
+            "empty_rate": 0.001471,
+            "multi_ins_rate": 0.002941
+          },
+          "3.0": {
+            "patient_wer": 0.523255,
+            "patient_cer": 0.436144,
+            "control_wer": 0.060563,
+            "control_cer": 0.023924,
+            "S_pp": 50.62985,
+            "D_pp": 1.0659,
+            "I_pp": 0.62985,
+            "exact_acc": 0.482843,
+            "empty_rate": 0.002451,
+            "multi_ins_rate": 0.00098
+          },
+          "4.0": {
+            "patient_wer": 0.522286,
+            "patient_cer": 0.437744,
+            "control_wer": 0.061531,
+            "control_cer": 0.025347,
+            "S_pp": 50.72675,
+            "D_pp": 1.1628,
+            "I_pp": 0.33915,
+            "exact_acc": 0.480882,
+            "empty_rate": 0.002451,
+            "multi_ins_rate": 0.00049
+          },
+          "5.0": {
+            "patient_wer": 0.52374,
+            "patient_cer": 0.44228,
+            "control_wer": 0.063953,
+            "control_cer": 0.027392,
+            "S_pp": 50.96895,
+            "D_pp": 1.21125,
+            "I_pp": 0.1938,
+            "exact_acc": 0.477942,
+            "empty_rate": 0.002451,
+            "multi_ins_rate": 0.00049
+          }
+        }
+      },
+      "W2_core": {
+        "trainable": 3446784,
+        "source": "w2_core_ablation_2fold.json",
+        "delta": {
+          "0.0": {
+            "patient_wer": 0.496124,
+            "patient_cer": 0.409641,
+            "control_wer": 0.036337,
+            "control_cer": null,
+            "S_pp": 45.1066,
+            "D_pp": 1.40505,
+            "I_pp": 3.1008,
+            "exact_acc": 0.533334,
+            "empty_rate": 0.008823,
+            "multi_ins_rate": 0.002451
+          },
+          "3.0": {
+            "patient_wer": 0.48062,
+            "patient_cer": 0.39968,
+            "control_wer": 0.034884,
+            "control_cer": null,
+            "S_pp": 45.05815,
+            "D_pp": 1.4535,
+            "I_pp": 1.5504,
+            "exact_acc": 0.535295,
+            "empty_rate": 0.008823,
+            "multi_ins_rate": 0.00049
+          },
+          "4.0": {
+            "patient_wer": 0.475775,
+            "patient_cer": 0.399146,
+            "control_wer": 0.034884,
+            "control_cer": null,
+            "S_pp": 45.2035,
+            "D_pp": 1.50195,
+            "I_pp": 0.8721,
+            "exact_acc": 0.533333,
+            "empty_rate": 0.008823,
+            "multi_ins_rate": 0.0
+          },
+          "5.0": {
+            "patient_wer": 0.47626,
+            "patient_cer": 0.398435,
+            "control_wer": 0.035853,
+            "control_cer": null,
+            "S_pp": 45.4942,
+            "D_pp": 1.59885,
+            "I_pp": 0.53295,
+            "exact_acc": 0.529412,
+            "empty_rate": 0.008823,
+            "multi_ins_rate": 0.0
+          }
+        }
+      },
+      "W2": {
+        "trainable": 4482432,
+        "source": "wallbreakers_2fold.json",
+        "delta": {
+          "0.0": {
+            "patient_wer": 0.469962,
+            "patient_cer": 0.408574,
+            "control_wer": 0.027132,
+            "control_cer": 0.008894,
+            "S_pp": 42.63565,
+            "D_pp": 0.4845,
+            "I_pp": 3.87595,
+            "exact_acc": 0.568137,
+            "empty_rate": 0.0,
+            "multi_ins_rate": 0.000981
+          },
+          "3.0": {
+            "patient_wer": 0.437016,
+            "patient_cer": 0.391676,
+            "control_wer": 0.027132,
+            "control_cer": 0.008894,
+            "S_pp": 42.82945,
+            "D_pp": 0.5814,
+            "I_pp": 0.2907,
+            "exact_acc": 0.565686,
+            "empty_rate": 0.0,
+            "multi_ins_rate": 0.0
+          },
+          "4.0": {
+            "patient_wer": 0.437984,
+            "patient_cer": 0.390786,
+            "control_wer": 0.027132,
+            "control_cer": 0.009427,
+            "S_pp": 42.9748,
+            "D_pp": 0.5814,
+            "I_pp": 0.24225,
+            "exact_acc": 0.564215,
+            "empty_rate": 0.0,
+            "multi_ins_rate": 0.0
+          },
+          "5.0": {
+            "patient_wer": 0.439438,
+            "patient_cer": 0.388474,
+            "control_wer": 0.027617,
+            "control_cer": 0.009605,
+            "S_pp": 43.21705,
+            "D_pp": 0.5814,
+            "I_pp": 0.14535,
+            "exact_acc": 0.561764,
+            "empty_rate": 0.0,
+            "multi_ins_rate": 0.0
+          }
+        }
+      },
+      "W2_no_dora": {
+        "trainable": 4279680,
+        "source": "diag/*.json + units/*/d1_report.json",
+        "delta": {
+          "0.0": {
+            "patient_wer": 0.449128,
+            "patient_cer": 0.408662,
+            "control_wer": 0.031977,
+            "control_cer": 0.009783,
+            "S_pp": 43.9438,
+            "D_pp": 0.53295,
+            "I_pp": 0.43605,
+            "exact_acc": 0.554902,
+            "empty_rate": 0.0,
+            "multi_ins_rate": 0.0
+          },
+          "3.0": {
+            "patient_wer": 0.448643,
+            "patient_cer": 0.391587,
+            "control_wer": 0.031008,
+            "control_cer": 0.01085,
+            "S_pp": 44.18605,
+            "D_pp": 0.5814,
+            "I_pp": 0.0969,
+            "exact_acc": 0.552451,
+            "empty_rate": 0.0,
+            "multi_ins_rate": 0.0
+          },
+          "4.0": {
+            "patient_wer": 0.448643,
+            "patient_cer": 0.390342,
+            "control_wer": 0.031492,
+            "control_cer": 0.011028,
+            "S_pp": 44.18605,
+            "D_pp": 0.62985,
+            "I_pp": 0.04845,
+            "exact_acc": 0.551961,
+            "empty_rate": 0.0,
+            "multi_ins_rate": 0.0
+          },
+          "5.0": {
+            "patient_wer": 0.453488,
+            "patient_cer": 0.392921,
+            "control_wer": 0.031977,
+            "control_cer": 0.011651,
+            "S_pp": 44.57365,
+            "D_pp": 0.72675,
+            "I_pp": 0.04845,
+            "exact_acc": 0.547059,
+            "empty_rate": 0.0,
+            "multi_ins_rate": 0.0
+          }
+        }
+      },
+      "W2_no_pissa": {
+        "trainable": 4482432,
+        "source": "diag/*.json + units/*/d1_report.json",
+        "delta": {
+          "0.0": {
+            "patient_wer": 0.54845,
+            "patient_cer": 0.441391,
+            "control_wer": 0.05814,
+            "control_cer": 0.023123,
+            "S_pp": 48.7403,
+            "D_pp": 0.7752,
+            "I_pp": 5.32945,
+            "exact_acc": 0.504902,
+            "empty_rate": 0.00098,
+            "multi_ins_rate": 0.003921
+          },
+          "3.0": {
+            "patient_wer": 0.50969,
+            "patient_cer": 0.418001,
+            "control_wer": 0.059109,
+            "control_cer": 0.024458,
+            "S_pp": 48.88565,
+            "D_pp": 1.01745,
+            "I_pp": 1.0659,
+            "exact_acc": 0.501961,
+            "empty_rate": 0.001961,
+            "multi_ins_rate": 0.001471
+          },
+          "4.0": {
+            "patient_wer": 0.505329,
+            "patient_cer": 0.417645,
+            "control_wer": 0.059109,
+            "control_cer": 0.026592,
+            "S_pp": 48.9341,
+            "D_pp": 1.1628,
+            "I_pp": 0.43605,
+            "exact_acc": 0.5,
+            "empty_rate": 0.002451,
+            "multi_ins_rate": 0.00049
+          },
+          "5.0": {
+            "patient_wer": 0.505814,
+            "patient_cer": 0.421558,
+            "control_wer": 0.060563,
+            "control_cer": 0.028371,
+            "S_pp": 49.27325,
+            "D_pp": 1.1628,
+            "I_pp": 0.14535,
+            "exact_acc": 0.496568,
+            "empty_rate": 0.002451,
+            "multi_ins_rate": 0.0
+          }
+        }
+      },
+      "W2_no_proj": {
+        "trainable": 3640320,
+        "source": "diag/*.json + units/*/d1_report.json",
+        "delta": {
+          "0.0": {
+            "patient_wer": 0.478198,
+            "patient_cer": 0.418712,
+            "control_wer": 0.026163,
+            "control_cer": 0.007915,
+            "S_pp": 43.99225,
+            "D_pp": 1.30815,
+            "I_pp": 2.5194,
+            "exact_acc": 0.547059,
+            "empty_rate": 0.008334,
+            "multi_ins_rate": 0.001961
+          },
+          "3.0": {
+            "patient_wer": 0.468023,
+            "patient_cer": 0.403771,
+            "control_wer": 0.026163,
+            "control_cer": 0.008004,
+            "S_pp": 44.0407,
+            "D_pp": 1.4535,
+            "I_pp": 1.30815,
+            "exact_acc": 0.545588,
+            "empty_rate": 0.008823,
+            "multi_ins_rate": 0.00049
+          },
+          "4.0": {
+            "patient_wer": 0.466085,
+            "patient_cer": 0.404216,
+            "control_wer": 0.026648,
+            "control_cer": 0.008271,
+            "S_pp": 44.0407,
+            "D_pp": 1.5504,
+            "I_pp": 1.01745,
+            "exact_acc": 0.544608,
+            "empty_rate": 0.009313,
+            "multi_ins_rate": 0.0
+          },
+          "5.0": {
+            "patient_wer": 0.464147,
+            "patient_cer": 0.407328,
+            "control_wer": 0.026648,
+            "control_cer": 0.008271,
+            "S_pp": 44.18605,
+            "D_pp": 1.6473,
+            "I_pp": 0.5814,
+            "exact_acc": 0.542157,
+            "empty_rate": 0.009804,
+            "multi_ins_rate": 0.0
+          }
+        }
+      },
+      "W2_no_conv_ln": {
+        "trainable": 4288896,
+        "source": "diag/*.json + units/*/d1_report.json",
+        "delta": {
+          "0.0": {
+            "patient_wer": 0.444283,
+            "patient_cer": 0.417823,
+            "control_wer": 0.026647,
+            "control_cer": 0.010228,
+            "S_pp": 43.3624,
+            "D_pp": 0.53295,
+            "I_pp": 0.53295,
+            "exact_acc": 0.560785,
+            "empty_rate": 0.0,
+            "multi_ins_rate": 0.00049
+          },
+          "3.0": {
+            "patient_wer": 0.440407,
+            "patient_cer": 0.399857,
+            "control_wer": 0.026647,
+            "control_cer": 0.009783,
+            "S_pp": 43.41085,
+            "D_pp": 0.53295,
+            "I_pp": 0.0969,
+            "exact_acc": 0.560785,
+            "empty_rate": 0.0,
+            "multi_ins_rate": 0.0
+          },
+          "4.0": {
+            "patient_wer": 0.441376,
+            "patient_cer": 0.398079,
+            "control_wer": 0.026647,
+            "control_cer": 0.009783,
+            "S_pp": 43.50775,
+            "D_pp": 0.5814,
+            "I_pp": 0.04845,
+            "exact_acc": 0.559314,
+            "empty_rate": 0.0,
+            "multi_ins_rate": 0.0
+          },
+          "5.0": {
+            "patient_wer": 0.442345,
+            "patient_cer": 0.395144,
+            "control_wer": 0.026647,
+            "control_cer": 0.009783,
+            "S_pp": 43.5562,
+            "D_pp": 0.62985,
+            "I_pp": 0.04845,
+            "exact_acc": 0.558334,
+            "empty_rate": 0.0,
+            "multi_ins_rate": 0.0
+          }
+        }
+      }
+    },
+    "validation": {
+      "status": "PASS",
+      "max_abs_error": 0.0,
+      "tolerance": 1e-09
+    }
+  }
+}
